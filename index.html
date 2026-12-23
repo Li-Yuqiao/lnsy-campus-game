@@ -7620,22 +7620,55 @@ function flyCampusBird(b,dt,colliders){
   const water=!!def.water,sparrow=def.id==="sparrow",dove=def.id==="dove";
   b.phase+=dt;b.wait-=dt;
   const t=b.phase,d=Math.hypot(b.tx-b.x,b.tz-b.z);
-  const playerRange=nt?Math.hypot(nt.position.x-b.x,nt.position.z-b.z):1000;
-  const startle=!water&&playerRange<1.65&&!b.flight&&t>(b.calmUntil||0);
-  if((b.wait<=0&&d<.02)||startle){
+  const pl=we?.active?.position??nt?.position;
+  const playerRange=pl?Math.hypot(pl.x-b.x,pl.z-b.z):1000;
+  const startleRange=sparrow?1.95:dove?2.25:def.id==="magpie"?2.45:2.35;
+  const startle=!water&&playerRange<startleRange&&!b.flight&&t>(b.calmUntil||0);
+  if(startle){
+    // 受惊起飞：朝远离玩家的方向飞 7–15 米，先爬升到 1.5–2.4 米高再滑翔落地
+    const away=Math.atan2(b.x-pl.x,b.z-pl.z);
+    let ok=false;
+    for(let j=0;j<14&&!ok;j++){
+      const a=away+(Math.random()-.5)*1.6,dist=7+Math.random()*8;
+      const x=b.x+Math.sin(a)*dist,z=b.z+Math.cos(a)*dist;
+      if(Oe.isWater(x,z)||Ji(x,z,.18,colliders).hit||catSurface(x,z)>.15)continue;
+      if(Math.hypot(pl.x-x,pl.z-z)<5.5)continue;
+      let seg=true;
+      for(let k=1;k<7&&seg;k++){
+        const px=b.x+(x-b.x)*k/7,pz=b.z+(z-b.z)*k/7;
+        if(Oe.isWater(px,pz)||Ji(px,pz,.24,colliders).hit)seg=false;
+      }
+      if(!seg)continue;
+      b.tx=x;b.tz=z;
+      b.flight={x:b.x,z:b.z,tx:x,tz:z,start:t,duration:.82+Math.hypot(x-b.x,z-b.z)*.072,peak:1.5+Math.random()*.9};
+      ok=true;
+    }
+    if(!ok){
+      // 四周都被挡住时，短距离惊飞一下离开玩家
+      for(let j=0;j<10;j++){
+        const a=away+(Math.random()-.5)*2.6,r=.9+Math.random()*1.2;
+        const x=b.x+Math.sin(a)*r,z=b.z+Math.cos(a)*r;
+        if(Oe.isWater(x,z)||Ji(x,z,.18,colliders).hit||catSurface(x,z)>.15)continue;
+        if(Math.hypot(pl.x-x,pl.z-z)<1.9)continue;
+        b.tx=x;b.tz=z;
+        b.flight={x:b.x,z:b.z,tx:x,tz:z,start:t,duration:.5,peak:.85};
+        ok=true;break;
+      }
+    }
+    b.calmUntil=t+(b.flight?b.flight.duration:1)+.8;
+    b.wait=1.2+Math.random()*2.6;
+  }else if(b.wait<=0&&d<.02){
     const reach=water?2.45:sparrow?1.5:dove?1.6:2.1;
     for(let j=0;j<9;j++){
       const a=Math.random()*Math.PI*2,r=reach*(.47+Math.random()*.53);
       const x=def.x+Math.cos(a)*r,z=def.z+Math.sin(a)*r;
       if(water!==Oe.isWater(x,z)||Math.hypot(b.x-x,b.z-z)<.54)continue;
       if(!water&&(Ji(x,z,.18,colliders).hit||catSurface(x,z)>.15))continue;
-      if(startle&&Math.hypot(nt.position.x-x,nt.position.z-z)<2)continue;
       b.tx=x;b.tz=z;break;
     }
-    if(startle||def.id==="azure"&&Math.random()<.46){
-      b.calmUntil=t+5;
+    if(def.id==="azure"&&Math.random()<.46){
       const span=Math.hypot(b.tx-b.x,b.tz-b.z);
-      if(span>1)b.flight={x:b.x,z:b.z,start:t,duration:.48+span*.19};
+      if(span>1)b.flight={x:b.x,z:b.z,tx:b.tx,tz:b.tz,start:t,duration:.48+span*.19,peak:sparrow?.52:.78};
     }
     b.wait=water?.22:1.2+Math.random()*3.55;
   }
@@ -7645,10 +7678,11 @@ function flyCampusBird(b,dt,colliders){
   let air=0;
   if(b.flight){
     const f=b.flight,u=Math.min(1,(t-f.start)/f.duration);
-    air=Math.sin(u*Math.PI);
+    // 起飞：前 55% 快速爬升到最高点，随后滑翔下降落地
+    air=f.peak>1?u<.55?Math.sin(u/.55*Math.PI/2):Math.cos((u-.55)/.45*Math.PI/2):Math.sin(u*Math.PI);
     const mix=u*u*(3-2*u);
-    b.x=f.x+(b.tx-f.x)*mix;b.z=f.z+(b.tz-f.z)*mix;
-    if(u>=1)b.flight=null;
+    b.x=f.x+(f.tx-f.x)*mix;b.z=f.z+(f.tz-f.z)*mix;
+    if(u>=1){b.flight=null;b.tx=f.tx;b.tz=f.tz;b.wait=1.3+Math.random()*2.6}
   }else if(moving){
     const stride=Math.min(d,dt*(water?.35:dove?.36:sparrow?.54:.51)*Math.max(0,Math.cos(turn)));
     const x=b.x+(b.tx-b.x)*stride/d,z=b.z+(b.tz-b.z)*stride/d;
@@ -7663,11 +7697,11 @@ function flyCampusBird(b,dt,colliders){
   const floor=catSurface(b.x,b.z);
   const ground=water?.101:sparrow?Math.max(floor,.098):dove&&b.z>=-95.35?Math.max(floor,.106):floor;
   group.position.set(b.x,ground+.001,b.z);group.rotation.y=b.yaw;
-  const height=water?.004*Math.sin(t*2.35):hop+air*(sparrow?.52:.78);
+  const height=water?.004*Math.sin(t*2.35):hop+air*(b.flight?b.flight.peak:(sparrow?.52:.78));
   chest.position.y=height;
   const peck=(1-gait)*(1-air)*Math.pow(Math.max(0,Math.cos(t*2.32)),13);
   const bend=water?.16*peck:(sparrow?.7:dove?.58:.64)*peck;
-  chest.rotation.x=-bend+.025*Math.sin(t*2.3)+.14*air;
+  chest.rotation.x=-bend+.025*Math.sin(t*2.3)+.28*air;
   chest.position.z=-(water?.044:sparrow?.047:dove?.105:.132)*Math.sin(bend);
   chest.position.y+=(water?.035:sparrow?.046:.10)*(1-Math.cos(bend));
   head.rotation.y=(.34*Math.sin(t*2.7)+.18*Math.sin(t*5.9))*(1-.8*gait)*(1-air)*(1-peck);
@@ -12740,19 +12774,76 @@ function releaseGuard(a){
  a.assigned=false;a.angry=0;a.cd=.9;a.aim26=0
  if(a.emitter){a.emitter.visible=false;a.emitter=null}
 }
+// —— 保安/路人的子弹：不再掷骰子判定，而是按瞄准误差射出真实飞行的曳光弹，弹道擦中玩家才算命中 ——
+const npcShots=[],shotPool=[],shotGeo=new ot(.016,.016,1,5),shotDir=new k(0,0,-1),UP26=new k(0,1,0)
+function spawnShot(start,end,guard){
+ let s=shotPool.pop()
+ if(!s){
+  const m=new M(shotGeo,new se({color:0xffd27a,transparent:true,opacity:.92,blending:2,depthWrite:false,toneMapped:false}))
+  m.frustumCulled=false;scene.add(m);s={mesh:m}
+ }
+ shotDir.copy(end).sub(start)
+ const len=shotDir.length()
+ if(len<.05)return
+ shotDir.multiplyScalar(1/len)
+ const sp=guard?46:40
+ s.x=start.x;s.y=start.y;s.z=start.z
+ s.vx=shotDir.x*sp;s.vy=shotDir.y*sp;s.vz=shotDir.z*sp
+ s.dmg=guard?12:9;s.guard=!!guard;s.life=1.6
+ s.mesh.visible=true
+ s.mesh.quaternion.setFromUnitVectors(UP26,shotDir)
+ s.mesh.position.set(s.x,s.y,s.z)
+ s.mesh.scale.set(1,.3,1)
+ npcShots.push(s)
+}
+function updateShots(dt){
+ for(let i=npcShots.length-1;i>=0;i--){
+  const s=npcShots[i]
+  s.life-=dt
+  const sp=Math.hypot(s.vx,s.vy,s.vz)
+  const sub=Math.max(1,Math.min(6,Math.ceil(sp*dt/.34)))
+  const dx=s.vx*dt/sub,dy=s.vy*dt/sub,dz=s.vz*dt/sub
+  let done=false
+  for(let k=0;k<sub&&!done;k++){
+   s.x+=dx;s.y+=dy;s.z+=dz
+   // 玩家近似为半径 .42、高 1.84 的竖直圆柱：弹道真的穿过它才算命中
+   if(s.y>P.y+.05&&s.y<P.y+1.84&&Math.hypot(s.x-P.x,s.z-P.z)<.42){
+     done=true
+     if(recovery<=0){shield=Math.max(0,shield-s.dmg);damage=.38;message(s.guard?'保安追捕中':'路人反击',.65)}
+     break
+   }
+   if(s.y<=Math.max(Oe.floorAt(s.x,s.z),.06)){done=true;break}
+   if(Ji(s.x,s.z,.02,Oe.colliders).hit&&s.y<=(Oe.topAt(s.x,s.z)||2.6)){done=true;break}
+  }
+  if(done||s.life<=0){
+   if(done)particles(s,false)
+   s.mesh.visible=false;shotPool.push(s);npcShots.splice(i,1);continue
+  }
+  shotDir.set(s.vx/sp,s.vy/sp,s.vz/sp)
+  const tail=Math.min(1.5,sp*.03)
+  s.mesh.position.set(s.x-shotDir.x*tail*.5,s.y-shotDir.y*tail*.5,s.z-shotDir.z*tail*.5)
+  s.mesh.quaternion.setFromUnitVectors(UP26,shotDir)
+  s.mesh.scale.set(1,Math.max(.15,tail),1)
+ }
+}
 function respond(a){
- // 必须先亮出枪并持续瞄准一小段时间才会开火；命中率大幅降低，距离越远越不准
+ // 必须先亮出枪并持续瞄准一小段时间才会开火；子弹沿真实弹道飞行，是否命中由弹道决定
  if(!a.emitter||!a.emitter.visible)return
  if((a.aim26||0)<(a.guard?.62:.7)){a.cd=.05;return}
  a.aim26=0
  a.cd=(a.guard?1.22:1.38)+Math.random()*(a.guard?.72:.84)
- let start=a.emitter.position.clone(),end=v(P.x,P.y+1.26,P.z)
+ const start=a.emitter.position.clone(),end=v(P.x,P.y+1.26,P.z)
  if(Math.abs(end.y-start.y)>5||block(a,P)<1)return
- let ok=Math.random()<Math.max(.06,(a.guard?.42:.36)-dist(a,P)*.011)
- if(!ok)end.x+=1.5
+ // 瞄准误差：沿弹道法线方向取近似正态的横向偏移（σ 使静止目标命中率≈want），子弹真的会从身旁飞过，不再直接掷骰子扣血
+ const dP=dist(a,P),want=Math.max(.06,(a.guard?.42:.36)-dP*.011)
+ let ax=end.x-start.x,az=end.z-start.z
+ const al=Math.hypot(ax,az)||1;ax/=al;az/=al
+ const sig=Math.min(3,.42/(1.25*want))
+ const lat=(Math.random()+Math.random()+Math.random()-1.5)*2*sig
+ end.x+=-az*lat;end.z+=ax*lat;end.y+=(Math.random()*2-1)*.25
  particles(start,false,true)
  bang(true,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/10)
- if(ok&&recovery<=0){shield=Math.max(0,shield-(a.guard?12:9));damage=.38;message(a.guard?'保安追捕中':'路人反击',.65)}
+ spawnShot(start,end,a.guard)
 }
 // —— 路人掩体战斗：被惊动的路人在障碍物后蹲伏，探头还击，再缩回掩体。 ——
 function polyBounds27(poly){
@@ -13068,6 +13159,7 @@ function update(dt){
    if(open&&d<18&&a.cd<0)respond(a)
    if(recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*24)
  }
+ updateShots(dt)
  if(seen)quiet=0
  // Give the first patrol enough time to reach the original report.
  else if(heat>0&&closest>26&&guards.some(a=>a.assigned&&dist(a.last,P)<10&&dist(a,a.last)>12)&&quiet>5&&time-report23<26)quiet=5
