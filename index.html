@@ -13147,8 +13147,8 @@ function shoot(){
  if(!a.guard){
   a.angry=12;a.pause=.25;a.cd=Math.min(a.cd??0,.55);startFight27(a)
   // 枪声惊动附近最近的两名路人，他们也会一起找掩体还击
-  const near=people.filter(b=>b!==a&&!b.down&&!b.guard&&b.angry<=0&&Math.hypot(b.x-a.x,b.z-a.z)<9.5).sort((b,c)=>Math.hypot(b.x-a.x,b.z-a.z)-Math.hypot(c.x-a.x,c.z-a.z)).slice(0,2)
-  for(const b of near){b.angry=9;b.cd=.8+Math.random()*1.1;b.bad27=null;startFight27(b)}
+  const near=people.filter(b=>b!==a&&!b.down&&!b.guard&&!(b.angry>0)&&Math.hypot(b.x-a.x,b.z-a.z)<9.5).sort((b,c)=>Math.hypot(b.x-a.x,b.z-a.z)-Math.hypot(c.x-a.x,c.z-a.z)).slice(0,2)
+  for(const b of near){b.angry=9;b.cd=.8+Math.random()*1.1;b.bad27=null;b.nav27=null;b.pause=0;startFight27(b)}
  }
  a.hp=(a.hp??150)-power
  if(a.hp<=0){
@@ -13238,8 +13238,7 @@ function update(dt){
  if(a.emitter){
  if(a.angry>0){
  a.emitter.visible=true
- const ey=a.ground+1.22*a.scale
- a.emitter.position.set(a.x,ey,a.z);a.emitter.lookAt(P.x,ey,P.z)
+ // 枪由 stepWalk16 挂在右手上（随瞄准动作抬起），这里只累计瞄准时间
  a.aim26=(a.aim26||0)+dt
  }else{a.emitter.visible=false;a.emitter=null;a.aim26=0}
  }
