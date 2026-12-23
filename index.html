@@ -6898,11 +6898,11 @@ this.packGroup=new Mt;const b=new M(uniformPart(.308,.412,.158),c);b.position.se
     this.packGroup.visible=this.style.pack,this.avatar.add(this.packGroup),this.hatCap=new Mt;const A=new L({color:"#e8e2d2",roughness:.78}),D=new M(new ot(.132,.142,.085,12),A);D.position.set(0,1.815,0),d(D,this.hatCap);const z=new M(new N(.24,.018,.15),A);z.position.set(0,1.777,-.15),z.rotation.x=-.06,d(z,this.hatCap),p(.17,.026,.02,s,0,1.845,-.08,this.hatCap),this.hatCap.visible=this.style.hat==="cap"&&this.style.outfit!=="gown",this.avatar.add(this.hatCap),this.hatBeanie=new Mt;const G=new L({color:"#8a4636",roughness:.92}),H=new M(new Vt(.142,14,10,0,Math.PI*2,0,Math.PI*.55),G);H.position.set(0,1.77,0),d(H,this.hatBeanie);const O=new M(new ot(.143,.143,.055,14),G);O.position.set(0,1.78,0),d(O,this.hatBeanie);const Y=new M(new Vt(.04,8,6),i);Y.position.set(0,1.905,0),d(Y,this.hatBeanie),this.hatBeanie.visible=this.style.hat==="beanie"&&this.style.outfit!=="gown",this.avatar.add(this.hatBeanie),this.tossCap=new Mt;const V=new L({color:"#1b1e23",roughness:.72}),j=new M(new N(.34,.025,.34),V);j.position.set(0,0,0),j.rotation.y=Math.PI*.25,d(j,this.tossCap);const et=new M(new ot(.118,.128,.075,12),V);et.position.y=-.045,d(et,this.tossCap);const it=new Mt;p(.014,.19,.014,s,.135,-.07,-.01,it);const yt=new M(new Vt(.032,8,6),s);yt.position.set(.135,-.17,-.01),d(yt,it),it.position.y=0,this.tossCap.add(it),this.tossCap.position.set(0,1.9,0),this.tossCap.visible=this.style.outfit==="gown",this.avatar.add(this.tossCap),this.avatar.scale.setScalar(1)}rebuildAvatar(){this.avatar.traverse(t=>{if(t instanceof M){t.geometry.dispose();const e=Array.isArray(t.material)?t.material:[t.material];for(const n of e)n.dispose()}}),this.avatar.clear(),this.glassesMesh=null,this.packGroup=null,this.torchGroup=null,this.hatCap=null,this.hatBeanie=null,this.tossCap=null,this.hairLong=null,this.rodGroup=null,this.rodTipObj=null,this.buildAvatar(),this.avatar.visible=this.viewMode===1&&!this.mounted,this.setAvatarPose(0,.016)}setStyle(t){this.style={...this.style,...t},this.rebuildAvatar()}setTorchVisible(t){this.torchVisible=t,this.torchGroup&&(this.torchGroup.visible=t&&!this.rodVisible)}enterActionView(){this.actionPrevView=this.viewMode,this.viewMode=1,this.mounted=!1,this.avatar.visible=!0,this.fill.visible=!0,this.cameraLocked=!0,this.unlock()}leaveActionView(){this.viewMode=this.actionPrevView,this.avatar.visible=this.viewMode===1&&!this.mounted,this.fill.visible=this.avatar.visible,this.cameraLocked=!1,this.updateCamera(0)}setActionPose(t,e){e!==void 0&&(this.yaw=e,this.avatarYaw=e),this.velocity.set(0,0,0),this.emoteName="",this.actionPose=t,this.actionTime=0,this.avatar.rotation.x=0,this.avatar.rotation.z=0}clearActionPose(){this.actionPose="",this.actionTime=0,this.avatar.rotation.x=0,this.avatar.rotation.z=0,this.armL.rotation.set(0,0,0),this.armR.rotation.set(0,0,0),this.legL.rotation.set(0,0,0),this.legR.rotation.set(0,0,0)}get actionActive(){return this.actionPose!==""}setRodVisible(t){this.rodVisible=t,this.rodGroup&&(this.rodGroup.visible=t),this.torchGroup&&(this.torchGroup.visible=this.torchVisible&&!t)}getRodTip(t){return this.rodTipObj?(this.rodTipObj.getWorldPosition(t),t):null}getActionAnchor(t){return t==="left"?this.handLAnchor:t==="right"?this.handRAnchor:this.chestAnchor}get avatarStyle(){return{...this.style}}setAvatarPose(t,e){
   this.seated20.visible=this.sitting;
   this.legL.visible=this.legR.visible=!this.sitting;
-  if(this.tossTime=Math.max(0,this.tossTime-e),this.sitting){this.walkAmp=0;const c=Math.min(1,e*8);this.armL.rotation.x+=(.634-this.armL.rotation.x)*c,this.armR.rotation.x+=(.62-this.armR.rotation.x)*c,this.armL.rotation.z+=(.181-this.armL.rotation.z)*c,this.armR.rotation.z+=(-.181-this.armR.rotation.z)*c,this.avatar.position.set(this.position.x,this.position.y-.392,this.position.z),this.avatar.rotation.y=this.avatarYaw;return}if(this.parachuting){this.walkAmp=0;const c=Math.min(1,e*7),h=Math.sin(this.paraTime*1.6)*.05;this.legL.rotation.x+=(.34-this.legL.rotation.x)*c,this.legR.rotation.x+=(.12-this.legR.rotation.x)*c,this.armL.rotation.x+=(-2.72-this.armL.rotation.x)*c,this.armR.rotation.x+=(-2.72-this.armR.rotation.x)*c,this.armL.rotation.z+=(-.24-this.armL.rotation.z)*c,this.armR.rotation.z+=(.24-this.armR.rotation.z)*c,this.avatar.position.set(this.position.x,this.position.y,this.position.z),this.avatar.rotation.y=this.avatarYaw,this.avatar.rotation.z=h*.6,this.parachute&&(this.parachute.position.set(this.position.x+Math.sin(this.paraTime*1.2)*.07,this.position.y+Math.sin(this.paraTime*1.7)*.04,this.position.z),this.parachute.rotation.set(h*.5,this.avatarYaw,Math.sin(this.paraTime*1.3)*.045));return}if(this.avatar.rotation.z=0,this.actionPose){this.actionTime+=e;const c=this.applyActionPose(e);this.avatar.position.set(this.position.x,this.position.y+c,this.position.z),this.avatar.rotation.y=this.avatarYaw;return}this.avatar.rotation.x=0;const n=this.onGround&&t>.35,cr=this.crouchAmt;this.walkAmp+=((n?1:0)-this.walkAmp)*Math.min(1,e*9),!n&&this.walkAmp<.02&&(this.walkAmp=0);const i=Math.min(1,t/5),s=Math.sin(this.bobPhase)*.78*this.walkAmp*i*(1-.6*cr),sq=cr*.82;this.onGround?(this.legL.rotation.x+=(s+sq-this.legL.rotation.x)*(1-Math.exp(-28*e)),this.legR.rotation.x+=(-s+sq-this.legR.rotation.x)*(1-Math.exp(-28*e)),this.armL.rotation.x+=(-s*.72-cr*.3-this.armL.rotation.x)*(1-Math.exp(-25*e)),this.armR.rotation.x+=(s*.72-cr*.3-this.armR.rotation.x)*(1-Math.exp(-25*e))):(this.legL.rotation.x+=(-.28-this.legL.rotation.x)*Math.min(1,e*8),this.legR.rotation.x+=(.18-this.legR.rotation.x)*Math.min(1,e*8),this.armL.rotation.x+=(-.65-this.armL.rotation.x)*Math.min(1,e*8),this.armR.rotation.x+=(-.65-this.armR.rotation.x)*Math.min(1,e*8));const a=Math.min(1,e*10);if(this.armL.rotation.z+=(0-this.armL.rotation.z)*a,this.armR.rotation.z+=(0-this.armR.rotation.z)*a,this.emoteName){this.emoteTime+=e;const c=this.emoteTime;if(this.emoteName==="wave")this.armR.rotation.z=2.15+Math.sin(c*11)*.22,this.armR.rotation.x=-.18;else if(this.emoteName==="clap"){const h=Math.abs(Math.sin(c*6.4));this.armL.rotation.x=-1.15,this.armR.rotation.x=-1.15,this.armL.rotation.z=.5-h*.18,this.armR.rotation.z=-.5+h*.18}else if(this.emoteName==="stretch"){const h=Math.sin(Math.min(1,c*2.2)*Math.PI*.5);this.armL.rotation.z=-2.75*h,this.armR.rotation.z=2.75*h,this.armL.rotation.x=-.15,this.armR.rotation.x=-.15}else if(this.emoteName==="cheer"){const h=Math.sin(c*8);this.armL.rotation.z=2.35+h*.18,this.armR.rotation.z=-2.35-h*.18,this.armL.rotation.x=-.1,this.armR.rotation.x=-.1}else if(this.emoteName==="toss"&&(this.armL.rotation.z=2.5,this.armR.rotation.z=-2.5,this.armL.rotation.x=-.12,this.armR.rotation.x=-.12,this.tossCap)){const h=c<1.05?c/1.05:Math.max(0,1-(c-1.05)/1.7);this.tossCap.visible=!0,this.tossCap.position.set(0,1.9+h*2.7,0),this.tossCap.rotation.set(h*5.2,h*2.6,h*3.4)}this.emoteTime>=this.emoteDuration&&(this.emoteName="")}if(this.tossCap&&this.emoteName!=="toss"&&(this.tossCap.visible=this.style.outfit==="gown",this.tossCap.position.set(0,1.9,0),this.tossCap.rotation.set(0,0,0)),this.tossTime>0){const c=this.tossTime/.45;this.armR.rotation.x=-2.1*c,this.armR.rotation.z=.32*c}const r=this.velocity.x,l=this.velocity.z;if(t>.45){let h=Math.atan2(-r,-l)-this.avatarYaw;for(;h>Math.PI;)h-=Math.PI*2;for(;h<-Math.PI;)h+=Math.PI*2;this.avatarYaw+=h*Math.min(1,e*11)}this.avatar.position.set(this.position.x,this.position.y+.032-.34*cr+(this.onGround?Math.abs(Math.sin(this.bobPhase))*.022*this.walkAmp*i:0),this.position.z),this.avatar.rotation.y=this.avatarYaw}applyActionPose(t){const e=this.actionTime,n=Math.min(1,t*9),i=(l,c,h)=>{l.rotation.x+=(c-l.rotation.x)*n,l.rotation.z+=(h-l.rotation.z)*n},s=(l,c)=>{l.rotation.x+=(c-l.rotation.x)*n};this.avatar.rotation.z+=(0-this.avatar.rotation.z)*n;let a=0,r=0;switch(this.actionPose){case"dribble":{const l=Math.max(0,Math.sin(e*5.6));i(this.armR,-.42-l*.4,.3),i(this.armL,-.34,-.32),s(this.legL,.17),s(this.legR,.17),a=-.025-l*.012;break}case"shoot":{const l=yi.smoothstep(e,0,.32),c=yi.smoothstep(e,.32,.62);i(this.armR,-.5-l*2.05-c*.12,.28-c*.12),i(this.armL,-.5-l*2.05-c*.12,-.28+c*.12),s(this.legL,.24*(1-l)),s(this.legR,.24*(1-l)),a=-.035*l+.09*c;break}case"cast":{const l=yi.smoothstep(e,0,.32),c=yi.smoothstep(e,.32,.62);i(this.armR,2.3*l-1.3*c,-.12+.04*c),i(this.armL,.9*l-.2*c,.22),s(this.legL,.08),s(this.legR,.08),r=.05*l-.02*c;break}case"hold-rod":{i(this.armR,1+Math.sin(e*1.5)*.04,-.18),i(this.armL,.86,.24),s(this.legL,.06),s(this.legR,.06);break}case"bite":{i(this.armR,.88+Math.sin(e*14)*.09,-.18),i(this.armL,.78,.22),s(this.legL,.13),s(this.legR,.13);break}case"reel":{const l=Math.sin(e*10);i(this.armR,1+l*.18,-.18),i(this.armL,.9-l*.12,.24),s(this.legL,.14),s(this.legR,.14),r=-.045;break}case"read":{i(this.armR,1.02,-.46),i(this.armL,1.02,.46),s(this.legL,.05),s(this.legR,.05),r=.05;break}case"read-board":{const l=Math.sin(e*.85);i(this.armR,1.95+l*.12,-.24),i(this.armL,.2,.12),s(this.legL,.04),s(this.legR,.07),r=.045;break}case"read-book":{i(this.armR,1.08,-.42),i(this.armL,1.08,.42),s(this.legL,.03),s(this.legR,.03),r=.12+Math.sin(e*1.4)*.012;break}case"carry":{i(this.armR,.92,-.44),i(this.armL,.92,.44),s(this.legL,.04),s(this.legR,.04),r=.03;break}case"eat":{i(this.armR,1.18+Math.sin(e*5.2)*.34,-.16),i(this.armL,1.04+Math.sin(e*5.2+1.2)*.04,.28),s(this.legL,.05),s(this.legR,.05),r=.06;break}case"talk":{i(this.armR,1.18+Math.sin(e*2.6)*.22,.12),i(this.armL,.18,-.08),s(this.legL,.02),s(this.legR,.02),r=Math.sin(e*2.6)*.02;break}case"listen":{i(this.armR,.62,-.5),i(this.armL,.62,.5),s(this.legL,.02),s(this.legR,.02),r=.02+Math.max(0,Math.sin(e*1.6))*.02;break}case"think":{i(this.armR,1.62,-.92),i(this.armL,.55,.55),s(this.legL,.05),s(this.legR,.05),r=.06;break}case"pet":{const l=Math.sin(e*3.1);i(this.armR,-.12+l*.08,-.1),i(this.armL,.1,.1),s(this.legL,.12),s(this.legR,.04),r=.55;break}case"wave":{i(this.armR,2.55,.34+Math.sin(e*7.5)*.22),i(this.armL,.1,-.06),s(this.legL,.02),s(this.legR,.02),r=.02;break}case"offer":{i(this.armR,1.12,-.4),i(this.armL,1.12,.4),s(this.legL,.06),s(this.legR,.06),r=.1;break}case"bow":{const l=yi.smoothstep(e,.05,.55);i(this.armR,.12+l*.1,.04),i(this.armL,.12+l*.1,-.04),s(this.legL,.16*l),s(this.legR,.16*l),r=.5*l;break}}return this.avatar.rotation.x+=(r-this.avatar.rotation.x)*n,a}setEmote(t){this.sitting||(this.emoteName=t,this.emoteTime=0,this.emoteDuration=t==="clap"?2.6:t==="stretch"?3.2:t==="toss"?3.4:2.8)}toss(){this.tossTime=.45}get isSitting(){return this.sitting}get currentEmote(){return this.emoteName}sitAt(t,e,n,ground){this.cover=null,this.peek26=null,this.sitting=!0,this.emoteName="",this.place(t,e,n),ground!==undefined&&(this.position.y=ground),this.velocity.set(0,0,0),this.jumpQueued=!1,this.updateCamera(0)}standUp(){this.sitting=!1,this.jumpQueued=!1,this.updateCamera(0)}swapShoulder(){return this.shoulder=this.shoulder===1?-1:1,this.updateCamera(0),this.shoulder===1?"右肩":"左肩"}toggleView(){return this.viewMode=this.viewMode===1?0:1,this.avatar.visible=this.viewMode===1&&!this.mounted,this.updateCamera(0),this.viewMode}setMounted(t){this.mounted=t,t&&(this.crouchAmt=0,this.cover=null,this.peek26=null,this.peekHeld=!1),this.avatar.visible=this.viewMode===1&&!t,this.fill.visible=this.avatar.visible}rideOn(t,e,n,i,s,a,r){let l=.05,c=.3,h=.22,u=.1,f=.8;t==="bike"?(l=.17,c=-.06,h=1.28,u=1.08,f=.9):t==="cart"?(l=-.38,c=.02,h=1.35,u=1.15,f=1.05):t==="car"?(l=-.15,c=.05,h=1.35,u=1.15,f=1):t==="drone"&&(l=.12,c=-.35,h=1,u=.9,f=.82);const d=Math.sin(s),p=Math.cos(s),w=e+d*l,g=i+p*l;this.avatar.position.set(w,n+c,g),this.avatar.rotation.y=s;const m=Math.min(1,Math.max(.05,r)*12);this.legL.rotation.x+=(h-this.legL.rotation.x)*m,this.legR.rotation.x+=(u-this.legR.rotation.x)*m,this.armL.rotation.x+=(f-this.armL.rotation.x)*m,this.armR.rotation.x+=(f-this.armR.rotation.x)*m,this.armL.rotation.z+=(-.07-this.armL.rotation.z)*m,this.armR.rotation.z+=(.07-this.armR.rotation.z)*m,this.avatar.visible=a,this.fill.visible=a,a&&this.fill.position.set(w,n+c+1,g)}clearRide(){this.avatar.visible=this.viewMode===1&&!this.mounted,this.fill.visible=this.avatar.visible}queueLook(t,e,n){this.pendingYaw-=t*n,this.pendingPitch-=e*n}applyPendingLook(t){
+  if(this.tossTime=Math.max(0,this.tossTime-e),this.sitting){this.walkAmp=0;const c=Math.min(1,e*8);this.armL.rotation.x+=(.634-this.armL.rotation.x)*c,this.armR.rotation.x+=(.62-this.armR.rotation.x)*c,this.armL.rotation.z+=(.181-this.armL.rotation.z)*c,this.armR.rotation.z+=(-.181-this.armR.rotation.z)*c,this.avatar.position.set(this.position.x,this.position.y-.392,this.position.z),this.avatar.rotation.y=this.avatarYaw;return}if(this.parachuting){this.walkAmp=0;const c=Math.min(1,e*7),h=Math.sin(this.paraTime*1.6)*.05;this.legL.rotation.x+=(.34-this.legL.rotation.x)*c,this.legR.rotation.x+=(.12-this.legR.rotation.x)*c,this.armL.rotation.x+=(-2.72-this.armL.rotation.x)*c,this.armR.rotation.x+=(-2.72-this.armR.rotation.x)*c,this.armL.rotation.z+=(-.24-this.armL.rotation.z)*c,this.armR.rotation.z+=(.24-this.armR.rotation.z)*c,this.avatar.position.set(this.position.x,this.position.y,this.position.z),this.avatar.rotation.y=this.avatarYaw,this.avatar.rotation.z=h*.6,this.parachute&&(this.parachute.position.set(this.position.x+Math.sin(this.paraTime*1.2)*.07,this.position.y+Math.sin(this.paraTime*1.7)*.04,this.position.z),this.parachute.rotation.set(h*.5,this.avatarYaw,Math.sin(this.paraTime*1.3)*.045));return}if(this.avatar.rotation.z=0,this.actionPose){this.actionTime+=e;const c=this.applyActionPose(e);this.avatar.position.set(this.position.x,this.position.y+c,this.position.z),this.avatar.rotation.y=this.avatarYaw;return}this.avatar.rotation.x=0;const n=this.onGround&&t>.35,cr=this.crouchAmt;this.walkAmp+=((n?1:0)-this.walkAmp)*Math.min(1,e*9),!n&&this.walkAmp<.02&&(this.walkAmp=0);const i=Math.min(1,t/5),s=Math.sin(this.bobPhase)*.78*this.walkAmp*i*(1-.6*cr),sq=cr*.82;this.onGround?(this.legL.rotation.x+=(s+sq-this.legL.rotation.x)*(1-Math.exp(-28*e)),this.legR.rotation.x+=(-s+sq-this.legR.rotation.x)*(1-Math.exp(-28*e)),this.armL.rotation.x+=(-s*.72-cr*.3-this.armL.rotation.x)*(1-Math.exp(-25*e)),this.armR.rotation.x+=(s*.72-cr*.3-this.armR.rotation.x)*(1-Math.exp(-25*e))):(this.legL.rotation.x+=(-.28-this.legL.rotation.x)*Math.min(1,e*8),this.legR.rotation.x+=(.18-this.legR.rotation.x)*Math.min(1,e*8),this.armL.rotation.x+=(-.65-this.armL.rotation.x)*Math.min(1,e*8),this.armR.rotation.x+=(-.65-this.armR.rotation.x)*Math.min(1,e*8));const a=Math.min(1,e*10);if(this.armL.rotation.z+=(0-this.armL.rotation.z)*a,this.armR.rotation.z+=(0-this.armR.rotation.z)*a,this.emoteName){this.emoteTime+=e;const c=this.emoteTime;if(this.emoteName==="wave")this.armR.rotation.z=2.15+Math.sin(c*11)*.22,this.armR.rotation.x=-.18;else if(this.emoteName==="clap"){const h=Math.abs(Math.sin(c*6.4));this.armL.rotation.x=-1.15,this.armR.rotation.x=-1.15,this.armL.rotation.z=.5-h*.18,this.armR.rotation.z=-.5+h*.18}else if(this.emoteName==="stretch"){const h=Math.sin(Math.min(1,c*2.2)*Math.PI*.5);this.armL.rotation.z=-2.75*h,this.armR.rotation.z=2.75*h,this.armL.rotation.x=-.15,this.armR.rotation.x=-.15}else if(this.emoteName==="cheer"){const h=Math.sin(c*8);this.armL.rotation.z=2.35+h*.18,this.armR.rotation.z=-2.35-h*.18,this.armL.rotation.x=-.1,this.armR.rotation.x=-.1}else if(this.emoteName==="toss"&&(this.armL.rotation.z=2.5,this.armR.rotation.z=-2.5,this.armL.rotation.x=-.12,this.armR.rotation.x=-.12,this.tossCap)){const h=c<1.05?c/1.05:Math.max(0,1-(c-1.05)/1.7);this.tossCap.visible=!0,this.tossCap.position.set(0,1.9+h*2.7,0),this.tossCap.rotation.set(h*5.2,h*2.6,h*3.4)}this.emoteTime>=this.emoteDuration&&(this.emoteName="")}if(this.tossCap&&this.emoteName!=="toss"&&(this.tossCap.visible=this.style.outfit==="gown",this.tossCap.position.set(0,1.9,0),this.tossCap.rotation.set(0,0,0)),this.tossTime>0){const c=this.tossTime/.45;this.armR.rotation.x=-2.1*c,this.armR.rotation.z=.32*c}const r=this.velocity.x,l=this.velocity.z;if(t>.45){let h=Math.atan2(-r,-l)-this.avatarYaw;for(;h>Math.PI;)h-=Math.PI*2;for(;h<-Math.PI;)h+=Math.PI*2;this.avatarYaw+=h*Math.min(1,e*11)}this.avatar.position.set(this.position.x,this.position.y+.032-.34*cr+(this.onGround?Math.abs(Math.sin(this.bobPhase))*.022*this.walkAmp*i:0),this.position.z),this.avatar.rotation.y=this.avatarYaw}applyActionPose(t){const e=this.actionTime,n=Math.min(1,t*9),i=(l,c,h)=>{l.rotation.x+=(c-l.rotation.x)*n,l.rotation.z+=(h-l.rotation.z)*n},s=(l,c)=>{l.rotation.x+=(c-l.rotation.x)*n};this.avatar.rotation.z+=(0-this.avatar.rotation.z)*n;let a=0,r=0;switch(this.actionPose){case"dribble":{const l=Math.max(0,Math.sin(e*5.6));i(this.armR,-.42-l*.4,.3),i(this.armL,-.34,-.32),s(this.legL,.17),s(this.legR,.17),a=-.025-l*.012;break}case"shoot":{const l=yi.smoothstep(e,0,.32),c=yi.smoothstep(e,.32,.62);i(this.armR,-.5-l*2.05-c*.12,.28-c*.12),i(this.armL,-.5-l*2.05-c*.12,-.28+c*.12),s(this.legL,.24*(1-l)),s(this.legR,.24*(1-l)),a=-.035*l+.09*c;break}case"cast":{const l=yi.smoothstep(e,0,.32),c=yi.smoothstep(e,.32,.62);i(this.armR,2.3*l-1.3*c,-.12+.04*c),i(this.armL,.9*l-.2*c,.22),s(this.legL,.08),s(this.legR,.08),r=.05*l-.02*c;break}case"hold-rod":{i(this.armR,1+Math.sin(e*1.5)*.04,-.18),i(this.armL,.86,.24),s(this.legL,.06),s(this.legR,.06);break}case"bite":{i(this.armR,.88+Math.sin(e*14)*.09,-.18),i(this.armL,.78,.22),s(this.legL,.13),s(this.legR,.13);break}case"reel":{const l=Math.sin(e*10);i(this.armR,1+l*.18,-.18),i(this.armL,.9-l*.12,.24),s(this.legL,.14),s(this.legR,.14),r=-.045;break}case"read":{i(this.armR,1.02,-.46),i(this.armL,1.02,.46),s(this.legL,.05),s(this.legR,.05),r=.05;break}case"read-board":{const l=Math.sin(e*.85);i(this.armR,1.95+l*.12,-.24),i(this.armL,.2,.12),s(this.legL,.04),s(this.legR,.07),r=.045;break}case"read-book":{i(this.armR,1.08,-.42),i(this.armL,1.08,.42),s(this.legL,.03),s(this.legR,.03),r=.12+Math.sin(e*1.4)*.012;break}case"carry":{i(this.armR,.92,-.44),i(this.armL,.92,.44),s(this.legL,.04),s(this.legR,.04),r=.03;break}case"eat":{i(this.armR,1.18+Math.sin(e*5.2)*.34,-.16),i(this.armL,1.04+Math.sin(e*5.2+1.2)*.04,.28),s(this.legL,.05),s(this.legR,.05),r=.06;break}case"talk":{i(this.armR,1.18+Math.sin(e*2.6)*.22,.12),i(this.armL,.18,-.08),s(this.legL,.02),s(this.legR,.02),r=Math.sin(e*2.6)*.02;break}case"listen":{i(this.armR,.62,-.5),i(this.armL,.62,.5),s(this.legL,.02),s(this.legR,.02),r=.02+Math.max(0,Math.sin(e*1.6))*.02;break}case"think":{i(this.armR,1.62,-.92),i(this.armL,.55,.55),s(this.legL,.05),s(this.legR,.05),r=.06;break}case"pet":{const l=Math.sin(e*3.1);i(this.armR,-.12+l*.08,-.1),i(this.armL,.1,.1),s(this.legL,.12),s(this.legR,.04),r=.55;break}case"wave":{i(this.armR,2.55,.34+Math.sin(e*7.5)*.22),i(this.armL,.1,-.06),s(this.legL,.02),s(this.legR,.02),r=.02;break}case"offer":{i(this.armR,1.12,-.4),i(this.armL,1.12,.4),s(this.legL,.06),s(this.legR,.06),r=.1;break}case"bow":{const l=yi.smoothstep(e,.05,.55);i(this.armR,.12+l*.1,.04),i(this.armL,.12+l*.1,-.04),s(this.legL,.16*l),s(this.legR,.16*l),r=.5*l;break}}return this.avatar.rotation.x+=(r-this.avatar.rotation.x)*n,a}setEmote(t){this.sitting||(this.emoteName=t,this.emoteTime=0,this.emoteDuration=t==="clap"?2.6:t==="stretch"?3.2:t==="toss"?3.4:2.8)}toss(){this.tossTime=.45}get isSitting(){return this.sitting}get currentEmote(){return this.emoteName}sitAt(t,e,n,ground){this.cover=null,this.peek26=null,this.sitting=!0,this.emoteName="",this.place(t,e,n),ground!==undefined&&(this.position.y=ground),this.velocity.set(0,0,0),this.jumpQueued=!1,this.updateCamera(0)}standUp(){this.sitting=!1,this.jumpQueued=!1,this.updateCamera(0)}swapShoulder(){return this.shoulder=this.shoulder===1?-1:1,this.updateCamera(0),this.shoulder===1?"右肩":"左肩"}toggleView(){return this.viewMode=this.viewMode===1?0:1,this.avatar.visible=this.viewMode===1&&!this.mounted,this.updateCamera(0),this.viewMode}setMounted(t){this.mounted=t,t&&(this.crouchAmt=0,this.cover=null,this.peek26=null,this.peekHeld=!1),this.avatar.visible=this.viewMode===1&&!t,this.fill.visible=this.avatar.visible}rideOn(t,e,n,i,s,a,r){let l=.05,c=.3,h=.22,u=.1,f=.8;t==="bike"?(l=.17,c=-.06,h=1.28,u=1.08,f=.9):t==="cart"?(l=-.38,c=.02,h=1.35,u=1.15,f=1.05):t==="car"?(l=-.15,c=.05,h=1.35,u=1.15,f=1):t==="drone"&&(l=.12,c=-.35,h=1,u=.9,f=.82);const d=Math.sin(s),p=Math.cos(s),w=e+d*l,g=i+p*l;this.avatar.position.set(w,n+c,g),this.avatar.rotation.y=s;const m=Math.min(1,Math.max(.05,r)*12);this.legL.rotation.x+=(h-this.legL.rotation.x)*m,this.legR.rotation.x+=(u-this.legR.rotation.x)*m,this.armL.rotation.x+=(f-this.armL.rotation.x)*m,this.armR.rotation.x+=(f-this.armR.rotation.x)*m,this.armL.rotation.z+=(-.07-this.armL.rotation.z)*m,this.armR.rotation.z+=(.07-this.armR.rotation.z)*m,this.avatar.visible=a,this.fill.visible=a,a&&this.fill.position.set(w,n+c+1,g)}clearRide(){this.avatar.visible=this.viewMode===1&&!this.mounted,this.fill.visible=this.avatar.visible}queueLook(t,e,n){const s=this.lookScale||1;this.pendingYaw-=t*n*s,this.pendingPitch-=e*n*s}applyPendingLook(t){
     if(!this.pendingYaw&&!this.pendingPitch)return;
     this.yaw+=this.pendingYaw;this.pitch=Math.max(-1.25,Math.min(1.25,this.pitch+this.pendingPitch));
     this.pendingYaw=this.pendingPitch=0;
-  }bind(){window.addEventListener("keydown",n=>{n.code==="Space"&&n.preventDefault(),this.enabled&&(this.keys.add(n.code),n.code==="Space"&&this.onGround&&(this.jumpQueued=!0))}),window.addEventListener("keyup",n=>this.keys.delete(n.code)),window.addEventListener("blur",()=>this.keys.clear()),document.addEventListener("mousemove",n=>{if(!this.enabled)return;if(document.pointerLockElement===this.dom){this.queueLook(n.movementX,n.movementY,.0022);return}if(n.buttons&2){this.queueLook(n.movementX||0,n.movementY||0,.003);this.dom.classList.add("dragging")}}),window.addEventListener("mouseup",n=>{if(!n.buttons)this.dom.classList.remove("dragging")}),this.dom.addEventListener("click",n=>{if(n.button===0&&!this.isTouch&&document.pointerLockElement!==this.dom)try{this.dom.requestPointerLock?.()?.catch?.(()=>{})}catch{}}),this.dom.addEventListener("contextmenu",n=>{this.enabled&&n.preventDefault()}),document.getElementById("btn-jump")?.addEventListener("pointerdown",n=>{n.preventDefault(),this.enabled&&this.onGround&&(this.jumpQueued=!0)}),this.dom.addEventListener("pointerdown",n=>{if(!this.enabled)return;if(n.pointerType==="mouse")return;if(!this.isTouch)return;const i=n.clientX<window.innerWidth*.5;i&&this.touchInput.id===-1?(this.touchInput.id=n.pointerId,this.touchInput.active=!0,this.touchInput.ox=n.clientX,this.touchInput.oy=n.clientY,this.touchInput.dx=0,this.touchInput.dy=0,this.dom.setPointerCapture(n.pointerId),this.showStick(n.clientX,n.clientY,0,0)):!i&&this.look.id===-1&&(this.look.id=n.pointerId,this.look.x=n.clientX,this.look.y=n.clientY,this.dom.setPointerCapture(n.pointerId))}),this.dom.addEventListener("pointermove",n=>{if(n.pointerId===this.touchInput.id){let s=n.clientX-this.touchInput.ox,a=n.clientY-this.touchInput.oy;const r=Math.hypot(s,a);r>52&&(s=s/r*52,a=a/r*52),this.touchInput.dx=s/52,this.touchInput.dy=a/52,this.showStick(this.touchInput.ox,this.touchInput.oy,s,a)}else if(n.pointerId===this.look.id){const i=n.clientX-this.look.x,s=n.clientY-this.look.y;this.look.x=n.clientX,this.look.y=n.clientY,this.yaw-=i*.0042,this.pitch-=s*.0042,this.pitch=Math.max(-1.25,Math.min(1.25,this.pitch))}});const e=n=>{n.pointerId===this.touchInput.id&&(this.touchInput.id=-1,this.touchInput.active=!1,this.touchInput.dx=0,this.touchInput.dy=0,this.hideStick()),n.pointerId===this.look.id&&(this.look.id=-1)};this.dom.addEventListener("pointerup",e),this.dom.addEventListener("pointercancel",e)}showStick(t,e,n,i){this.stick&&(this.stick.classList.remove("hidden"),this.stick.style.left=`${t-56}px`,this.stick.style.top=`${e-56}px`,this.stick.style.bottom="auto",this.knob&&(this.knob.style.transform=`translate(${n}px, ${i}px)`))}hideStick(){this.stick&&(this.stick.classList.add("hidden"),this.knob&&(this.knob.style.transform="translate(0, 0)"))}unlock(){document.pointerLockElement===this.dom&&document.exitPointerLock()}resetInput(){this.keys.clear(),this.touchInput.active=!1,this.touchInput.id=-1,this.touchInput.dx=0,this.touchInput.dy=0,this.drag.id=-1,this.dom.classList.remove("dragging"),this.pendingYaw=0,this.pendingPitch=0,this.hideStick(),this.jumpQueued=!1,this.cover=null,this.peek26=null,this.peekHeld=!1,this.touchCrouch=!1}place(t,e,n){this.parachuting=!1,this.parachute&&(this.parachute.visible=!1),this.cover=null,this.peek26=null,this.crouchAmt=0;const i=this.floorAt?this.floorAt(t,e):0;this.position.set(t,i,e),this.velocity.set(0,0,0),this.vy=0,this.onGround=!0,this.bob=0,this.wade=0,this.rippleClock=0,n!==void 0&&(this.yaw=n),this.pendingYaw=0,this.pendingPitch=0,this.avatarYaw=this.yaw,this.updateCamera(0)}
+  }bind(){window.addEventListener("keydown",n=>{n.code==="Space"&&n.preventDefault(),this.enabled&&(this.keys.add(n.code),n.code==="Space"&&this.onGround&&(this.jumpQueued=!0))}),window.addEventListener("keyup",n=>this.keys.delete(n.code)),window.addEventListener("blur",()=>this.keys.clear()),document.addEventListener("mousemove",n=>{if(!this.enabled)return;if(document.pointerLockElement===this.dom){this.queueLook(n.movementX,n.movementY,.0022);return}if(n.buttons&2){this.queueLook(n.movementX||0,n.movementY||0,.003);this.dom.classList.add("dragging")}}),window.addEventListener("mouseup",n=>{if(!n.buttons)this.dom.classList.remove("dragging")}),this.dom.addEventListener("click",n=>{if(n.button===0&&!this.isTouch&&document.pointerLockElement!==this.dom)try{this.dom.requestPointerLock?.()?.catch?.(()=>{})}catch{}}),this.dom.addEventListener("contextmenu",n=>{this.enabled&&n.preventDefault()}),document.getElementById("btn-jump")?.addEventListener("pointerdown",n=>{n.preventDefault(),this.enabled&&this.onGround&&(this.jumpQueued=!0)}),this.dom.addEventListener("pointerdown",n=>{if(!this.enabled)return;if(n.pointerType==="mouse")return;if(!this.isTouch)return;const i=n.clientX<window.innerWidth*.5;i&&this.touchInput.id===-1?(this.touchInput.id=n.pointerId,this.touchInput.active=!0,this.touchInput.ox=n.clientX,this.touchInput.oy=n.clientY,this.touchInput.dx=0,this.touchInput.dy=0,this.dom.setPointerCapture(n.pointerId),this.showStick(n.clientX,n.clientY,0,0)):!i&&this.look.id===-1&&(this.look.id=n.pointerId,this.look.x=n.clientX,this.look.y=n.clientY,this.dom.setPointerCapture(n.pointerId))}),this.dom.addEventListener("pointermove",n=>{if(n.pointerId===this.touchInput.id){let s=n.clientX-this.touchInput.ox,a=n.clientY-this.touchInput.oy;const r=Math.hypot(s,a);r>52&&(s=s/r*52,a=a/r*52),this.touchInput.dx=s/52,this.touchInput.dy=a/52,this.showStick(this.touchInput.ox,this.touchInput.oy,s,a)}else if(n.pointerId===this.look.id){const i=n.clientX-this.look.x,s=n.clientY-this.look.y;this.look.x=n.clientX,this.look.y=n.clientY,this.yaw-=i*.0042*(this.lookScale||1),this.pitch-=s*.0042*(this.lookScale||1),this.pitch=Math.max(-1.25,Math.min(1.25,this.pitch))}});const e=n=>{n.pointerId===this.touchInput.id&&(this.touchInput.id=-1,this.touchInput.active=!1,this.touchInput.dx=0,this.touchInput.dy=0,this.hideStick()),n.pointerId===this.look.id&&(this.look.id=-1)};this.dom.addEventListener("pointerup",e),this.dom.addEventListener("pointercancel",e)}showStick(t,e,n,i){this.stick&&(this.stick.classList.remove("hidden"),this.stick.style.left=`${t-56}px`,this.stick.style.top=`${e-56}px`,this.stick.style.bottom="auto",this.knob&&(this.knob.style.transform=`translate(${n}px, ${i}px)`))}hideStick(){this.stick&&(this.stick.classList.add("hidden"),this.knob&&(this.knob.style.transform="translate(0, 0)"))}unlock(){document.pointerLockElement===this.dom&&document.exitPointerLock()}resetInput(){this.keys.clear(),this.touchInput.active=!1,this.touchInput.id=-1,this.touchInput.dx=0,this.touchInput.dy=0,this.drag.id=-1,this.dom.classList.remove("dragging"),this.pendingYaw=0,this.pendingPitch=0,this.hideStick(),this.jumpQueued=!1,this.cover=null,this.peek26=null,this.peekHeld=!1,this.touchCrouch=!1}place(t,e,n){this.parachuting=!1,this.parachute&&(this.parachute.visible=!1),this.cover=null,this.peek26=null,this.crouchAmt=0;const i=this.floorAt?this.floorAt(t,e):0;this.position.set(t,i,e),this.velocity.set(0,0,0),this.vy=0,this.onGround=!0,this.bob=0,this.wade=0,this.rippleClock=0,n!==void 0&&(this.yaw=n),this.pendingYaw=0,this.pendingPitch=0,this.avatarYaw=this.yaw,this.updateCamera(0)}
 bound26(p){let r=p.bounds19;if(!r){r=p.bounds19=[1e9,1e9,-1e9,-1e9];for(const q of p){q[0]<r[0]&&(r[0]=q[0]),q[1]<r[1]&&(r[1]=q[1]),q[0]>r[2]&&(r[2]=q[0]),q[1]>r[3]&&(r[3]=q[1])}}return r}
 tryCover26(){
  let px=this.position.x,pz=this.position.z,best=null,bd=.98
@@ -9076,12 +9076,12 @@ function patrolStep23(a,dt){
  }
  while(a.path.length&&near(a.path[0])<.32)a.path.shift()
  const dst=a.path[0],d=near(target)
- const arrive=a.assigned?2.05:.58
+ const arrive=a.assigned?(a.ai26&&a.ai26.cov?.42:2.05):.58
  if((d<arrive||!a.path.length&&!a.plan&&a.cool>0&&d<2.3)&&!a.assigned){a.index=1-a.index;a.cool=0;a.pause=.72}
  a.pause=Math.max(0,a.pause-dt)
  const angle=dst&&d>arrive?Math.atan2(a.x-dst.x,a.z-dst.z):Math.atan2(a.x-target.x,a.z-target.z)
- const front=Math.max(0,Math.cos(angle-(a.yaw??angle)))
- const speed=a.stun>0||a.pause||!dst||d<arrive?0:Math.min(a.assigned?4.65:1.16+.05*a.i,Math.sqrt(17*Math.max(0,d-arrive+.04)))*front
+ const front=a.ai26&&a.ai26.faceLock?1:Math.max(0,Math.cos(angle-(a.yaw??angle)))
+ const speed=a.stun>0||a.pause||!dst||d<arrive?0:Math.min(a.assigned?4.65+(a.heat26||0)*.22:1.16+.05*a.i,Math.sqrt(17*Math.max(0,d-arrive+.04)))*front
  a.v+=Math.max(-10*dt,Math.min(speed-a.v,6.2*dt))
  if(dst&&a.v>.01&&d>arrive){
    let step=Math.min(near(dst),a.v*dt)
@@ -9089,7 +9089,7 @@ function patrolStep23(a,dt){
    if(clear23(x,z)&&clear23((x+a.x)/2,(z+a.z)/2)){a.x=x;a.z=z}
    else{a.cool=0;a.path=[]}
  }
- return angle
+ return a.ai26&&a.ai26.faceLock&&a.face26!==undefined?a.face26:angle
 }
 function knockDown27(a,dx,dz,gd){
  if(!a||a.down)return false
@@ -12217,7 +12217,7 @@ const an=(()=>{
 const hn=new B2,Ke=new Yn(62,window.innerWidth/window.innerHeight,.1,2600),Vs=new k(16,0,18);let Aa=430,Gs=Math.atan2(300,390);Ke.position.set(Vs.x+Math.sin(Gs)*Aa,214,Vs.z+Math.cos(Gs)*Aa);Ke.lookAt(Vs);const ki=new Xu("#fff1da",0,40,.49,.91,1.42);ki.castShadow=!1;const uh=new De;hn.add(ki,uh);ki.target=uh;const ca=new k,$t=new Zw(hn,an);$t.setWeather(X.weather,!0);let bs=null,Oe=null,nt=null,B=null,we=null,tf=null,Vn=null,Gn=null,Zn=null,Ws=null,Vr=null,Gl=[],ni=null,Yd="",un=X.live,Wr=null,Mi=!1,Zd=!1,pi=null,Ar=0,Cr=0,Ro=!1,va=!1,$e=!1,Hl=0,Vl=0,Wl=0,Kd=!1,Zs=null,ya=null,jd=0,Jd=0,Ca=!1,Xl=0,ql=0,Pr=!0,mr=0,$l=0,Qd=0,ps=1,slowSamples=0,fastSamples=0;const Ix=new URLSearchParams(location.search).has("debug");function kx(){try{const o=localStorage.getItem(ju);if(!o)return null;const t=JSON.parse(o);return!Number.isFinite(t.x)||!Number.isFinite(t.z)||Math.abs(t.x)>520||Math.abs(t.z)>560?null:{...t,yaw:Number.isFinite(t.yaw)?t.yaw:0,pitch:Number.isFinite(t.pitch)?t.pitch:0}}catch{return null}}function ns(){if(!nt||!$e)return;const o=we?.active&&Zs?Zs:{x:nt.position.x,z:nt.position.z,yaw:nt.yaw,pitch:nt.pitch},t={x:o.x,z:o.z,yaw:Number.isFinite(o.yaw)?o.yaw:0,pitch:Number.isFinite(o.pitch)?o.pitch:0,time:$t.index,ts:Date.now()};
   if(!Number.isFinite(t.x)||!Number.isFinite(t.z))return;
   try{localStorage.setItem(ju,JSON.stringify(t))}catch{}}function _i(){B&&(un&&pi?B.setTimeLabel(`${$t.label} · ${pi.label} ${Math.round(pi.temp)}°C`):B.setTimeLabel(`${$t.label} · ${$t.weatherLabel}`),ef())}function ef(){if(Je.setScene($t.weather,$t.night>.5),Kr(),!B)return;const o=Zu(),t=Vw();un&&pi?B.setNow(o,t,`${pi.label} ${Math.round(pi.temp)}°C`,"实时",!0):B.setNow(o,t,$t.weatherLabel,$t.label,!1)}function nf(o){if(!o)return"正在连接沈阳实时天气…";const t=o.stale?"缓存数据":"实时";return`${o.label} ${Math.round(o.temp)}°C · 云量 ${Math.round(o.cloud*100)}% · ${t}`}async function tu(o,t=!0){if(!B)return;if(!o){un=!1,pi=null,X.live=!1,$t.setLive(!1),$t.setWeather(X.weather),X.timeManual?$t.setPreset($t.index):$t.applyClockNow(new Date),B.setLiveState(!1,"已关闭 · 使用手动天气与时间"),B.setLightState(X.timeManual?$t.index:"now"),B.setWeatherState(X.weather,X.season),Oe?.setNight($t.night),_i(),Fe(),t&&B.toast("已退出实时模式","天色固定在此刻，仍可手动切换",2200);return}if(Ro)return;un=!0,X.live=!0,Fe(),Ro=!0,B.setLiveState(!0,"正在连接沈阳实时天气…");const e=await Yu();if(Ro=!1,!!un){if(!e){un=!1,X.live=!1,Fe(),X.timeManual||$t.applyClockNow(new Date),B.setLiveState(!1,"天气服务暂不可用 · 已保留手动预设"),B.setLightState(X.timeManual?$t.index:"now"),_i(),t&&B.toast("暂时连不上天气服务","可以稍后再试，或继续使用手动天气",3e3);return}if(pi=e,Ar=24,Cr=600,$t.setLive(!0),$t.setLiveConditions(e.kind,e.cloud),$t.applyLiveTime(new Date),Oe?.setNight($t.night),B.setWeatherState(e.kind,X.season),B.setLiveState(!0,nf(e)),B.setLightState("now"),_i(),t){const n=new Date,i=String((n.getUTCHours()+8)%24).padStart(2,"0"),s=String(n.getUTCMinutes()).padStart(2,"0");B.toast("已连接沈阳实时",`${i}:${s} · ${e.label} ${Math.round(e.temp)}°C · 天色跟着真实太阳走`,3400)}}}async function Dx(){if(!un||Ro)return;Ro=!0;const o=await Yu(!0);Ro=!1,!(!o||!un)&&(pi=o,$t.setLive(!0),$t.setLiveConditions(o.kind,o.cloud),$t.applyLiveTime(new Date),B?.setWeatherState(o.kind,X.season),B?.setLiveState(!0,nf(o)),_i())}function sf(){return location.protocol==="http:"||location.protocol==="https:"?location.origin+location.pathname:location.href.split(/[?#]/)[0]}function zx(){const o=new URLSearchParams,t=we?.active&&Zs?Zs:nt?{x:nt.position.x,z:nt.position.z,yaw:nt.yaw,pitch:nt.pitch}:null;return t&&(o.set("x",t.x.toFixed(1)),o.set("z",t.z.toFixed(1)),o.set("yaw",t.yaw.toFixed(2)),o.set("pitch",t.pitch.toFixed(2))),un?o.set("live","1"):X.timeManual?(o.set("w",X.weather),o.set("t",String($t.index))):(o.set("now","1"),o.set("w",X.weather)),o.set("s",X.season),`${sf()}?${decodeURIComponent(o.toString())}`}function Pa(){if(!B)return;const o=zx();B.setShareLink(o,un?"链接会带上你此刻的位置与朝向，并继续跟随沈阳真实时间与天气。":X.timeManual?"链接会带上你此刻的位置、朝向、时间与天气，打开即落在原地。":"链接会带上你此刻的位置与朝向，打开时天色按对方的真实时间固定。")}async function Ux(o){try{return await navigator.clipboard.writeText(o),!0}catch{}try{const t=document.createElement("textarea");t.value=o,t.style.position="fixed",t.style.opacity="0",document.body.appendChild(t),t.select();const e=document.execCommand("copy");return t.remove(),e}catch{return!1}}async function of(o){const t=await Ux(o);B&&(t?(B.setShareState("链接已复制，粘贴给同学就能一起逛实验园。"),B.toast("链接已复制","发到聊天里，打开就是此刻的视角",2400)):B.setShareState("复制失败，可以长按上方链接手动复制。"))}async function Nx(o){if(!B)return;const t={title:"实验园 · 辽宁省实验中学校园漫游",text:"来实验园走一走，看看主楼、雷锋广场和夏天的林荫道。",url:o};if(navigator.share)try{await navigator.share(t),B.setShareState("已打开系统分享。");return}catch{}await of(o)}function Fx(){if(!B||!nt)return;if(we?.active){B.toast("先下车","停稳车辆后再恢复默认视角",2e3);return}try{(location.protocol==="http:"||location.protocol==="https:")&&history.replaceState(null,"",sf())}catch{}const o=bs?.start;if(o){const t=Math.atan2(-o.dirX,-o.dirZ);nt.place(o.x,o.z,t),nt.pitch=.03,ns()}Pa(),B.setShareState("已回到校门入口，并重新生成了分享链接。"),B.toast("已恢复默认视角","分享链接已更新为校门入口",2200)}let tag21
-function startTag21(energy=false){
+function startTag21(energy=false,mission26='free'){
 const scene=hn,cam=Ke,v=(...args)=>new k(...args),ink=0x182438,edge=0x486488,white=0xe5eada,ice=0x36ffe9,red=0xff462e
 const cube=new N(),mats={}
 function group(p,x=0,y=0,z=0){let g=new Mt();p.add(g);g.position.set(x,y,z);return g}
@@ -12253,9 +12253,9 @@ const plasma26=[
  ["潮汐 · 光环",48,.31,21,.84,.013,.88]
 ]
 const tint26=[0x42f5ff,0x98ff50,0xb088ff,0xff527f,0xffab32,0x45a1ff]
-const packages26=[classic26,plasma26],ammo26=packages26.map(list=>list.map(g=>g[3])),slots26=[0,0]
-const adsZoom26=[.85,.68,2.3,.38,.28,.55,1.15]
-let guns=packages26[+energy]
+const packages26=[classic26,plasma26],ammo26=packages26.map(list=>list.map(g=>g[3])),reserve26=packages26.map(list=>list.map(g=>g[3]*3)),resMax26=packages26.map(list=>list.map(g=>g[3]*5)),slots26=[0,0]
+const adsZoom26=[.85,.68,2.3,.38,.28,.55,1.15],adsSpd26=[14,16,8.5,15,10.5,10,11.5],rollAmp26=[.055,.045,.1,.055,.085,.085,.062],swapDelay26=[.13,.1,.32,.1,.26,.24,.18]
+let guns=packages26[+energy],reserve=reserve26[+energy]
 const hand=group(camRig),iron=0x394047,rubber=0x22262a,steel=0x727880,bronze=0xb59864
 const finish=[0x957859,0x43504b,0x814525,0x485259,0x8c4d29,0xb5b8b7,0x59604f]
 const tips26=[[.95,.66,1.19,.379,1.03,.48,1.02],[.89,.643,1.16,.424,.74,.82]]
@@ -12613,14 +12613,26 @@ hand.scale.setScalar(.78)
 const hud=document.createElement('div')
 hud.id='laser21'
 hud.innerHTML=`<div id="alert21"></div><div id="bar21"></div><div id="aim21"></div><div id="note21"></div>
-<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button></div>`
+<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div>`
 document.body.append(hud);document.body.classList.add('tagMode')
-const [alert,bar,aim,note,pad]=hud.children
+const [alert,bar,aim,note,pad,breathEl,dirsEl]=hud.children,breathFill=breathEl.firstElementChild
 pad.hidden=!Cn;if(Cn)document.body.classList.add('handheld24')
 let gun=0,mag=ammo26[+energy],active=true,down=false,zoom=false,cool=0,reload=0,kick=0,ads=0,shield=100,heat=0,quiet=0,tags=0,time=0,damage=0,hit=0,info=0,audio=null,recovery=0,backupAt=0,spin26=0
+let mode26=mission26,ms=null,end26=null,roundStart=0,heads=0,streak=0,streakT=-9,maxStreak=0,shotsFired=0,shotsHit=0,lastHit=null,headHit=0,killMark=0,lastStep26=0
+let breath=1,breathLock=false,aimHeld=false,aimDownAt=-1,relHalf=false,scoped26=false,breathHold=false,swayY=0,swayP=0
+const dirAnchors=[]
 const guards=patrol23.people,people=tf.people,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 let P=nt.position,armed=false,report23=0,wasCover26=false
 const emitters=[]
+function hitDir26(ex,ez){
+ const l=Math.hypot(ex,ez)||1;ex/=l;ez/=l
+ const fx=-Math.sin(nt.yaw),fz=-Math.cos(nt.yaw),rx=Math.cos(nt.yaw),rz=-Math.sin(nt.yaw)
+ const ang=Math.atan2(ex*rx+ez*rz,ex*fx+ez*fz)
+ let d=dirAnchors.find(o=>!o.on)
+ if(!d){const el=document.createElement('i');dirsEl.append(el);d={el,on:false,ex:0,ez:0,t:0};dirAnchors.push(d)}
+ d.on=true;d.ex=ex;d.ez=ez;d.t=1.05;d.el.style.opacity=1
+ d.el.style.transform='rotate('+ang+'rad)'
+}
 function responder(a){
  let m=emitters.find(o=>!o.visible)
  if(!m){
@@ -12631,11 +12643,11 @@ function responder(a){
  }
  a.emitter=m;m.visible=true;m.position.set(a.x,a.ground+1.22*a.scale,a.z)
 }
-function tone(f,d=.12,x=0,g=.08){
+function tone(f,d=.12,x=0,g=.08,w=0){
  if(!X.sound||!audio)return
- let o=audio.createOscillator(),amp=audio.createGain(),pan=audio.createStereoPanner(),t=audio.currentTime
+ let o=audio.createOscillator(),amp=audio.createGain(),pan=audio.createStereoPanner(),t=audio.currentTime+w
  pan.pan.value=Math.max(-1,Math.min(1,x));o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.22,t+d)
- amp.gain.setValueAtTime(g,t);amp.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(amp).connect(pan).connect(audio.destination);o.start();o.stop(t+d)
+ amp.gain.setValueAtTime(Math.max(.0002,g),t);amp.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(amp).connect(pan).connect(audio.destination);o.start(t);o.stop(t+d)
 }
 // Reusable visual effects. All lifetime and recoil values are measured in seconds.
 const [flashMap,paint]=Ys(192)
@@ -12737,14 +12749,54 @@ function cycleEffects(dt){
  }
 }
 let noiseBuffer
+function ensureNoise(){
+ if(noiseBuffer)return
+ noiseBuffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*.52),audio.sampleRate)
+ const data=noiseBuffer.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+}
+function buzz(p){if(Cn)try{navigator.vibrate&&navigator.vibrate(p)}catch{}}
+function killSfx(n){
+ const b=520+Math.min(6,n)*55
+ tone(b,.075,0,.085);tone(b*1.5,.11,0,.085,.065);tone(b*2,.15,0,.06,.13)
+ buzz(n>=2?[16,26,38]:[14,22,30])
+}
+function whiz(pan){
+ if(!audio||!X.sound)return
+ ensureNoise()
+ const t=audio.currentTime,src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),st=audio.createStereoPanner()
+ src.buffer=noiseBuffer;src.playbackRate.value=1.25+Math.random()*.3
+ f.type='bandpass';f.Q.value=2.4;f.frequency.setValueAtTime(2700,t);f.frequency.exponentialRampToValueAtTime(620,t+.17)
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.085,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.2)
+ st.pan.value=Math.max(-1,Math.min(1,pan))
+ src.connect(f).connect(g).connect(st).connect(audio.destination);src.start();src.stop(t+.23)
+}
+function enemyFire(d,pan){
+ if(!audio||!X.sound)return
+ ensureNoise()
+ const t=audio.currentTime,k=Math.max(0,Math.min(1,(d-6)/36))
+ const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),st=audio.createStereoPanner()
+ st.pan.value=Math.max(-1,Math.min(1,pan))
+ src.buffer=noiseBuffer;src.playbackRate.value=.7+Math.random()*.14
+ f.type='lowpass';f.frequency.setValueAtTime(5200-4500*k,t);f.frequency.exponentialRampToValueAtTime(170,t+.22)
+ const v=(.3-.2*k)*(1-.35*k)
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.02,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+.42)
+ src.connect(f).connect(g).connect(st).connect(audio.destination);src.start();src.stop(t+.46)
+ tone(155-45*k,.18+.06*k,pan,.065*(1-.55*k))
+}
+function footstep(q){
+ if(!audio||!X.sound)return
+ ensureNoise()
+ const t=audio.currentTime,src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain()
+ src.buffer=noiseBuffer;src.playbackRate.value=.5+Math.random()*.3
+ f.type='lowpass';f.frequency.setValueAtTime(420+Math.random()*220,t)
+ g.gain.setValueAtTime(.055*q,t);g.gain.exponentialRampToValueAtTime(.0001,t+.085)
+ src.connect(f).connect(g).connect(audio.destination);src.start();src.stop(t+.1)
+}
 function bang(far=false,pan=0){
  if(!audio||!X.sound)return
  const t=audio.currentTime
- if(!noiseBuffer){
-   noiseBuffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*.52),audio.sampleRate)
-   const data=noiseBuffer.getChannelData(0)
-   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
- }
+ ensureNoise()
  const power=far?.61:guns[gun][6]
  const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain(),stereo=audio.createStereoPanner()
  stereo.pan.value=Math.min(1,Math.max(-1,pan))
@@ -12774,19 +12826,19 @@ function discharge(){
    const old=nt.pitch;nt.pitch=Math.min(1.25,nt.pitch+lift)
    returnPitch+=nt.pitch-old
  }
- roll24=(Math.random()-.5)*.059*strength;shake=Math.min(.09,shake+.043*strength)
+ roll24=(Math.random()-.5)*(rollAmp26[gun]||.059)*strength;shake=Math.min(.09,shake+.043*strength)
  shotCount++
 }
 function message(s,d=1.7){note.textContent=s;info=d}
 function unlock(){if(!audio&&window.AudioContext)audio=new AudioContext();audio?.resume()}
 const triggers=new Set()
 let buffered=0,pressed=null,dragAim=null
-function release(){triggers.clear();down=zoom=false;pressed=dragAim=null;buffered=0;nt&&(nt.peekHeld=!1)}
+function release(){triggers.clear();down=zoom=false;pressed=dragAim=null;buffered=0;aimHeld=false;nt&&(nt.peekHeld=!1,nt.lookScale=1)}
 function select(i){
  if(!can())return
  first26();held26.pivot.visible=false
  gun=i;slots26[+energy]=i;held26=model26(i)
- active=true;reload=0;cool=.13;kick=0;lightTime=0;flare.visible=false
+ active=true;reload=0;relHalf=false;cool=swapDelay26[i]??.13;kick=0;lightTime=0;flare.visible=false
  theme26()
  zoom=false;message(guns[i][0],.58)
 }
@@ -12800,12 +12852,39 @@ function theme26(){
 function swap26(){
  if(!can())return
  release();energy=!energy
- guns=packages26[+energy];mag=ammo26[+energy];barrelEnd=tips26[+energy]
+ guns=packages26[+energy];mag=ammo26[+energy];reserve=reserve26[+energy];barrelEnd=tips26[+energy]
  select(slots26[+energy])
  message((energy?'激光枪战':'经典枪战')+'  ·  '+guns[gun][0],1.18)
 }
 function toggle(){active=!active;if(active)first26();release();message(active?'已拔枪':'已收起 · 自由探索')}
-function charge(){if(reload<=0&&mag[gun]<guns[gun][3]){reload=guns[gun][4];tone(320)}}
+function charge(){if(reload<=0&&mag[gun]<guns[gun][3]&&reserve[gun]>0){reload=guns[gun][4];relHalf=false;tone(320);tone(1180,.028,0,.045,.09)}}
+function finishReload(){
+ const need=guns[gun][3]-mag[gun],take=Math.min(need,reserve[gun])
+ mag[gun]+=take;reserve[gun]-=take
+ tone(1450,.03,0,.06,0);tone(880,.04,0,.07,.05);tone(610,.06,0,.08,.1);buzz(8)
+}
+const drops=[],decals=[],decalGeo=new ot(.085,.085,.014,8)
+let decalIdx=0
+function dropAmmo(x,z,amt){
+ let d=drops.find(o=>!o.on)
+ if(!d){
+  const g=group(scene)
+  box(g,0x44552c,0,0,0,.36,.2,.24);box(g,0xd9b45a,0,.06,0,.37,.05,.25);box(g,0x1c2420,0,.105,0,.18,.04,.08)
+  d={g,on:false};drops.push(d)
+ }
+ d.on=true;d.x=x;d.z=z;d.y=Oe.floorAt(x,z)||0;d.t=42;d.amt=amt;d.g.visible=true;d.g.position.set(x,d.y+.17,z)
+}
+function bulletMark(res){
+ let m=decals[decalIdx++%28]
+ if(!m){
+  m=new M(decalGeo,new se({color:0x0d0e12,roughness:1,transparent:true,opacity:.86,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))
+  m.frustumCulled=false;scene.add(m);decals.push(m)
+ }
+ m.visible=true
+ m.position.set(res.x-res.dx*.004,res.y-res.dy*.004,res.z-res.dz*.004)
+ shotDir.set(res.dx,res.dy,res.dz);m.quaternion.setFromUnitVectors(UP26,shotDir)
+ m.scale.setScalar(.7+Math.random()*.7)
+}
 function riding26(){return we.active?.kind==='bike'||we.active?.kind==='scooter'}
 function first26(){
  if(riding26()){we.viewMode=1;we.cameraReady=false}
@@ -12833,7 +12912,8 @@ shootPad.onpointerdown=e=>{
 }
 shootPad.onpointermove=e=>{
  if(e.pointerId!==pressed||!dragAim)return
- if(riding26())we.queueOrbit(e.clientX-dragAim[0],e.clientY-dragAim[1],.0033,.0033)
+ const ls=nt.lookScale||1
+ if(riding26())we.queueOrbit(e.clientX-dragAim[0],e.clientY-dragAim[1],.0033*ls,.0033*ls)
  else nt.queueLook(e.clientX-dragAim[0],e.clientY-dragAim[1],.0033)
  dragAim=[e.clientX,e.clientY]
 }
@@ -12844,7 +12924,11 @@ shootPad.onlostpointercapture=finishPointer
 pad.children[1].onclick=()=>select((gun+1)%guns.length)
 pad.children[2].onclick=toggle
 pad.children[3].onclick=charge
-pad.children[4].onclick=()=>zoom=!zoom
+const aimPad=pad.children[4]
+aimPad.onpointerdown=e=>{aimDownAt=performance.now();aimHeld=true;try{aimPad.setPointerCapture(e.pointerId)}catch{}}
+const aimPadEnd=()=>{aimHeld=false}
+aimPad.onpointerup=aimPadEnd;aimPad.onpointercancel=aimPadEnd;aimPad.onlostpointercapture=aimPadEnd
+aimPad.onclick=()=>{if(performance.now()-aimDownAt>340)return;zoom=!zoom}
 const crouchPad=pad.children[5]
 crouchPad.onpointerdown=e=>{e.preventDefault();nt.touchCrouch=!0;try{crouchPad.setPointerCapture(e.pointerId)}catch{}}
 const crouchPadEnd=()=>{nt.touchCrouch=!1}
@@ -12863,7 +12947,8 @@ window.addEventListener('mousemove',e=>{
  if(!armed||!triggers.has('mouse')||!(e.buttons&1)||(e.buttons&2))return
  const dx=e.movementX||0,dy=e.movementY||0
  if(!dx&&!dy)return
- if(riding26())we.queueOrbit(dx,dy,.0033,.0033)
+ const ls=nt.lookScale||1
+ if(riding26())we.queueOrbit(dx,dy,.0033*ls,.0033*ls)
  else nt.queueLook(dx,dy,.0033)
  Di.classList.add('dragging')
 })
@@ -12908,6 +12993,7 @@ function block(a,b){
 }
 function releaseGuard(a){
  a.assigned=false;a.angry=0;a.cd=.9;a.aim26=0;a.warned27=0
+ a.ai26=null;a.face26=undefined;a.lkp=null;a.crouch26=0;a.heat26=0
  if(a.emitter){a.emitter.visible=false;a.emitter=null}
 }
 // —— 保安/路人的子弹：不再掷骰子判定，而是按瞄准误差射出真实飞行的曳光弹，弹道擦中玩家才算命中 ——
@@ -12925,7 +13011,7 @@ function spawnShot(start,end,guard){
  const sp=guard?46:40
  s.x=start.x;s.y=start.y;s.z=start.z
  s.vx=shotDir.x*sp;s.vy=shotDir.y*sp;s.vz=shotDir.z*sp
- s.dmg=guard?12:9;s.guard=!!guard;s.life=1.6
+ s.dmg=guard?12:9;s.guard=!!guard;s.life=1.6;s.whiz=false
  s.mesh.visible=true
  s.mesh.quaternion.setFromUnitVectors(UP26,shotDir)
  s.mesh.position.set(s.x,s.y,s.z)
@@ -12945,9 +13031,10 @@ function updateShots(dt){
    // 玩家近似为半径 .42、高 1.84 的竖直圆柱（蹲下时矮到 1.22）：弹道真的穿过它才算命中
    if(s.y>P.y+.05&&s.y<P.y+1.84-.62*nt.crouchAmt&&Math.hypot(s.x-P.x,s.z-P.z)<.42){
      done=true
-     if(recovery<=0){shield=Math.max(0,shield-s.dmg);damage=.38;message(s.guard?'保安追捕中':'路人反击',.65)}
+     if(recovery<=0){shield=Math.max(0,shield-s.dmg);damage=.38;hitDir26(-s.vx,-s.vz);shake=Math.min(.1,shake+.05);roll24+=(Math.random()-.5)*.06;buzz(38);message(s.guard?'保安追捕中':'路人反击',.65)}
      break
    }
+   if(!s.whiz&&Math.hypot(s.x-P.x,s.z-P.z)<1.25&&Math.abs(s.y-(P.y+1.15))<1.15){s.whiz=true;whiz(((s.x-P.x)*Math.cos(nt.yaw)-(s.z-P.z)*Math.sin(nt.yaw))/1.6)}
    if(s.y<=Math.max(Oe.floorAt(s.x,s.z),.06)){done=true;break}
    if(Ji(s.x,s.z,.02,Oe.colliders).hit&&s.y<=(Oe.topAt(s.x,s.z)||2.6)){done=true;break}
   }
@@ -12963,22 +13050,23 @@ function updateShots(dt){
  }
 }
 function respond(a){
- // 必须先亮出枪并持续瞄准一小段时间才会开火；子弹沿真实弹道飞行，是否命中由弹道决定
+ // 必须先亮出枪并持续瞄准一小段时间才会开火；子弹沿真实弹道飞行，是否命中由弹道决定；星级越高瞄准越快越准
  if(!a.emitter||!a.emitter.visible)return
- if((a.aim26||0)<(a.guard?.62:.7)){a.cd=.05;return}
+ const stars=Math.min(5,Math.ceil(heat))
+ if((a.aim26||0)<Math.max(.32,(a.guard?.62:.7)-stars*.045)){a.cd=.05;return}
  a.aim26=0
- a.cd=(a.guard?1.22:1.38)+Math.random()*(a.guard?.72:.84)
+ a.cd=Math.max(.42,(a.guard?1.22:1.38)-stars*.09)+Math.random()*Math.max(.3,(a.guard?.72:.84)-stars*.045)
  const start=a.emitter.position.clone(),end=v(P.x,P.y+1.26-.56*nt.crouchAmt,P.z)
  if(Math.abs(end.y-start.y)>5||block(a,P)<1)return
  // 瞄准误差：沿弹道法线方向取近似正态的横向偏移（σ 使静止目标命中率≈want），子弹真的会从身旁飞过，不再直接掷骰子扣血
- const dP=dist(a,P),want=Math.max(.06,(a.guard?.42:.36)-dP*.011)
+ const dP=dist(a,P),want=Math.max(.07,(a.guard?.42:.36)-dP*.011+stars*.035)
  let ax=end.x-start.x,az=end.z-start.z
  const al=Math.hypot(ax,az)||1;ax/=al;az/=al
  const sig=Math.min(3,.42/(1.25*want))
  const lat=(Math.random()+Math.random()+Math.random()-1.5)*2*sig
  end.x+=-az*lat;end.z+=ax*lat;end.y+=(Math.random()*2-1)*.25
  particles(start,false,true)
- bang(true,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/10)
+ enemyFire(dP,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dP))
  spawnShot(start,end,a.guard)
  if(a.guard)scarePeople(a.x,a.z,12,1.4)
 }
@@ -13183,52 +13271,327 @@ function fight27(a,dP,dt){
   return
  }
 }
-function shoot(){
- const [name,power,gap,size,duration,spread,c]=guns[gun]
- if(!mag[gun])return charge()
- mag[gun]--;cool=gap;kick=.12
- let o=cam.position,d=v(0,0,-1).applyQuaternion(cam.quaternion),end=o.clone().addScaledVector(d,60)
- let wall=60*block(o,end),limit=wall,target,tBest=Infinity
- if(d.y<0)limit=Math.min(limit,(o.y-Oe.floorAt(P.x,P.z))/-d.y)
- for(let a of [...people,...guards]){
- if(a.out>0||a.stun>0||a.down)continue
- let dx=a.x-o.x,dz=a.z-o.z,t=(dx*d.x+dz*d.z)/(d.x*d.x+d.z*d.z)
- if(t<=0||t>60||t>=tBest||Math.hypot(dx-d.x*t,dz-d.z*t)>.39*a.scale)continue
- let y=o.y+d.y*t-a.ground
- if(!(y>=0&&y<1.93*a.scale))continue
- // 建筑/掩体只按真实轮廓遮挡：到目标自身的连线畅通时，准星只是擦到墙角、檐口也能命中
- if(t>limit+.05&&(limit<wall-.001||wall>=59.98||block(o,{x:a.x,z:a.z})!==1))continue
- target=a;tBest=t
+// —— 保安战术：包抄绕侧翼、掩体探头开火、丢失目标后搜索最后目击点；星级越高越准越快 ——
+function flankPoint26(a,flank){
+ let r=Math.min(Math.max(dist(a,P)+3,9),14)
+ const ang=Math.atan2(a.x-P.x,a.z-P.z)+flank
+ const tx=P.x+Math.sin(ang)*r,tz=P.z+Math.cos(ang)*r
+ return clear23(tx,tz)?{x:tx,z:tz}:{x:P.x,z:P.z}
+}
+function initGuardAI(a,idx){
+ const fl=idx>1?(Math.random()<.5?-1:1)*(.55+Math.random()*.3):0
+ a.ai26={flank:fl,nextFlank:time+2.4,mode:fl?'flank':'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null}
+ a.lkp={x:P.x,z:P.z};a.bad27=null;a.last=fl?flankPoint26(a,fl):{x:P.x,z:P.z}
+ a.face26=Math.atan2(a.x-P.x,a.z-P.z);a.crouch26=0
+ a.warned27=0;a.aim26=0;a.cd=Math.max(a.cd,.9)
+}
+function guardAI26(a,ai,d,open,dt,stars){
+ const px=P.x,pz=P.z
+ a.face26=Math.atan2(a.x-px,a.z-pz)
+ const cov=ai.cov
+ ai.faceLock=!!(cov&&(cov.phase==='in'||cov.phase==='peek'))
+ const drop=()=>{if(cov&&cov.poly)(a.bad27||(a.bad27=new Set())).add(cov.poly);ai.cov=null;ai.nextTry=time+.15;a.crouch26=0}
+ if(cov){
+  // 被侧翼绕开或贴身：放弃当前掩体，重新寻找
+  if((cov.phase==='in'||cov.phase==='back')&&(open||d<3.6)){drop();a.last={x:px,z:pz};return}
+  if(d<2.6&&cov.phase!=='seek'){drop();a.last={x:px,z:pz};return}
+  if(cov.phase==='seek'||cov.phase==='back'){
+   a.last={x:cov.x,z:cov.z};a.crouch26=cov.phase==='back'?1:0
+   if(open&&a.cd<0&&d<24)respond(a)
+   if(Math.hypot(a.x-cov.x,a.z-cov.z)<.5){cov.phase='in';cov.t=.22+Math.random()*.5;a.crouch26=1;cov.lx=a.x;cov.lz=a.z;cov.st=0}
+   else{
+    if(cov.lx===undefined){cov.lx=a.x;cov.lz=a.z;cov.st=0}
+    if(Math.hypot(a.x-cov.lx,a.z-cov.lz)<.02)cov.st+=dt;else{cov.lx=a.x;cov.lz=a.z;cov.st=0}
+    if(cov.st>1.4||Math.hypot(a.x-cov.x,a.z-cov.z)>18)drop()
+   }
+   return
+  }
+  if(cov.phase==='in'){
+   a.crouch26=1;a.last={x:cov.x,z:cov.z}
+   if(!open){
+    cov.lostT=(cov.lostT||0)+dt
+    if(cov.lostT>.9){const lk=a.lkp||{x:px,z:pz};ai.cov=null;a.crouch26=0;a.last={x:lk.x,z:lk.z};return}
+   }else cov.lostT=0
+   cov.t-=dt
+   if(cov.t<=0&&a.cd<=0){
+    const al=Math.hypot(cov.x-px,cov.z-pz)||1
+    const pk=findPeek27(cov.x,cov.z,px,pz,(cov.x-px)/al,(cov.z-pz)/al)
+    if(pk){cov.px=pk.x;cov.pz=pk.z;cov.phase='peek';cov.tt=0}else cov.t=.4
+   }
+   return
+  }
+  if(cov.phase==='peek'){
+   a.crouch26=0;a.last={x:cov.px,z:cov.pz}
+   cov.tt+=dt
+   if(cov.tt>.2&&open&&a.cd<0&&d<30)respond(a)
+   if(cov.tt>1.05){cov.phase='back';cov.lx=a.x;cov.lz=a.z;cov.st=0}
+   return
+  }
+ }
+ if(open){
+  ai.mode='direct'
+  if(d<=22.5&&d>4.2&&time>=ai.nextTry){
+   const pick=findCover27(a)
+   if(pick){ai.cov={x:pick.x,z:pick.z,px:0,pz:0,poly:pick.poly,phase:'seek',t:0,tt:0};a.crouch26=0;a.last={x:pick.x,z:pick.z};return}
+   ai.nextTry=time+1.0
+  }
+  a.last={x:px,z:pz}
+  a.crouch26=(a.crouch26||0)*(1-Math.min(1,dt*6))
+  if(d<18+stars&&a.cd<0)respond(a)
+  return
+ }
+ // 未看到玩家：包抄组绕向侧翼，其余前往最后目击点搜索
+ a.crouch26=(a.crouch26||0)*(1-Math.min(1,dt*6))
+ if(ai.mode==='flank'){
+  ai.flankT+=dt
+  if(ai.flankT>6.5||d<8){ai.mode='direct';a.last={x:px,z:pz};return}
+  if(time>=ai.nextFlank){ai.nextFlank=time+2.4;a.last=flankPoint26(a,ai.flank)}
+  else if(d<=26.5&&Math.hypot(a.x-a.last.x,a.z-a.last.z)<2.4){ai.mode='direct';a.last={x:px,z:pz}}
+  return
+ }
+ const lk=a.lkp||(a.lkp={x:px,z:pz})
+ if(ai.searchGoal){
+  if(Math.hypot(a.x-ai.searchGoal.x,a.z-ai.searchGoal.z)<2.25||time>ai.searchAt+3)ai.searchGoal=null
+  else{a.last=ai.searchGoal;return}
+ }
+ if(Math.hypot(a.x-lk.x,a.z-lk.z)<2.8){
+  ai.search-=dt
+  if(ai.search<=0){releaseGuard(a);return}
+  if(time>=ai.searchAt){
+   ai.searchAt=time+2.6
+   const ang=Math.random()*6.283,r=2.5+Math.random()*4.5,tx=lk.x+Math.sin(ang)*r,tz=lk.z+Math.cos(ang)*r
+   if(clear23(tx,tz)){ai.searchGoal={x:tx,z:tz};a.last=ai.searchGoal}
+  }
+ }else a.last={x:lk.x,z:lk.z}
+}
+// —— 挑战模式：占点守卫 / 三波清剿 / 限时突袭 ——
+let beacon=null
+function showBeacon(x,z,col,r){
+ if(!beacon){
+  beacon=group(scene);beacon.ring=[]
+  const bm=new se({color:col,transparent:true,opacity:.9,blending:2,depthWrite:false,toneMapped:false})
+  for(let i=0;i<24;i++){const m=new M(cube,bm);m.frustumCulled=false;beacon.add(m);beacon.ring.push(m)}
+  const pm=new se({color:col,transparent:true,opacity:.24,blending:2,depthWrite:false,toneMapped:false})
+  beacon.pil=new M(new ot(.09,.09,1,6),pm);beacon.pil.frustumCulled=false;beacon.add(beacon.pil)
+  scene.add(beacon)
+ }
+ beacon.visible=true
+ const fy=Oe.floorAt(x,z)||0,pulse=r*(.95+.05*Math.sin(time*3.2))
+ beacon.position.set(x,fy,z)
+ for(let i=0;i<24;i++){const a=i/24*Math.PI*2,m=beacon.ring[i];m.position.set(Math.cos(a)*pulse,.1,Math.sin(a)*pulse);m.rotation.y=-a-Math.PI/2;m.scale.set(.42,.045,.12)}
+ beacon.pil.position.y=16;beacon.pil.scale.set(1,32,1)
+}
+function initMission26(){
+ if(mode26==='hold')ms={kind:'hold',x:-41,z:4,r:8,prog:0,inside:false,contested:false,intro:'占点守卫 · 进入车向忱雕像广场光圈并留在圈内推进进度，达到 100% 即获胜'}
+ else if(mode26==='waves')ms={kind:'waves',wave:0,alive:0,per:3,total:3,wait:1.6,between:true,list:[],intro:'清剿行动 · 三波保安依次来袭，全部击倒即获胜'}
+ else if(mode26==='sprint')ms={kind:'sprint',x:35.5,z:34,r:6,limit:55,left:55,elapsed:0,intro:'限时突袭 · 55 秒内抵达杏园金色光柱，星级越高追兵越猛'}
+ else ms=null
+}
+function spawnNear26(dmin,dmax){
+ for(let i=0;i<40;i++){
+  const a=Math.random()*6.283,r=dmin+Math.random()*(dmax-dmin),x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r
+  if(!clear23(x,z)||!on(x,z,Oe.data.campus)||Math.abs(Oe.floorAt(x,z)-P.y)>2.4)continue
+  if(block({x,z},P)>=1&&i<28)continue
+  return {x,z}
+ }
+ for(let i=0;i<40;i++){
+  const a=Math.random()*6.283,r=dmin+Math.random()*(dmax-dmin),x=P.x+Math.cos(a)*r,z=P.z+Math.sin(a)*r
+  if(clear23(x,z)&&on(x,z,Oe.data.campus))return {x,z}
+ }
+ return null
+}
+function startWave26(n){
+ ms.wave=n;ms.between=false
+ for(const g of guards){
+  releaseGuard(g);g.stun=0;g.nav27=null;g.bad27=null;g.cover27=null
+  if(g.down){g.down=false;g.hp=120;g.pause=.3;g.v=0}
+ }
+ const order=guards.slice().sort(()=>Math.random()-.5).slice(0,ms.per),list=[]
+ for(let i=0;i<order.length;i++){
+  const g=order[i],pos=spawnNear26(13+i*4,26)
+  if(pos){g.x=pos.x;g.z=pos.z}
+  g.assigned=true;g.cd=1.2+i*.45;g.warned27=0;g.aim26=0;g.hp=120
+  initGuardAI(g,i+1);list.push(g)
+ }
+ ms.list=list;ms.alive=list.length
+ heat=list.length;quiet=0;backupAt=0
+ message('第 '+n+' / '+ms.total+' 波 · '+list.length+' 名保安来袭',2.0)
+}
+function endStats(){
+ const secs=Math.max(0,time-roundStart),acc=shotsFired?Math.round(shotsHit/shotsFired*100):0
+ return '\n用时 '+secs.toFixed(1)+' 秒 · 击倒 '+tags+' · 爆头 '+heads+' · 最高连击 ×'+maxStreak+' · 命中率 '+acc+'%'
+}
+function finishRound26(win,title,text){
+ if(!end26){
+  end26={win,title,text:text+endStats(),btn:'再次挑战'}
+  if(win){const b=660;tone(b,.1,0,.09);tone(b*1.25,.1,0,.09,.09);tone(b*1.5,.12,0,.09,.18);tone(b*2,.22,0,.1,.28);buzz([18,30,24,30,60])}
+ }
+ return true
+}
+function missionUpdate26(dt){
+ if(!ms)return false
+ if(ms.kind==='hold'){
+  showBeacon(ms.x,ms.z,0x7dffe9,ms.r)
+  const dd=Math.hypot(P.x-ms.x,P.z-ms.z),floor=Oe.floorAt(ms.x,ms.z)
+  const inside=dd<=ms.r&&Math.abs(P.y-floor)<4.5
+  let contested=false
+  for(const g of guards)if(!g.down&&Math.hypot(g.x-ms.x,g.z-ms.z)<ms.r)contested=true
+  ms.inside=inside;ms.contested=contested
+  ms.prog=inside?Math.min(100,ms.prog+dt*(contested?1.35:2.4)):Math.max(0,ms.prog-dt*.8)
+  quiet=0;heat=Math.max(heat,Math.min(3,1+ms.prog/34))
+  if(ms.prog>=100)return finishRound26(true,'占点成功','已完全占领车向忱雕像广场，保安被击退。')
+  return false
+ }
+ if(ms.kind==='waves'){
+  if(ms.between){
+   ms.wait-=dt
+   if(ms.wait<=0)startWave26(ms.wave+1)
+   return false
+  }
+  const alive=ms.list.filter(g=>!g.down).length
+  ms.alive=alive
+  if(alive===0){
+   if(ms.wave>=ms.total)return finishRound26(true,'清剿完成','三波保安全部被击倒，校园恢复平静。')
+   ms.between=true;ms.wait=3.4;heat=0;quiet=0;backupAt=0
+   message('第 '+ms.wave+' 波已清空 · 下一波即将来袭',2.0);return false
+  }
+  heat=alive;quiet=0
+  return false
+ }
+ if(ms.kind==='sprint'){
+  ms.left-=dt;ms.elapsed+=dt
+  showBeacon(ms.x,ms.z,0xffc766,ms.r)
+  const dd=Math.hypot(P.x-ms.x,P.z-ms.z)
+  quiet=0;heat=Math.max(heat,Math.min(4,1+Math.floor(ms.elapsed/12)))
+  if(dd<=ms.r&&Math.abs(P.y-Oe.floorAt(ms.x,ms.z))<5)return finishRound26(true,'突袭成功','已抵达杏园目标点，成功甩开追兵。')
+  if(ms.left<=0)return finishRound26(false,'任务失败','时间耗尽，未能抵达目标点。')
+  return false
+ }
+ return false
+}
+function resetRound26(endFlag){
+ heads=0;streak=0;streakT=-9;maxStreak=0;shotsFired=0;shotsHit=0;lastHit=null;headHit=0;killMark=0
+ breath=1;breathLock=false;aimHeld=false;relHalf=false;lastStep26=0
+ for(let p=0;p<2;p++)for(let i=0;i<packages26[p].length;i++){ammo26[p][i]=packages26[p][i][3];reserve26[p][i]=packages26[p][i][3]*3}
+ for(const d of drops){d.on=false;d.g.visible=false}
+ for(const m of decals)m.visible=false
+ for(const d of dirAnchors){d.on=false;d.el.style.opacity=0}
+ for(const a of guards)releaseGuard(a)
+ if(beacon)beacon.visible=false
+ if(endFlag&&mode26!=='free'&&!we.active){
+  const st=Oe.data.start
+  nt.place(st.x,st.z,Math.atan2(-st.dirX,-st.dirZ));nt.viewMode=0
+ }
+ roundStart=time
+ initMission26()
+}
+function targets26(){
+ const list=[]
+ for(const a of people)if(!(a.out>0||a.stun>0||a.down))list.push(a)
+ for(const a of guards)if(!(a.out>0||a.stun>0||a.down))list.push(a)
+ return list
+}
+function traceShot(o,dx,dy,dz,list){
+ const ex=o.x+dx*60,ey=o.y+dy*60,ez=o.z+dz*60
+ let wall=60*block(o,{x:ex,z:ez}),limit=wall,target=null,tBest=Infinity,head=false
+ if(dy<0)limit=Math.min(limit,(o.y-Oe.floorAt(P.x,P.z))/-dy)
+ for(const a of list){
+  const ax=a.x-o.x,az=a.z-o.z,t=(ax*dx+az*dz)/(dx*dx+dz*dz)
+  if(t<=0||t>60||t>=tBest||Math.hypot(ax-dx*t,az-dz*t)>.39*a.scale)continue
+  const y=o.y+dy*t-a.ground,H=1.93*a.scale
+  if(!(y>=0&&y<H))continue
+  // 建筑/掩体只按真实轮廓遮挡：到目标自身的连线畅通时，准星只是擦到墙角、檐口也能命中
+  if(t>limit+.05&&(limit<wall-.001||wall>=59.98||block(o,{x:a.x,z:a.z})!==1))continue
+  target=a;tBest=t;head=y>=H-.32*a.scale
  }
  if(target)limit=tBest
- end.copy(o).addScaledVector(d,limit)
- discharge();if(energy)beam26(end)
- scarePeople(o.x,o.z,15,1.6)
- if(target||limit<59.98)particles(end,!!target)
- if(!mag[gun])charge()
- if(!target){if(limit<59.98&&limit<45)message('子弹被掩体挡住',.4);return}
- let a=target
+ return {target,head,limit,wall,x:o.x+dx*limit,y:o.y+dy*limit,z:o.z+dz*limit,dx,dy,dz}
+}
+function applyHit26(a,dmg,head){
  a.impact24=.39;a.side24=Math.random()<.5?-1:1
- hit=.16;quiet=0;report23=time;for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0;heat=Math.min(5,heat+(a.guard?.85:.45));tone(1740,.1)
+ hit=.16;quiet=0;report23=time;for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0
+ heat=Math.min(5,heat+(a.guard?.85:.45))
+ lastHit={dmg:Math.round(dmg*10)/10,head,guard:!!a.guard,t:time}
+ if(head){headHit=.3;tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);buzz(16)}else{tone(1740,.1,0,.08);buzz(9)}
  if(!a.guard){
   a.angry=12;a.pause=.25;a.cd=Math.min(a.cd??0,.55);startFight27(a)
   // 枪声惊动附近最近的两名路人，他们也会一起找掩体还击
   const near=people.filter(b=>b!==a&&!b.down&&!b.guard&&!(b.angry>0)&&Math.hypot(b.x-a.x,b.z-a.z)<9.5).sort((b,c)=>Math.hypot(b.x-a.x,b.z-a.z)-Math.hypot(c.x-a.x,c.z-a.z)).slice(0,2)
   for(const b of near){b.angry=9;b.cd=.8+Math.random()*1.1;b.bad27=null;b.nav27=null;b.pause=0;startFight27(b)}
- }
- a.hp=(a.hp??150)-power
+ }else if(a.ai26)a.ai26.nextTry=0
+ a.hp=(a.hp??150)-dmg
  if(a.hp<=0){
- tags++;a.angry=0;a.hp=a.guard?120:150
- if(a.guard){releaseGuard(a);a.stun=0}else{a.out=0}
- a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.aim26=0
- if(!a.guard&&!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z}
- if(a.emitter){a.emitter.visible=false;a.emitter=null}
- a.scare27=null;a.yield27=null;a.idle27=null;a.dodge27=null
- const dmsg=(a.guard?'保安':'路人')+'倒地 · 无法再行动'+(hot0?'':' · 枪击惊动保安')
- if(a.guard)allyDown27(a.x,a.z,dmsg);else message(dmsg,1.05)
- }else message(hot0?'命中 · 保安追捕中':'命中 · 枪击惊动保安',.5)
+  tags++;if(head)heads++;streak++;streakT=time;if(streak>maxStreak)maxStreak=streak
+  killMark=.36;killSfx(streak);a.angry=0;a.hp=a.guard?120:150
+  if(a.guard){releaseGuard(a);a.stun=0}else{a.out=0}
+  a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.aim26=0
+  if(!a.guard&&!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z}
+  if(a.emitter){a.emitter.visible=false;a.emitter=null}
+  a.scare27=null;a.yield27=null;a.idle27=null;a.dodge27=null
+  dropAmmo(a.x,a.z,a.guard?22:12)
+  const dmsg=(a.guard?'保安':'路人')+'倒地'+(head?' · 爆头':'')+(streak>1?' · ×'+streak+' 连击':'')+(hot0?'':' · 枪击惊动保安')
+  if(a.guard)allyDown27(a.x,a.z,dmsg);else message(dmsg,1.05)
+ }else message((head?'爆头命中':'命中')+(streak>1?' · ×'+streak+' 连击':'')+(hot0?' · 保安追捕中':' · 枪击惊动保安'),.5)
 }
-
+function shoot(){
+ const [name,power,gap,size,duration,spread,c]=guns[gun]
+ if(!mag[gun]){
+  if(reload<=0&&reserve[gun]>0)return charge()
+  cool=.24;tone(200,.055,0,.07);buzz(5)
+  if(reload<=0)message('弹药耗尽 · 击倒目标可拾取弹药箱',1.1)
+  return
+ }
+ mag[gun]--;cool=gap;kick=.12;shotsFired++
+ const o=cam.position,d=v(0,0,-1).applyQuaternion(cam.quaternion)
+ // 触屏开火时的轻微辅助瞄准：小锥角内吸附到有视线的目标
+ if(Cn&&down){
+  const cone=(energy?.034:.042)/Math.max(1,cam.zoom*.8),listA=targets26()
+  let best=null,bestA=cone,bx=0,by=0,bz=0
+  for(const a of listA){
+   const ty=a.ground+1.14*a.scale-(a.crouch26?.22:0),ax=a.x-o.x,ay=ty-o.y,az=a.z-o.z,len=Math.hypot(ax,ay,az)
+   if(len>52||len<2)continue
+   const cosA=(ax*d.x+ay*d.y+az*d.z)/len
+   if(cosA<.9)continue
+   const ang=Math.acos(Math.min(1,cosA))
+   if(ang<bestA&&block(o,{x:a.x,z:a.z})===1){bestA=ang;best=a;bx=ax/len;by=ay/len;bz=az/len}
+  }
+  if(best){const k=.6;d.x=d.x*(1-k)+bx*k;d.y=d.y*(1-k)+by*k;d.z=d.z*(1-k)+bz*k;d.normalize()}
+ }
+ const list=targets26(),hits=new Map();let wallEnd=null
+ if(!energy&&gun===4){
+  // M8 霰弹枪：一次击发 7 颗弹丸，各自独立散布、独立判定
+  const R=spread*.62,per=power/7,hx=Math.hypot(d.x,d.z)||1,rx=-d.z/hx,rz=d.x/hx
+  const ux=-rz*d.y,uy=rz*d.x-rx*d.z,uz=rx*d.y
+  for(let i=0;i<7;i++){
+   const rad=R*Math.sqrt(Math.random()),ang=Math.random()*6.283,ca=Math.cos(ang)*rad,sa=Math.sin(ang)*rad
+   let dx=d.x+rx*ca+ux*sa,dy=d.y+uy*sa,dz=d.z+rz*ca+uz*sa
+   const il=1/Math.hypot(dx,dy,dz);dx*=il;dy*=il;dz*=il
+   const res=traceShot(o,dx,dy,dz,list)
+   if(res.target){
+    const h=hits.get(res.target)||{dmg:0,head:false}
+    h.dmg+=per*(res.head?2.2:1);h.head=h.head||res.head;hits.set(res.target,h)
+   }else if(res.limit<59.98&&!wallEnd)wallEnd=res
+  }
+  discharge();scarePeople(o.x,o.z,15,1.6)
+  if(wallEnd){bulletMark(wallEnd);particles(v(wallEnd.x,wallEnd.y,wallEnd.z),false)}
+  for(const a of hits.keys())particles(v(a.x,a.ground+1.18*a.scale,a.z),true)
+  if(!mag[gun])charge()
+  if(!hits.size)return
+  shotsHit++
+  for(const [a,h] of hits)applyHit26(a,h.dmg,h.head)
+  return
+ }
+ const res=traceShot(o,d.x,d.y,d.z,list),end=v(res.x,res.y,res.z)
+ discharge();if(energy)beam26(end)
+ scarePeople(o.x,o.z,15,1.6)
+ if(!mag[gun])charge()
+ if(res.target){particles(end,true);shotsHit++;applyHit26(res.target,power*(res.head?(energy?1.8:2.2):1),res.head);return}
+ if(res.limit<59.98){
+  particles(end,false)
+  if(!energy)bulletMark(res)
+  if(res.limit<45)message('子弹被掩体挡住',.4)
+ }
+}
 // 车辆撞倒路人/保安时由 runOver27 调用：按撞倒人数增加通缉（路人 +0.45，保安 +0.85），并上报当前位置
 function onRunOver(nw,ng){
  if(!nw&&!ng)return
@@ -13247,16 +13610,41 @@ function update(dt){
  const paused=B.paused||B.photoOpen||Zn?.active
  hud.hidden=!!paused;hand.visible=false
  if(paused){release();cam.zoom=1;cam.updateProjectionMatrix();return}
- time+=dt;quiet+=dt;cool-=dt;damage-=dt;hit-=dt;kick-=dt;info-=dt
+ time+=dt;quiet+=dt;cool-=dt;damage-=dt;hit-=dt;kick-=dt;info-=dt;headHit-=dt;killMark-=dt
+ if(streak&&time-streakT>4.5)streak=0
+ for(const d of dirAnchors){if(!d.on)continue;d.t-=dt;if(d.t<=0){d.on=false;d.el.style.opacity=0;continue}
+  const fx=-Math.sin(nt.yaw),fz=-Math.cos(nt.yaw),rx=Math.cos(nt.yaw),rz=-Math.sin(nt.yaw)
+  d.el.style.transform='rotate('+Math.atan2(d.ex*rx+d.ez*rz,d.ex*fx+d.ez*fz)+'rad)'
+  d.el.style.opacity=Math.min(1,d.t/.55)}
  cycleEffects(dt)
  const recover=returnPitch*(1-Math.exp(-dt*8))
  nt.pitch=Math.max(-1.25,nt.pitch-recover);returnPitch-=recover
  shake*=Math.exp(-17*dt);roll24*=Math.exp(-16*dt)
- if(reload>0&&(reload-=dt)<=0){reload=0;mag[gun]=guns[gun][3];tone(610)}
+ if(reload>0){
+  reload-=dt
+  if(!relHalf&&reload<=guns[gun][4]*.55){relHalf=true;tone(1150,.035,0,.055);tone(700,.04,0,.05,.05)}
+  if(reload<=0){reload=0;finishReload()}
+ }
  armed=can()&&active&&(ride?we.viewMode===1:!nt.viewMode)
  if(!armed)release();if(Cn)document.body.classList.toggle('aiming24',armed)
- ads+=((zoom&&reload<=0?1:0)-ads)*Math.min(1,dt*15)
+ ads+=((zoom&&reload<=0?1:0)-ads)*Math.min(1,dt*(adsSpd26[gun]||14))
  cam.zoom=1+ads*(energy?.44:adsZoom26[gun]);cam.updateProjectionMatrix()
+ nt.lookScale=armed?Math.max(.3,1/cam.zoom):1
+ // 呼吸晃动与屏息：H9/D2 开镜后镜头轻微起伏，屏息可稳住（桌面 Shift，手机按住开镜键）
+ scoped26=armed&&(gun===2||gun===6)&&ads>.65
+ const spd26=Math.min(1,Math.hypot(nt.velocity.x,nt.velocity.z)/5)
+ breathHold=scoped26&&breath>0&&!breathLock&&(Cn?aimHeld:((nt.keys.has('ShiftLeft')||nt.keys.has('ShiftRight'))&&spd26<.3))
+ if(scoped26){
+  if(breathHold){breath=Math.max(0,breath-dt/5.5);if(breath<=0)breathLock=true}
+  else breath=Math.min(1,breath+dt/5.2)
+  if(breathLock&&breath>=.35)breathLock=false
+ }else{breath=Math.min(1,breath+dt/3.6);breathLock=false}
+ if(scoped26&&!ride){
+  const mul=(breathHold?.1:breathLock?1.8:1)*(1+.55*spd26+(nt.crouchAmt>.5?-.3:0))
+  swayY=(Math.sin(time*.95)*.62+Math.sin(time*1.87+.7)*.27)*.0034*mul*ads
+  swayP=(Math.cos(time*1.21+.4)*.58+Math.sin(time*2.43)*.23)*.0031*mul*ads
+  cam.rotateY(swayY);cam.rotateX(swayP)
+ }
  nt.peekHeld=!ride&&!!zoom
  const covNow=!!nt.cover
  if(covNow&&!wasCover26)message(nt.peek26?'掩体探身 · 松开右键缩回':'已贴靠掩体 · 按住右键探头 · 松开 Z 离开',1.5)
@@ -13265,7 +13653,7 @@ function update(dt){
  buffered=Math.max(0,buffered-dt)
  if(armed){
 
- const scoped=(gun===2||gun===6)&&ads>.65
+ const scoped=scoped26
  hand.visible=!scoped
  aim.classList.toggle('scope',scoped)
  held26.pivot.visible=true
@@ -13273,6 +13661,10 @@ function update(dt){
  const phase=reload>0?1-reload/guns[gun][4]:1
  const swap=Math.sin(Math.PI*phase),pull=swap*swap
  const recoil=Math.max(0,kick/.12),speed=Math.min(1,Math.hypot(nt.velocity.x,nt.velocity.z)/6)
+ if(!ride&&nt.onGround&&speed>.12){
+  const stp=Math.round(nt.bobPhase/Math.PI),q=(nt.crouchAmt>.5?.4:1)*(.5+.5*speed)
+  if(stp!==lastStep26){lastStep26=stp;footstep(q)}
+ }
  const pace=ride?time*5:nt.bobPhase,run=(nt.lowSway?.32:1)*(ride?.36*Math.min(1,Math.abs(we.active.speed)/6):speed)*(1-ads)
  const restY=ride?-.167:short?-.151:-.158
  const sight=energy?(short?.059:.108):(gun===4?.06:short?.066:.102)
@@ -13375,23 +13767,37 @@ function update(dt){
    if(onDuty<requested)onDuty++
    else releaseGuard(a)
  }
- // 追捕按星级逐级增援：第一位立刻出动，之后每隔几秒再补一位，不会一次全来
+ // 追捕按星级逐级增援：第一位立刻出动，之后每隔几秒再补一位，不会一次全来；星级越高增援越快、越准、跑得越快
  if(onDuty<requested&&time>=backupAt){
    const next=roster.find(a=>!a.assigned&&!a.down&&a.stun<=0)
-   if(next){next.assigned=true;next.last??={x:P.x,z:P.z};next.cd=.95;onDuty++;backupAt=time+(onDuty>1?3.4:2.4)}
+   if(next){next.assigned=true;next.cd=.95;onDuty++;initGuardAI(next,onDuty);backupAt=time+Math.max(1.15,(onDuty>1?3.4:2.4)-stars*.28)}
  }
  for(const a of roster){
    if(!a.assigned)continue
    const d=dist(a,P),open=d<26&&block(a,P)===1&&Math.abs(a.ground-P.y)<5
-   if(open){seen=true;a.last={x:P.x,z:P.z}}
+   if(open){seen=true;a.lkp={x:P.x,z:P.z};a.loseT=0;if(a.ai26)a.ai26.search=7}
+   else a.loseT=(a.loseT||0)+dt
    closest=Math.min(d,closest)
-   a.cd-=dt
+   a.cd-=dt;a.heat26=stars
+   if(!a.ai26)a.ai26={flank:0,nextFlank:time+2.4,mode:'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null}
    a.angry=open&&d<22?1:0
-   if(open&&d<18&&!a.warned27){a.warned27=1;a.aim26=0;a.cd=Math.max(a.cd,.75);message('保安：站住！再动就开枪了！',1.25)}
-   if(open&&d<18&&a.cd<0)respond(a)
-   if(recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*24)
+   if(open&&d<18+stars&&!a.warned27){a.warned27=1;a.aim26=0;a.cd=Math.max(a.cd,.75);message('保安：站住！再动就开枪了！',1.25)}
+   guardAI26(a,a.ai26,d,open,dt,stars)
+   if(a.assigned&&recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*24)
  }
  updateShots(dt)
+ for(const d of drops){
+  if(!d.on)continue
+  d.t-=dt
+  if(d.t<=0){d.on=false;d.g.visible=false;continue}
+  d.g.rotation.y+=dt*1.4;d.g.position.y=d.y+.17+.045*Math.sin(time*2.8+d.x)
+  if(Math.abs(P.y-d.y)<2.6&&Math.hypot(P.x-d.x,P.z-d.z)<1.75){
+   d.on=false;d.g.visible=false
+   for(let i=0;i<guns.length;i++)reserve[i]=Math.min(resMax26[+energy][i],reserve[i]+d.amt)
+   tone(880,.07,0,.07);tone(1320,.09,0,.06,.06);buzz(7)
+   message('拾取弹药箱 · 备用弹药 +'+d.amt,1.15)
+  }
+ }
  if(seen)quiet=0
  // Give the first patrol enough time to reach the original report.
  else if(heat>0&&closest>26&&guards.some(a=>a.assigned&&dist(a.last,P)<10&&dist(a,a.last)>12)&&quiet>5&&time-report23<26)quiet=5
@@ -13400,7 +13806,9 @@ function update(dt){
  if(!heat){backupAt=0;message('已解除追捕 · 保安回到岗位')}
  }
  if(recovery>0)recovery=Math.max(0,recovery-dt)
- if(shield<=0){
+ if(!end26&&missionUpdate26(dt)){if(!end26)end26={win:false,title:'任务失败',text:'体力耗尽，挑战失败。',btn:'再次挑战'}}
+ if(shield<=0&&!end26)end26={win:false,title:mode26==='free'?'本轮结束':'任务失败',text:mode26==='free'?'体力已耗尽。重新开始后你将在原地恢复，之前倒地的路人、保安也会重新起身。':'体力耗尽，挑战失败。',btn:mode26==='free'?'重新开始':'再次挑战'}
+ if(shield<=0||end26){
    release();nt.resetInput();we?.resetInput();nt.unlock()
    hud.hidden=true;hand.visible=false
    const box=restart30=document.createElement("dialog")
@@ -13408,6 +13816,9 @@ function update(dt){
    box.setAttribute("aria-labelledby","end-title30")
    box.innerHTML='<style>#round-end30{margin:auto;border:1px solid #ffffff38;border-radius:24px;padding:36px 28px;width:min(350px,84vw);text-align:center;color:#fff;background:#102321f5;box-shadow:0 22px 90px #0007}#round-end30::backdrop{background:#071513a8;backdrop-filter:blur(5px)}#round-end30 h2{font-size:29px;margin:0 0 12px}#round-end30 p{margin:0 0 24px;color:#c6d8d5;font-size:15px}#round-end30 button{width:100%;height:48px;border:0;border-radius:14px;background:#ffdb8b;color:#142621;font-size:17px;font-weight:700;cursor:pointer}#round-end30 button:focus-visible{outline:2px solid white;outline-offset:4px}</style><h2 id="end-title30">本轮结束</h2><p>体力已耗尽。重新开始后你将在原地恢复，之前倒地的路人、保安也会重新起身。</p><button type="button" autofocus>重新开始</button>'
    document.body.append(box)
+   if(beacon)beacon.visible=false
+   let endWin=0
+   if(end26){endWin=1;if(!end26.text.includes('用时'))end26.text+=endStats();box.querySelector("h2").textContent=end26.title;box.querySelector("p").innerHTML=end26.text.replace(/\n/g,'<br>');box.querySelector("button").textContent=end26.btn;end26=null}
    const btn=box.querySelector("button")
    const block=e=>{
      if(e.type==="keydown"&&e.code==="Enter"&&!e.repeat)btn.click()
@@ -13435,34 +13846,54 @@ function update(dt){
        releaseGuard(a)
        if(a.down){a.down=false;a.hp=120;a.stun=0;a.pause=.8;a.v=0}
      }
+     resetRound26(endWin)
      release();nt.resetInput();we?.resetInput()
      nt.velocity.set(0,0,0)
      if(we.active)we.active.speed=0
      Kx.getDelta();stepDebt22=0
      if(!Cn)try{Di.requestPointerLock()?.catch(()=>{})}catch{}
-     message('已在原地重新开始 · 倒地者已重新起身',1.6)
+     message(endWin&&mode26!=='free'?'挑战重新开始 · 已回到校门':'已在原地重新开始 · 倒地者已重新起身',1.6)
    }
    box.showModal()
    return
  }else if(quiet>5&&damage< -3)shield=Math.min(100,shield+dt*9)
  const text=(el,s)=>{if(el.textContent!==s)el.textContent=s}
  stars=Math.ceil(heat)
- text(alert,stars?'★'.repeat(stars)+'☆'.repeat(5-stars)+'　'+(quiet>6?'正在脱离':seen?'保安追捕':'警戒搜索')+(onDuty<stars?'  '+onDuty+'/'+stars+' 人':'')+(closest<99?'  '+Math.ceil(closest)+' m':''):(energy?'激光枪战':'经典枪战')+(riding26()?'　·　骑行':'　·　自由探索'))
- alert.style.color=stars?'#ffe08b':'#9fffea'
- text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+'　'+(armed?guns[gun][0]+'  '+(reload>0?(energy?'充能中':'换弹中'):mag[gun]+' / '+guns[gun][3])+(ads>.6?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):''):(ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　右键开镜　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
- aim.hidden=!armed;aim.classList.toggle('hit26',hit>0)
+ let aTxt,aCol
+ if(mode26!=='free'&&ms){
+  if(ms.kind==='hold'){
+   const dd=Math.round(Math.hypot(P.x-ms.x,P.z-ms.z))
+   aTxt='占点 '+Math.floor(ms.prog)+'% · '+(ms.inside?(ms.contested?'圈内争夺中 · 守住光圈':'占领中 · 留在圈内'):'前往光圈 '+dd+' m')+(stars?' · 追捕 '+stars+'★':'')
+   aCol=ms.inside?'#9fffea':'#ffe08b'
+  }else if(ms.kind==='waves'){
+   aTxt=ms.between?'清剿 · 第 '+Math.min(ms.total,ms.wave+1)+' 波 '+Math.max(0,Math.ceil(ms.wait))+' 秒后来袭':'清剿 '+ms.wave+'/'+ms.total+' 波 · 剩余 '+ms.alive+' 名保安'
+   aCol='#ffb3a0'
+  }else{
+   const dd=Math.round(Math.hypot(P.x-ms.x,P.z-ms.z))
+   aTxt='突袭 · 剩余 '+Math.max(0,Math.ceil(ms.left))+' 秒 · 距杏园 '+dd+' m'+(stars?' · 追捕 '+stars+'★':'')
+   aCol=ms.left<12?'#ff8f78':'#ffe08b'
+  }
+ }else{
+  aTxt=stars?'★'.repeat(stars)+'☆'.repeat(5-stars)+'　'+(quiet>6?'正在脱离':seen?'保安追捕':'警戒搜索')+(onDuty<stars?'  '+onDuty+'/'+stars+' 人':'')+(closest<99?'  '+Math.ceil(closest)+' m':''):(energy?'激光枪战':'经典枪战')+(riding26()?'　·　骑行':'　·　自由探索')
+  aCol=stars?'#ffe08b':'#9fffea'
+ }
+ text(alert,aTxt);alert.style.color=aCol
+ const gunTxt=armed?guns[gun][0]+'  '+(reload>0?((energy?'充能中 ':'换弹 ')+Math.round(Math.min(1,1-reload/guns[gun][4])*100)+'%'):mag[gun]+' / '+reserve[gun])+(ads>.6?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):'')+(scoped26?'　屏息 '+Math.round(breath*100)+'%'+(breathHold?'·屏息中':breathLock?'·力竭':''):''):((ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')
+ text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
+ aim.hidden=!armed;aim.classList.toggle('hit26',hit>0);aim.classList.toggle('head26',headHit>0);aim.classList.toggle('kill26',killMark>0)
  aim.classList.toggle('reddot26',armed&&ads>.6&&!energy&&(gun===0||gun===1))
+ breathEl.hidden=!scoped26;breathEl.classList.toggle('low',breathLock);breathFill.style.transform='scaleX('+Math.max(0,Math.min(1,breath)).toFixed(3)+')'
  pad.children[4].classList.toggle('on',!!zoom);pad.children[5].classList.toggle('on',!!nt.touchCrouch);pad.children[2].classList.toggle('on',!active)
  note.hidden=info<=0
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
-theme26();message(Cn?'按住开火并滑动瞄准 · 右侧「开镜」可放大瞄准':'左键或 I 开火 · 右键开镜 · Z 蹲伏（靠掩体自动贴靠，按住右键探头）· 滚轮切枪',5)
-return {update,overlay,hand,release,mounted26,onRunOver,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime}}}
+initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 右侧「开镜」可放大瞄准':'左键或 I 开火 · 右键开镜 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
+return {update,overlay,hand,release,mounted26,onRunOver,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt})),decals:decals.length}}}
 }
 
 
-for(const [id,energy] of [["arena",false],["photon26",true]]){
- Br(id).onclick=()=>{if(va&&!$e&&!Kd){tag21=startTag21(energy);nt.viewMode=0;eu()}}
+for(const [id,energy,mode] of [["arena",false,"free"],["photon26",true,"free"],["mode-hold",false,"hold"],["mode-waves",false,"waves"],["mode-sprint",false,"sprint"]]){
+ Br(id).onclick=()=>{if(va&&!$e&&!Kd){tag21=startTag21(energy,mode);nt.viewMode=0;eu()}}
 }
 function eu(){if(!(!va||$e||Kd||!B||!nt)){if(Kd=!0,Je.unlock(),Je.setEnabled(X.sound),Je.setScene(X.weather,$t.night>.5),!Cn)try{Di.requestPointerLock()?.catch?.(()=>{})}catch{}B.hideStart(),B.fadeToBlack(()=>{!B||!nt||($e=!0,B.setActive(!0),nt.enabled=!0,nt.resetInput(),nt.update(.016),B.showHud(),B.setTouch(Cn),B.toggleMap(!0),_i(),B.fadeFromBlack(),Je.sfx("enter"),B.toast("实验园",Cn?"左侧摇杆移动 · 右侧滑动看四周":"W A S D 移动 · E 互动 · V 视角 · O 天气",3400),ns())})}}function Ox(){if(!$e||!B||!nt)return;const o=!B.helpOpen;B.toggleHelp(o),o&&(nt.unlock(),nt.resetInput(),we?.resetInput())}function Bx(){if(!$e||!B)return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回手动时间"),B.setWeatherState(X.weather,X.season)),X.timeManual=!0;const o=$t.cycle();B.setLightState($t.index),Oe?.setNight($t.night),_i(),Pa(),B.toast(o,"光线已切换，按 T 继续循环",1800),Fe(),ns()}function Gx(o){!$e||!B||(un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回固定天色"),B.setWeatherState(X.weather,X.season)),o==="now"?(X.timeManual=!1,$t.applyClockNow(new Date),B.setLightState("now"),B.toast("天亮在此刻",`${Zu()} · 天色固定，不再随时间变化`,2400)):(X.timeManual=!0,$t.setPreset(o),B.setLightState($t.index),B.toast($t.label,"光线已切换",1600)),Oe?.setNight($t.night),_i(),Pa(),Fe(),ns())}function af(){!$e||!B||(X.sound=!X.sound,Je.setEnabled(X.sound),B.setSoundState(X.sound),Fe(),X.sound&&(Je.unlock(),Je.sfx("ok")),B.toast(X.sound?"声音已开启":"声音已关闭",X.sound?"轻音乐、风声与鸟鸣":"按 N 或点顶栏「声」恢复",1800))}function rf(){!$e||!B||!nt||(X.lowSway=!X.lowSway,nt.lowSway=X.lowSway,B.setSwayState(X.lowSway),Fe(),B.toast(X.lowSway?"低晃动已开启":"低晃动已关闭",X.lowSway?"走路时画面更稳，仍保留慢速微调":"恢复默认步行晃动",1800))}function lf(){if(!B||!$e||B.paused||B.photoOpen)return;if(we?.active){const t=we.cycleView();B.toast(t===1?"第一人称":"第三人称","载具视角已切换",1200);return}if(!nt)return;const o=nt.toggleView();document.body.classList.toggle("third-person",o===1),B.toast(o===1?"第三人称":"第一人称","按 V 或点眼睛图标切换视角",1500)}function cf(){const o=new Set(X.badges).size,t=new Set(X.talked).size;return[{id:"walk500",title:"初次漫步",desc:"步行累计 500 米",done:X.walk>=500},{id:"ride800",title:"校园骑手",desc:"骑行或驾驶累计 800 米",done:X.ride>=800},{id:"photo3",title:"取景框",desc:"保存 3 张照片",done:X.photos>=3},{id:"snow10",title:"雪仗好手",desc:"在下雪时投出 10 个雪球",done:X.snowballs>=10},{id:"badge3",title:"寻章者",desc:"收集 3 枚校徽印章",done:o>=3},{id:"badgeAll",title:"走遍实验园",desc:"集齐 6 枚校徽印章",done:o>=6},{id:"cat1",title:"猫之友",desc:"在校园里撸一次猫",done:X.cats.length>=1},{id:"season4",title:"四季流年",desc:"在实验园里看过春夏秋冬",done:(X.seasons&15)===15},{id:"firstSnow",title:"初雪",desc:"在实验园迎来第一场雪",done:X.firstSnow},{id:"emote1",title:"放松一下",desc:"使用一次表情动作",done:X.emoteUsed},{id:"bulletin",title:"消息灵通",desc:"在公告栏读一次本周校园新闻",done:X.bulletinRead},{id:"quiz30",title:"校史通",desc:"校史问答拿到 30 分",done:X.quizBest>=30},{id:"book1",title:"开卷",desc:"从逸夫图书馆借一本书",done:X.books.length>=1},{id:"bookAll",title:"读书人",desc:"把图书馆的四本书都借一遍",done:X.books.length>=4},{id:"hoop3",title:"手感来了",desc:"在室外球场投中 3 球",done:X.hoops>=3},{id:"fish2",title:"水畔垂钓",desc:"在校园水景钓到 2 条鱼",done:X.fish>=2},{id:"canteen3",title:"食堂常客",desc:"在生活服务中心吃 3 顿饭",done:X.canteen>=3},{id:"dish5",title:"食堂菜谱",desc:"在食堂尝过 5 道菜",done:X.dishes.length>=5},{id:"letter1",title:"写给未来",desc:"在明心亭封存一张明信片",done:X.letters.length>=1},{id:"bird3",title:"观鸟人",desc:"在校园里记录 3 种鸟",done:X.birds.length>=3},{id:"birdAll",title:"实验园鸟谱",desc:"记录校园里的 5 种鸟",done:X.birds.length>=5},{id:"pick5",title:"五门梦中情课",desc:"一次选上 5 门课",done:X.study.picked.length>=5},{id:"credit3",title:"按时上课",desc:"修满 3 个学分",done:X.study.credits>=3},{id:"exam60",title:"及格万岁",desc:"期末考试达到 60 分",done:X.study.exam>=60},{id:"exam90",title:"学有余力",desc:"期末考试达到 90 分",done:X.study.exam>=90},{id:"graduate",title:"毕业了",desc:"在礼堂参加毕业典礼",done:X.study.graduated},{id:"talk3",title:"校园熟人",desc:"和 3 位校园人物聊过天",done:t>=3},{id:"talkAll",title:"走街串巷",desc:"和全部 6 位人物打过照面",done:t>=6},{id:"questAll",title:"任务达人",desc:"完成全部校园任务",done:Bo.every(e=>X.quests.includes(e.id))}]}function fh(){return{talked:new Set(X.talked).size,bulletin:X.bulletinRead,books:X.books.length,canteen:X.canteen,hoops:X.hoops,fish:X.fish,quizBest:X.quizBest,badges:new Set(X.badges).size}}function Kr(){if(!B)return;const o=fh(),t=`${o.talked}|${o.bulletin?1:0}|${o.books}|${o.canteen}|${o.hoops}|${o.badges}|${X.quests.length}`;if(t===Yd)return;Yd=t;const e=Bo.map(i=>({title:i.title,desc:i.desc,goal:i.goal,value:Math.min(i.goal,i.value(o)),done:X.quests.includes(i.id)})),n=e.filter(i=>!i.done);B.setQuests(n.slice(0,3).map(({title:i,desc:s,goal:a,value:r})=>({title:i,desc:s,goal:a,value:r})),e.length-n.length,e.length)}function Hx(o=!1){if(!B||B.talkOpen)return;const t=fh();let e=!1;for(const n of Bo)if(!X.quests.includes(n.id)&&!(n.value(t)<n.goal)&&(X.quests.push(n.id),X.wallet+=n.reward,e=!0,!o)){const i=Bo.length-X.quests.length;B.toast(`任务完成 · ${n.title}`,i>0?`校园卡 +${n.reward} 元 · 还剩 ${i} 个任务`:`校园卡 +${n.reward} 元 · 全部任务完成`,3400),Je.sfx("coin")}e&&(Fe(),Kr(),B.anySheetOpen&&B.setJournal(ph()))}function ph(){const o=cf(),t=fh();return{stats:{walk:X.walk,ride:X.ride,photos:X.photos,snowballs:X.snowballs,badges:new Set(X.badges).size,cats:new Set(X.cats).size,seasons:(X.seasons&15).toString(2).replace(/0/g,"").length,books:X.books.length,quiz:X.quizBest,hoops:X.hoops,fish:X.fish,credits:X.study.credits,exam:X.study.exam},quests:Bo.map(e=>({title:e.title,desc:e.desc,goal:e.goal,value:Math.min(e.goal,e.value(t)),reward:e.reward,done:X.quests.includes(e.id)})),people:Object.values(zs).map(e=>({name:e.name,role:e.role,done:X.talked.includes(e.id)})),achievements:o.map(({title:e,desc:n,done:i})=>({title:e,desc:n,done:i})),badges:Oc.map(e=>({name:e.name,place:e.place,done:X.badges.includes(e.id)})),catCards:Ku.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.cats.includes(e.id)})),birdCards:Bc.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.birds.includes(e.id)})),dishCards:hx.map(e=>({name:e.name,desc:e.desc,done:X.dishes.includes(e.id)})),study:{picked:X.study.picked.map(e=>{const n=gx.find(i=>i.id===e);return n?`${n.name} · ${n.time}`:e}),credits:X.study.credits,exam:X.study.exam,gpa:Er(X.study.exam),graduated:X.study.graduated},album:X.album.map(e=>({src:e.src,date:e.date,place:e.place}))}}function Hn(o=!1){if(!B)return;Hx(o);let t=!1;for(const e of cf())!e.done||X.achv.includes(e.id)||(X.achv.push(e.id),t=!0,o||(B.toast(`成就 · ${e.title}`,e.desc,3e3),Je.sfx("award")));t&&(Fe(),B.anySheetOpen&&B.setJournal(ph()))}function hf(){if(!bs||!nt)return null;let o=null,t=2.1;for(const e of Oe.seats20){const n=Math.hypot(e.x-nt.position.x,e.z-nt.position.z);n<t&&(t=n,o=e)}return o}function Vx(o){!nt||!B||(nt.sitAt(o.x+Math.sin(o.rot)*.064,o.z+Math.cos(o.rot)*.064,o.rot+Math.PI,o.y),nt.resetInput(),ya=o,B.setVehiclePrompt(null),B.toast("坐下歇一会",Cn?"点右下角提示或按 E 起身":"按 E 起身 · 再按 V 换视角",2200))}function Wx(){if(nt){if(ya){const o=ya;nt.place(o.x+Math.sin(o.rot)*.9,o.z+Math.cos(o.rot)*.9,o.rot+Math.PI)}nt.standUp(),ya=null}}function Xx(){if(!we||!nt||!B)return;const o=we.nearestTo(nt.position.x,nt.position.z);o&&(Zs={x:nt.position.x,z:nt.position.z,yaw:nt.yaw,pitch:nt.pitch},we.enter(o),tag21?.mounted26(),nt.enabled=!1,nt.setMounted(!0),nt.resetInput(),Ca=!1,B.setRiding(o.spec.name,0,o.flying),B.setVehiclePrompt(null),B.toast(o.spec.name,tag21?.ridingAim?(Cn?"左侧骑行 · 按住开火并滑动瞄准":"W 骑行 · A D 转向 · 鼠标瞄准 · 空格刹车 · E 下车"):o.flying?Cn?"摇杆前进转向 · 「升」「降」控制高度 · 点「下车」落地":"W 前进 · A D 转向 · 空格上升 · Shift 下降 · V 视角 · E 下车":Cn?"左侧摇杆加速转向 · 右侧滑动看四周 · 右下角刹车":"W 加速 · A D 转向 · Shift 加速 · 空格刹车 · V 视角 · E 下车",4200))}function qx(){if(!we||!nt||!B)return;const o=we.active;if(o?.flying&&o.position.y>2.4){const e=o.position.y,n=o.yaw,i=Math.min(4,Math.abs(o.speed)*.4),s=-Math.sin(n)*i*Math.sign(o.speed||1),a=-Math.cos(n)*i*Math.sign(o.speed||1),r=we.exit(!0);if(!r)return;const l=Math.cos(n),c=-Math.sin(n),h=r.x+l*1.9,u=r.z+c*1.9;nt.place(h,u,n),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),nt.startParachute(h,Math.max(3.4,e-.25),u,n,s,a),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已跃出机舱","降落伞已打开 · WASD 控制飘落方向",2800);return}if(Math.abs(we.active?.speed??0)>1.6){B.toast("先减速","按住空格或 S 刹车，再按 E 下车",1900);return}const t=we.exit();t&&(tag21?.release(),nt.place(t.x,t.z,t.yaw),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已下车","按 E 再次使用 · P 进入拍照模式",1800),ns())}function Gc(o){!B||!nt||ni||(ni={def:o.def,line:0},nt.unlock(),nt.resetInput(),we?.resetInput(),B.openTalk(o.def.name,o.def.role,o.def.color,o.def.lines[0],1,o.def.lines.length),Je.sfx("talk"),X.talked.includes(o.def.id)||(X.talked.push(o.def.id),Fe(),Kr()))}function df(){if(!(!ni||!B)){if(ni.line+=1,ni.line>=ni.def.lines.length){mh();return}B.setTalkLine(ni.def.lines[ni.line],ni.line+1,ni.def.lines.length),Je.sfx("talk")}}function mh(){ni&&(ni=null,B?.closeTalk(),Je.sfx("ok"),Hn())}function uf(){if(!nt)return[];const o=nt.position.x,t=nt.position.z,e=[],n=Vr?.nearest(o,t,2.4)??null;n&&e.push({kind:"npc",d:Math.hypot(n.x-o,n.z-t),npc:n});const i=Ws?.nearest(o,t)??null;i&&e.push({kind:"lesson",d:Math.hypot(i.x-o,i.z-t),lesson:i});const s=Gn?.nearest(o,t)??null;return s&&e.push({kind:"poi",d:Math.hypot(s.x-o,s.z-t),poi:s}),e.sort((a,r)=>a.d-r.d),e}function ff(){if(!$e||!B||!nt||B.paused||B.photoOpen||Zn?.active)return;if(nt.isSitting){Wx();return}if(nt.parachuting)return;if(we?.active){qx();return}const o=uf()[0];if(o?.kind==="npc"&&o.npc){const n=o.npc;if(Zn?.beginNpc(n,()=>Gc(n)))return;Gc(n);return}if(o?.kind==="lesson"&&o.lesson&&Ws){const n=o.lesson;if(Zn?.beginLesson(n,()=>Ws?.interact(n)))return;Ws.interact(n);return}if(o?.kind==="poi"&&o.poi&&Gn){if(Zn?.begin(o.poi))return;Gn.interact(o.poi);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t&&Vn){const n=t.name;if(n){const i=()=>{X.cats.includes(t.id)||X.cats.push(t.id),Vn?.petCat(t.id),B?.toast(`摸摸${n}`,"它眯起眼睛，呼噜呼噜…",2e3),Fe(),Hn()};if(Zn?.beginCat(t,i))return;i();return}}const e=hf();if(e){Vx(e);return}Xx()}function pf(){if(!$e||!B||!nt||!we||B.paused||B.photoOpen||we.active)return;const o=we.nearestTo(nt.position.x,nt.position.z);if(o&&(o.kind==="bike"||o.kind==="scooter")&&o.group.position.distanceTo(nt.position)<4){B.toast("车就在旁边",`按 E ${o.enterVerb}${o.spec.name}`,2e3);return}we.call("bike",nt.position.x,nt.position.z,nt.yaw)??we.call("scooter",nt.position.x,nt.position.z,nt.yaw)?(Je.sfx("ring"),B.toast("共享单车已到身边","就在你前方三步 · 按 E 上车",2400)):B.toast("暂时没有可用车辆","去校园车行看看吧",2e3)}const nu=[{id:"wave",label:"挥手"},{id:"clap",label:"鼓掌"},{id:"stretch",label:"伸懒腰"},{id:"cheer",label:"欢呼"},{id:"toss",label:"抛学位帽"}];function mf(){if(!$e||!B||!nt||B.paused||B.photoOpen)return;if(nt.isSitting){B.toast("先起身","按 E 站起来再做动作",1600);return}const o=nu[Qd%nu.length];if(o.id==="toss"&&!X.study.graduated){B.toast("还没到毕业的时候","先去教学楼选课、上课，再通过期末考试",2600);return}Qd+=1,nt.setEmote(o.id),X.emoteUsed=!0,Fe(),Hn(),B.toast(o.label,nt.viewMode===1?"动作已播放":"按 V 或点「视」切到第三人称才看得见",1800)}function gf(){if(!$e||!B||!nt||!Vn||B.paused||B.photoOpen)return;if(we?.active){B.toast("骑行中腾不出手","下车后再打雪仗",1700);return}if($t.weather!=="snow"){B.toast("还没下雪","按 O 打开天气面板，把天气调成「雪」",2400);return}const o=new k(nt.position.x,nt.position.y+1.55,nt.position.z),t=new k;Ke.getWorldDirection(t),Vn.throwSnowball(o,t)&&(nt.toss(),Je.sfx("whoosh"),X.snowballs+=1,Fe(),Hn())}function Hc(o){if(!$e||!B)return;const t=o===void 0?!B.photoOpen:o;B.setPhotoMode(t),nt?.resetInput(),we?.resetInput()}function $x(){if(!bs)return"实验园";const o=nt?.position.x??0,t=nt?.position.z??0;let e="实验园",n=50;for(const i of bs.labels){const s=Math.hypot(i.x-o,i.z-t);s<n&&(n=s,e=i.name)}return e}function wf(){if(!B||!B.photoOpen)return;const o=B;o.markShotPending(),optics33(),Je.sfx("shutter");const t=new Date,e=i=>String(i).padStart(2,"0"),n=`${t.getFullYear()}.${e(t.getMonth()+1)}.${e(t.getDate())} ${e(t.getHours())}:${e(t.getMinutes())}`;try{const i=Math.min(1,480/Math.max(1,Di.width)),s=document.createElement("canvas");s.width=Math.max(1,Math.round(Di.width*i)),s.height=Math.max(1,Math.round(Di.height*i)),s.getContext("2d")?.drawImage(Di,0,0,s.width,s.height);const a=s.toDataURL("image/jpeg",.72);a.startsWith("data:image/")&&a.length<4e5&&(X.album.unshift({src:a,date:n,place:$x()}),X.album.length>8&&(X.album.length=8))}catch{}Di.toBlob(i=>{if(!i){o.markShotFailed();return}const s=URL.createObjectURL(i),a=document.createElement("a"),r=new Date,l=c=>String(c).padStart(2,"0");a.href=s,a.download=`实验园-${r.getFullYear()}${l(r.getMonth()+1)}${l(r.getDate())}-${l(r.getHours())}${l(r.getMinutes())}${l(r.getSeconds())}.png`,document.body.appendChild(a),a.click(),a.remove(),window.setTimeout(()=>URL.revokeObjectURL(s),1500),o.markShotSaved(),X.photos+=1,Fe(),Hn()},"image/png")}function xf(){if(!B||!nt||!$e)return;if(B.paused||B.photoOpen||we?.active||nt.parachuting){B.setVehiclePrompt(null);return}if(nt.isSitting){B.setVehiclePrompt("起身");return}const o=uf()[0];if(o){o.kind==="npc"&&o.npc?B.setVehiclePrompt(`和 ${o.npc.def.name} 聊聊`):o.kind==="lesson"&&o.lesson?B.setVehiclePrompt(o.lesson.prompt):o.poi&&B.setVehiclePrompt(o.poi.prompt);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t){B.setVehiclePrompt(`摸摸 ${t.name}`);return}if(hf()){B.setVehiclePrompt("坐下歇一会");return}const n=we?.nearestTo(nt.position.x,nt.position.z)??null;B.setVehiclePrompt(n?`${n.enterVerb} ${n.spec.name}`:null)}function gh(){return Wr===null?$t.night>.45:Wr}function Vc(){!$e||!B||(Wr=!gh(),Mi=Wr,B.setTorchState(Mi),Je.sfx(Mi?"ok":"click"),Mi&&we?.active?B.toast("手电筒已打开","下车后会照亮脚下",1800):Mi?B.toast("手电筒已打开","暖光随手转动 · 再按 L 关闭",1900):B.toast("手电筒已关闭","晚上需要时按 L 打开",1800))}function vf(o){const t=gh();t!==Mi&&(Mi=t,B?.setTorchState(Mi));const e=Mi&&!we?.active&&!Zn?.active;e!==Zd&&(Zd=e,nt?.setTorchVisible(e));const n=!!we?.active,i=$e&&Mi&&!n&&!Zn?.active?45+21*Math.max(0,$t.night):0;if(ki.intensity+=(i-ki.intensity)*Math.min(1,o*8),ki.intensity>.02){Ke.getWorldDirection(ca).normalize(),ca.y-=.06,ca.normalize();const s=nt&&!n?nt.position:Ke.position;ki.position.set(s.x,s.y+1.5,s.z).addScaledVector(ca,.42),ki.position.y-=.06,uh.position.copy(ki.position).addScaledVector(ca,24)}}window.addEventListener("keydown",o=>{if(!(!$e||!B)&&!(o.ctrlKey||o.metaKey||o.altKey)){if(ni){o.code==="KeyE"||o.code==="Enter"||o.code==="NumpadEnter"||o.code==="Space"?(o.preventDefault(),df()):o.code==="Escape"&&(o.preventDefault(),mh());return}if(Zn?.active){o.repeat||Zn.handleKey(o.code),/^F\d+$/.test(o.code)||o.preventDefault(),o.stopImmediatePropagation();return}if(!o.repeat&&Gn?.isPlaying&&Gn.handleKey(o.code)){o.preventDefault(),o.stopImmediatePropagation();return}if(o.code==="KeyE")o.preventDefault(),ff();else if(o.code==="KeyL")o.preventDefault(),Vc();else if(o.code==="KeyV")o.preventDefault(),lf();else if(o.code==="KeyP")o.preventDefault(),Hc();else if(o.code==="Enter"&&B.photoOpen)o.preventDefault(),wf();else if(o.code==="Escape"&&B.photoOpen)Hc(!1);else if(o.code==="KeyQ"){if(!nt||B.paused||B.photoOpen||we?.active)return;const t=nt.swapShoulder();B.toast(`${t}视角`,"第三人称换肩",1200)}else o.code==="KeyC"?pf():o.code==="KeyB"?mf():o.code==="KeyN"?af():o.code==="KeyY"?rf():o.code==="KeyX"&&gf()}});async function Yx(){try{ra(4,"正在读取校园数据…");const o=window.__CAMPUS_WORLD__;let t;if(o)t=o;else{const d=await fetch("./world/world.json",{cache:"no-cache"});if(!d.ok)throw new Error(`world.json HTTP ${d.status}`);t=await d.json()}bs=t,ra(12,"正在加载校园材质…"),await loadPhotographs(),ra(26,"正在铺装道路与球场…"),await Bl(),await la(60),Oe=new zw(t,an),campusDetail(Oe),photosInWorld(Oe),Oe.setSeason(X.season),hn.add(Oe.group),ra(58,"正在放下长椅与校猫…"),await Bl(),await la(60),Vn=new cx(hn,Oe.colliders),Vn.setCollected(X.badges);const e=Oe;we=new sx(hn,Oe.colliders,Di,(d,p)=>e.surfaceAt(d,p),(d,p)=>e.topAt(d,p)),tf=new ex(hn,t.paths,t.start),patrol23=new ex(hn,t.paths,t.start,true),ra(78,"正在种下第一排行道树…"),await Bl(),await la(60),B=new rx(t,hn),B.setTouch(Cn),B.onEnter=eu,B.onToggleMap=()=>{!$e||!B||B.toggleMap()},B.onCycleTime=Bx,B.onLightPreset=Gx,B.onToggleHelp=Ox,B.onInteract=ff,B.onView=lf,B.onTorch=Vc,B.onPhoto=wf,B.onPhotoMode=()=>Hc(),B.onCall=pf,B.onEmote=mf,B.onToss=gf,B.onJournal=()=>{B&&B.setJournal(ph())},B.onWeatherChange=d=>{un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),X.timeManual?$t.setPreset($t.index):$t.applyClockNow(new Date),B?.setLiveState(!1,"已切回手动天气"),B?.setLightState(X.timeManual?$t.index:"now")),$t.setWeather(d),X.weather=d,d==="snow"&&!X.firstSnow&&(X.firstSnow=!0,B?.toast("初雪","在实验园的第一场雪里，许个愿吧",4200)),_i(),B?.setWeatherState(d,X.season),Fe(),Hn()},B.onSeasonChange=d=>{const p=d;Oe?.setSeason(p),X.season=p,X.seasons|=1<<dh.indexOf(p),_i(),B?.setWeatherState(X.weather,p),B?.toast(`校园进入${p}季`,"树木的颜色已经换了",2e3),Fe(),Hn()},B.onStyleChange=d=>{nt?.setStyle(d),Object.assign(X.style,d),nt&&B?.setStyleState(nt.avatarStyle),Fe()},B.onQualityChange=d=>{if(recoveryMode){B.setQualityState("low");return}X.quality=d;Hr(d);Fe()},B.onFpsToggle=()=>{Pr=!Pr,B?.setFps(Pr?"… FPS":null)},B.onOverlay=()=>{B&&((B.paused||B.photoOpen)&&(nt?.unlock(),nt?.resetInput(),we?.resetInput()),xf())},B.onActivityClose=()=>Gn?.cancel(),B.onLiveToggle=d=>{tu(d)},B.onShare=()=>{Pa(),B?.openShare()},B.onShareNative=d=>{Nx(d)},B.onShareCopy=d=>{of(d)},B.onShareReset=()=>Fx(),B.onSoundToggle=()=>af(),B.onSwayToggle=()=>rf(),B.onTalkNext=()=>df(),B.onTalkClose=()=>mh(),Gn=new px(hn,Oe.colliders,Oe.entrances,X,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},bow:()=>{B?.closeActivity();const d=Gn?.getPoi("statue");d&&window.setTimeout(()=>Zn?.replay(d),90)}}),Ws=new vx(hn,Oe.colliders,X.study,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},unlockGown:()=>B?.setGownUnlocked(!0),wearGown:d=>{const p=d?"gown":"navy";nt?.setStyle({outfit:p}),X.style.outfit=p,B?.setStyleState(p==="gown"?{...X.style,outfit:p}:X.style),Fe()},tossCap:()=>{nt?.setEmote("toss"),X.emoteUsed=!0,Fe()}}),B.setGownUnlocked(X.study.graduated);const n=(d,p,w,g)=>Math.atan2(-(w-d),-(g-p)),i=(d,p,w,g,m)=>{const v=Ji(p,w,.45,Oe.colliders);Gl.push({def:d,x:v.x,z:v.z,yaw:n(v.x,v.z,g,m),baseY:Math.max(Oe.floorAt(v.x,v.z),Oe.surfaceAt(v.x,v.z))})},s=Gn?.getPoi("library")??null,a=Gn?.getPoi("canteen")??null,r=Gn?.getPoi("hoop")??null,l=Gn?.getPoi("fish")??null,c=Oe.entrances.find(d=>d.name==="礼堂")??null;i(zs.gate,-101.6,4.4,-94,0),s&&i(zs.library,s.x+2.4,s.z+2.2,s.x,s.z),a&&i(zs.canteen,a.x+2.6,a.z+2.2,a.x,a.z),r&&i(zs.hoop,r.x-2.4,r.z-2.4,r.x,r.z),l&&i(zs.lake,l.x+2.8,l.z+1.8,-54,-41),i(zs.club,c?c.x-2.4:70.5,c?c.z+3.25:-14.5,c?c.x:68,c?c.z:-17),Vr=new _x(hn,Gl);const h=Oe;nt=new jw(Ke,Oe.colliders,Di,t.start,hn,Oe.cameraBlockers,(d,p)=>h.isWater(d,p),(d,p)=>h.floorAt(d,p),(d,p)=>h.topAt(d,p)),X.style.outfit==="gown"&&!X.study.graduated&&(X.style.outfit="navy"),nt.setStyle(X.style),nt.lowSway=X.lowSway,nt.contact=new M(new Pt(.86,.67).rotateX(-Math.PI/2),footContact()),hn.add(nt.contact),Zn=new mx(hn,Ke,nt,h,Je,{hoopMade:()=>{X.hoops+=1,Fe(),Hn()},fishCaught:()=>{X.fish+=1,Fe(),Hn()},previewDone:d=>Gn?.interact(d),hoopTotal:()=>X.hoops,fishTotal:()=>X.fish,exit:()=>{if(!Cn)try{Di.requestPointerLock?.()?.catch(()=>{})}catch{}}}),nt.onParachuteLand=()=>{B?.toast("安全着陆","降落伞已收起",2e3),ns()};const u=kx();aa?(nt.place(aa.x,aa.z,aa.yaw),nt.pitch=aa.pitch):u&&(nt.place(u.x,u.z,u.yaw),nt.pitch=u.pitch),Rx?(X.timeManual=!1,$t.applyClockNow(new Date)):$d!==null?(X.timeManual=!0,$t.setPreset($d,!0)):X.timeManual&&u&&Number.isFinite(u.time)?$t.setPreset(u.time,!0):(X.timeManual=!1,$t.applyClockNow(new Date)),ra(100,"准备就绪"),Oe.setNight($t.night),B.setTimeLabel($t.label),B.setLightState(X.timeManual?$t.index:"now"),B.setTorchState(gh()),B.setWeatherState(X.weather,X.season),B.setStyleState(nt.avatarStyle),B.setQualityState(activeQuality),_i(),Hr(activeQuality),B.setLiveState(un,un?"正在连接沈阳实时天气…":"未开启 · 使用手动预设"),Pa(),un&&tu(!0,!1),B.setSoundState(X.sound),B.setSwayState(X.lowSway),Kr(),Hn(!0);if(!Cn&&!recoveryMode&&!graphicsLost){
     try{await Promise.race([an.compileAsync(hn,Ke),la(3500)])}catch{}
@@ -13726,6 +14157,22 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 #laser21>div#aim21.scope{transform:translate(-50%,-50%)}
 #laser21>div#aim21.scope::before{left:50%;top:50%;margin:-3px 0 0 -3px;width:6px;height:6px;background:var(--glow26,#fff);box-shadow:0 0 6px #000c}
 #laser21>div#aim21.scope.hit26::before{left:50%;top:50%;margin:-11px 0 0 -11px;width:22px;height:22px;border-radius:0;background:linear-gradient(45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%);box-shadow:none}
+</style><style id="gun30">
+/* 枪战增强：爆头/击杀准星反馈、受击方向指示、屏息条、挑战模式入口 */
+#laser21>div#dmgdir21{left:50%;top:50%;transform:none;width:0;height:0;padding:0;margin:0;background:none;border-radius:0;overflow:visible;white-space:normal;pointer-events:none}
+#laser21>div#dmgdir21 i{position:absolute;left:0;top:0;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:5px solid transparent;border-top-color:#ff4a30;filter:drop-shadow(0 0 6px #ff2a00cc);opacity:0;will-change:transform,opacity}
+#laser21>div#breath21{left:50%;top:calc(50% + 46px);transform:translateX(-50%);width:94px;height:5px;padding:0;margin:0;background:#00000073;border:1px solid #ffffff40;border-radius:3px;overflow:hidden;white-space:normal}
+#laser21>div#breath21[hidden]{display:none}
+#laser21>div#breath21 i{display:block;height:100%;width:100%;transform-origin:left center;background:var(--glow26,#9fffea);border-radius:2px}
+#laser21>div#breath21.low i{background:#ff5636}
+#laser21>div#aim21.kill26::after{content:"";position:absolute;left:-19px;top:-19px;width:38px;height:38px;margin:0;border-radius:50%;border:2px solid #ff5a3ce6;box-shadow:0 0 14px #ff3a1480;background:none;pointer-events:none}
+#laser21>div#aim21.hit26.head26::before,#laser21>div#aim21.reddot26.hit26.head26::before,#laser21>div#aim21.scope.hit26.head26::before{left:-13px;top:-13px;width:26px;height:26px;margin:0;border-radius:0;background:linear-gradient(45deg,transparent 40%,#ff5636 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#ff5636 40% 60%,transparent 60%);box-shadow:none;filter:drop-shadow(0 0 4px #ff2a00)}
+#laser21>div#aim21.scope.hit26.head26::before{left:50%;top:50%;margin:-13px 0 0 -13px}
+#laser21>div#aim21.kill26.hit26::before{filter:drop-shadow(0 0 5px #ff5a3c)}
+.trials26{margin-top:10px;gap:10px}
+.trials26 .trials-label{font-size:11px;letter-spacing:.24em;color:#f3eddf99;align-self:center;white-space:nowrap}
+#start .trial26{border-color:#e8b96a66;color:#ffe6b8}
+@media(max-width:680px),(max-height:540px){.trials26{margin-top:8px;gap:8px}.trials26 .trials-label{display:none}}
 </style></head>
 <body>
   <div id="app">
@@ -13903,6 +14350,12 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
           <button id="arena" class="armory26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 0v7m0 10v7M0 12h7m10 0h7"/></svg>经典枪战</button>
           <button id="photon26" class="armory26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>激光枪战</button>
           <button id="btn-about" class="ghost">关于本作品</button>
+        </div>
+        <div class="start-actions trials26" style="flex-wrap:wrap">
+          <span class="trials-label">挑战模式</span>
+          <button id="mode-hold" class="armory26 trial26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>占点 · 雕像广场</button>
+          <button id="mode-waves" class="armory26 trial26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l4 3V8l4 3V7l4 3V5l4 3v12z"/></svg>清剿 · 三波守卫</button>
+          <button id="mode-sprint" class="armory26 trial26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1h11l-2 4 2 4H5"/></svg>突袭 · 杏园</button>
         </div>
         <p class="start-note">拖动或点击画面锁定视角 · V 切换第一 / 第三人称 · 手机左侧摇杆移动</p>
         <p class="start-disclaimer">
