@@ -14615,7 +14615,7 @@ const MP={
   this.ws=ws; this.pending=cb;
   ws.onopen=()=>{ if(MP.ws!==ws)return; MP.status='已连接'; MP.send({t:'hello',name:MP.name}); const p=MP.pending; MP.pending=null; if(p){ p(); } else MP.render() };
   ws.onmessage=ev=>{ if(MP.ws!==ws)return; let m; try{ m=JSON.parse(ev.data) }catch(e){ return } MP.handle(m) };
-  ws.onclose=()=>{ if(MP.ws!==ws)return; MP.ws=null; MP.status='连接已断开'; if(!MP.inGame){ MP.render(); } else if(typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('down') };
+  ws.onclose=()=>{ if(MP.ws!==ws)return; MP.ws=null; if(MP.status.indexOf('连接失败')!==0)MP.status='连接已断开'; if(!MP.inGame){ MP.render(); } else if(typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('down') };
   ws.onerror=()=>{ if(MP.ws!==ws)return; MP.status='连接失败：请确认联机服务已启动（node multiplayer-server/server.js）'; if(!MP.inGame)MP.render() };
  },
  handle(m){
