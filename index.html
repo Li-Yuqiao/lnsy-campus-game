@@ -9031,7 +9031,7 @@ function patrolStep23(a,dt){
 }
 function knockDown27(a,dx,dz,gd){
  if(!a||a.down)return false
- a.down=true;a.angry=0;a.v=0;a.pause=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null
+ a.down=true;a.angry=0;a.v=0;a.pause=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.scare27=null;a.yield27=null;a.idle27=null;a.dodge27=null
  a.impact24=.39;a.side24=Math.random()<.5?-1:1
  const L=Math.hypot(dx,dz)||1
  a.yaw=Math.atan2(dx/L,dz/L)
@@ -9135,83 +9135,136 @@ function stepWalk16(w,dt16){
         }
       }
     }
+    // 偶尔停下来歇脚：看手机、看路边的猫，或拉住身旁的路人搭话
+    if(n.idle27&&n.pause<=0)n.idle27=null;
+    if(!n.down&&!n.angry&&!n.roam26&&!n.dodge27&&!n.scare27&&!n.yield27&&n.pause<=0&&n.v>.45&&Math.random()<dt16*.05){
+      n.pause=1.7+Math.random()*2.1;
+      n.idle27={kind:Math.random()<.45?'phone':'look'};
+      const cats=Vn?.cats;
+      if(cats)for(const ct of cats){
+        const dd=Math.hypot(ct.x-n.x,ct.z-n.z);
+        if(dd<6.5&&Math.abs((ct.group?.position?.y??0)-(n.ground??0))<1.4){n.idle27={kind:'cat',tx:ct.x,tz:ct.z};n.pause=2.4+Math.random()*2;break}
+      }
+      if(n.idle27.kind!=='cat')for(const o of w.people){
+        if(o===n||o.down||o.roam26||o.angry||o.scare27||o.yield27||o.dodge27)continue;
+        if(Math.abs((o.ground??0)-(n.ground??0))>1.1||Math.hypot(o.x-n.x,o.z-n.z)>2.7)continue;
+        // 两人停下搭话，互相面对
+        n.idle27={kind:'chat',tx:o.x,tz:o.z};n.pause=2.2+Math.random()*1.8;
+        if(!(o.pause>0)){o.pause=2.2+Math.random()*1.8;o.idle27={kind:'chat',tx:n.x,tz:n.z}}
+        else if(o.idle27&&o.idle27.kind!=='chat')o.idle27={kind:'chat',tx:n.x,tz:n.z};
+        break;
+      }
+    }
     const a=w.sample(route,n.s-.85),b=w.sample(route,n.s+.85),m=w.sample(route,n.s);
     const angle=Math.atan2(b.x-a.x,b.z-a.z),bend=Math.min(1,n.s/.85,(route.total-n.s)/.85);
     routeSn=Math.sin(angle);routeCs=Math.cos(angle);onRoute=true;
     x=m.x+(a.x+b.x-2*m.x)*.23*bend+Math.cos(angle)*n.lateral;
     z=m.z+(a.z+b.z-2*m.z)*.23*bend-Math.sin(angle)*n.lateral;
     facing=n.angry>0?Math.atan2(x-nt.position.x,z-nt.position.z):angle+(n.dir>0?pi:0);
+    if(n.idle27&&n.pause>0){
+      if(n.idle27.tx!==undefined)facing=Math.atan2(x-n.idle27.tx,z-n.idle27.tz);
+      else if(n.idle27.kind==='phone')facing=angle+(n.dir>0?pi:0)+.32*Math.sin(i*2.3);
+    }
     if(n.down&&n.yaw!==undefined)facing=n.yaw;
     }
-    // —— 身体碰撞：玩家走到路人/保安身前时，对方立刻朝侧前方闪开，不再被玩家穿过或卡在身旁 ——
-    if(onFoot&&!n.down){
-      const bx0=x-pnt.x,bz0=z-pnt.z,bd0=Math.hypot(bx0,bz0),lim=.38+.4*s;
-      if(bd0<lim+.1){
-        let ox=1,oz=0;
+    // —— 闪避与避让：车辆快速驶近会往旁边跳开；玩家贴身会侧身闪开；路人与路人之间也会互相让路 ——
+    if(!n.down){
+      const veh=we?.active;
+      if(veh&&!n.dodge27&&!n.roam26&&!(n.dodgeCd>0)&&Math.abs(veh.speed||0)>3.2){
+        const vsp=Math.abs(veh.speed),sg=veh.speed<0?-1:1;
+        const vdx=-Math.sin(veh.yaw)*sg,vdz=-Math.cos(veh.yaw)*sg;
+        const rx=x-veh.position.x,rz=z-veh.position.z;
+        const along=rx*vdx+rz*vdz,side=rx*(-vdz)+rz*vdx,latA=Math.abs(side),vr=veh.spec?.radius??.85;
+        if(along>.2&&along<1.3+vsp*.55&&latA<vr+1.5&&Math.abs((n.ground||0)-veh.position.y)<1.7){
+          const sgn=latA>.12?Math.sign(side):(onRoute?((n.lateral||0)>=0?1:-1):1);
+          for(const t of[sgn,-sgn]){
+            let ux=-vdz*t-vdx*.14,uz=vdx*t-vdz*.14;
+            const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;
+            if(clear23(x+ux*1.0,z+uz*1.0)){n.dodge27={dx:ux,dz:uz,t:0,jump:1};n.dodgeCd=.42;n.pause=Math.max(n.pause||0,.45);n.idle27=null;if(w.staff)n.v=0;break}
+          }
+        }
+      }
+      let ox=1,oz=0,lim=.38+.4*s,bd0=1e9;
+      if(onFoot){
+        const bx0=x-pnt.x,bz0=z-pnt.z;bd0=Math.hypot(bx0,bz0);
         if(bd0>1e-3){ox=bx0/bd0;oz=bz0/bd0}
         const pvx=nt.velocity?nt.velocity.x:0,pvz=nt.velocity?nt.velocity.z:0,pv=Math.hypot(pvx,pvz);
-        let dg=n.dodge27;
-        if(!dg&&bd0<lim+.08&&!(n.dodgeCd>0)&&(pv>.35||bd0<lim-.02)){
-          // 选一个侧向闪开的方向：优先避开玩家前进方向，其次沿玩家方位侧移
+        if(bd0<lim+.1&&!n.dodge27&&bd0<lim+.08&&!(n.dodgeCd>0)&&(pv>.35||bd0<lim-.02)){
           let sx=-pvz/(pv||1),sz=pvx/(pv||1);
           if(pv<=.35||ox*sx+oz*sz<0){sx=-oz;sz=ox}
           const lead=Math.min(.5,pv>1?.16:.05);
-          for(const sgn of [1,-1]){
+          for(const sgn of[1,-1]){
             let ux=sx*sgn+ox*lead,uz=sz*sgn+oz*lead;
             const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;
-            if(clear23(x+ux*.95,z+uz*.95)){dg=n.dodge27={dx:ux,dz:uz,t:0};break}
+            if(clear23(x+ux*.95,z+uz*.95)){n.dodge27={dx:ux,dz:uz,t:0};break}
           }
-          if(dg){n.dodgeCd=.3;n.pause=Math.max(n.pause||0,.42);if(w.staff)n.v=0}
-        }
-        if(dg){
-          dg.t+=dt16;
-          const step=(w.staff?4.9:4.6)*dt16;
-          let mx=dg.dx*step,mz=dg.dz*step,ok=false;
-          if(onRoute){
-            const lat0=n.lateral||0,latc=dg.dx*routeCs-dg.dz*routeSn;
-            if((lat0>=1.85&&latc>.05)||(lat0<=-1.85&&latc<-.05)){
-              // 已贴到步道侧边：改为沿步道快速后撤，并略微向步道中间回拉
-              let along=dg.dx*routeSn+dg.dz*routeCs;
-              if(Math.abs(along)<.15)along=(ox*routeSn+oz*routeCs)>=0?1:-1;
-              const sn=Math.sign(along),sl=Math.sign(lat0);
-              dg.dx=routeSn*sn*.92-routeCs*sl*.3;dg.dz=routeCs*sn*.92+routeSn*sl*.3;
-              const dl=Math.hypot(dg.dx,dg.dz)||1;dg.dx/=dl;dg.dz/=dl;
-            }
-            const lat1=Math.max(-1.9,Math.min(1.9,lat0+step*(dg.dx*routeCs-dg.dz*routeSn)));
-            const smax=Math.max(.3,route.total-.3),s1=Math.max(.3,Math.min(smax,n.s+step*(dg.dx*routeSn+dg.dz*routeCs)));
-            const eLat=lat1-lat0,eAlong=s1-n.s;
-            mx=eLat*routeCs+eAlong*routeSn;mz=-eLat*routeSn+eAlong*routeCs;
-            if(Math.hypot(mx,mz)>.02&&clear23(x+mx,z+mz)){n.lateral=lat1;n.s=s1;ok=true}
-          }else if(clear23(x+mx,z+mz))ok=true;
-          if(ok){x+=mx;z+=mz}
-          else{
-            // 这一侧被挡住：掉头往另一侧闪，仍不行就结束闪避
-            dg.dx=-dg.dx;dg.dz=-dg.dz;
-            if(dg.t>.18)n.dodge27=null;
-          }
-          // 闪避途中若又贴近玩家，继续朝远离玩家的方向修正
-          if(n.dodge27&&Math.hypot(x-pnt.x,z-pnt.z)<lim+.05){
-            const fx=ox*.7+dg.dx*.7,fz=oz*.7+dg.dz*.7,fl=Math.hypot(fx,fz)||1;
-            dg.dx=fx/fl;dg.dz=fz/fl;
-          }
-          if(n.dodge27&&dg.t>.44)n.dodge27=null;
-        }
-        // 已经贴身（例如退路被挡）：把玩家顶回，保证不穿模
-        const nd=Math.hypot(x-pnt.x,z-pnt.z);
-        if(nd<lim-.02){
-          const back=Math.min(lim-nd,.36);
-          nt.position.x-=ox*back;nt.position.z-=oz*back;
+          if(n.dodge27){n.dodgeCd=.3;n.pause=Math.max(n.pause||0,.42);n.idle27=null;if(w.staff)n.v=0}
         }
       }
-      // 走远后慢慢回到步道中央
-      if(!n.roam26&&!n.dodge27&&Math.abs(n.lateral||0)>.03){
-        const lat=n.lateral,far=Math.hypot(x-pnt.x,z-pnt.z);
+      const dg=n.dodge27;
+      if(dg){
+        dg.t+=dt16;
+        const step=(dg.jump?5.6:w.staff?4.9:4.6)*dt16;
+        let mx=dg.dx*step,mz=dg.dz*step,ok=false;
+        if(onRoute){
+          const lat0=n.lateral||0,latc=dg.dx*routeCs-dg.dz*routeSn;
+          if((lat0>=1.85&&latc>.05)||(lat0<=-1.85&&latc<-.05)){
+            let along=dg.dx*routeSn+dg.dz*routeCs;
+            if(Math.abs(along)<.15)along=(onFoot?(ox*routeSn+oz*routeCs):(n.dir||1))>=0?1:-1;
+            const sn=Math.sign(along)||1,sl=Math.sign(lat0);
+            dg.dx=routeSn*sn*.92-routeCs*sl*.3;dg.dz=routeCs*sn*.92+routeSn*sl*.3;
+            const dl=Math.hypot(dg.dx,dg.dz)||1;dg.dx/=dl;dg.dz/=dl;
+          }
+          const lat1=Math.max(-1.9,Math.min(1.9,lat0+step*(dg.dx*routeCs-dg.dz*routeSn)));
+          const smax=Math.max(.3,route.total-.3),s1=Math.max(.3,Math.min(smax,n.s+step*(dg.dx*routeSn+dg.dz*routeCs)));
+          const eLat=lat1-lat0,eAlong=s1-n.s;
+          mx=eLat*routeCs+eAlong*routeSn;mz=-eLat*routeSn+eAlong*routeCs;
+          if(Math.hypot(mx,mz)>.02&&clear23(x+mx,z+mz)){n.lateral=lat1;n.s=s1;ok=true}
+        }else if(clear23(x+mx,z+mz))ok=true;
+        if(ok){x+=mx;z+=mz}
+        else{
+          dg.dx=-dg.dx;dg.dz=-dg.dz;
+          if(dg.t>.18)n.dodge27=null;
+        }
+        if(n.dodge27&&onFoot&&bd0<lim+.05){
+          const fx=ox*.7+dg.dx*.7,fz=oz*.7+dg.dz*.7,fl=Math.hypot(fx,fz)||1;
+          dg.dx=fx/fl;dg.dz=fz/fl;
+        }
+        if(n.dodge27&&dg.t>(dg.jump?.42:.44))n.dodge27=null;
+      }
+      if(onFoot&&bd0<lim+.1&&!n.roam26){
+        const nd=Math.hypot(x-pnt.x,z-pnt.z);
+        if(nd<lim-.02){const back=Math.min(lim-nd,.36);nt.position.x-=ox*back;nt.position.z-=oz*back}
+      }
+      if(onRoute&&!n.dodge27&&!n.roam26&&Math.abs(n.lateral||0)>.03){
+        const lat=n.lateral,far=onFoot?Math.hypot(x-pnt.x,z-pnt.z):9;
         if(far>lim+1.1){
           const dec=Math.min(Math.abs(lat),.26*dt16),nl=lat-Math.sign(lat)*dec;
           if(clear23(x+(nl-lat)*routeCs,z-(nl-lat)*routeSn))n.lateral=nl;
         }
       }
       if(n.dodgeCd>0)n.dodgeCd=Math.max(0,n.dodgeCd-dt16);
+      // 路人之间互相避让：快撞上时各自往侧边偏一点，不再互相穿过
+      {const sep=.64;for(let j=0;j<w.people.length;j++){
+        if(j===i)continue;const o=w.people[j];
+        if(o.down||o.roam26||!Number.isFinite(o.x)||!Number.isFinite(o.z))continue;
+        const dx=x-o.x,dz=z-o.z,d2=dx*dx+dz*dz;
+        if(d2>=sep*sep||d2<1e-6)continue;
+        const d=Math.sqrt(d2),ux=dx/d,uz=dz/d,push=Math.min(sep-d,2.1*dt16);
+        if(push<=1e-4)continue;
+        let ax=ux,az=uz;
+        if(onRoute){const lp=ux*routeCs-uz*routeSn;if(Math.abs(lp)<.3){const sg=(n.lateral||0)>=-.02?1:-1;ax=ux+routeCs*sg*.55;az=uz-routeSn*sg*.55;const l=Math.hypot(ax,az)||1;ax/=l;az/=l}}
+        let mx=ax*push,mz=az*push,ok=false;
+        if(onRoute){
+          const lat0=n.lateral||0;
+          const lat1=Math.max(-1.72,Math.min(1.72,lat0+push*(ax*routeCs-az*routeSn)));
+          const smax=Math.max(.3,route.total-.3),s1=Math.max(.3,Math.min(smax,n.s+push*(ax*routeSn+az*routeCs)));
+          const eLat=lat1-lat0,eAlong=s1-n.s;
+          mx=eLat*routeCs+eAlong*routeSn;mz=-eLat*routeSn+eAlong*routeCs;
+          if(Math.hypot(mx,mz)>.004&&clear23(x+mx,z+mz)){n.lateral=lat1;n.s=s1;ok=true}
+        }else if(clear23(x+mx,z+mz))ok=true;
+        if(ok){x+=mx;z+=mz}
+      }}
     }
     n.yaw??=facing;
     const diff=Math.atan2(Math.sin(facing-n.yaw),Math.cos(facing-n.yaw));
@@ -9224,6 +9277,13 @@ function stepWalk16(w,dt16){
     const actual=distance/Math.max(.0001,dt16);
     n.cadence??=n.v;n.cadence+=(actual-n.cadence)*(1-Math.exp(-15*dt16));
     n.x=x;n.z=z;
+    // 看手机时在身前亮出一块小屏幕
+    if(n.idle27&&n.idle27.kind==='phone'&&n.pause>0&&!n.down){
+      if(!n.phone27){n.phone27=new M(new N(.075,.135,.014),new se({color:0xd6efff}));n.phone27.frustumCulled=false;hn.add(n.phone27)}
+      const pm=n.phone27;pm.visible=true;
+      pm.position.set(x-si*.31,n.ground+1.13+.02*Math.sin(w.time*2.1+i),z-co*.31);
+      pm.rotation.set(-.72,h,0,"YXZ");
+    }else if(n.phone27&&n.phone27.visible)n.phone27.visible=false;
     const pace=Math.min(5,n.cadence),run=smooth(clamp((pace/s-1.55)/1.05))
     const rate=smooth(clamp(pace/.78)),pair39=w.staff?2:0
     const strideWalk39=clips39[pair39].length*clamp(.53+.302*pace/s)
@@ -9243,6 +9303,8 @@ function stepWalk16(w,dt16){
     const ground=n.lastFloor;
     n.ground??=ground;n.ground+=(ground-n.ground)*Math.min(1,dt16*20);
     const breath=Math.sin(w.time*(1.52+.067*(i%6))+i)
+    n.hands27=(n.hands27||0)+((n.yield27?1:0)-(n.hands27||0))*Math.min(1,dt16*6)
+    const hands27=n.hands27
     const rest=(1-rate)*(1-duck)*(n.angry>0?0:1)
     const weight=rest*Math.tanh(1.62*Math.sin((.44+.026*(i%5))*w.time+2.1*i))
     const sway=moc[0]*rate+.003*(1-rate)*breath+.022*weight
@@ -9377,8 +9439,8 @@ function stepWalk16(w,dt16){
       const aim24=n.angry>0&&duck<.08?1:0
       const relax=(-.115+.01*breath+.016*Math.cos(2*i+side)+.045*weight*side+.012*Math.sin(w.time*1.95+i+side))*(1-rate)+moc[channel+6]*rate
       const braced=aim24?1.09+.055*side:relax
-      const arm=braced+(.19+.35*duck-braced)*duck+.38*side*recoil24
-      const elbow=arm+(.235+.025*build28+.043*side*weight)*(1-rate)+rate*(moc[channel+8]-moc[channel+6])+.113*aim24+.48*recoil24+1.17*duck
+      let arm=braced+(.19+.35*duck-braced)*duck+.38*side*recoil24
+      let elbow=arm+(.235+.025*build28+.043*side*weight)*(1-rate)+rate*(moc[channel+8]-moc[channel+6])+.113*aim24+.48*recoil24+1.17*duck
       const clavicle40=Math.min(.92,Math.max(-.92,arm+.1))*rate
       movement40[j+2]=clavicle40
       const socket=armSpan40*side
@@ -9387,8 +9449,16 @@ function stepWalk16(w,dt16){
       const ax=ribX40+xX40*socket+upX40*lift40+st40*cl40*reach40
       const ay=ribY40+xY40*socket+upY40*lift40-sl40*reach40
       const az=tz+xZ40*socket+upZ40*lift40+ct40*cl40*reach40
-      const flare=side*((.131+.008*Math.cos(i)+.021*weight*side)*(1-rate)+Math.max(.122,side*moc[channel+7]*.86+.032)*rate-.249*aim24+.3*tip)
-      const wristRoll=(1-rate)*(-side*.037)+rate*(.86*moc[channel+9]+side*(.014-.064*run))-.112*side*aim24
+      let flare=side*((.131+.008*Math.cos(i)+.021*weight*side)*(1-rate)+Math.max(.122,side*moc[channel+7]*.86+.032)*rate-.249*aim24+.3*tip)
+      let wristRoll=(1-rate)*(-side*.037)+rate*(.86*moc[channel+9]+side*(.014-.064*run))-.112*side*aim24
+      if(hands27>.001){
+        // 举手投降：双臂抬到头的两侧，肘部微屈，轻轻发抖
+        const hu=hands27*(1-.4*duck),hb=hands27*Math.sin(w.time*7.1+i*1.7+side*2.2)
+        arm=arm*(1-hands27)+(2.46+.09*side+.05*hb)*hands27
+        elbow=elbow*(1-hands27)+(2.72+.11*side+.08*hb)*hands27
+        flare+=side*.24*hu
+        wristRoll*=1-hu
+      }
       const humerus40=.49*torsoTwist+side*(.058*run-.052*(1-run))
       const length39=.281*armScale41
       const lx=length39*Math.sin(flare),lz=-length39*Math.sin(arm)*Math.cos(flare)
@@ -12771,7 +12841,7 @@ function block(a,b){
  return f
 }
 function releaseGuard(a){
- a.assigned=false;a.angry=0;a.cd=.9;a.aim26=0
+ a.assigned=false;a.angry=0;a.cd=.9;a.aim26=0;a.warned27=0
  if(a.emitter){a.emitter.visible=false;a.emitter=null}
 }
 // —— 保安/路人的子弹：不再掷骰子判定，而是按瞄准误差射出真实飞行的曳光弹，弹道擦中玩家才算命中 ——
@@ -12844,6 +12914,7 @@ function respond(a){
  particles(start,false,true)
  bang(true,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/10)
  spawnShot(start,end,a.guard)
+ if(a.guard)scarePeople(a.x,a.z,12,1.4)
 }
 // —— 路人掩体战斗：被惊动的路人在障碍物后蹲伏，探头还击，再缩回掩体。 ——
 function polyBounds27(poly){
@@ -12928,7 +12999,7 @@ function stepNav27(a,gx,gz,speed,dt){
 function startFight27(a){
  if(!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z;a.face26=a.yaw??0}
  a.calm27t=null;a.calmWait=0
- a.pause=0
+ a.pause=0;a.scare27=null;a.yield27=null;a.idle27=null
  if(!a.emitter)responder(a)
 }
 function calm27(a){
@@ -12939,6 +13010,53 @@ function calm27(a){
   for(let s=0;s<=route.total;s+=.8){const m=tf.sample(route,s);const d=(m.x-a.x)**2+(m.z-a.z)**2;if(d<bd){bd=d;bs=s;mx=m.x;mz=m.z}}
   a.calm27t={x:mx,z:mz,s:bs};a.calmWait=0
  }else{a.roam26=null;a.calm27t=null}
+}
+// —— 路人情绪反应：受惊逃跑→远处张望→平静后自己走回原路线；看到举枪走近会举手后退 ——
+function pickFleeTarget(a,fx,fz){
+ const base=Math.atan2(a.x-fx,a.z-fz)
+ for(let j=0;j<10;j++){
+  const ang=base+(Math.random()-.5)*1.3,dist=7+Math.random()*6
+  const x=a.x+Math.sin(ang)*dist,z=a.z+Math.cos(ang)*dist
+  if(Math.hypot(x-fx,z-fz)<6||!clear23(x,z))continue
+  return{x,z}
+ }
+ for(const dist of[4,3,2]){const x=a.x+Math.sin(base)*dist,z=a.z+Math.cos(base)*dist;if(clear23(x,z))return{x,z}}
+ return null
+}
+function scarePerson(a,fx,fz,fleeDur){
+ if(!a||a.down||a.guard||a.angry>0||a.scare27)return false
+ if(a.roam26&&!a.calm27t)return false
+ const t=pickFleeTarget(a,fx,fz)
+ if(!t)return false
+ if(a.emitter){a.emitter.visible=false;a.emitter=null}
+ if(!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z;a.face26=a.yaw??0}
+ a.calm27t=null;a.calmWait=0;a.nav27=null;a.cover27=null;a.crouch26=0;a.idle27=null;a.yield27=null;a.pause=0
+ a.scare27={phase:'flee',fleeT:0,fleeDur:fleeDur||1.7,watchT:0,watchDur:1.6+Math.random()*1.8,fx,fz,tx:t.x,tz:t.z}
+ return true
+}
+let scareMsgT=-9
+function scarePeople(fx,fz,rad,fleeDur){
+ let any=false
+ for(const p of people){
+  if(p.down||p.guard||p.angry>0||p.roam26||p.scare27)continue
+  if(Math.hypot(p.x-fx,p.z-fz)>rad)continue
+  if(scarePerson(p,fx,fz,fleeDur))any=true
+ }
+ if(any&&time-scareMsgT>6){scareMsgT=time;message('路人：啊！快跑！',.95)}
+ return any
+}
+function aimed27(a){
+ const fx=-Math.sin(nt.yaw),fz=-Math.cos(nt.yaw),dx=a.x-P.x,dz=a.z-P.z,dl=Math.hypot(dx,dz)||1
+ return (fx*dx+fz*dz)/dl>.78
+}
+// 队友（保安）倒地：附近的保安会一惊、停顿片刻并喊增援
+function allyDown27(x,z,base){
+ let hurt=false
+ for(const g of guards){
+  if(g.down||g.stun>0)continue
+  if(Math.hypot(g.x-x,g.z-z)<28){g.cd=Math.max(g.cd,1.15+Math.random()*.5);g.aim26=Math.min(g.aim26||0,.12);hurt=true}
+ }
+ message(base+(hurt?' · 保安：有人倒下了，快叫增援！':''),hurt?1.25:1.05)
 }
 function fight27(a,dP,dt){
  if(!a.roam26)startFight27(a)
@@ -13019,6 +13137,7 @@ function shoot(){
  if(target)limit=tBest
  end.copy(o).addScaledVector(d,limit)
  discharge();if(energy)beam26(end)
+ scarePeople(o.x,o.z,15,1.6)
  if(target||limit<59.98)particles(end,!!target)
  if(!mag[gun])charge()
  if(!target){if(limit<59.98&&limit<45)message('子弹被掩体挡住',.4);return}
@@ -13038,7 +13157,9 @@ function shoot(){
  a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.aim26=0
  if(!a.guard&&!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z}
  if(a.emitter){a.emitter.visible=false;a.emitter=null}
- message((a.guard?'保安':'路人')+'倒地 · 无法再行动'+(hot0?'':' · 枪击惊动保安'),1.05)
+ a.scare27=null;a.yield27=null;a.idle27=null;a.dodge27=null
+ const dmsg=(a.guard?'保安':'路人')+'倒地 · 无法再行动'+(hot0?'':' · 枪击惊动保安')
+ if(a.guard)allyDown27(a.x,a.z,dmsg);else message(dmsg,1.05)
  }else message(hot0?'命中 · 保安追捕中':'命中 · 枪击惊动保安',.5)
 }
 
@@ -13049,7 +13170,9 @@ function onRunOver(nw,ng){
  heat=Math.min(5,heat+(nw||0)*.45+(ng||0)*.85)
  quiet=0;report23=time;for(const b of guards)b.last={x:pos.x,z:pos.z}
  hit=.16
- message((ng?'撞倒保安':'撞倒路人')+(hot0?' · 保安追捕中':' · 惊动保安追捕'),1.05)
+ scarePeople(pos.x,pos.z,16,1.8)
+ const rmsg=(ng?'撞倒保安':'撞倒路人')+(hot0?' · 保安追捕中':' · 惊动保安追捕')
+ if(ng)allyDown27(pos.x,pos.z,rmsg);else message(rmsg,1.05)
 }
 function update(dt){
  P=we.active?.position??nt.position
@@ -13122,19 +13245,60 @@ function update(dt){
  }
  if(a.guard)continue
  if(a.down||a.out>0){if(a.out>0)a.out-=dt;continue}
- if(a.angry>0){
+ if(a.scare27){
+ // 受惊：先跑开几米，再远远站着张望；玩家靠近又跑，平静后自己走回原路线
+ const sc=a.scare27,dP=dist(a,P)
+ if(sc.phase==='flee'){
+  sc.fleeT+=dt
+  const ok=stepNav27(a,sc.tx,sc.tz,4.6,dt)
+  a.face26=Math.atan2(a.x-sc.fx,a.z-sc.fz)
+  if(ok||sc.fleeT>=sc.fleeDur||(a.nav27&&a.nav27.stuck>1.1)){sc.phase='watch';sc.watchT=0;a.nav27=null;a.pause=0}
+ }else{
+  sc.watchT+=dt
+  a.face26=Math.atan2(a.x-sc.fx,a.z-sc.fz)
+  if(dP<3.6&&sc.watchT>.2){
+   const t=pickFleeTarget(a,P.x,P.z)
+   if(t){sc.phase='flee';sc.fleeT=0;sc.fleeDur=1.4;sc.tx=t.x;sc.tz=t.z;a.nav27=null}
+  }else if(sc.watchT>=sc.watchDur||dP>28){a.scare27=null;a.nav27=null;calm27(a)}
+ }
+ }else if(a.angry>0){
  const dP=dist(a,P)
  if(dP<30)a.angry=Math.max(a.angry,1.2)
  a.angry-=dt;a.cd-=dt
  if(a.angry>0)fight27(a,dP,dt)
  else calm27(a)
+ }else if(a.yield27){
+ // 看到你举枪走近：举手、面向你慢慢后退，等你收起枪或走远再回路线
+ const y=a.yield27,dP=dist(a,P)
+ y.t+=dt;a.face26=Math.atan2(a.x-P.x,a.z-P.z)
+ if(armed&&(zoom||ads>.4)&&dP<5.2&&aimed27(a))y.watch=0;else y.watch=(y.watch||0)+dt
+ if(dP<3.5&&(y.backed||0)<2.6){
+  const dx=a.x-P.x,dz=a.z-P.z,dl=Math.hypot(dx,dz)||1
+  const nx=a.x+dx/dl*(1.05*dt),nz=a.z+dz/dl*(1.05*dt)
+  if(clear23(nx,nz)){a.x=nx;a.z=nz;y.backed=(y.backed||0)+1.05*dt}
+ }
+ if(y.watch>.5||dP>6.5||y.t>14){a.yield27=null;a.nav27=null;calm27(a)}
  }else if(a.roam26){
  if(a.calm27t){
  a.calmWait=(a.calmWait||0)+dt
  const back=stepNav27(a,a.calm27t.x,a.calm27t.z,2.4,dt)
  if(back||a.calmWait>3.2){a.s=a.calm27t.s;a.v=0;a.pause=.45;a.roam26=null;a.nav27=null;a.calm27t=null;a.calmWait=0;a.rx26=undefined;a.rz26=undefined}
  }else{a.roam26=null;a.nav27=null}
+ }else if(armed&&(zoom||ads>.45)&&dist(a,P)<4.8&&aimed27(a)){
+ a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z;a.face26=a.yaw??0
+ a.idle27=null;a.calm27t=null;a.nav27=null;a.pause=0
+ a.yield27={t:0,backed:0,watch:0}
  }}
+ // 看到倒地的人：路过的行人会跑开躲远（同一具倒地的身体只惊一次，过一阵才会再次反应）
+ let bodies27=null
+ for(const g of guards)if(g.down)(bodies27??=[]).push(g)
+ for(const p of people)if(p.down)(bodies27??=[]).push(p)
+ if(bodies27)for(const a of people){
+  if(a.down||a.guard||a.angry>0||a.roam26||a.scare27||time<(a.bodyCool||0))continue
+  for(const b of bodies27){
+   if(Math.hypot(a.x-b.x,a.z-b.z)<3.4){if(scarePerson(a,b.x,b.z,1.3))a.bodyCool=time+24+Math.random()*10;break}
+  }
+ }
  let stars=Math.ceil(heat)
  const roster=guards.slice().sort((a,b)=>(+!!b.assigned)-(+!!a.assigned)||dist(a,P)-dist(b,P))
  for(const a of guards){a.stun=Math.max(0,(a.stun||0)-dt);if(a.assigned&&(a.down||a.stun>0))releaseGuard(a)}
@@ -13156,6 +13320,7 @@ function update(dt){
    closest=Math.min(d,closest)
    a.cd-=dt
    a.angry=open&&d<22?1:0
+   if(open&&d<18&&!a.warned27){a.warned27=1;a.aim26=0;a.cd=Math.max(a.cd,.75);message('保安：站住！再动就开枪了！',1.25)}
    if(open&&d<18&&a.cd<0)respond(a)
    if(recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*24)
  }
@@ -13165,7 +13330,7 @@ function update(dt){
  else if(heat>0&&closest>26&&guards.some(a=>a.assigned&&dist(a.last,P)<10&&dist(a,a.last)>12)&&quiet>5&&time-report23<26)quiet=5
  if(heat&&quiet>6){
  heat=Math.max(0,heat-dt*.42)
- if(!heat){backupAt=0;message('已解除追捕')}
+ if(!heat){backupAt=0;message('已解除追捕 · 保安回到岗位')}
  }
  if(recovery>0)recovery=Math.max(0,recovery-dt)
  if(shield<=0){
