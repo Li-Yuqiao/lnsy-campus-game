@@ -12613,7 +12613,7 @@ hand.scale.setScalar(.78)
 const hud=document.createElement('div')
 hud.id='laser21'
 hud.innerHTML=`<div id="alert21"></div><div id="bar21"></div><div id="aim21"></div><div id="note21"></div>
-<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button><button aria-label="投掷手雷">雷</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div>`
+<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button><button aria-label="投掷手雷">雷</button><button aria-label="投掷烟雾弹">烟</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div>`
 document.body.append(hud);document.body.classList.add('tagMode')
 const [alert,bar,aim,note,pad,breathEl,dirsEl]=hud.children,breathFill=breathEl.firstElementChild
 pad.hidden=!Cn;if(Cn)document.body.classList.add('handheld24')
@@ -12747,14 +12747,7 @@ function cycleEffects(dt){
    p.position.addScaledVector(p.speed,dt);p.speed.y-=dt*4.1;p.rotation.x+=dt*12;p.rotation.z-=dt*19
    if(p.position.y<-.45||p.position.x>1.2)p.visible=false
  }
- for(const b of blastPool26)if(b.on){
-   b.t+=dt;const k=b.t/b.dur
-   if(k>=1){b.on=false;b.sphere.visible=b.core.visible=b.ringM.visible=false;continue}
-   const e=1-Math.pow(1-k,3),f=1-k
-   b.sphere.scale.setScalar(.4+e*b.R*.62);b.sphere.material.opacity=.85*f*(1-k*.4)
-   b.core.scale.setScalar(.25+e*b.R*.34);b.core.material.opacity=.95*f
-   b.ringM.scale.set(.4+e*b.R,.45+.35*e,.4+e*b.R);b.ringM.material.opacity=.75*f
- }
+ fxBoom26(dt)
 }
 let noiseBuffer
 function ensureNoise(){
@@ -12841,7 +12834,7 @@ function message(s,d=1.7){note.textContent=s;info=d}
 function unlock(){if(!audio&&window.AudioContext)audio=new AudioContext();audio?.resume()}
 const triggers=new Set()
 let buffered=0,pressed=null,dragAim=null
-function release(){triggers.clear();down=zoom=false;pressed=dragAim=null;buffered=0;aimHeld=false;nt&&(nt.peekHeld=!1,nt.lookScale=1)}
+function release(){triggers.clear();down=zoom=false;pressed=dragAim=null;buffered=0;aimHeld=false;nt&&(nt.peekHeld=!1,nt.lookScale=1);cancelCharge26()}
 function select(i){
  if(!can())return
  first26();held26.pivot.visible=false
@@ -12894,18 +12887,167 @@ function bulletMark(res){
  shotDir.set(res.dx,res.dy,res.dz);m.quaternion.setFromUnitVectors(UP26,shotDir)
  m.scale.setScalar(.7+Math.random()*.7)
 }
-// —— 破片手雷：玩家（F 键 / 手机「雷」键）与保安都可投掷：抛物线、弹跳、延时引信、范围伤害、红圈警示 ——
-const nades26=[],blastPool26=[]
+// —— 投掷物系统：破片手雷（蓄力投掷 / 弹跳滚动 / 火球+尘环+焦痕）与烟雾弹（F 手雷、T 烟雾，手机「雷」「烟」键） ——
+const nades26=[]
 const nadeMax26=3,nadeR26=6.5,nadeRG26=6,nadeG=16
 let nades=2,nadeCool=0,nadeWarn26=0,enemyNadeLive=0,nadeGlobalAt=0
+const smokes26=[],smokeCans26=[]
+const smokeMax26=2,smokeR26=4.6,smokeDur26=14
+let smokes=2,smokeCool=0,smokeSeq=0,chg26=null
+const UPv26=v(0,1,0),rollAx26=v()
+
+// —— 程序化烟团 / 焦痕贴图 ——
+function makePuff26(seed){
+ const [cv,cx]=Ys(128),rd=ka(seed)
+ for(let i=0;i<30;i++){
+  const a0=rd()*6.283,d0=rd()*30,x=64+Math.cos(a0)*d0,y=64+Math.sin(a0)*d0,r=10+rd()*20
+  const g=cx.createRadialGradient(x,y,0,x,y,r),a=.09+rd()*.13
+  g.addColorStop(0,'rgba(255,255,255,'+a.toFixed(3)+')')
+  g.addColorStop(.55,'rgba(255,255,255,'+(a*.58).toFixed(3)+')')
+  g.addColorStop(1,'rgba(255,255,255,0)')
+  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill()
+ }
+ const t=new ge(cv);t.needsUpdate=true;return t
+}
+const puffTexA26=makePuff26(7),puffTexB26=makePuff26(23),puffGeo26=new Pt(1,1)
+const scorchTex26=(()=>{
+ const [cv,cx]=Ys(128),g=cx.createRadialGradient(64,64,4,64,64,62)
+ g.addColorStop(0,'rgba(10,8,7,.8)');g.addColorStop(.45,'rgba(15,12,10,.55)');g.addColorStop(.8,'rgba(22,18,14,.22)');g.addColorStop(1,'rgba(24,20,16,0)')
+ cx.fillStyle=g;cx.beginPath();cx.arc(64,64,62,0,6.283);cx.fill()
+ const rd=ka(99)
+ for(let i=0;i<26;i++){
+  const a=rd()*6.283,r=8+rd()*48,x=64+Math.cos(a)*r,y=64+Math.sin(a)*r,rr=4+rd()*10
+  const gg=cx.createRadialGradient(x,y,0,x,y,rr);gg.addColorStop(0,'rgba(8,7,6,.42)');gg.addColorStop(1,'rgba(8,7,6,0)')
+  cx.fillStyle=gg;cx.beginPath();cx.arc(x,y,rr,0,6.283);cx.fill()
+ }
+ const t=new ge(cv);t.needsUpdate=true;return t
+})()
+
+// —— 爆炸特效池 ——
+const boomPuffs26=Array.from({length:46},(_,i)=>{
+ const m=new M(puffGeo26,new se({map:i%2?puffTexB26:puffTexA26,transparent:true,depthWrite:false,opacity:0,toneMapped:false}))
+ m.visible=false;m.frustumCulled=false;scene.add(m)
+ return {m,on:false,t:0,life:1,x:0,y:0,z:0,vx:0,vy:0,vz:0,s0:1,s1:2,drag:2,grav:0,op:1,rot:0,spin:0,c0:[1,1,1],c1:[1,1,1],c2:[1,1,1]}
+})
+function puffSpawn26(x,y,z,vx,vy,vz,life,s0,s1,c0,c1,c2,op,drag,grav){
+ const p=boomPuffs26.find(o=>!o.on);if(!p)return
+ p.on=true;p.t=0;p.life=life;p.x=x;p.y=y;p.z=z;p.vx=vx;p.vy=vy;p.vz=vz;p.s0=s0;p.s1=s1;p.op=op;p.drag=drag;p.grav=grav;p.c0=c0;p.c1=c1;p.c2=c2
+ p.c0=c0.map(q=>Math.pow(q,2.2));p.c1=c1.map(q=>Math.pow(q,2.2));p.c2=c2.map(q=>Math.pow(q,2.2))
+ p.rot=Math.random()*6.28;p.spin=(Math.random()-.5)*1.2
+ p.m.visible=true
+}
+const boomSparks26=Array.from({length:24},()=>{const m=sparkPlane(scene,0xffd9a0);m.scale.set(.06,.3,1);m.visible=false;m.frustumCulled=false;return {m,on:false,t:0,life:1,x:0,y:0,z:0,vx:0,vy:0,vz:0}})
+function sparkSpawn26(x,y,z,vx,vy,vz,life){const s=boomSparks26.find(o=>!o.on);if(!s)return;s.on=true;s.t=0;s.life=life;s.x=x;s.y=y;s.z=z;s.vx=vx;s.vy=vy;s.vz=vz;s.m.visible=true}
+const boomFlash26=Array.from({length:2},()=>{const m=sparkPlane(scene,0xfff1c8);m.visible=false;m.frustumCulled=false;return {m,on:false,t:0,dur:.13,R:1}})
+const boomRings26=Array.from({length:2},()=>{
+ const mat=new se({color:0xffd08a,transparent:true,opacity:0,blending:2,depthWrite:false,toneMapped:false,side:qt})
+ const m=new M(new ot(1,1,1,40,1,true),mat);m.visible=false;m.frustumCulled=false;scene.add(m);return {m,on:false,t:0,dur:.36,R:1}
+})
+const boomLights26=Array.from({length:2},()=>{const l=new Ew(0xffb466,0,18,2);l.position.set(0,-80,0);scene.add(l);return {l,on:false,t:0,dur:.26,I:0}})
+const scorchDecals26=Array.from({length:6},()=>{
+ const mat=new se({map:scorchTex26,transparent:true,depthWrite:false,opacity:0,polygonOffset:true,polygonOffsetFactor:-3})
+ const m=new M(puffGeo26,mat);m.rotation.x=-Math.PI/2;m.visible=false;m.frustumCulled=false;scene.add(m);return {m,mat,on:false,t:0,dur:24}
+})
+let scorchIdx26=0
+
+// —— 烟雾云（浓烟团，持续约 14 秒） ——
+const smokePlanes26=Array.from({length:56},(_,i)=>{
+ const m=new M(puffGeo26,new se({map:i%3?puffTexA26:puffTexB26,transparent:true,depthWrite:false,opacity:0,toneMapped:false}))
+ m.visible=false;m.frustumCulled=false;m.renderOrder=3;scene.add(m);return {m,used:false}
+})
+function spawnSmokeCloud26(x,z){
+ if(!isFinite(x)||!isFinite(z))return null
+ const y=Math.max(Oe.floorAt(x,z),.06)
+ const cl={on:true,x:x,z:z,y:y,t:0,dur:smokeDur26,r:smokeR26,puffs:[]}
+ for(let i=0;i<16;i++){
+  const pl=smokePlanes26.find(o=>!o.used);if(!pl)break
+  pl.used=true;pl.m.visible=true;pl.m.material.opacity=0
+  const a=Math.random()*6.283,rr=smokeR26*Math.sqrt(Math.random())*.62
+  cl.puffs.push({pl,ax:Math.cos(a)*rr,az:Math.sin(a)*rr,ay:.3+Math.random()*1.6,s:smokeR26*(.72+Math.random()*.52),rot:Math.random()*6.28,spin:(Math.random()-.5)*.22,ph:Math.random()*6.28,da:Math.random()*6.283,dr:.12+Math.random()*.22,tone:.5+Math.random()*.26,op:.34+Math.random()*.2})
+ }
+ smokes26.push(cl)
+ return cl
+}
+function dropSmokeCloud26(cl){
+ for(const p of cl.puffs){p.pl.used=false;p.pl.m.visible=false;p.pl.m.material.opacity=0}
+}
+function clearSmokes26(){
+ for(const cl of smokes26)if(cl.on)dropSmokeCloud26(cl)
+ smokes26.length=0
+}
+function updateSmokes26(dt){
+ for(let i=smokes26.length-1;i>=0;i--){
+  const cl=smokes26[i]
+  cl.t+=dt
+  if(cl.t>=cl.dur){dropSmokeCloud26(cl);smokes26.splice(i,1);continue}
+  const g=.28+.72*(1-Math.pow(1-Math.min(1,cl.t/.75),3))
+  const fo=cl.t<.3?cl.t/.3:Math.min(1,Math.max(0,(cl.dur-cl.t)/2.8))
+  for(const p of cl.puffs){
+   const m=p.pl.m,wob=Math.sin(cl.t*.45+p.ph)*.25,rad=p.dr*cl.t*(.4+.6*g)
+   m.position.set(cl.x+p.ax*g+Math.cos(p.da)*rad+wob*Math.cos(p.ph+cl.t*.3),cl.y+.15+p.ay*(.4+.6*g)+cl.t*.1+Math.sin(cl.t*.6+p.ph)*.14,cl.z+p.az*g+Math.sin(p.da)*rad+wob*Math.sin(p.ph+cl.t*.3))
+   const sc=p.s*(.25+.75*g)
+   m.scale.set(sc,sc,1)
+   m.quaternion.copy(cam.quaternion);m.rotateZ(p.rot+cl.t*p.spin)
+   m.material.color.setRGB(p.tone*.98,p.tone,p.tone*1.03)
+   m.material.opacity=p.op*fo*(.75+.25*Math.min(1,cl.t/.5))
+  }
+ }
+}
+function segSmoke26(ax,az,bx,bz,cx,cz,r){
+ const dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz
+ let t=l2>1e-9?((cx-ax)*dx+(cz-az)*dz)/l2:0
+ t=Math.max(0,Math.min(1,t))
+ const px=ax+dx*t-cx,pz=az+dz*t-cz
+ return px*px+pz*pz<r*r
+}
+// 烟雾遮挡视线（保安/路人索敌与开火、准星辅助、PvP 名牌与模型均调用）
+function smokeBlocked(ax,az,bx,bz){
+ for(const s of smokes26){
+  if(!s.on||s.t<.2||s.t>s.dur-1)continue
+  const rr=s.r*(.38+.62*Math.min(1,s.t/.8))*.8
+  if(segSmoke26(ax,az,bx,bz,s.x,s.z,rr))return true
+ }
+ return false
+}
+function smokePopSfx26(x,z){
+ const dP=Math.hypot(x-P.x,z-P.z)
+ if(dP>46)return
+ const pan=Math.max(-1,Math.min(1,((x-P.x)*Math.cos(nt.yaw)-(z-P.z)*Math.sin(nt.yaw))/Math.max(6,dP)))
+ if(audio&&X.sound){
+  ensureNoise();const t=audio.currentTime,v=.14*Math.max(0,1-dP/48)
+  const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),st=audio.createStereoPanner()
+  st.pan.value=pan;src.buffer=noiseBuffer;src.playbackRate.value=1.1
+  f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(700,t+.5)
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,v),t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.75)
+  src.connect(f).connect(g).connect(st).connect(audio.destination);src.start();src.stop(t+.8)
+ }
+ tone(120,.22,pan,.1*Math.max(0,1-dP/30),.02)
+}
+
+// —— 投掷物本体 ——
 function getNade26(){
  let n=nades26.find(o=>!o.on)
  if(!n){
   const g=group(scene)
-  box(g,0x3d4d2f,0,0,0,.095,.115,.075);box(g,0x23282c,0,.068,0,.052,.036,.052);box(g,0xa3adb5,.03,.05,0,.012,.088,.02)
+  const b=new M(new ot(.048,.048,.12,12),new se({color:0x4e5c36}));g.add(b)
+  const bd=new M(new ot(.0495,.0495,.024,12),new se({color:0xd9b23c}));g.add(bd)
+  const cap=new M(new ot(.022,.022,.046,10),new se({color:0x2a2e32}));cap.position.y=.084;g.add(cap)
+  box(g,0x9aa3ab,.03,.055,0,.011,.075,.02)
   const rm=new se({color:0xff5238,transparent:true,opacity:0,blending:2,depthWrite:false,toneMapped:false,side:qt})
   const ring=new M(new ot(1,1,1,40,1,true),rm);ring.visible=false;ring.frustumCulled=false;scene.add(ring)
-  n={g,ring,rm,on:false};nades26.push(n)
+  n={g,ring,rm,on:false,kind:'frag'};nades26.push(n)
+ }
+ return n
+}
+function getSmokeCan26(){
+ let n=smokeCans26.find(o=>!o.on)
+ if(!n){
+  const g=group(scene)
+  const b=new M(new ot(.046,.046,.13,12),new se({color:0x6a7783}));g.add(b)
+  const bd=new M(new ot(.0475,.0475,.05,12),new se({color:0x3f7bd9}));g.add(bd)
+  const cap=new M(new ot(.02,.02,.04,10),new se({color:0x272b30}));cap.position.y=.085;g.add(cap)
+  box(g,0x9aa3ab,.028,.05,0,.011,.07,.02)
+  n={g,on:false,kind:'smoke'};smokeCans26.push(n)
  }
  return n
 }
@@ -12922,31 +13064,167 @@ function explodeSfx(d,pan){
  if(!audio||!X.sound)return
  ensureNoise()
  const t=audio.currentTime,k=Math.max(0,Math.min(1,(d-4)/40)),v=1-.58*k
+ // 低频轰响
  const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),st=audio.createStereoPanner()
  st.pan.value=Math.max(-1,Math.min(1,pan))
  src.buffer=noiseBuffer;src.playbackRate.value=.55+Math.random()*.14
  f.type='lowpass';f.frequency.setValueAtTime(1500-950*k,t);f.frequency.exponentialRampToValueAtTime(110,t+.5)
  g.gain.setValueAtTime(.5*v,t);g.gain.exponentialRampToValueAtTime(.13*v,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.78)
  src.connect(f).connect(g).connect(st).connect(audio.destination);src.start();src.stop(t+.82)
- tone(94-26*k,.5+.2*k,pan,.38*v);tone(48,.66,pan,.3*v,.02)
+ // 高频脆响瞬态
+ const s2=audio.createBufferSource(),f2=audio.createBiquadFilter(),g2=audio.createGain()
+ s2.buffer=noiseBuffer;s2.playbackRate.value=1.6+Math.random()*.3
+ f2.type='highpass';f2.frequency.value=1800
+ g2.gain.setValueAtTime(.34*v,t);g2.gain.exponentialRampToValueAtTime(.0001,t+.075)
+ s2.connect(f2).connect(g2).connect(st);s2.start(t);s2.stop(t+.09)
+ // 碎屑尾音
+ const s3=audio.createBufferSource(),f3=audio.createBiquadFilter(),g3=audio.createGain()
+ s3.buffer=noiseBuffer;s3.playbackRate.value=.9
+ f3.type='bandpass';f3.Q.value=.7;f3.frequency.value=950
+ g3.gain.setValueAtTime(.0001,t+.12);g3.gain.exponentialRampToValueAtTime(Math.max(.001,.1*v),t+.2);g3.gain.exponentialRampToValueAtTime(.0001,t+.85)
+ s3.connect(f3).connect(g3).connect(st);s3.start(t+.12);s3.stop(t+.9)
+ tone(94-26*k,.5+.2*k,pan,.38*v);tone(46,.68,pan,.34*v,.02);tone(58,.09,pan,.22*v)
 }
-function throwNade26(ox,oy,oz,vx,vy,vz,fuse,owner){
- const n=getNade26(),R=owner==='player'?nadeR26:nadeRG26
- n.on=true;n.owner=owner;n.x=ox;n.y=oy;n.z=oz;n.vx=vx;n.vy=vy;n.vz=vz;n.fuse=fuse;n.fuse0=fuse;n.landed=false;n.beep=0;n.spin=(Math.random()-.5)*11
- n.ring.scale.set(R,.06,R);n.ring.position.set(ox,Math.max(Oe.floorAt(ox,oz),.06)+.05,oz);n.ring.visible=true;n.rm.color.setHex(owner==='player'?0x7dffe9:0xff5238);n.rm.opacity=.1
+function throwNade26(ox,oy,oz,vx,vy,vz,fuse,owner,kind){
+ kind=kind||'frag'
+ const smoke=kind==='smoke'
+ const n=smoke?getSmokeCan26():getNade26()
+ n.on=true;n.owner=owner;n.kind=kind;n.x=ox;n.y=oy;n.z=oz;n.vx=vx;n.vy=vy;n.vz=vz;n.fuse=fuse;n.fuse0=fuse;n.landed=false;n.beep=0;n.spin=(Math.random()-.5)*11
+ if(!smoke){
+  const R=owner==='player'?nadeR26:nadeRG26
+  n.ring.scale.set(R,.06,R);n.ring.position.set(ox,Math.max(Oe.floorAt(ox,oz),.06)+.05,oz);n.ring.visible=true;n.rm.color.setHex(owner==='player'?0x7dffe9:0xff5238);n.rm.opacity=.1
+ }
  n.g.visible=true;n.g.position.set(ox,oy,oz);n.g.rotation.set(0,0,0)
  return n
 }
-function spawnBlast26(x,y,z,R){
- let b=blastPool26.find(o=>!o.on)
- if(!b){
-  const mk=(geo,color)=>{const m=new M(geo,new se({color,transparent:true,opacity:.9,blending:2,depthWrite:false,toneMapped:false}));m.frustumCulled=false;scene.add(m);return m}
-  b={sphere:mk(new ot(.55,.55,.9,12),0xffb04a),core:mk(new ot(.32,.32,.6,10),0xfff3cf),ringM:mk(new ot(1,1,1,40,1,true),0xffd08a),on:false};b.ringM.material.side=qt
-  blastPool26.push(b)
+function nadeClink26(n,sp){
+ if(!audio||!X.sound)return
+ const dP=Math.hypot(n.x-P.x,n.z-P.z)
+ if(dP>34)return
+ const v0=Math.min(1,sp/9)*Math.max(0,1-dP/34)
+ if(v0<.03)return
+ const pan=Math.max(-1,Math.min(1,((n.x-P.x)*Math.cos(nt.yaw)-(n.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dP)))
+ if(n.kind==='smoke'){tone(760+Math.random()*180,.05,pan,.06*v0);tone(1720+Math.random()*260,.028,pan,.035*v0,.008)}
+ else{tone(1380+Math.random()*380,.055,pan,.07*v0);tone(2650+Math.random()*500,.032,pan,.045*v0,.01)}
+}
+function stepNade26(n,dt){
+ n.fuse-=dt
+ n.vy-=nadeG*dt
+ let nx=n.x+n.vx*dt,nz=n.z+n.vz*dt
+ if(n.y<Math.max(Oe.floorAt(n.x,n.z),.06)+1.2&&Ji(nx,nz,.07,Oe.colliders).hit){
+  const tx=Ji(n.x+n.vx*dt,n.z,.07,Oe.colliders),tz=Ji(n.x,n.z+n.vz*dt,.07,Oe.colliders)
+  if(!tx.hit){nx=tx.x;n.vz*=-.42;n.vx*=.8}
+  else if(!tz.hit){nz=tz.z;n.vx*=-.42;n.vz*=.8}
+  else{nx=n.x;nz=n.z;n.vx*=-.35;n.vz*=-.35}
  }
- b.on=true;b.t=0;b.dur=.46;b.R=R
- b.sphere.position.set(x,y+.05,z);b.core.position.set(x,y,z);b.ringM.position.set(x,Math.max(Oe.floorAt(x,z),.06)+.07,z)
- b.sphere.visible=b.core.visible=b.ringM.visible=true
+ n.x=nx;n.z=nz;n.y+=n.vy*dt
+ const gy=Math.max(Oe.floorAt(n.x,n.z),.06),floorY=gy+.06
+ let grounded=false
+ if(n.y<=floorY){
+  n.y=floorY
+  if(n.vy<-1.5){
+   const imp=-n.vy;n.vy=imp*.34;n.vx*=.7;n.vz*=.7
+   nadeClink26(n,imp)
+  } else {
+   n.vy=0;const fr=Math.exp(-dt*(n.kind==='smoke'?3.1:2.6));n.vx*=fr;n.vz*=fr
+   if(Math.hypot(n.vx,n.vz)<.18){n.vx=0;n.vz=0}
+   n.landed=true;grounded=true
+  }
+ }
+ n.g.position.set(n.x,n.y,n.z)
+ const sp=Math.hypot(n.vx,n.vz)
+ if(grounded){
+  if(sp>.05){
+   rollAx26.set(n.vz/sp,0,-n.vx/sp)
+   n.g.rotateOnWorldAxis(rollAx26,Math.min(sp*dt/.085,.55))
+  }
+ } else {
+  n.g.rotation.x+=n.spin*dt;n.g.rotation.z+=n.spin*.55*dt
+ }
+ return gy
+}
+
+// —— 爆炸演出：白闪 → 火球 → 黑烟柱 + 地面尘环 + 火花破片 + 冲击波环 + 瞬时点光 + 焦痕 ——
+function boom26(x,y,z,R,dP){
+ const gy=Math.max(Oe.floorAt(x,z),.06)
+ const f=boomFlash26.find(o=>!o.on)||boomFlash26[0]
+ f.on=true;f.t=0;f.dur=.12;f.R=R;f.m.visible=true;f.m.position.set(x,y+.3,z);f.m.scale.set(R*1.35,R*1.35,1);f.m.material.opacity=.95;f.m.quaternion.copy(cam.quaternion)
+ for(let i=0;i<10;i++){
+  const a=Math.random()*6.283,sp=2.0+Math.random()*3.8
+  puffSpawn26(x+Math.cos(a)*.45,y+.3+Math.random()*.55,z+Math.sin(a)*.45,Math.cos(a)*sp,1.0+Math.random()*2.8,Math.sin(a)*sp,.5+Math.random()*.42,1.2+Math.random()*.6,4.0+Math.random()*1.3,[1,.9,.62],[1,.48,.1],[.16,.12,.1],.96,3.2,-1.1)
+ }
+ for(let i=0;i<7;i++){
+  const a=Math.random()*6.283,rr=Math.random()*1.1
+  puffSpawn26(x+Math.cos(a)*rr,y+.7+Math.random()*.9,z+Math.sin(a)*rr,(Math.random()-.5)*.9,.8+Math.random()*1.1,(Math.random()-.5)*.9,1.6+Math.random()*1.5,1.2+Math.random()*.5,3.1+Math.random()*1.2,[.2,.18,.16],[.32,.29,.26],[.52,.5,.46],.52,1.2,-.35)
+ }
+ for(let i=0;i<12;i++){
+  const a=i/12*6.283+Math.random()*.4,sp=R*(.55+Math.random()*.5)
+  puffSpawn26(x+Math.cos(a)*.5,gy+.22+Math.random()*.15,z+Math.sin(a)*.5,Math.cos(a)*sp,.15+Math.random()*.5,Math.sin(a)*sp,.85+Math.random()*.6,1+Math.random()*.5,2.7+Math.random()*.9,[.8,.74,.62],[.7,.64,.53],[.56,.52,.45],.42,3.1,.25)
+ }
+ for(let i=0;i<12;i++){
+  const a=Math.random()*6.283,up=.25+Math.random()*.95,sp=6+Math.random()*9,h=Math.sqrt(Math.max(0,1-up*up))
+  sparkSpawn26(x,y+.3+Math.random()*.3,z,Math.cos(a)*h*sp,up*sp,Math.sin(a)*h*sp,.22+Math.random()*.3)
+ }
+ const r=boomRings26.find(o=>!o.on)||boomRings26[0]
+ r.on=true;r.t=0;r.dur=.36;r.R=R;r.m.visible=true;r.m.position.set(x,gy+.07,z);r.m.scale.set(.6,.4,.6);r.m.material.opacity=.85
+ const L0=boomLights26.find(o=>!o.on)||boomLights26[0]
+ L0.on=true;L0.t=0;L0.dur=.26;L0.I=130*Math.max(.2,1-dP/26);L0.l.position.set(x,y+1.1,z);L0.l.intensity=L0.I
+ const s=scorchDecals26[scorchIdx26++%scorchDecals26.length]
+ s.on=true;s.t=0;s.m.position.set(x,gy+.03,z);s.m.rotation.z=Math.random()*6.28;s.m.scale.setScalar(R*.5+Math.random()*.4);s.mat.opacity=.85;s.m.visible=true
+}
+function fxBoom26(dt){
+ for(const p of boomPuffs26)if(p.on){
+  p.t+=dt;const k=p.t/p.life
+  if(k>=1){p.on=false;p.m.visible=false;continue}
+  const dr=Math.exp(-dt*p.drag);p.vx*=dr;p.vz*=dr;p.vy=p.vy*dr-(p.grav||0)*dt
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt
+  const e=1-Math.pow(1-Math.min(1,k*1.3),2.2),sc=p.s0+(p.s1-p.s0)*e
+  const m=p.m;m.position.set(p.x,p.y,p.z);m.scale.set(sc,sc,1);m.quaternion.copy(cam.quaternion);m.rotateZ(p.rot+p.t*p.spin)
+  let r,g,b
+  if(k<.36){const u=k/.36;r=p.c0[0]+(p.c1[0]-p.c0[0])*u;g=p.c0[1]+(p.c1[1]-p.c0[1])*u;b=p.c0[2]+(p.c1[2]-p.c0[2])*u}
+  else{const u=(k-.36)/.64;r=p.c1[0]+(p.c2[0]-p.c1[0])*u;g=p.c1[1]+(p.c2[1]-p.c1[1])*u;b=p.c1[2]+(p.c2[2]-p.c1[2])*u}
+  m.material.color.setRGB(r,g,b)
+  const fi=k<.08?k/.08:1,fo=1-Math.max(0,(k-.58)/.42)
+  m.material.opacity=p.op*fi*fo
+ }
+ for(const s of boomSparks26)if(s.on){
+  s.t+=dt;const k=s.t/s.life
+  if(k>=1){s.on=false;s.m.visible=false;continue}
+  s.vy-=11*dt;s.vx*=Math.exp(-dt*1.3);s.vz*=Math.exp(-dt*1.3)
+  s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt
+  const gy=Oe.floorAt(s.x,s.z)
+  if(s.y<gy+.05){s.y=gy+.05;s.vy=Math.abs(s.vy)*.3;s.vx*=.5;s.vz*=.5}
+  const sp=Math.hypot(s.vx,s.vy,s.vz)
+  if(sp<.4){s.on=false;s.m.visible=false;continue}
+  s.m.position.set(s.x,s.y,s.z)
+  rollAx26.set(s.vx/sp,s.vy/sp,s.vz/sp);s.m.quaternion.setFromUnitVectors(UPv26,rollAx26)
+  s.m.scale.set(.028,.05+sp*.018,1)
+  s.m.material.opacity=(1-k)*.8
+ }
+ for(const f of boomFlash26)if(f.on){
+  f.t+=dt;const k=f.t/f.dur
+  if(k>=1){f.on=false;f.m.visible=false;continue}
+  f.m.material.opacity=(1-k)*(1-k)*.9
+  f.m.quaternion.copy(cam.quaternion)
+  const sc=f.R*(1.35+k*.8);f.m.scale.set(sc,sc,1)
+ }
+ for(const r of boomRings26)if(r.on){
+  r.t+=dt;const k=r.t/r.dur
+  if(k>=1){r.on=false;r.m.visible=false;continue}
+  const e=1-Math.pow(1-k,3)
+  r.m.scale.set(.6+e*r.R,.4+.3*e,.6+e*r.R)
+  r.m.material.opacity=.85*(1-k)*(1-k*.35)
+ }
+ for(const L0 of boomLights26)if(L0.on){
+  L0.t+=dt;const k=L0.t/L0.dur
+  if(k>=1){L0.on=false;L0.l.intensity=0;continue}
+  L0.l.intensity=L0.I*(1-k)*(1-k)
+ }
+ for(const s of scorchDecals26)if(s.on){
+  s.t+=dt
+  if(s.t>=s.dur){s.on=false;s.m.visible=false;continue}
+  if(s.t>s.dur-2.5)s.mat.opacity=.85*Math.max(0,(s.dur-s.t)/2.5)
+ }
 }
 function explode26(n){
  n.on=false;n.g.visible=false;n.ring.visible=false
@@ -12954,12 +13232,12 @@ function explode26(n){
  const cx=n.x,cz=n.z,cy=n.y,dP=Math.hypot(cx-P.x,cz-P.z)
  const pan=Math.max(-1,Math.min(1,((cx-P.x)*Math.cos(nt.yaw)-(cz-P.z)*Math.sin(nt.yaw))/10))
  explodeSfx(dP,pan)
- spawnBlast26(cx,Math.max(cy,.25)+.12,cz,R)
+ boom26(cx,Math.max(cy,.25)+.12,cz,R,dP)
  for(let i=0;i<3;i++)particles(v(cx+(Math.random()-.5)*.9,Math.max(cy,.3)+Math.random()*.5,cz+(Math.random()-.5)*.9),false)
  particles(v(cx,Math.max(cy,.3)+.25,cz),true)
  scarePeople(cx,cz,R+8,2.1)
  const sh=Math.max(0,1-dP/(R+10))
- if(sh>0){shake=Math.min(.24,shake+.2*sh);roll24+=(Math.random()-.5)*.09*sh}
+ if(sh>0){shake=Math.min(.28,shake+.24*sh);roll24+=(Math.random()-.5)*.1*sh}
  if(n.owner==='player'){
   // 玩家手雷：击杀/连击/掉落全部沿用 applyHit26；不伤自己时为半径衰减，贴脸时按 28% 反噬
   const tags0=tags;let hitN=0
@@ -12971,6 +13249,16 @@ function explode26(n){
    applyHit26(a,20+105*Math.pow(t,1.15),false);hitN++
   }
   if(hitN&&tags===tags0)message('破片手雷命中！',.8)
+  if(mode26==='pvp'&&pv){
+   // 联机对战：破片手雷同样打击敌方玩家（队友免伤），伤害按半径衰减
+   for(const p of pv.peers){
+    if(!p.salive||p.left)continue
+    if(pv.mode!=='gun'&&p.team===pv.me.team)continue
+    const dd=Math.hypot(p.x-cx,p.z-cz)
+    if(dd>R||block({x:cx,z:cz},{x:p.x,z:p.z})<.97)continue
+    pvSendHit({id:p.id,head:false},Math.round((20+105*Math.pow(Math.max(0,1-dd/R),1.15))*10)/10,false)
+   }
+  }
   if(dP<=R&&Math.abs(P.y-cy)<3.2&&block({x:cx,z:cz},P)>=.95&&recovery<=0){
    const dmg=Math.round((20+105*Math.pow(1-dP/R,1.15))*.28)
    if(dmg>0){shield=Math.max(0,shield-dmg);damage=.42;hitDir26(cx-P.x,cz-P.z);shake=Math.min(.2,shake+.1);buzz(40);message('被自己的手雷波及！',1.0)}
@@ -12987,29 +13275,18 @@ function explode26(n){
  }
  quiet=0;report23=time
 }
+function popSmoke26(n){
+ n.on=false;n.g.visible=false
+ spawnSmokeCloud26(n.x,n.z)
+ smokePopSfx26(n.x,n.z)
+ if(mode26==='pvp'&&pv)MP.relay({t:'smoke',s:++smokeSeq,x:+n.x.toFixed(2),z:+n.z.toFixed(2)})
+}
 function updateNades26(dt){
- nadeCool=Math.max(0,nadeCool-dt)
+ nadeCool=Math.max(0,nadeCool-dt);smokeCool=Math.max(0,smokeCool-dt)
  let warn=0,enemyLive=0
  for(const n of nades26){
   if(!n.on)continue
-  n.fuse-=dt
-  n.vy-=nadeG*dt
-  let nx=n.x+n.vx*dt,nz=n.z+n.vz*dt
-  if(n.y<Math.max(Oe.floorAt(n.x,n.z),.06)+1.2&&Ji(nx,nz,.07,Oe.colliders).hit){
-   const tx=Ji(n.x+n.vx*dt,n.z,.07,Oe.colliders),tz=Ji(n.x,n.z+n.vz*dt,.07,Oe.colliders)
-   if(!tx.hit){nx=tx.x;n.vz*=-.42;n.vx*=.8}
-   else if(!tz.hit){nz=tz.z;n.vx*=-.42;n.vz*=.8}
-   else{nx=n.x;nz=n.z;n.vx*=-.35;n.vz*=-.35}
-  }
-  n.x=nx;n.z=nz;n.y+=n.vy*dt
-  const gy=Math.max(Oe.floorAt(n.x,n.z),.06),floorY=gy+.06
-  if(n.y<=floorY){
-   n.y=floorY
-   if(n.vy<-1.5){n.vy=-n.vy*.32;n.vx*=.58;n.vz*=.58;if(!n.landed){n.landed=true;tone(230,.05,0,.045)}}
-   else{n.vy=0;const fr=Math.exp(-dt*4.6);n.vx*=fr;n.vz*=fr;if(Math.hypot(n.vx,n.vz)<.2){n.vx=0;n.vz=0}n.landed=true}
-  }
-  n.g.position.set(n.x,n.y,n.z)
-  n.g.rotation.x+=n.spin*dt*(n.vy===0?.35:1);n.g.rotation.z+=n.spin*.55*dt
+  const gy=stepNade26(n,dt)
   n.ring.position.set(n.x,gy+.05,n.z)
   const k=Math.max(0,Math.min(1,1-n.fuse/n.fuse0))
   n.rm.opacity=(.2+.44*k*k)*(.72+.28*Math.sin(time*(5+15*k)+n.fuse0*7))
@@ -13021,7 +13298,90 @@ function updateNades26(dt){
    if(n.fuse<1.7){n.beep-=dt;if(n.beep<=0){n.beep=n.fuse<.6?.15:.32;const pan=Math.max(-1,Math.min(1,((n.x-P.x)*Math.cos(nt.yaw)-(n.z-P.z)*Math.sin(nt.yaw))/8));tone(1950+500*k,.04,pan,.05)}}
   }
  }
+ for(const n of smokeCans26){
+  if(!n.on)continue
+  stepNade26(n,dt)
+  if(n.fuse<=0)popSmoke26(n)
+ }
  enemyNadeLive=enemyLive;nadeWarn26=warn
+ updateSmokes26(dt)
+ updateCharge26(dt)
+}
+
+// —— 蓄力投掷：按住 F / T（或手机按键）蓄力，松开投出，轻点近抛、按满远抛 ——
+const chgDots26=Array.from({length:16},()=>{const m=sparkPlane(scene,0xffe6b0);m.visible=false;m.frustumCulled=false;return m})
+function chargeVel26(kind,c){
+ const smoke=kind==='smoke',sp=(smoke?8:9)+10*c
+ const d=v(0,0,-1).applyQuaternion(cam.quaternion)
+ const hx=nt.velocity?.x||0,hz=nt.velocity?.z||0
+ const ride=riding26()?Math.max(0,we.active?.speed||0)*.25:0
+ return {d,vx:d.x*sp+hx*.5,vy:d.y*sp+(smoke?2.6:2.8)+2.6*c+ride,vz:d.z*sp+hz*.5}
+}
+function cancelCharge26(){
+ if(chg26){chg26=null;for(const m of chgDots26)m.visible=false}
+}
+function startCharge26(kind){
+ if(!can()||chg26)return
+ if(!active||!riding26()&&nt.viewMode||riding26()&&we.viewMode!==1)first26()
+ unlock();if(!active)select(gun)
+ if(kind==='frag'){
+  if(nadeCool>0)return
+  if(nades<=0){tone(210,.07,0,.08);buzz(6);message('手雷用完了 · 击倒保安或通过清剿波次可补充',1.1);return}
+ }else{
+  if(smokeCool>0)return
+  if(smokes<=0){tone(210,.07,0,.08);buzz(6);message('烟雾弹用完了 · 重生或清剿波次可补充',1.1);return}
+ }
+ chg26={kind:kind,t:0}
+ tone(520,.04,0,.045)
+}
+function updateCharge26(dt){
+ if(!chg26)return
+ if(!can()||!active){cancelCharge26();return}
+ chg26.t+=dt
+ const c=Math.min(1,chg26.t/.8),o=cam.position,q=chargeVel26(chg26.kind,c),smoke=chg26.kind==='smoke'
+ let x=o.x+q.d.x*.5,y=o.y+q.d.y*.5-.05,z=o.z+q.d.z*.5,vy=q.vy,vx=q.vx,vz=q.vz,idx=0
+ for(let i=0;i<46&&idx<chgDots26.length;i++){
+  vy-=nadeG*.055;x+=vx*.055;y+=vy*.055;z+=vz*.055
+  const gy=Math.max(Oe.floorAt(x,z),.06)
+  if(y<=gy+.05||Ji(x,z,.07,Oe.colliders).hit)break
+  if(i%2===1){
+   const m=chgDots26[idx++]
+   m.visible=true;m.position.set(x,y,z);m.quaternion.copy(cam.quaternion)
+   m.scale.setScalar(.09-idx*.003);m.material.opacity=.7-idx*.035
+   m.material.color.setHex(smoke?0xbfe4ff:0xffe6b0)
+  }
+ }
+ for(;idx<chgDots26.length;idx++)chgDots26[idx].visible=false
+}
+function releaseCharge26(kind){
+ if(!chg26||chg26.kind!==kind)return
+ const c=Math.min(1,chg26.t/.8)
+ cancelCharge26()
+ if(!can()||!active)return
+ const o=cam.position,q=chargeVel26(kind,c)
+ if(kind==='frag'){
+  if(nadeCool>0||nades<=0)return
+  nades--;nadeCool=.9
+  throwNade26(o.x+q.d.x*.5,o.y+q.d.y*.5-.05,o.z+q.d.z*.5,q.vx,q.vy,q.vz,2.35,'player','frag')
+  throwSfx();buzz(12);message('手雷已投出 · 约 2 秒后爆炸',.8)
+ }else{
+  if(smokeCool>0||smokes<=0)return
+  smokes--;smokeCool=1
+  throwNade26(o.x+q.d.x*.5,o.y+q.d.y*.5-.05,o.z+q.d.z*.5,q.vx,q.vy,q.vz,.62,'player','smoke')
+  throwSfx();buzz(10);message('烟雾弹已投出 · 约 0.6 秒后起烟',.8)
+ }
+}
+function clearNadeFx26(){
+ cancelCharge26()
+ for(const n of nades26){n.on=false;n.g.visible=false;n.ring.visible=false}
+ for(const n of smokeCans26){n.on=false;n.g.visible=false}
+ clearSmokes26()
+ for(const p of boomPuffs26){p.on=false;p.m.visible=false}
+ for(const s of boomSparks26){s.on=false;s.m.visible=false}
+ for(const f of boomFlash26){f.on=false;f.m.visible=false}
+ for(const r of boomRings26){r.on=false;r.m.visible=false}
+ for(const L0 of boomLights26){L0.on=false;L0.l.intensity=0}
+ for(const s of scorchDecals26){s.on=false;s.m.visible=false}
 }
 function nadeDodge26(a){
  for(const n of nades26){
@@ -13038,24 +13398,11 @@ function nadeDodge26(a){
  }
  return null
 }
-function throwPlayer26(){
- if(!can())return
- if(!active||!riding26()&&nt.viewMode||riding26()&&we.viewMode!==1)first26()
- unlock();if(!active)select(gun)
- if(nadeCool>0)return
- if(nades<=0){tone(210,.07,0,.08);buzz(6);message('手雷用完了 · 击倒保安或通过清剿波次可补充',1.1);return}
- nades--;nadeCool=.9
- const o=cam.position,d=v(0,0,-1).applyQuaternion(cam.quaternion)
- const hx=nt.velocity?.x||0,hz=nt.velocity?.z||0
- const vy=d.y*14+4.7+(riding26()?Math.max(0,we.active?.speed||0)*.25:0)
- throwNade26(o.x+d.x*.5,o.y+d.y*.5-.05,o.z+d.z*.5,d.x*14+hx*.5,vy,d.z*14+hz*.5,2.35,'player')
- throwSfx();buzz(12);message('手雷已投出 · 约 2 秒后爆炸',.8)
-}
 function guardNade26(a,d,open){
  if(!open||a.down||a.stun>0)return
  if(a.nadeLeft===undefined){a.nadeLeft=1;a.nadeAt=time+(mode26==='pvp'?14:4)+Math.random()*3}
  if(!(a.nadeLeft>0)||d<8||d>24||time<a.nadeAt||enemyNadeLive>=2||time<nadeGlobalAt||(mode26==='pvp'&&enemyNadeLive>=1))return
- if(block(a,P)!==1)return
+ if(block(a,P)!==1||smokeBlocked(a.x,a.z,P.x,P.z))return
  a.nadeLeft=0;nadeGlobalAt=time+2.6
  a.nadeAt=time+(Math.max(8,17-Math.min(5,Math.ceil(heat))*1.8)+Math.random()*5)*(mode26==='pvp'?2.2:1)
  const T=Math.max(.95,Math.min(1.55,.82+d*.028))
@@ -13116,7 +13463,14 @@ crouchPad.onpointerdown=e=>{e.preventDefault();nt.touchCrouch=!0;try{crouchPad.s
 const crouchPadEnd=()=>{nt.touchCrouch=!1}
 crouchPad.onpointerup=crouchPadEnd;crouchPad.onpointercancel=crouchPadEnd;crouchPad.onlostpointercapture=crouchPadEnd
 pad.children[6].onclick=swap26
-pad.children[7].onclick=()=>throwPlayer26()
+const nadePad=pad.children[7]
+nadePad.onpointerdown=e=>{e.preventDefault();try{nadePad.setPointerCapture(e.pointerId)}catch{};startCharge26('frag')}
+nadePad.onpointerup=()=>releaseCharge26('frag')
+nadePad.onpointercancel=()=>cancelCharge26();nadePad.onlostpointercapture=()=>cancelCharge26()
+const smokePad=pad.children[8]
+smokePad.onpointerdown=e=>{e.preventDefault();try{smokePad.setPointerCapture(e.pointerId)}catch{};startCharge26('smoke')}
+smokePad.onpointerup=()=>releaseCharge26('smoke')
+smokePad.onpointercancel=()=>cancelCharge26();smokePad.onlostpointercapture=()=>cancelCharge26()
 Di.addEventListener('mousedown',e=>{
  if(can()&&active){
    if(e.button===0)fire('mouse')
@@ -13150,12 +13504,13 @@ window.addEventListener('keydown',e=>{
  if(e.repeat||!can()||e.altKey||e.metaKey||e.ctrlKey)return
  if(e.code==='KeyG')toggle()
  if(e.code==='KeyR'&&active)charge()
- if(e.code==='KeyF'){e.preventDefault();throwPlayer26()}
+ if(e.code==='KeyF'){e.preventDefault();startCharge26('frag')}
+ if(e.code==='KeyT'){e.preventDefault();startCharge26('smoke')}
  if(e.code==='KeyI'){e.preventDefault();fire('key')}
  if(e.code==='Digit8')swap26()
  if(/^Digit[1-7]$/.test(e.code)&&Number(e.code.slice(-1))<=guns.length)select(Number(e.code.slice(-1))-1)
 })
-window.addEventListener('keyup',e=>{if(e.code==='KeyI')endFire('key')})
+window.addEventListener('keyup',e=>{if(e.code==='KeyI')endFire('key');if(e.code==='KeyF')releaseCharge26('frag');if(e.code==='KeyT')releaseCharge26('smoke')})
 Di.addEventListener('wheel',e=>{
  if(active&&can()&&Math.abs(e.deltaY)>0){
    e.preventDefault();select((gun+guns.length+Math.sign(e.deltaY))%guns.length)
@@ -13242,7 +13597,7 @@ function respond(a){
  a.cd=Math.max(.42,(a.guard?1.22:1.38)-stars*.09)+Math.random()*Math.max(.3,(a.guard?.72:.84)-stars*.045)
  if(mode26==='pvp')a.cd*=1.55
  const start=a.emitter.position.clone(),end=v(P.x,P.y+1.26-.56*nt.crouchAmt,P.z)
- if(Math.abs(end.y-start.y)>5||block(a,P)<1)return
+ if(Math.abs(end.y-start.y)>5||block(a,P)<1||smokeBlocked(a.x,a.z,P.x,P.z))return
  // 瞄准误差：沿弹道法线方向取近似正态的横向偏移（σ 使静止目标命中率≈want），子弹真的会从身旁飞过，不再直接掷骰子扣血
  const dP=dist(a,P),want=Math.max(.07,(a.guard?.42:.36)-dP*.011+stars*.035)*(mode26==='pvp'?.72:1)
  let ax=end.x-start.x,az=end.z-start.z
@@ -13630,7 +13985,7 @@ function pvBuildPeers(){
   el.querySelector('span').textContent=r.name
   wrap.appendChild(el)
   pv.peers.push({id:r.id,name:r.name,team:r.team,root:g,el:el,span:el.querySelector('span'),
-   x:0,y:0,z:0,yaw:0,vis:false,sx:0,sy:0,sz:0,syaw:0,salive:true,shp:100,sgun:0,shots:0,sflag:0,scrouch:0,left:false})
+   x:0,y:0,z:0,yaw:0,vis:false,sx:0,sy:0,sz:0,syaw:0,salive:true,shp:100,sgun:0,shots:0,sflag:0,scrouch:0,left:false,hid:false})
  }
 }
 function pvBuildFlags(){
@@ -13654,7 +14009,7 @@ function pvSpawnLocal(initial){
  shield=100; recovery=2; heat=0; quiet=0; backupAt=0; pv.dead=false; pv.respawnT=0
  release(); nt.resetInput()
  for(let i=0;i<guns.length;i++){ammo26[+energy][i]=packages26[+energy][i][3];reserve26[+energy][i]=packages26[+energy][i][3]*3}
- nades=nadeMax26; nadeCool=0
+ nades=nadeMax26; nadeCool=0; smokes=smokeMax26; smokeCool=0
  const gi=pv.mode==='gun'?Math.min(guns.length-1,pv.kills[pv.id]||0):(slots26[0]||0)
  select(gi)
  if(!initial)message('已重生 · 2 秒保护',1.1)
@@ -13674,7 +14029,7 @@ function pvRespawn(){
  nt.place(sp.x,sp.z,sp.yaw); nt.pitch=0; nt.viewMode=0; nt.enabled=true; nt.velocity.set(0,0,0)
  shield=100; recovery=2; active=false; release(); nt.resetInput()
  for(let i=0;i<guns.length;i++){ammo26[+energy][i]=packages26[+energy][i][3];reserve26[+energy][i]=packages26[+energy][i][3]*3}
- nades=nadeMax26; nadeCool=0
+ nades=nadeMax26; nadeCool=0; smokes=smokeMax26; smokeCool=0
  const gi=pv.mode==='gun'?Math.min(guns.length-1,pv.kills[pv.id]||0):(slots26[0]||0)
  select(gi)
  message('已重生 · 2 秒保护',1.1)
@@ -13718,7 +14073,7 @@ function pvOnState(from,d){
  p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
  p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.sflag=d.flag|0; p.scrouch=d.crouch|0
  const sh=d.shots|0
- if(sh>p.shots&&p.vis){
+ if(sh>p.shots&&p.vis&&!p.hid){
   const gy=Math.max(Oe.floorAt(p.x,p.z),.06)
   particles(v(p.x-Math.sin(p.yaw)*.45,gy+1.22,p.z-Math.cos(p.yaw)*.45),false,true)
   const dd=Math.hypot(p.x-P.x,p.z-P.z)
@@ -13726,8 +14081,8 @@ function pvOnState(from,d){
  }
  p.shots=sh
  if(!p.vis&&p.salive){ p.vis=true; p.x=p.sx; p.y=p.sy; p.z=p.sz; p.yaw=p.syaw }
- p.root.visible=!!(p.salive&&p.vis)
- p.el.style.display=(p.salive&&p.vis)?'':'none'
+ p.root.visible=!!(p.salive&&p.vis&&!p.hid)
+ p.el.style.display=(p.salive&&p.vis&&!p.hid)?'':'none'
 }
 function pvHostDead(victim,killer){
  if(!pv||pv.phase!=='play')return
@@ -13862,6 +14217,7 @@ function pvMsg(from,d){
  if(d.t==='ftake'){ if(pv.isHost)pvHostTake(from,d.w); return }
  if(d.t==='fl'){ pvApplyFl(d); return }
  if(d.t==='rematch'){ if(!pv.isHost&&from===pv.host)pvReset(); return }
+ if(d.t==='smoke'){ const sx=+d.x,sz=+d.z; if(isFinite(sx)&&isFinite(sz)&&Math.abs(sx)<170&&Math.abs(sz)<260)spawnSmokeCloud26(sx,sz); return }
 }
 function pvSys(kind,arg){
  if(!pv)return
@@ -13926,12 +14282,14 @@ function pvVisual(dt){
   else { p.x+=(p.sx-p.x)*k; p.y+=(p.sy-p.y)*k; p.z+=(p.sz-p.z)*k }
   let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
-  if(p.salive){ p.span.textContent=p.name+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
+  p.hid=smokeBlocked(cam.position.x,cam.position.z,p.x,p.z)
+  p.root.visible=!!(p.vis&&p.salive&&!p.hid)
+  if(p.salive&&!p.hid){ p.span.textContent=p.name+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
  }
  if(anyLabel){
   cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
   for(const p of pv.peers){
-   if(!p.vis||p.left||!p.salive){ continue }
+   if(!p.vis||p.left||!p.salive||p.hid){ continue }
    const q=v(p.x,p.y+(p.scrouch?1.2:1.98),p.z); q.project(cam)
    const sx=(q.x*.5+.5)*innerWidth, sy=(-q.y*.5+.5)*innerHeight
    if(q.z<1&&q.z>-1&&sx>-80&&sx<innerWidth+80&&sy>-40&&sy<innerHeight+40){
@@ -13983,6 +14341,7 @@ function pvStats(){
  return {mode:pv.mode,id:pv.id,team:pv.me.team,isHost:pv.isHost,host:pv.host,phase:pv.phase,winner:pv.winner||'',sc:{red:pv.sc.red,blue:pv.sc.blue},timeLeft:+pv.timeLeft.toFixed(1),
   dead:pv.dead,respawnT:+Math.max(0,pv.respawnT).toFixed(2),carry:pvCarry(),netDown:pv.netDown,
   flags:{red:{s:pv.flags.red.s,by:pv.flags.red.by||'',x:+pv.flags.red.x.toFixed(1),z:+pv.flags.red.z.toFixed(1)},blue:{s:pv.flags.blue.s,by:pv.flags.blue.by||'',x:+pv.flags.blue.x.toFixed(1),z:+pv.flags.blue.z.toFixed(1)}},
+  smoke:{n:smokes,live:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),hidden:pv.peers.filter(p=>p.hid).map(p=>p.id)},
   kills:pv.kills,ev:pv.ev,evN:pv.evN,endShown:!!document.getElementById('pv-end31'),
   peers:pv.peers.map(p=>({id:p.id,name:p.name,team:p.team,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,left:p.left}))}
 }
@@ -14060,8 +14419,8 @@ function missionUpdate26(dt){
   if(alive===0){
    if(ms.wave>=ms.total)return finishRound26(true,'清剿完成','三波保安全部被击倒，校园恢复平静。')
    ms.between=true;ms.wait=3.4;heat=0;quiet=0;backupAt=0
-   nades=Math.min(nadeMax26,nades+1)
-   message('第 '+ms.wave+' 波已清空 · 下一波即将来袭 · 手雷 +1',2.0);return false
+   nades=Math.min(nadeMax26,nades+1);smokes=Math.min(smokeMax26,smokes+1)
+   message('第 '+ms.wave+' 波已清空 · 下一波即将来袭 · 手雷 +1 · 烟雾弹 +1',2.0);return false
   }
   heat=alive;quiet=0
   return false
@@ -14084,9 +14443,8 @@ function resetRound26(endFlag){
  for(const d of drops){d.on=false;d.g.visible=false}
  for(const m of decals)m.visible=false
  for(const d of dirAnchors){d.on=false;d.el.style.opacity=0}
- for(const n of nades26){n.on=false;n.g.visible=false;n.ring.visible=false}
- for(const b of blastPool26){b.on=false;b.sphere.visible=b.core.visible=b.ringM.visible=false}
- nades=2;nadeCool=0;nadeWarn26=0;enemyNadeLive=0;nadeGlobalAt=0
+ clearNadeFx26()
+ nades=2;nadeCool=0;smokes=smokeMax26;smokeCool=0;nadeWarn26=0;enemyNadeLive=0;nadeGlobalAt=0
  for(const a of guards)releaseGuard(a)
  if(beacon)beacon.visible=false
  if(endFlag&&mode26!=='free'&&!we.active){
@@ -14158,7 +14516,7 @@ function shoot(){
  // 触屏开火时的轻微辅助瞄准：小锥角内吸附到有视线的目标
  if(Cn&&down){
   const cone=(energy?.034:.042)/Math.max(1,cam.zoom*.8),listA=targets26()
-  if(mode26==='pvp'&&pv)for(const p of pv.peers)if(p.vis&&p.salive&&!p.left)listA.push({x:p.x,z:p.z,ground:p.y,scale:1,crouch26:0})
+  if(mode26==='pvp'&&pv)for(const p of pv.peers)if(p.vis&&p.salive&&!p.left&&!p.hid&&!smokeBlocked(o.x,o.z,p.x,p.z))listA.push({x:p.x,z:p.z,ground:p.y,scale:1,crouch26:0})
   let best=null,bestA=cone,bx=0,by=0,bz=0
   for(const a of listA){
    const ty=a.ground+1.14*a.scale-(a.crouch26?.22:0),ax=a.x-o.x,ay=ty-o.y,az=a.z-o.z,len=Math.hypot(ax,ay,az)
@@ -14166,7 +14524,7 @@ function shoot(){
    const cosA=(ax*d.x+ay*d.y+az*d.z)/len
    if(cosA<.9)continue
    const ang=Math.acos(Math.min(1,cosA))
-   if(ang<bestA&&block(o,{x:a.x,z:a.z})===1){bestA=ang;best=a;bx=ax/len;by=ay/len;bz=az/len}
+   if(ang<bestA&&block(o,{x:a.x,z:a.z})===1&&!smokeBlocked(o.x,o.z,a.x,a.z)){bestA=ang;best=a;bx=ax/len;by=ay/len;bz=az/len}
   }
   if(best){const k=.6;d.x=d.x*(1-k)+bx*k;d.y=d.y*(1-k)+by*k;d.z=d.z*(1-k)+bz*k;d.normalize()}
  }
@@ -14395,7 +14753,7 @@ function update(dt){
  }
  for(const a of roster){
    if(!a.assigned)continue
-   const d=dist(a,P),open=d<26&&block(a,P)===1&&Math.abs(a.ground-P.y)<5
+   const d=dist(a,P),open=d<26&&block(a,P)===1&&!smokeBlocked(a.x,a.z,P.x,P.z)&&Math.abs(a.ground-P.y)<5
    if(open){seen=true;a.lkp={x:P.x,z:P.z};a.loseT=0;if(a.ai26)a.ai26.search=7}
    else a.loseT=(a.loseT||0)+dt
    closest=Math.min(d,closest)
@@ -14507,17 +14865,18 @@ function update(dt){
  if(nadeWarn26){aTxt+='　⚠ 手雷来袭';aCol='#ff8f78'}
  text(alert,aTxt);alert.style.color=aCol
  const gunTxt=armed?guns[gun][0]+'  '+(reload>0?((energy?'充能中 ':'换弹 ')+Math.round(Math.min(1,1-reload/guns[gun][4])*100)+'%'):mag[gun]+' / '+reserve[gun])+(ads>.6?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):'')+(scoped26?'　屏息 '+Math.round(breath*100)+'%'+(breathHold?'·屏息中':breathLock?'·力竭':''):''):((ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')
- text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+'　手雷 ×'+nades+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　F 手雷　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
+ text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+'　手雷 ×'+nades+'　烟雾 ×'+smokes+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　F 手雷　T 烟雾弹　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
  aim.hidden=!armed;aim.classList.toggle('hit26',hit>0);aim.classList.toggle('head26',headHit>0);aim.classList.toggle('kill26',killMark>0)
  aim.classList.toggle('reddot26',armed&&ads>.6&&!energy&&(gun===0||gun===1))
  breathEl.hidden=!scoped26;breathEl.classList.toggle('low',breathLock);breathFill.style.transform='scaleX('+Math.max(0,Math.min(1,breath)).toFixed(3)+')'
  pad.children[4].classList.toggle('on',!!zoom);pad.children[5].classList.toggle('on',!!nt.touchCrouch);pad.children[2].classList.toggle('on',!active)
  pad.children[7].textContent='雷×'+nades;pad.children[7].classList.toggle('off',nades<=0)
+ pad.children[8].textContent='烟×'+smokes;pad.children[8].classList.toggle('off',smokes<=0)
  note.hidden=info<=0
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
-initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 右侧「开镜」可放大瞄准 · 「雷」键投掷手雷':'左键或 I 开火 · 右键开镜 · F 手雷 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,mpMsg:pvMsg,mpSys:pvSys,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),pvp:mode26==='pvp'&&pv?pvStats():null}}}
+initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 右侧「开镜」可放大瞄准 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜 · 按住 F 蓄力扔手雷 · 按住 T 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
+return {update,overlay,hand,release,mounted26,onRunOver,mpMsg:pvMsg,mpSys:pvSys,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
 
@@ -15004,6 +15363,10 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 body.handheld24 #touch21 button:nth-child(8){position:absolute;left:-60px;bottom:116px;width:48px;height:48px;margin:0;font-size:12px;background:#22382be6;border-color:#bfe6c766;box-shadow:0 2px 6px #0004}
 body.handheld24 #touch21 button:nth-child(8).off{opacity:.42}
 @media (orientation:portrait) and (max-width:680px){body.handheld24 #touch21 button:nth-child(8){left:-58px;bottom:66px}}
+#touch21 button:nth-child(9){grid-column:1/3;justify-self:center;width:48px;height:48px;background:#26303ed9}
+body.handheld24 #touch21 button:nth-child(9){position:absolute;left:-60px;bottom:172px;width:48px;height:48px;margin:0;font-size:12px;background:#26303ee6;border-color:#bfd2ee66;box-shadow:0 2px 6px #0004}
+body.handheld24 #touch21 button:nth-child(9).off{opacity:.42}
+@media (orientation:portrait) and (max-width:680px){body.handheld24 #touch21 button:nth-child(9){left:-58px;bottom:122px}}
 </style></head>
 <body>
   <div id="app">
