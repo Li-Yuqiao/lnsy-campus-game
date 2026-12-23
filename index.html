@@ -12980,7 +12980,7 @@ function explode26(n){
   // 保安手雷：只对玩家结算伤害（不误伤同僚与路人），中心约 48、边缘约 10
   for(const a of guards)if(a.assigned)a.lkp={x:P.x,z:P.z}
   if(recovery<=0&&dP<=R&&Math.abs(P.y-cy)<3.2&&block({x:cx,z:cz},P)>=.95){
-   const dmg=Math.round(10+38*Math.pow(1-dP/R,1.1))
+   const dmg=Math.round((10+38*Math.pow(1-dP/R,1.1))*(mode26==='pvp'?.42:1))
    shield=Math.max(0,shield-dmg);damage=.42;hitDir26(cx-P.x,cz-P.z);shake=Math.min(.2,shake+.1);roll24+=(Math.random()-.5)*.09;buzz(60)
    message('被保安的手雷炸到！',1.0)
   }
@@ -13053,11 +13053,11 @@ function throwPlayer26(){
 }
 function guardNade26(a,d,open){
  if(!open||a.down||a.stun>0)return
- if(a.nadeLeft===undefined){a.nadeLeft=1;a.nadeAt=time+4+Math.random()*3}
- if(!(a.nadeLeft>0)||d<8||d>24||time<a.nadeAt||enemyNadeLive>=2||time<nadeGlobalAt)return
+ if(a.nadeLeft===undefined){a.nadeLeft=1;a.nadeAt=time+(mode26==='pvp'?14:4)+Math.random()*3}
+ if(!(a.nadeLeft>0)||d<8||d>24||time<a.nadeAt||enemyNadeLive>=2||time<nadeGlobalAt||(mode26==='pvp'&&enemyNadeLive>=1))return
  if(block(a,P)!==1)return
  a.nadeLeft=0;nadeGlobalAt=time+2.6
- a.nadeAt=time+Math.max(8,17-Math.min(5,Math.ceil(heat))*1.8)+Math.random()*5
+ a.nadeAt=time+(Math.max(8,17-Math.min(5,Math.ceil(heat))*1.8)+Math.random()*5)*(mode26==='pvp'?2.2:1)
  const T=Math.max(.95,Math.min(1.55,.82+d*.028))
  const lead=Math.min(1,T*.55),px=P.x+(nt.velocity?.x||0)*lead+(Math.random()-.5)*2.6,pz=P.z+(nt.velocity?.z||0)*lead+(Math.random()-.5)*2.6
  const ty=Math.max(Oe.floorAt(px,pz),.06),oy=(a.ground||0)+1.5
@@ -13195,7 +13195,7 @@ function spawnShot(start,end,guard){
  const sp=guard?46:40
  s.x=start.x;s.y=start.y;s.z=start.z
  s.vx=shotDir.x*sp;s.vy=shotDir.y*sp;s.vz=shotDir.z*sp
- s.dmg=guard?12:9;s.guard=!!guard;s.life=1.6;s.whiz=false
+ s.dmg=(guard?12:9)*(mode26==='pvp'?.32:1);s.guard=!!guard;s.life=1.6;s.whiz=false
  s.mesh.visible=true
  s.mesh.quaternion.setFromUnitVectors(UP26,shotDir)
  s.mesh.position.set(s.x,s.y,s.z)
@@ -13240,10 +13240,11 @@ function respond(a){
  if((a.aim26||0)<Math.max(.32,(a.guard?.62:.7)-stars*.045)){a.cd=.05;return}
  a.aim26=0
  a.cd=Math.max(.42,(a.guard?1.22:1.38)-stars*.09)+Math.random()*Math.max(.3,(a.guard?.72:.84)-stars*.045)
+ if(mode26==='pvp')a.cd*=1.55
  const start=a.emitter.position.clone(),end=v(P.x,P.y+1.26-.56*nt.crouchAmt,P.z)
  if(Math.abs(end.y-start.y)>5||block(a,P)<1)return
  // 瞄准误差：沿弹道法线方向取近似正态的横向偏移（σ 使静止目标命中率≈want），子弹真的会从身旁飞过，不再直接掷骰子扣血
- const dP=dist(a,P),want=Math.max(.07,(a.guard?.42:.36)-dP*.011+stars*.035)
+ const dP=dist(a,P),want=Math.max(.07,(a.guard?.42:.36)-dP*.011+stars*.035)*(mode26==='pvp'?.72:1)
  let ax=end.x-start.x,az=end.z-start.z
  const al=Math.hypot(ax,az)||1;ax/=al;az/=al
  const sig=Math.min(3,.42/(1.25*want))
@@ -13468,7 +13469,7 @@ function initGuardAI(a,idx){
  a.lkp={x:P.x,z:P.z};a.bad27=null;a.last=fl?flankPoint26(a,fl):{x:P.x,z:P.z}
  a.face26=Math.atan2(a.x-P.x,a.z-P.z);a.crouch26=0
  a.warned27=0;a.aim26=0;a.cd=Math.max(a.cd,.9)
- a.nadeAt=time+4.2+Math.random()*3.6;a.nadeLeft=1
+ a.nadeAt=time+(mode26==='pvp'?14:4.2)+Math.random()*(mode26==='pvp'?9:3.6);a.nadeLeft=1
 }
 function guardAI26(a,ai,d,open,dt,stars){
  const px=P.x,pz=P.z
@@ -13568,10 +13569,429 @@ function showBeacon(x,z,col,r){
  for(let i=0;i<24;i++){const a=i/24*Math.PI*2,m=beacon.ring[i];m.position.set(Math.cos(a)*pulse,.1,Math.sin(a)*pulse);m.rotation.y=-a-Math.PI/2;m.scale.set(.42,.045,.12)}
  beacon.pil.position.y=16;beacon.pil.scale.set(1,32,1)
 }
+// ===== PVP32: 联机对战（校徽争夺 / 军备竞赛）子模块 =====
+const PV_RED26={x:-91.5,z:0},PV_BLUE26={x:-41,z:6},PV_ROUND26=480,PV_GUNWIN26=7
+const PV_SPAWNS26=[[-92,-1],[-50,2],[-24,0],[2,-2],[16,-2],[34,30],[-10,4],[-41,14]]
+const PV_OFF26=[[-2,-.6],[-1.6,-2.2],[-.8,-2.6],[-2.4,.8],[.4,-2.4],[-3,-1.2],[-2.2,-2.8],[-1,-3.4]]
+let pv=null
+function pvBase(w){return w==='red'?PV_RED26:PV_BLUE26}
+function pvRName(id){ if(!pv)return ''; if(id===pv.id)return pv.me.name; const r=pv.roster.find(x=>x.id===id); return r?r.name:'路人' }
+function pvTeamOf(id){ if(!pv)return ''; const r=pv.roster.find(x=>x.id===id); return r?r.team:'' }
+function pvEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function pvSpawn(team,idx){
+ if(pv.mode==='gun'){ const s=PV_SPAWNS26[Math.abs(idx)%PV_SPAWNS26.length]; return {x:s[0],z:s[1],yaw:Math.atan2(-(-41-s[0]),-(6-s[1]))} }
+ const b=pvBase(team),o=PV_OFF26[Math.abs(idx)%PV_OFF26.length],t=pvBase(team==='red'?'blue':'red'),sx=team==='blue'?-o[0]:o[0]
+ return {x:b.x+sx,z:b.z+o[1],yaw:Math.atan2(-(t.x-b.x),-(t.z-b.z))}
+}
+function pvCarry(){ if(!pv||pv.mode!=='ctf')return ''; const ef=pv.me.team==='red'?'blue':'red',f=pv.flags[ef]; return f.s==='carried'&&f.by===pv.id?ef:'' }
+function pvPos(id){
+ if(id===pv.id)return pv.dead?{x:P.x,z:P.z,alive:false}:{x:P.x,z:P.z,alive:true}
+ const s=pv.st[id]; if(s)return s
+ const p=pv.peers.find(q=>q.id===id); return p&&p.vis?{x:p.sx,z:p.sz,alive:!!p.salive}:null
+}
+function pvEv(s,c){
+ if(!pv)return
+ pv.ev={n:++pv.evN,s:s,c:c||'info'}
+ if(s)message(s,1.8)
+ if(c==='score'){tone(660,.12,0,.12);tone(990,.16,0,.1,.1)}
+}
+function initPvp26(){
+ const G=MP.game
+ if(mode26!=='pvp'||!G)return
+ if(pv)return
+ const mi=Math.max(0,G.players.findIndex(p=>p.id===G.id))
+ const mp0=G.players[mi]||{id:G.id,name:'我',team:'red'}
+ pv={mode:G.mode==='gun'?'gun':'ctf',id:G.id,host:G.host,isHost:G.host===G.id,
+  roster:G.players.map((p,i)=>({id:p.id,name:p.name||('玩家'+(i+1)),team:G.mode==='gun'?'ffa':(p.team||'red'),idx:i})),
+  me:{id:mp0.id,name:mp0.name||'我',team:G.mode==='gun'?'ffa':(mp0.team||'red'),idx:mi},
+  peers:[],st:{},dead:false,respawnT:0,kills:{},
+  flags:{red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}},
+  sc:{red:0,blue:0},timeLeft:PV_ROUND26,phase:'play',winner:'',ev:{n:0,s:''},evN:0,
+  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null}
+ pvBuildPeers(); pvBuildFlags(); pvSpawnLocal(true)
+ ms.kind='pvp'
+ ms.intro=pv.mode==='gun'?'军备竞赛 · 每击倒 1 人升级一把枪，用第 7 把枪完成最后一击获胜':'校徽争夺 · 夺走对方校徽送回己方旗座，先得 3 分或 8 分钟领先获胜'
+}
+function pvBuildPeers(){
+ const old=document.getElementById('pv-labels'); if(old)old.remove()
+ const wrap=document.createElement('div'); wrap.id='pv-labels'; document.body.appendChild(wrap)
+ for(const r of pv.roster){
+  if(r.id===pv.id)continue
+  const col=r.team==='blue'?0x3b82f6:r.team==='red'?0xe0533a:0xd9a441
+  const g=group(scene)
+  box(g,0x2a3140,0,.4,0,.3,.8,.22); box(g,0x1f2530,0,.06,0,.32,.12,.24)
+  box(g,col,0,.97,0,.42,.56,.24); box(g,0x2a3140,0,.97,0,.44,.14,.26)
+  box(g,0xd9a887,0,1.5,0,.25,.26,.25); box(g,0x222831,0,1.64,0,.27,.08,.27)
+  box(g,col,-.27,.98,-.06,.12,.44,.16); box(g,col,.27,.98,-.06,.12,.44,.16)
+  box(g,0x23272d,.12,1.08,-.34,.08,.1,.62); box(g,0x3a3f47,-.06,1.05,-.3,.07,.1,.4)
+  g.visible=false
+  const el=document.createElement('div'); el.className='pv-tag'; el.innerHTML='<i></i><span></span>'
+  el.querySelector('i').style.background=r.team==='blue'?'#5aa2ff':r.team==='red'?'#ff6a52':'#ffd34d'
+  el.querySelector('span').textContent=r.name
+  wrap.appendChild(el)
+  pv.peers.push({id:r.id,name:r.name,team:r.team,root:g,el:el,span:el.querySelector('span'),
+   x:0,y:0,z:0,yaw:0,vis:false,sx:0,sy:0,sz:0,syaw:0,salive:true,shp:100,sgun:0,shots:0,sflag:0,scrouch:0,left:false})
+ }
+}
+function pvBuildFlags(){
+ pv.fm={}
+ for(const w of ['red','blue']){
+  const c=w==='red'?0xff5a3c:0x4f8dff,b=pvBase(w),gy=Math.max(Oe.floorAt(b.x,b.z),.06)
+  const rm=new se({color:c,transparent:true,opacity:.5,blending:2,depthWrite:false,toneMapped:false,side:qt})
+  const ring=new M(new ot(1,1,1,44,1,true),rm)
+  ring.scale.set(3.4,.08,3.4); ring.position.set(b.x,gy+.06,b.z); ring.frustumCulled=false; scene.add(ring)
+  const fg=group(scene)
+  box(fg,0xdfe3e8,0,.95,0,.05,1.9,.05)
+  box(fg,0xffd34d,0,1.94,0,.32,.32,.06); box(fg,0xfff0a8,0,1.94,-.04,.16,.16,.05)
+  box(fg,c,.32,1.55,0,.52,.34,.05)
+  fg.position.set(b.x,gy,b.z)
+  pv.fm[w]={fg:fg,ring:ring,x:b.x,z:b.z}
+ }
+}
+function pvSpawnLocal(initial){
+ const sp=pvSpawn(pv.me.team,pv.me.idx)
+ nt.place(sp.x,sp.z,sp.yaw); nt.pitch=0; nt.viewMode=0; nt.enabled=true; nt.velocity.set(0,0,0)
+ shield=100; recovery=2; heat=0; quiet=0; backupAt=0; pv.dead=false; pv.respawnT=0
+ release(); nt.resetInput()
+ for(let i=0;i<guns.length;i++){ammo26[+energy][i]=packages26[+energy][i][3];reserve26[+energy][i]=packages26[+energy][i][3]*3}
+ nades=nadeMax26; nadeCool=0
+ const gi=pv.mode==='gun'?Math.min(guns.length-1,pv.kills[pv.id]||0):(slots26[0]||0)
+ select(gi)
+ if(!initial)message('已重生 · 2 秒保护',1.1)
+}
+function pvDie(killerId,head){
+ if(!pv||pv.dead||pv.phase==='end')return
+ pv.dead=true; pv.respawnT=pv.mode==='gun'?2.5:5; shield=0
+ release(); nt.resetInput(); nt.enabled=false
+ const kn=killerId?pvRName(killerId):''
+ message(kn?'你被 '+kn+' 击倒 · '+Math.ceil(pv.respawnT)+' 秒后重生':'你倒下了 · '+Math.ceil(pv.respawnT)+' 秒后重生',2.2)
+ MP.relay({t:'dead',k:killerId||'',head:!!head})
+ if(pv.isHost)pvHostDead(pv.id,killerId||'')
+}
+function pvRespawn(){
+ pv.dead=false; pv.respawnT=0
+ const sp=pvSpawn(pv.me.team,pv.me.idx)
+ nt.place(sp.x,sp.z,sp.yaw); nt.pitch=0; nt.viewMode=0; nt.enabled=true; nt.velocity.set(0,0,0)
+ shield=100; recovery=2; active=false; release(); nt.resetInput()
+ for(let i=0;i<guns.length;i++){ammo26[+energy][i]=packages26[+energy][i][3];reserve26[+energy][i]=packages26[+energy][i][3]*3}
+ nades=nadeMax26; nadeCool=0
+ const gi=pv.mode==='gun'?Math.min(guns.length-1,pv.kills[pv.id]||0):(slots26[0]||0)
+ select(gi)
+ message('已重生 · 2 秒保护',1.1)
+}
+function pvTakeHit(fromId,dmg,head){
+ if(!pv||pv.dead||recovery>0||pv.phase==='end')return
+ dmg=Math.max(1,Math.min(200,+dmg||0))
+ const p=pv.peers.find(q=>q.id===fromId)
+ const fx=p?p.x:P.x+.01,fz=p?p.z:P.z
+ shield=Math.max(0,shield-dmg)
+ lastHit={dmg:Math.round(dmg*10)/10,head:!!head,guard:false,mp:true,t:time}
+ damage=.42; hitDir26(fx-P.x,fz-P.z); shake=Math.min(.16,shake+.08); roll24+=(Math.random()-.5)*.06; buzz(30)
+ if(head){headHit=.3;tone(2400,.12,0,.1);tone(1120,.09,0,.05,.03)}else tone(1740,.09,0,.075)
+ if(shield<=0)pvDie(fromId,!!head)
+ else message((head?'被 '+pvRName(fromId)+' 爆头命中 -':'被 '+pvRName(fromId)+' 命中 -')+Math.round(dmg),.9)
+}
+function pvSendHit(r,dmg,head){
+ if(!pv||!r)return
+ dmg=Math.round(dmg*10)/10
+ MP.relay({t:'hit',to:r.id,dmg:dmg,head:!!head})
+ hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
+ if(head)headHit=.3
+}
+function pvAimHit(o,dx,dy,dz,maxT){
+ if(!pv||pv.phase==='end')return null
+ const h2=dx*dx+dz*dz; if(h2<1e-6)return null
+ let best=null,tBest=Math.min(maxT-.02,60)
+ for(const p of pv.peers){
+  if(!p.vis||!p.salive||p.left)continue
+  const ax=p.x-o.x,az=p.z-o.z,t=(ax*dx+az*dz)/h2
+  if(t<=.3||t>tBest)continue
+  if(Math.hypot(ax-dx*t,az-dz*t)>.42)continue
+  const y=o.y+dy*t-p.y
+  if(y<0||y>1.78)continue
+  tBest=t; best={t:t,id:p.id,head:y>=1.36}
+ }
+ return best
+}
+function pvOnState(from,d){
+ const p=pv.peers.find(q=>q.id===from); if(!p||p.left)return
+ p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
+ p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.sflag=d.flag|0; p.scrouch=d.crouch|0
+ const sh=d.shots|0
+ if(sh>p.shots&&p.vis){
+  const gy=Math.max(Oe.floorAt(p.x,p.z),.06)
+  particles(v(p.x-Math.sin(p.yaw)*.45,gy+1.22,p.z-Math.cos(p.yaw)*.45),false,true)
+  const dd=Math.hypot(p.x-P.x,p.z-P.z)
+  if(dd<48)tone(280,.05,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))),.05)
+ }
+ p.shots=sh
+ if(!p.vis&&p.salive){ p.vis=true; p.x=p.sx; p.y=p.sy; p.z=p.sz; p.yaw=p.syaw }
+ p.root.visible=!!(p.salive&&p.vis)
+ p.el.style.display=(p.salive&&p.vis)?'':'none'
+}
+function pvHostDead(victim,killer){
+ if(!pv||pv.phase!=='play')return
+ for(const w of ['red','blue']){
+  const f=pv.flags[w]
+  if(f.s==='carried'&&f.by===victim){
+   const pos=pvPos(victim)
+   if(pos&&!Oe.isWater(pos.x,pos.z)&&clear23(pos.x,pos.z)){f.s='dropped';f.by=null;f.x=+pos.x.toFixed(2);f.z=+pos.z.toFixed(2)}
+   else {f.s='home';f.by=null}
+   pvEv((w==='red'?'红队':'蓝队')+(f.s==='dropped'?'校徽掉落了':'校徽已送回基地'),'info')
+  }
+ }
+ if(pv.mode==='gun'){
+  if(killer&&killer!==victim){
+   pv.kills[killer]=(pv.kills[killer]||0)+1
+   if(pv.kills[killer]>=PV_GUNWIN26){
+    pv.phase='end'; pv.winner=killer
+    pvEv(pvRName(killer)+' 完成最后一击，获胜！','score')
+   } else {
+    pvEv(pvRName(killer)+' 升到第 '+Math.min(7,pv.kills[killer]+1)+' 把枪','info')
+    if(killer===pv.id&&!pv.dead){ const gi=Math.min(guns.length-1,pv.kills[killer]); if(gi!==gun){ select(gi); tone(880,.08,0,.08);tone(1320,.1,0,.07,.07) } }
+   }
+  }
+ } else if(killer&&killer!==victim){ pv.kills[killer]=(pv.kills[killer]||0)+1 }
+ pv.hostT=0
+}
+function pvHostTake(from,w){
+ if(!pv||pv.phase!=='play'||pv.mode!=='ctf')return
+ const pl=pvPos(from); if(!pl||!pl.alive)return
+ const f=pv.flags[w]; if(f.s==='carried')return
+ const tp=f.s==='home'?pvBase(w):{x:f.x,z:f.z}
+ if(Math.hypot(pl.x-tp.x,pl.z-tp.z)>2.6)return
+ const team=pvTeamOf(from)
+ if(team===w){
+  if(f.s==='dropped'){ f.s='home'; f.by=null; pvEv((w==='red'?'红队':'蓝队')+'校徽已送回基地','info'); pv.hostT=0 }
+  return
+ }
+ f.s='carried'; f.by=from
+ pvEv(pvRName(from)+' 夺走了'+(w==='red'?'红队':'蓝队')+'校徽！','info')
+ pv.hostT=0
+}
+function pvHostCtf(dt){
+ pv.st[pv.id]=pv.dead?{x:P.x,z:P.z,alive:false}:{x:P.x,z:P.z,alive:true}
+ for(const w of ['red','blue']){
+  const f=pv.flags[w]
+  if(f.s==='dropped'&&(Oe.isWater(f.x,f.z)||f.x<-116||f.x>152||f.z<-214||f.z>240)){f.s='home';f.by=null}
+  if(f.s==='carried'&&f.by){
+   const pos=pvPos(f.by)
+   if(!pos){ f.s='home'; f.by=null; continue }
+   if(!pos.alive)continue
+   const team=pvTeamOf(f.by)
+   if(team&&team!==w){
+    const of=pv.flags[team], base=pvBase(team)
+    if(of.s==='home'&&Math.hypot(pos.x-base.x,pos.z-base.z)<3.6){
+     pv.sc[team]=(pv.sc[team]||0)+1; f.s='home'; f.by=null
+     pvEv((team==='red'?'红队':'蓝队')+'夺得校徽！ '+pv.sc.red+' : '+pv.sc.blue,'score')
+     if(pv.sc[team]>=3){ pvHostEnd(); return }
+    }
+   }
+  }
+ }
+}
+function pvHostEnd(){
+ if(!pv||pv.phase==='end')return
+ pv.phase='end'
+ if(pv.mode!=='gun'){
+  pv.winner=pv.sc.red>pv.sc.blue?'red':pv.sc.blue>pv.sc.red?'blue':'none'
+  pvEv(pv.winner==='none'?'时间到 · 平局':(pv.winner==='red'?'红队':'蓝队')+'获胜！ '+pv.sc.red+' : '+pv.sc.blue,'score')
+ } else if(!pv.winner)pv.winner='none'
+ pvHostBroadcast(); pvShowEnd()
+}
+function pvHostBroadcast(){ if(pv&&pv.isHost)MP.relay({t:'fl',f:pv.flags,sc:pv.sc,tl:+pv.timeLeft.toFixed(1),ph:pv.phase,w:pv.winner||'',k:pv.kills,ev:pv.ev}) }
+function pvApplyFl(d){
+ if(!pv||pv.isHost||!d)return
+ if(d.f)pv.flags=d.f
+ if(d.sc)pv.sc=d.sc
+ if(typeof d.tl==='number')pv.timeLeft=d.tl
+ if(d.ph)pv.phase=d.ph
+ if('w' in d)pv.winner=d.w||''
+ const k0=pv.kills[pv.id]||0
+ if(d.k)pv.kills=d.k
+ const k1=pv.kills[pv.id]||0
+ if(k1>k0&&pv.mode==='gun'){
+  const gi=Math.min(guns.length-1,k1)
+  if(!pv.dead&&pv.phase==='play'){ if(gi!==gun)select(gi); tone(880,.08,0,.08); tone(1320,.1,0,.07,.07) }
+  message('武器升级：'+guns[gi][0],1.2)
+ }
+ if(d.ev&&d.ev.n>pv.evN){
+  pv.evN=d.ev.n
+  if(d.ev.s)message(d.ev.s,1.8)
+  if(d.ev.c==='score'){tone(660,.12,0,.12);tone(990,.16,0,.1,.1)}
+ }
+ if(pv.phase==='end')pvShowEnd()
+}
+function pvFeed(victim,d){
+ if(!pv)return
+ if(d.k&&d.k===pv.id){ message('你击倒了 '+pvRName(victim)+' · 击杀 +1',1.5); killSfx(1) }
+ else if(victim!==pv.id&&d.k&&d.k!==victim){ message(pvRName(d.k)+' 击倒了 '+pvRName(victim),1.4) }
+}
+function pvShowEnd(){
+ if(!pv||pv.phase!=='end'||document.getElementById('pv-end31'))return
+ const rows=pv.roster.map(r=>'<tr><td>'+pvEsc(r.name)+'</td><td>'+(r.team==='red'?'红队':r.team==='blue'?'蓝队':'混战')+'</td><td>'+(pv.kills[r.id]||0)+'</td></tr>').join('')
+ const title=pv.mode==='gun'?(pv.winner&&pv.winner!=='none'?pvRName(pv.winner)+' 赢得军备竞赛！':'平局'):(pv.winner==='red'?'红队获胜！':pv.winner==='blue'?'蓝队获胜！':'平局')
+ const sub=pv.mode==='gun'?'每击倒 1 人升级一把枪 · 第 7 把枪完成最后一击获胜':('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝')
+ const el=document.createElement('div'); el.id='pv-end31'
+ el.innerHTML='<div class="pv-end-card"><h2>'+pvEsc(title)+'</h2><p>'+pvEsc(sub)+'</p><table><tr><td style="color:#8fb0aa">玩家</td><td style="color:#8fb0aa">阵营</td><td style="color:#8fb0aa">击杀</td></tr>'+rows+'</table><div class="pv-end-btns">'+(pv.isHost?'<button type="button" id="pv-rematch">再来一局</button>':'<span class="pv-wait">等待房主再来一局…</span>')+'<button type="button" id="pv-quit">离开房间</button></div></div>'
+ document.body.appendChild(el)
+ const rb=el.querySelector('#pv-rematch')
+ if(rb)rb.onclick=()=>{ rb.disabled=true; MP.relay({t:'rematch'}); pvReset() }
+ const qb=el.querySelector('#pv-quit')
+ if(qb)qb.onclick=()=>MP.leaveGame()
+}
+function pvReset(){
+ if(!pv)return
+ const el=document.getElementById('pv-end31'); if(el)el.remove()
+ resetRound26(true)
+ pv.dead=false; pv.respawnT=0; pv.kills={}; pv.sc={red:0,blue:0}; pv.timeLeft=PV_ROUND26; pv.phase='play'; pv.winner=''
+ pv.ev={n:0,s:''}; pv.evN=0; pv.hostT=0; pv.flagTryT=0
+ pv.flags={red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}}
+ pv.fm&&(pv.fm.red.fg.position.set(PV_RED26.x,Math.max(Oe.floorAt(PV_RED26.x,PV_RED26.z),.06),PV_RED26.z))
+ pv.fm&&(pv.fm.blue.fg.position.set(PV_BLUE26.x,Math.max(Oe.floorAt(PV_BLUE26.x,PV_BLUE26.z),.06),PV_BLUE26.z))
+ for(const p of pv.peers){ p.shots=0; p.vis=false; p.root.visible=false; p.el.style.display='none' }
+ pvSpawnLocal(true)
+ message('新一局开始！',1.6)
+ if(pv.isHost)pvHostBroadcast()
+}
+function pvMsg(from,d){
+ if(!pv||!d||typeof d.t!=='string')return
+ if(d.t==='st'){ pvOnState(from,d); return }
+ if(d.t==='hit'){ if(d.to===pv.id)pvTakeHit(from,d.dmg,d.head); return }
+ if(d.t==='dead'){ pvFeed(from,d); if(pv.isHost)pvHostDead(from,d.k||''); return }
+ if(d.t==='ftake'){ if(pv.isHost)pvHostTake(from,d.w); return }
+ if(d.t==='fl'){ pvApplyFl(d); return }
+ if(d.t==='rematch'){ if(!pv.isHost&&from===pv.host)pvReset(); return }
+}
+function pvSys(kind,arg){
+ if(!pv)return
+ if(kind==='host'){
+  pv.host=arg; pv.isHost=arg===pv.id; pv.hostT=0
+  message(pv.isHost?'原房主已离开 · 你成为新房主':'房主已更换',1.8)
+ } else if(kind==='peerLeft'){
+  const p=pv.peers.find(q=>q.id===arg)
+  if(p){ p.left=true; p.vis=false; p.root.visible=false; p.el.style.display='none'; message(p.name+' 离开了对战',1.6) }
+  if(pv.isHost){
+   for(const w of ['red','blue']){
+    const f=pv.flags[w]
+    if(f.s==='carried'&&f.by===arg){
+     const st=pv.st[arg]
+     if(st&&!Oe.isWater(st.x,st.z)&&clear23(st.x,st.z)){f.s='dropped';f.by=null;f.x=+st.x.toFixed(2);f.z=+st.z.toFixed(2)}
+     else {f.s='home';f.by=null}
+    }
+   }
+   pv.hostT=0
+  }
+ } else if(kind==='down'){ pv.netDown=true }
+}
+function pvTick(dt){
+ if(!pv)return
+ const wasDown=pv.netDown
+ pv.netDown=!(MP.ws&&MP.ws.readyState===1)
+ if(pv.netDown&&!wasDown)message('联机已断开 · 刷新页面可重新进入房间',2.4)
+ pv.sendT-=dt
+ if(!pv.netDown&&pv.sendT<=0){
+  pv.sendT=.066
+  MP.relay({t:'st',x:+P.x.toFixed(2),y:+nt.position.y.toFixed(2),z:+P.z.toFixed(2),yaw:+nt.yaw.toFixed(3),gun:gun,hp:Math.max(0,Math.ceil(shield)),alive:!pv.dead,flag:pvCarry()?1:0,crouch:nt.crouchAmt>.5?1:0,shots:pv.shotSeq})
+ }
+ if(!pv.dead&&shield<=0)pvDie('',false)
+ if(pv.dead){ pv.respawnT-=dt; if(pv.respawnT<=0&&pv.phase==='play')pvRespawn() }
+ if(pv.phase==='play'&&pv.mode==='ctf'&&!pv.dead){
+  pv.flagTryT-=dt
+  if(pv.flagTryT<=0){
+   const ef=pv.me.team==='red'?'blue':'red',of=pv.me.team
+   const near=(w)=>{ const f=pv.flags[w]; if(f.s==='carried')return false; const tx=f.s==='home'?pvBase(w).x:f.x,tz=f.s==='home'?pvBase(w).z:f.z; return Math.hypot(P.x-tx,P.z-tz)<1.9 }
+   if(near(ef)){ pv.flagTryT=.4; if(pv.isHost)pvHostTake(pv.id,ef); else MP.relay({t:'ftake',w:ef}) }
+   else if(pv.flags[of].s==='dropped'&&near(of)){ pv.flagTryT=.4; if(pv.isHost)pvHostTake(pv.id,of); else MP.relay({t:'ftake',w:of}) }
+  }
+ }
+ if(pv.isHost){
+  if(pv.phase==='play'){
+   pv.timeLeft=Math.max(0,pv.timeLeft-dt)
+   if(pv.mode==='ctf')pvHostCtf(dt)
+   if(pv.timeLeft<=0&&pv.phase==='play')pvHostEnd()
+  }
+  pv.hostT-=dt
+  if(pv.hostT<=0){ pv.hostT=.22; pvHostBroadcast() }
+ }
+ if(pv.phase==='end')pvShowEnd()
+ pvVisual(dt)
+}
+function pvVisual(dt){
+ const k=1-Math.exp(-dt*13), kw=Math.min(1,dt*14)
+ let anyLabel=false
+ for(const p of pv.peers){
+  if(!p.vis||p.left)continue
+  if(Math.hypot(p.sx-p.x,p.sz-p.z)>8){p.x=p.sx;p.y=p.sy;p.z=p.sz;p.yaw=p.syaw}
+  else { p.x+=(p.sx-p.x)*k; p.y+=(p.sy-p.y)*k; p.z+=(p.sz-p.z)*k }
+  let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
+  p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
+  if(p.salive){ p.span.textContent=p.name+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
+ }
+ if(anyLabel){
+  cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
+  for(const p of pv.peers){
+   if(!p.vis||p.left||!p.salive){ continue }
+   const q=v(p.x,p.y+(p.scrouch?1.2:1.98),p.z); q.project(cam)
+   const sx=(q.x*.5+.5)*innerWidth, sy=(-q.y*.5+.5)*innerHeight
+   if(q.z<1&&q.z>-1&&sx>-80&&sx<innerWidth+80&&sy>-40&&sy<innerHeight+40){
+    p.el.style.display='flex'; p.el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)'
+   } else p.el.style.display='none'
+  }
+ }
+ if(pv.mode==='ctf'&&pv.fm){
+  for(const w of ['red','blue']){
+   const f=pv.flags[w], m=pv.fm[w]
+   let x=m.x,z=m.z,y=Math.max(Oe.floorAt(x,z),.06)
+   if(f.s==='carried'&&f.by){
+    const pos=pvPos(f.by)
+    if(pos){ x=pos.x; z=pos.z; y=Math.max(Oe.floorAt(x,z),.06)+(f.by===pv.id?1.95:1.8) }
+   } else if(f.s==='dropped'){ x=f.x; z=f.z; y=Math.max(Oe.floorAt(x,z),.06) }
+   m.fg.position.set(x,y,z); m.fg.rotation.y+=dt*1.3
+   const op=f.s==='home'?.5:f.s==='carried'?.9:.75
+   m.ring.material.opacity=op*(.75+.25*Math.sin(time*4+(w==='red'?0:1.6)))
+  }
+ }
+}
+function pvAlertTxt(){
+ if(!pv)return '联机对战'
+ if(pv.netDown)return '联机已断开 · 刷新页面可重新进入房间'
+ const sec=Math.max(0,Math.ceil(pv.timeLeft)), mm=Math.floor(sec/60), ss=('0'+(sec%60)).slice(-2)
+ if(pv.mode==='gun'){
+  const my=pv.kills[pv.id]||0
+  return '军备竞赛 · 先取 7 杀获胜 · 你 '+my+'/7 · 当前第 '+Math.min(7,my+1)+' 把枪'+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')
+ }
+ const nm={red:'红队',blue:'蓝队'}, f=pv.flags
+ const ft=(w)=>{ const q=f[w]; return q.s==='home'?'在基地':q.s==='carried'?(q.by===pv.id?'你正携带':(pvRName(q.by)+'携带中')):'掉落' }
+ const ef=pv.me.team==='red'?'blue':'red'
+ if(pv.phase==='end')return '对局结束 · '+nm.red+' '+pv.sc.red+' : '+pv.sc.blue+' '+nm.blue
+ let s='校徽争夺 · '+nm.red+' '+pv.sc.red+' : '+pv.sc.blue+' '+nm.blue+' · '+mm+':'+ss+' · 我方校徽'+ft(pv.me.team)+' · 敌方校徽'+ft(ef)
+ if(pv.dead)s+=' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s'
+ else if(pvCarry())s+=' · ⚑ 快送回己方旗座！'
+ return s
+}
+function pvAlertCol(){
+ if(!pv)return '#9fffea'
+ if(pv.netDown)return '#ff8f78'
+ if(pv.phase==='end')return '#ffe08b'
+ if(pv.dead)return '#ff8f78'
+ if(pvCarry())return '#ffd34d'
+ return pv.me.team==='blue'?'#9fc4ff':'#ffb3a0'
+}
+function pvStats(){
+ if(!pv)return null
+ return {mode:pv.mode,id:pv.id,team:pv.me.team,isHost:pv.isHost,host:pv.host,phase:pv.phase,winner:pv.winner||'',sc:{red:pv.sc.red,blue:pv.sc.blue},timeLeft:+pv.timeLeft.toFixed(1),
+  dead:pv.dead,respawnT:+Math.max(0,pv.respawnT).toFixed(2),carry:pvCarry(),netDown:pv.netDown,
+  flags:{red:{s:pv.flags.red.s,by:pv.flags.red.by||'',x:+pv.flags.red.x.toFixed(1),z:+pv.flags.red.z.toFixed(1)},blue:{s:pv.flags.blue.s,by:pv.flags.blue.by||'',x:+pv.flags.blue.x.toFixed(1),z:+pv.flags.blue.z.toFixed(1)}},
+  kills:pv.kills,ev:pv.ev,evN:pv.evN,endShown:!!document.getElementById('pv-end31'),
+  peers:pv.peers.map(p=>({id:p.id,name:p.name,team:p.team,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,left:p.left}))}
+}
+
 function initMission26(){
  if(mode26==='hold')ms={kind:'hold',x:-41,z:4,r:8,prog:0,inside:false,contested:false,intro:'占点守卫 · 进入车向忱雕像广场光圈并留在圈内推进进度，达到 100% 即获胜'}
  else if(mode26==='waves')ms={kind:'waves',wave:0,alive:0,per:3,total:3,wait:1.6,between:true,list:[],intro:'清剿行动 · 三波保安依次来袭，全部击倒即获胜'}
  else if(mode26==='sprint')ms={kind:'sprint',x:35.5,z:34,r:6,limit:55,left:55,elapsed:0,intro:'限时突袭 · 55 秒内抵达杏园金色光柱，星级越高追兵越猛'}
+ else if(mode26==='pvp'){ms={kind:'pvp',intro:''};initPvp26()}
  else ms=null
 }
 function spawnNear26(dmin,dmax){
@@ -13733,10 +14153,12 @@ function shoot(){
   return
  }
  mag[gun]--;cool=gap;kick=.12;shotsFired++
+ if(mode26==='pvp'&&pv)pv.shotSeq++
  const o=cam.position,d=v(0,0,-1).applyQuaternion(cam.quaternion)
  // 触屏开火时的轻微辅助瞄准：小锥角内吸附到有视线的目标
  if(Cn&&down){
   const cone=(energy?.034:.042)/Math.max(1,cam.zoom*.8),listA=targets26()
+  if(mode26==='pvp'&&pv)for(const p of pv.peers)if(p.vis&&p.salive&&!p.left)listA.push({x:p.x,z:p.z,ground:p.y,scale:1,crouch26:0})
   let best=null,bestA=cone,bx=0,by=0,bz=0
   for(const a of listA){
    const ty=a.ground+1.14*a.scale-(a.crouch26?.22:0),ax=a.x-o.x,ay=ty-o.y,az=a.z-o.z,len=Math.hypot(ax,ay,az)
@@ -13748,7 +14170,7 @@ function shoot(){
   }
   if(best){const k=.6;d.x=d.x*(1-k)+bx*k;d.y=d.y*(1-k)+by*k;d.z=d.z*(1-k)+bz*k;d.normalize()}
  }
- const list=targets26(),hits=new Map();let wallEnd=null
+ const list=targets26(),hits=new Map(),pvHits=new Map();let wallEnd=null
  if(!energy&&gun===4){
   // M8 霰弹枪：一次击发 7 颗弹丸，各自独立散布、独立判定
   const R=spread*.62,per=power/7,hx=Math.hypot(d.x,d.z)||1,rx=-d.z/hx,rz=d.x/hx
@@ -13758,7 +14180,11 @@ function shoot(){
    let dx=d.x+rx*ca+ux*sa,dy=d.y+uy*sa,dz=d.z+rz*ca+uz*sa
    const il=1/Math.hypot(dx,dy,dz);dx*=il;dy*=il;dz*=il
    const res=traceShot(o,dx,dy,dz,list)
-   if(res.target){
+   const ph=mode26==='pvp'?pvAimHit(o,dx,dy,dz,res.limit):null
+   if(ph){
+    const h=pvHits.get(ph.id)||{dmg:0,head:false,id:ph.id}
+    h.dmg+=per*(ph.head?2.2:1);h.head=h.head||ph.head;pvHits.set(ph.id,h)
+   }else if(res.target){
     const h=hits.get(res.target)||{dmg:0,head:false}
     h.dmg+=per*(res.head?2.2:1);h.head=h.head||res.head;hits.set(res.target,h)
    }else if(res.limit<59.98&&!wallEnd)wallEnd=res
@@ -13767,15 +14193,19 @@ function shoot(){
   if(wallEnd){bulletMark(wallEnd);particles(v(wallEnd.x,wallEnd.y,wallEnd.z),false)}
   for(const a of hits.keys())particles(v(a.x,a.ground+1.18*a.scale,a.z),true)
   if(!mag[gun])charge()
+  if(pvHits.size){shotsHit++;for(const h of pvHits.values())pvSendHit({id:h.id,head:h.head},h.dmg,h.head)}
   if(!hits.size)return
   shotsHit++
   for(const [a,h] of hits)applyHit26(a,h.dmg,h.head)
   return
  }
  const res=traceShot(o,d.x,d.y,d.z,list),end=v(res.x,res.y,res.z)
+ const ph=mode26==='pvp'?pvAimHit(o,d.x,d.y,d.z,res.limit):null
+ if(ph)end.set(o.x+d.x*ph.t,o.y+d.y*ph.t,o.z+d.z*ph.t)
  discharge();if(energy)beam26(end)
  scarePeople(o.x,o.z,15,1.6)
  if(!mag[gun])charge()
+ if(ph){particles(end,true);shotsHit++;pvSendHit(ph,power*(ph.head?2.2:1),ph.head);return}
  if(res.target){particles(end,true);shotsHit++;applyHit26(res.target,power*(res.head?(energy?1.8:2.2):1),res.head);return}
  if(res.limit<59.98){
   particles(end,false)
@@ -13975,10 +14405,11 @@ function update(dt){
    if(open&&d<18+stars&&!a.warned27){a.warned27=1;a.aim26=0;a.cd=Math.max(a.cd,.75);message('保安：站住！再动就开枪了！',1.25)}
    guardAI26(a,a.ai26,d,open,dt,stars)
    guardNade26(a,d,open)
-   if(a.assigned&&recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*24)
+   if(a.assigned&&recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*(mode26==='pvp'?10:24))
  }
  updateShots(dt)
  updateNades26(dt)
+ if(mode26==='pvp')pvTick(dt)
  for(const d of drops){
   if(!d.on)continue
   d.t-=dt
@@ -14001,8 +14432,8 @@ function update(dt){
  }
  if(recovery>0)recovery=Math.max(0,recovery-dt)
  if(!end26&&missionUpdate26(dt)){if(!end26)end26={win:false,title:'任务失败',text:'体力耗尽，挑战失败。',btn:'再次挑战'}}
- if(shield<=0&&!end26)end26={win:false,title:mode26==='free'?'本轮结束':'任务失败',text:mode26==='free'?'体力已耗尽。重新开始后你将在原地恢复，之前倒地的路人、保安也会重新起身。':'体力耗尽，挑战失败。',btn:mode26==='free'?'重新开始':'再次挑战'}
- if(shield<=0||end26){
+ if(mode26!=='pvp'&&shield<=0&&!end26)end26={win:false,title:mode26==='free'?'本轮结束':'任务失败',text:mode26==='free'?'体力已耗尽。重新开始后你将在原地恢复，之前倒地的路人、保安也会重新起身。':'体力耗尽，挑战失败。',btn:mode26==='free'?'重新开始':'再次挑战'}
+ if(end26||(shield<=0&&mode26!=='pvp')){
    release();nt.resetInput();we?.resetInput();nt.unlock()
    hud.hidden=true;hand.visible=false
    const box=restart30=document.createElement("dialog")
@@ -14062,6 +14493,8 @@ function update(dt){
   }else if(ms.kind==='waves'){
    aTxt=ms.between?'清剿 · 第 '+Math.min(ms.total,ms.wave+1)+' 波 '+Math.max(0,Math.ceil(ms.wait))+' 秒后来袭':'清剿 '+ms.wave+'/'+ms.total+' 波 · 剩余 '+ms.alive+' 名保安'
    aCol='#ffb3a0'
+  }else if(ms.kind==='pvp'){
+   aTxt=pvAlertTxt();aCol=pvAlertCol()
   }else{
    const dd=Math.round(Math.hypot(P.x-ms.x,P.z-ms.z))
    aTxt='突袭 · 剩余 '+Math.max(0,Math.ceil(ms.left))+' 秒 · 距杏园 '+dd+' m'+(stars?' · 追捕 '+stars+'★':'')
@@ -14084,13 +14517,176 @@ function update(dt){
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 右侧「开镜」可放大瞄准 · 「雷」键投掷手雷':'左键或 I 开火 · 右键开镜 · F 手雷 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner}))}}}
+return {update,overlay,hand,release,mounted26,onRunOver,mpMsg:pvMsg,mpSys:pvSys,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
 
 for(const [id,energy,mode] of [["arena",false,"free"],["photon26",true,"free"],["mode-hold",false,"hold"],["mode-waves",false,"waves"],["mode-sprint",false,"sprint"]]){
  Br(id).onclick=()=>{if(va&&!$e&&!Kd){tag21=startTag21(energy,mode);nt.viewMode=0;eu()}}
 }
+// ===== MP32: 联机对战客户端（大厅 + WebSocket 房间中继） =====
+const MP32CSS=[
+'#mp32{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(5,16,15,.66);backdrop-filter:blur(6px);padding:16px}',
+'#mp32[hidden]{display:none}',
+'#mp32 .mp-card{width:min(460px,94vw);max-height:90vh;overflow:auto;box-sizing:border-box;background:#0e2220f5;color:#e9f5f2;border:1px solid #ffffff2b;border-radius:20px;padding:18px 18px 16px;box-shadow:0 24px 80px #000a}',
+'#mp32 .mp-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}',
+'#mp32 .mp-head b{font-size:20px;letter-spacing:.04em}',
+'#mp32 .mp-sub{font-size:12px;color:#9fc0ba;flex:1}',
+'#mp32 .mp-x{width:32px;height:32px;border-radius:50%;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font-size:18px;cursor:pointer;line-height:1;flex:none}',
+'#mp32 label{display:block;font-size:12px;color:#a9c7c1;margin:10px 0 4px}',
+'#mp32 input{width:100%;box-sizing:border-box;height:42px;border-radius:12px;border:1px solid #ffffff30;background:#071614e6;color:#fff;padding:0 12px;font-size:15px;outline:none}',
+'#mp32 input:focus{border-color:#63f4cd99}',
+'#mp32 .mp-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}',
+'#mp32 .mp-btn{flex:1;min-width:110px;height:44px;border-radius:12px;border:1px solid #ffffff2e;background:#16332fd9;color:#eafff9;font-size:15px;font-weight:700;cursor:pointer;padding:0 10px}',
+'#mp32 .mp-btn.pri{background:#ffdb8b;color:#142621;border-color:transparent}',
+'#mp32 .mp-btn.sm{height:36px;min-width:0;font-size:13px;flex:1}',
+'#mp32 .mp-btn.on{outline:2px solid #63f4cd;outline-offset:1px}',
+'#mp32 .mp-btn.red{background:#7a2f22d9;border-color:#ff8f7866}',
+'#mp32 .mp-btn.blue{background:#1f4a8ad9;border-color:#8fbaff66}',
+'#mp32 .mp-btn:disabled{opacity:.45;cursor:not-allowed}',
+'#mp32 .mp-status{margin-top:10px;font-size:13px;color:#ffcf9a;min-height:18px;word-break:break-all}',
+'#mp32 .mp-tip{margin-top:10px;font-size:12px;line-height:1.55;color:#8fb0aa}',
+'#mp32 .mp-code{margin:6px 0 8px;text-align:center;font-size:34px;font-weight:800;letter-spacing:.3em;color:#ffe08b;text-shadow:0 0 18px #ffd34d55;padding-left:.3em}',
+'#mp32 .mp-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}',
+'#mp32 .mp-pl{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#ffffff0d;font-size:14px}',
+'#mp32 .mp-pl i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}',
+'#mp32 .mp-pl .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+'#mp32 .mp-pl .tg{font-size:11px;color:#cfe6e1;background:#ffffff16;padding:2px 7px;border-radius:8px}',
+'#mp32 .mp-pl .hg{font-size:11px;color:#142621;background:#ffdb8b;padding:2px 7px;border-radius:8px;font-weight:700}',
+'#mp32 .mp-pl.me{outline:1px solid #63f4cd55}',
+'#pv-labels{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;pointer-events:none;z-index:5}',
+'.pv-tag{position:absolute;left:0;top:0;display:none;align-items:center;gap:4px;padding:2px 7px;border-radius:9px;background:rgba(8,22,22,.62);color:#fff;font-size:12px;line-height:1.35;white-space:nowrap;text-shadow:0 1px 2px #000;pointer-events:none;will-change:transform}',
+'.pv-tag i{width:8px;height:8px;border-radius:50%;display:inline-block}',
+'#pv-end31{position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;background:rgba(4,14,12,.7);backdrop-filter:blur(4px);padding:16px}',
+'#pv-end31 .pv-end-card{width:min(420px,94vw);max-height:90vh;overflow:auto;box-sizing:border-box;background:#0e2220f5;color:#e9f5f2;border:1px solid #ffffff2b;border-radius:20px;padding:22px 20px;text-align:center;box-shadow:0 24px 80px #000a}',
+'#pv-end31 h2{margin:0 0 6px;font-size:26px}',
+'#pv-end31 p{margin:0 0 12px;color:#bcd6d0;font-size:14px}',
+'#pv-end31 table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:14px}',
+'#pv-end31 td{padding:6px 6px;border-bottom:1px solid #ffffff14;text-align:left}',
+'#pv-end31 td:nth-child(2){color:#a9c7c1;width:64px}',
+'#pv-end31 td:nth-child(3){text-align:right;width:56px;font-weight:700}',
+'#pv-end31 .pv-end-btns{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}',
+'#pv-end31 button{height:44px;padding:0 20px;border-radius:12px;border:0;background:#ffdb8b;color:#142621;font-size:15px;font-weight:700;cursor:pointer}',
+'#pv-end31 button#pv-quit{background:#ffffff1c;color:#e9f5f2;border:1px solid #ffffff30}',
+'#pv-end31 button:disabled{opacity:.5}',
+'#pv-end31 .pv-wait{font-size:13px;color:#a9c7c1}'
+].join('\n');
+function mpEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const MP={
+ ws:null,url:'',id:'',name:'',room:null,host:false,code:'',mode:'ctf',players:[],status:'',pending:null,inGame:false,game:null,panel:null,_code:'',
+ send(o){ try{ if(this.ws&&this.ws.readyState===1){ this.ws.send(JSON.stringify(o)); return true } }catch(e){} return false },
+ relay(d){ return this.send({t:'relay',d:d}) },
+ defaultUrl(){ if(location.protocol==='http:'||location.protocol==='https:') return (location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws'; return 'ws://127.0.0.1:8124/ws' },
+ build(){
+  if(this.panel)return;
+  const st=document.createElement('style'); st.id='mp32-css'; st.textContent=MP32CSS; document.head.appendChild(st);
+  const d=document.createElement('div'); d.id='mp32'; d.hidden=true;
+  d.innerHTML='<div class="mp-card"><div class="mp-head"><b>联机对战</b><span class="mp-sub">小房间 PvP · 校徽争夺 / 军备竞赛</span><button type="button" class="mp-x" data-act="close" aria-label="关闭">×</button></div><div id="mp-body"></div></div>';
+  document.body.appendChild(d);
+  this.panel=d;
+  d.addEventListener('click',e=>{
+   const b=e.target.closest('[data-act]'); if(!b)return;
+   const a=b.getAttribute('data-act');
+   if(a==='close'){ this.close() }
+   else if(a==='create'){ this.enter(true) }
+   else if(a==='join'){ this.enter(false) }
+   else if(a==='leave'){ this.send({t:'leave'}); this.room=null; this.status='已离开房间'; this.render() }
+   else if(a==='team'){ this.send({t:'team',team:b.getAttribute('data-v')}) }
+   else if(a==='mode'){ this.send({t:'mode',mode:b.getAttribute('data-v')}) }
+   else if(a==='start'){ this.send({t:'start'}) }
+  });
+ },
+ openLobby(){
+  if(typeof $e!=='undefined'&&$e)return;
+  this.build();
+  try{ this.url=localStorage.getItem('mp32url')||this.defaultUrl(); this.name=localStorage.getItem('mp32name')||('同学'+Math.floor(100+Math.random()*900)) }
+  catch(e){ this.url=this.url||this.defaultUrl(); this.name=this.name||'同学' }
+  this.status=''; this.panel.hidden=false; this.render();
+ },
+ close(){ if(this.panel)this.panel.hidden=true },
+ ensure(url,cb){
+  url=String(url||'').trim(); if(!url){ this.status='请输入服务器地址'; this.render(); return }
+  if(this.ws&&this.url===url&&this.ws.readyState===1){ cb(); return }
+  if(this.ws&&this.url===url&&this.ws.readyState===0){ this.pending=cb; return }
+  try{ if(this.ws){ this.ws.onclose=null; this.ws.onerror=null; this.ws.close() } }catch(e){}
+  this.url=url; this.room=null; this.status='正在连接…'; this.render();
+  let ws;
+  try{ ws=new WebSocket(url) }catch(e){ this.status='服务器地址无效：'+url; this.render(); return }
+  this.ws=ws; this.pending=cb;
+  ws.onopen=()=>{ if(MP.ws!==ws)return; MP.status='已连接'; MP.send({t:'hello',name:MP.name}); const p=MP.pending; MP.pending=null; if(p){ p(); } else MP.render() };
+  ws.onmessage=ev=>{ if(MP.ws!==ws)return; let m; try{ m=JSON.parse(ev.data) }catch(e){ return } MP.handle(m) };
+  ws.onclose=()=>{ if(MP.ws!==ws)return; MP.ws=null; MP.status='连接已断开'; if(!MP.inGame){ MP.render(); } else if(typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('down') };
+  ws.onerror=()=>{ if(MP.ws!==ws)return; MP.status='连接失败：请确认联机服务已启动（node multiplayer-server/server.js）'; if(!MP.inGame)MP.render() };
+ },
+ handle(m){
+  if(!m||typeof m.t!=='string')return;
+  if(m.t==='welcome'){ this.id=m.id; if(!this.inGame)this.render(); return }
+  if(m.t==='room'){ this.room=m; this.host=m.host===this.id; this.code=m.code; this.mode=m.mode; this.players=m.players||[]; this.status=''; if(!this.inGame)this.render(); return }
+  if(m.t==='error'){ this.status='⚠ '+m.msg; this.render(); return }
+  if(m.t==='left'){ this.room=null; this.render(); return }
+  if(m.t==='start'){ this.beginGame(m); return }
+  if(m.t==='relay'){
+   if(m.from==='sys'&&m.d){
+    if(m.d.t==='hostchange'){ if(this.game)this.game.host=m.d.host; if(typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('host',m.d.host); return }
+    if(m.d.t==='peerLeft'){ if(typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('peerLeft',m.d.id); return }
+   }
+   if(typeof tag21!=='undefined'&&tag21&&tag21.mpMsg)tag21.mpMsg(m.from,m.d);
+   return;
+  }
+ },
+ enter(create){
+  const u=document.getElementById('mp-url'), n=document.getElementById('mp-name'), cd=document.getElementById('mp-code');
+  this.url=((u&&u.value.trim())||this.defaultUrl()); this.name=((n&&n.value.trim())||'同学').slice(0,10); this._code=((cd&&cd.value.trim().toUpperCase())||'');
+  try{ localStorage.setItem('mp32url',this.url); localStorage.setItem('mp32name',this.name) }catch(e){}
+  const msg=create?{t:'create',name:this.name}:{t:'join',code:this._code,name:this.name};
+  if(!create&&!msg.code){ this.status='请输入 4 位房间码'; this.render(); return }
+  this.ensure(this.url,()=>{ this.status=create?'正在创建房间…':'正在加入 '+msg.code+' …'; this.send(msg); this.render() });
+ },
+ render(){
+  if(!this.panel)return;
+  const body=document.getElementById('mp-body'); if(!body)return;
+  const esc=mpEsc;
+  let html='';
+  if(!this.room){
+   const tip=(location.hostname&&location.hostname.endsWith('github.io'))?'当前是静态托管页面，无法直接联机：请在电脑上运行 multiplayer-server/server.js，再用它给出的地址（局域网 IP 或公网地址）打开本页。':'房间最多 8 人。让朋友打开同一个地址（局域网用主机 IP），输入房间码即可加入。';
+   html+='<label>服务器地址（运行 multiplayer-server/server.js 后显示的地址）</label><input id="mp-url" value="'+esc(this.url||this.defaultUrl())+'" spellcheck="false" autocomplete="off">'
+   +'<label>昵称</label><input id="mp-name" maxlength="10" value="'+esc(this.name||'')+'" autocomplete="off">'
+   +'<label>房间码（加入时填写房主给的 4 位码）</label><input id="mp-code" maxlength="4" placeholder="例如 K7Q2" value="'+esc(this._code||'')+'" style="text-transform:uppercase" autocomplete="off">'
+   +'<div class="mp-row"><button type="button" class="mp-btn pri" data-act="create">创建房间</button><button type="button" class="mp-btn" data-act="join">加入房间</button></div>'
+   +'<div class="mp-status">'+esc(this.status||'')+'</div><div class="mp-tip">'+tip+'</div>';
+  } else {
+   const me=this.players.find(p=>p.id===this.id)||{};
+   html+='<div class="mp-code">'+esc(this.code)+'</div><div style="font-size:12px;color:#a9c7c1;text-align:center;margin-bottom:8px">把服务器地址和房间码告诉朋友</div>';
+   html+='<div class="mp-list">'+this.players.map(p=>'<div class="mp-pl'+(p.id===this.id?' me':'')+'"><i style="background:'+(p.team==='red'?'#ff6a52':p.team==='blue'?'#5aa2ff':'#ffd34d')+'"></i><span class="nm">'+esc(p.name)+(p.id===this.id?'（你）':'')+'</span>'+(p.id===this.room.host?'<span class="hg">房主</span>':'')+'<span class="tg">'+(p.team==='red'?'红队':p.team==='blue'?'蓝队':'混战')+'</span></div>').join('')+'</div>';
+   if(this.mode==='ctf')html+='<label>我的队伍</label><div class="mp-row"><button type="button" class="mp-btn red sm'+(me.team==='red'?' on':'')+'" data-act="team" data-v="red">加入红队</button><button type="button" class="mp-btn blue sm'+(me.team==='blue'?' on':'')+'" data-act="team" data-v="blue">加入蓝队</button></div>';
+   if(this.host){
+    html+='<label>玩法（房主选择）</label><div class="mp-row"><button type="button" class="mp-btn sm'+(this.mode==='ctf'?' on':'')+'" data-act="mode" data-v="ctf">校徽争夺 · 3v3</button><button type="button" class="mp-btn sm'+(this.mode==='gun'?' on':'')+'" data-act="mode" data-v="gun">军备竞赛 · 混战</button></div>'
+    +'<div class="mp-row"><button type="button" class="mp-btn pri" data-act="start"'+(this.players.length<2?' disabled':'')+'>开始对战（'+this.players.length+' 人）</button></div>';
+   } else html+='<div class="mp-tip" style="text-align:center;margin-top:14px">等待房主开始对战…</div>';
+   html+='<div class="mp-row"><button type="button" class="mp-btn sm" data-act="leave">离开房间</button><button type="button" class="mp-btn sm" data-act="close">收起面板</button></div>'
+   +'<div class="mp-status">'+esc(this.status||'')+'</div><div class="mp-tip">保安和路人会作为第三方搅局者（火力已下调）。对局中刷新页面即退出。</div>';
+  }
+  body.innerHTML=html;
+ },
+ beginGame(m){
+  if(!va||$e||Kd){ this.status='校园尚未加载完成，请稍后再试'; if(this.panel)this.panel.hidden=false; this.render(); return }
+  this.inGame=true;
+  this.game={mode:m.mode,seed:m.seed,host:m.host,code:m.code,players:m.players,id:this.id};
+  if(this.panel)this.panel.hidden=true;
+  try{ tag21=startTag21(false,'pvp'); nt.viewMode=0; eu() }
+  catch(e){ this.inGame=false; if(this.panel)this.panel.hidden=false; this.status='进入对战失败：'+(e&&e.message||e); this.render(); console.error(e) }
+ },
+ leaveGame(){ try{ this.send({t:'leave'}) }catch(e){} this.inGame=false; try{ if(this.ws){ this.ws.onclose=null; this.ws.close() } }catch(e){} try{ location.reload() }catch(e){} }
+};
+try{
+ const pb=document.getElementById('photon26');
+ if(pb&&!document.getElementById('btn-mp32')){
+  pb.insertAdjacentHTML('afterend','<button id="btn-mp32" class="armory26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M2 12h20M12 4c3 2.5 3 13 0 16M12 4c-3 2.5-3 13 0 16"/></svg>联机对战</button>');
+  document.getElementById('btn-mp32').onclick=()=>MP.openLobby();
+ }
+}catch(e){}
+if(typeof Ix!=='undefined'&&Ix){try{window.__mp32=MP}catch(e){}}
+
 function eu(){if(!(!va||$e||Kd||!B||!nt)){if(Kd=!0,Je.unlock(),Je.setEnabled(X.sound),Je.setScene(X.weather,$t.night>.5),!Cn)try{Di.requestPointerLock()?.catch?.(()=>{})}catch{}B.hideStart(),B.fadeToBlack(()=>{!B||!nt||($e=!0,B.setActive(!0),nt.enabled=!0,nt.resetInput(),nt.update(.016),B.showHud(),B.setTouch(Cn),B.toggleMap(!0),_i(),B.fadeFromBlack(),Je.sfx("enter"),B.toast("实验园",Cn?"左侧摇杆移动 · 右侧滑动看四周":"W A S D 移动 · E 互动 · V 视角 · O 天气",3400),ns())})}}function Ox(){if(!$e||!B||!nt)return;const o=!B.helpOpen;B.toggleHelp(o),o&&(nt.unlock(),nt.resetInput(),we?.resetInput())}function Bx(){if(!$e||!B)return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回手动时间"),B.setWeatherState(X.weather,X.season)),X.timeManual=!0;const o=$t.cycle();B.setLightState($t.index),Oe?.setNight($t.night),_i(),Pa(),B.toast(o,"光线已切换，按 T 继续循环",1800),Fe(),ns()}function Gx(o){!$e||!B||(un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回固定天色"),B.setWeatherState(X.weather,X.season)),o==="now"?(X.timeManual=!1,$t.applyClockNow(new Date),B.setLightState("now"),B.toast("天亮在此刻",`${Zu()} · 天色固定，不再随时间变化`,2400)):(X.timeManual=!0,$t.setPreset(o),B.setLightState($t.index),B.toast($t.label,"光线已切换",1600)),Oe?.setNight($t.night),_i(),Pa(),Fe(),ns())}function af(){!$e||!B||(X.sound=!X.sound,Je.setEnabled(X.sound),B.setSoundState(X.sound),Fe(),X.sound&&(Je.unlock(),Je.sfx("ok")),B.toast(X.sound?"声音已开启":"声音已关闭",X.sound?"轻音乐、风声与鸟鸣":"按 N 或点顶栏「声」恢复",1800))}function rf(){!$e||!B||!nt||(X.lowSway=!X.lowSway,nt.lowSway=X.lowSway,B.setSwayState(X.lowSway),Fe(),B.toast(X.lowSway?"低晃动已开启":"低晃动已关闭",X.lowSway?"走路时画面更稳，仍保留慢速微调":"恢复默认步行晃动",1800))}function lf(){if(!B||!$e||B.paused||B.photoOpen)return;if(we?.active){const t=we.cycleView();B.toast(t===1?"第一人称":"第三人称","载具视角已切换",1200);return}if(!nt)return;const o=nt.toggleView();document.body.classList.toggle("third-person",o===1),B.toast(o===1?"第三人称":"第一人称","按 V 或点眼睛图标切换视角",1500)}function cf(){const o=new Set(X.badges).size,t=new Set(X.talked).size;return[{id:"walk500",title:"初次漫步",desc:"步行累计 500 米",done:X.walk>=500},{id:"ride800",title:"校园骑手",desc:"骑行或驾驶累计 800 米",done:X.ride>=800},{id:"photo3",title:"取景框",desc:"保存 3 张照片",done:X.photos>=3},{id:"snow10",title:"雪仗好手",desc:"在下雪时投出 10 个雪球",done:X.snowballs>=10},{id:"badge3",title:"寻章者",desc:"收集 3 枚校徽印章",done:o>=3},{id:"badgeAll",title:"走遍实验园",desc:"集齐 6 枚校徽印章",done:o>=6},{id:"cat1",title:"猫之友",desc:"在校园里撸一次猫",done:X.cats.length>=1},{id:"season4",title:"四季流年",desc:"在实验园里看过春夏秋冬",done:(X.seasons&15)===15},{id:"firstSnow",title:"初雪",desc:"在实验园迎来第一场雪",done:X.firstSnow},{id:"emote1",title:"放松一下",desc:"使用一次表情动作",done:X.emoteUsed},{id:"bulletin",title:"消息灵通",desc:"在公告栏读一次本周校园新闻",done:X.bulletinRead},{id:"quiz30",title:"校史通",desc:"校史问答拿到 30 分",done:X.quizBest>=30},{id:"book1",title:"开卷",desc:"从逸夫图书馆借一本书",done:X.books.length>=1},{id:"bookAll",title:"读书人",desc:"把图书馆的四本书都借一遍",done:X.books.length>=4},{id:"hoop3",title:"手感来了",desc:"在室外球场投中 3 球",done:X.hoops>=3},{id:"fish2",title:"水畔垂钓",desc:"在校园水景钓到 2 条鱼",done:X.fish>=2},{id:"canteen3",title:"食堂常客",desc:"在生活服务中心吃 3 顿饭",done:X.canteen>=3},{id:"dish5",title:"食堂菜谱",desc:"在食堂尝过 5 道菜",done:X.dishes.length>=5},{id:"letter1",title:"写给未来",desc:"在明心亭封存一张明信片",done:X.letters.length>=1},{id:"bird3",title:"观鸟人",desc:"在校园里记录 3 种鸟",done:X.birds.length>=3},{id:"birdAll",title:"实验园鸟谱",desc:"记录校园里的 5 种鸟",done:X.birds.length>=5},{id:"pick5",title:"五门梦中情课",desc:"一次选上 5 门课",done:X.study.picked.length>=5},{id:"credit3",title:"按时上课",desc:"修满 3 个学分",done:X.study.credits>=3},{id:"exam60",title:"及格万岁",desc:"期末考试达到 60 分",done:X.study.exam>=60},{id:"exam90",title:"学有余力",desc:"期末考试达到 90 分",done:X.study.exam>=90},{id:"graduate",title:"毕业了",desc:"在礼堂参加毕业典礼",done:X.study.graduated},{id:"talk3",title:"校园熟人",desc:"和 3 位校园人物聊过天",done:t>=3},{id:"talkAll",title:"走街串巷",desc:"和全部 6 位人物打过照面",done:t>=6},{id:"questAll",title:"任务达人",desc:"完成全部校园任务",done:Bo.every(e=>X.quests.includes(e.id))}]}function fh(){return{talked:new Set(X.talked).size,bulletin:X.bulletinRead,books:X.books.length,canteen:X.canteen,hoops:X.hoops,fish:X.fish,quizBest:X.quizBest,badges:new Set(X.badges).size}}function Kr(){if(!B)return;const o=fh(),t=`${o.talked}|${o.bulletin?1:0}|${o.books}|${o.canteen}|${o.hoops}|${o.badges}|${X.quests.length}`;if(t===Yd)return;Yd=t;const e=Bo.map(i=>({title:i.title,desc:i.desc,goal:i.goal,value:Math.min(i.goal,i.value(o)),done:X.quests.includes(i.id)})),n=e.filter(i=>!i.done);B.setQuests(n.slice(0,3).map(({title:i,desc:s,goal:a,value:r})=>({title:i,desc:s,goal:a,value:r})),e.length-n.length,e.length)}function Hx(o=!1){if(!B||B.talkOpen)return;const t=fh();let e=!1;for(const n of Bo)if(!X.quests.includes(n.id)&&!(n.value(t)<n.goal)&&(X.quests.push(n.id),X.wallet+=n.reward,e=!0,!o)){const i=Bo.length-X.quests.length;B.toast(`任务完成 · ${n.title}`,i>0?`校园卡 +${n.reward} 元 · 还剩 ${i} 个任务`:`校园卡 +${n.reward} 元 · 全部任务完成`,3400),Je.sfx("coin")}e&&(Fe(),Kr(),B.anySheetOpen&&B.setJournal(ph()))}function ph(){const o=cf(),t=fh();return{stats:{walk:X.walk,ride:X.ride,photos:X.photos,snowballs:X.snowballs,badges:new Set(X.badges).size,cats:new Set(X.cats).size,seasons:(X.seasons&15).toString(2).replace(/0/g,"").length,books:X.books.length,quiz:X.quizBest,hoops:X.hoops,fish:X.fish,credits:X.study.credits,exam:X.study.exam},quests:Bo.map(e=>({title:e.title,desc:e.desc,goal:e.goal,value:Math.min(e.goal,e.value(t)),reward:e.reward,done:X.quests.includes(e.id)})),people:Object.values(zs).map(e=>({name:e.name,role:e.role,done:X.talked.includes(e.id)})),achievements:o.map(({title:e,desc:n,done:i})=>({title:e,desc:n,done:i})),badges:Oc.map(e=>({name:e.name,place:e.place,done:X.badges.includes(e.id)})),catCards:Ku.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.cats.includes(e.id)})),birdCards:Bc.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.birds.includes(e.id)})),dishCards:hx.map(e=>({name:e.name,desc:e.desc,done:X.dishes.includes(e.id)})),study:{picked:X.study.picked.map(e=>{const n=gx.find(i=>i.id===e);return n?`${n.name} · ${n.time}`:e}),credits:X.study.credits,exam:X.study.exam,gpa:Er(X.study.exam),graduated:X.study.graduated},album:X.album.map(e=>({src:e.src,date:e.date,place:e.place}))}}function Hn(o=!1){if(!B)return;Hx(o);let t=!1;for(const e of cf())!e.done||X.achv.includes(e.id)||(X.achv.push(e.id),t=!0,o||(B.toast(`成就 · ${e.title}`,e.desc,3e3),Je.sfx("award")));t&&(Fe(),B.anySheetOpen&&B.setJournal(ph()))}function hf(){if(!bs||!nt)return null;let o=null,t=2.1;for(const e of Oe.seats20){const n=Math.hypot(e.x-nt.position.x,e.z-nt.position.z);n<t&&(t=n,o=e)}return o}function Vx(o){!nt||!B||(nt.sitAt(o.x+Math.sin(o.rot)*.064,o.z+Math.cos(o.rot)*.064,o.rot+Math.PI,o.y),nt.resetInput(),ya=o,B.setVehiclePrompt(null),B.toast("坐下歇一会",Cn?"点右下角提示或按 E 起身":"按 E 起身 · 再按 V 换视角",2200))}function Wx(){if(nt){if(ya){const o=ya;nt.place(o.x+Math.sin(o.rot)*.9,o.z+Math.cos(o.rot)*.9,o.rot+Math.PI)}nt.standUp(),ya=null}}function Xx(){if(!we||!nt||!B)return;const o=we.nearestTo(nt.position.x,nt.position.z);o&&(Zs={x:nt.position.x,z:nt.position.z,yaw:nt.yaw,pitch:nt.pitch},we.enter(o),tag21?.mounted26(),nt.enabled=!1,nt.setMounted(!0),nt.resetInput(),Ca=!1,B.setRiding(o.spec.name,0,o.flying),B.setVehiclePrompt(null),B.toast(o.spec.name,tag21?.ridingAim?(Cn?"左侧骑行 · 按住开火并滑动瞄准":"W 骑行 · A D 转向 · 鼠标瞄准 · 空格刹车 · E 下车"):o.flying?Cn?"摇杆前进转向 · 「升」「降」控制高度 · 点「下车」落地":"W 前进 · A D 转向 · 空格上升 · Shift 下降 · V 视角 · E 下车":Cn?"左侧摇杆加速转向 · 右侧滑动看四周 · 右下角刹车":"W 加速 · A D 转向 · Shift 加速 · 空格刹车 · V 视角 · E 下车",4200))}function qx(){if(!we||!nt||!B)return;const o=we.active;if(o?.flying&&o.position.y>2.4){const e=o.position.y,n=o.yaw,i=Math.min(4,Math.abs(o.speed)*.4),s=-Math.sin(n)*i*Math.sign(o.speed||1),a=-Math.cos(n)*i*Math.sign(o.speed||1),r=we.exit(!0);if(!r)return;const l=Math.cos(n),c=-Math.sin(n),h=r.x+l*1.9,u=r.z+c*1.9;nt.place(h,u,n),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),nt.startParachute(h,Math.max(3.4,e-.25),u,n,s,a),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已跃出机舱","降落伞已打开 · WASD 控制飘落方向",2800);return}if(Math.abs(we.active?.speed??0)>1.6){B.toast("先减速","按住空格或 S 刹车，再按 E 下车",1900);return}const t=we.exit();t&&(tag21?.release(),nt.place(t.x,t.z,t.yaw),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已下车","按 E 再次使用 · P 进入拍照模式",1800),ns())}function Gc(o){!B||!nt||ni||(ni={def:o.def,line:0},nt.unlock(),nt.resetInput(),we?.resetInput(),B.openTalk(o.def.name,o.def.role,o.def.color,o.def.lines[0],1,o.def.lines.length),Je.sfx("talk"),X.talked.includes(o.def.id)||(X.talked.push(o.def.id),Fe(),Kr()))}function df(){if(!(!ni||!B)){if(ni.line+=1,ni.line>=ni.def.lines.length){mh();return}B.setTalkLine(ni.def.lines[ni.line],ni.line+1,ni.def.lines.length),Je.sfx("talk")}}function mh(){ni&&(ni=null,B?.closeTalk(),Je.sfx("ok"),Hn())}function uf(){if(!nt)return[];const o=nt.position.x,t=nt.position.z,e=[],n=Vr?.nearest(o,t,2.4)??null;n&&e.push({kind:"npc",d:Math.hypot(n.x-o,n.z-t),npc:n});const i=Ws?.nearest(o,t)??null;i&&e.push({kind:"lesson",d:Math.hypot(i.x-o,i.z-t),lesson:i});const s=Gn?.nearest(o,t)??null;return s&&e.push({kind:"poi",d:Math.hypot(s.x-o,s.z-t),poi:s}),e.sort((a,r)=>a.d-r.d),e}function ff(){if(!$e||!B||!nt||B.paused||B.photoOpen||Zn?.active)return;if(nt.isSitting){Wx();return}if(nt.parachuting)return;if(we?.active){qx();return}const o=uf()[0];if(o?.kind==="npc"&&o.npc){const n=o.npc;if(Zn?.beginNpc(n,()=>Gc(n)))return;Gc(n);return}if(o?.kind==="lesson"&&o.lesson&&Ws){const n=o.lesson;if(Zn?.beginLesson(n,()=>Ws?.interact(n)))return;Ws.interact(n);return}if(o?.kind==="poi"&&o.poi&&Gn){if(Zn?.begin(o.poi))return;Gn.interact(o.poi);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t&&Vn){const n=t.name;if(n){const i=()=>{X.cats.includes(t.id)||X.cats.push(t.id),Vn?.petCat(t.id),B?.toast(`摸摸${n}`,"它眯起眼睛，呼噜呼噜…",2e3),Fe(),Hn()};if(Zn?.beginCat(t,i))return;i();return}}const e=hf();if(e){Vx(e);return}Xx()}function pf(){if(!$e||!B||!nt||!we||B.paused||B.photoOpen||we.active)return;const o=we.nearestTo(nt.position.x,nt.position.z);if(o&&(o.kind==="bike"||o.kind==="scooter")&&o.group.position.distanceTo(nt.position)<4){B.toast("车就在旁边",`按 E ${o.enterVerb}${o.spec.name}`,2e3);return}we.call("bike",nt.position.x,nt.position.z,nt.yaw)??we.call("scooter",nt.position.x,nt.position.z,nt.yaw)?(Je.sfx("ring"),B.toast("共享单车已到身边","就在你前方三步 · 按 E 上车",2400)):B.toast("暂时没有可用车辆","去校园车行看看吧",2e3)}const nu=[{id:"wave",label:"挥手"},{id:"clap",label:"鼓掌"},{id:"stretch",label:"伸懒腰"},{id:"cheer",label:"欢呼"},{id:"toss",label:"抛学位帽"}];function mf(){if(!$e||!B||!nt||B.paused||B.photoOpen)return;if(nt.isSitting){B.toast("先起身","按 E 站起来再做动作",1600);return}const o=nu[Qd%nu.length];if(o.id==="toss"&&!X.study.graduated){B.toast("还没到毕业的时候","先去教学楼选课、上课，再通过期末考试",2600);return}Qd+=1,nt.setEmote(o.id),X.emoteUsed=!0,Fe(),Hn(),B.toast(o.label,nt.viewMode===1?"动作已播放":"按 V 或点「视」切到第三人称才看得见",1800)}function gf(){if(!$e||!B||!nt||!Vn||B.paused||B.photoOpen)return;if(we?.active){B.toast("骑行中腾不出手","下车后再打雪仗",1700);return}if($t.weather!=="snow"){B.toast("还没下雪","按 O 打开天气面板，把天气调成「雪」",2400);return}const o=new k(nt.position.x,nt.position.y+1.55,nt.position.z),t=new k;Ke.getWorldDirection(t),Vn.throwSnowball(o,t)&&(nt.toss(),Je.sfx("whoosh"),X.snowballs+=1,Fe(),Hn())}function Hc(o){if(!$e||!B)return;const t=o===void 0?!B.photoOpen:o;B.setPhotoMode(t),nt?.resetInput(),we?.resetInput()}function $x(){if(!bs)return"实验园";const o=nt?.position.x??0,t=nt?.position.z??0;let e="实验园",n=50;for(const i of bs.labels){const s=Math.hypot(i.x-o,i.z-t);s<n&&(n=s,e=i.name)}return e}function wf(){if(!B||!B.photoOpen)return;const o=B;o.markShotPending(),optics33(),Je.sfx("shutter");const t=new Date,e=i=>String(i).padStart(2,"0"),n=`${t.getFullYear()}.${e(t.getMonth()+1)}.${e(t.getDate())} ${e(t.getHours())}:${e(t.getMinutes())}`;try{const i=Math.min(1,480/Math.max(1,Di.width)),s=document.createElement("canvas");s.width=Math.max(1,Math.round(Di.width*i)),s.height=Math.max(1,Math.round(Di.height*i)),s.getContext("2d")?.drawImage(Di,0,0,s.width,s.height);const a=s.toDataURL("image/jpeg",.72);a.startsWith("data:image/")&&a.length<4e5&&(X.album.unshift({src:a,date:n,place:$x()}),X.album.length>8&&(X.album.length=8))}catch{}Di.toBlob(i=>{if(!i){o.markShotFailed();return}const s=URL.createObjectURL(i),a=document.createElement("a"),r=new Date,l=c=>String(c).padStart(2,"0");a.href=s,a.download=`实验园-${r.getFullYear()}${l(r.getMonth()+1)}${l(r.getDate())}-${l(r.getHours())}${l(r.getMinutes())}${l(r.getSeconds())}.png`,document.body.appendChild(a),a.click(),a.remove(),window.setTimeout(()=>URL.revokeObjectURL(s),1500),o.markShotSaved(),X.photos+=1,Fe(),Hn()},"image/png")}function xf(){if(!B||!nt||!$e)return;if(B.paused||B.photoOpen||we?.active||nt.parachuting){B.setVehiclePrompt(null);return}if(nt.isSitting){B.setVehiclePrompt("起身");return}const o=uf()[0];if(o){o.kind==="npc"&&o.npc?B.setVehiclePrompt(`和 ${o.npc.def.name} 聊聊`):o.kind==="lesson"&&o.lesson?B.setVehiclePrompt(o.lesson.prompt):o.poi&&B.setVehiclePrompt(o.poi.prompt);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t){B.setVehiclePrompt(`摸摸 ${t.name}`);return}if(hf()){B.setVehiclePrompt("坐下歇一会");return}const n=we?.nearestTo(nt.position.x,nt.position.z)??null;B.setVehiclePrompt(n?`${n.enterVerb} ${n.spec.name}`:null)}function gh(){return Wr===null?$t.night>.45:Wr}function Vc(){!$e||!B||(Wr=!gh(),Mi=Wr,B.setTorchState(Mi),Je.sfx(Mi?"ok":"click"),Mi&&we?.active?B.toast("手电筒已打开","下车后会照亮脚下",1800):Mi?B.toast("手电筒已打开","暖光随手转动 · 再按 L 关闭",1900):B.toast("手电筒已关闭","晚上需要时按 L 打开",1800))}function vf(o){const t=gh();t!==Mi&&(Mi=t,B?.setTorchState(Mi));const e=Mi&&!we?.active&&!Zn?.active;e!==Zd&&(Zd=e,nt?.setTorchVisible(e));const n=!!we?.active,i=$e&&Mi&&!n&&!Zn?.active?45+21*Math.max(0,$t.night):0;if(ki.intensity+=(i-ki.intensity)*Math.min(1,o*8),ki.intensity>.02){Ke.getWorldDirection(ca).normalize(),ca.y-=.06,ca.normalize();const s=nt&&!n?nt.position:Ke.position;ki.position.set(s.x,s.y+1.5,s.z).addScaledVector(ca,.42),ki.position.y-=.06,uh.position.copy(ki.position).addScaledVector(ca,24)}}window.addEventListener("keydown",o=>{if(!(!$e||!B)&&!(o.ctrlKey||o.metaKey||o.altKey)){if(ni){o.code==="KeyE"||o.code==="Enter"||o.code==="NumpadEnter"||o.code==="Space"?(o.preventDefault(),df()):o.code==="Escape"&&(o.preventDefault(),mh());return}if(Zn?.active){o.repeat||Zn.handleKey(o.code),/^F\d+$/.test(o.code)||o.preventDefault(),o.stopImmediatePropagation();return}if(!o.repeat&&Gn?.isPlaying&&Gn.handleKey(o.code)){o.preventDefault(),o.stopImmediatePropagation();return}if(o.code==="KeyE")o.preventDefault(),ff();else if(o.code==="KeyL")o.preventDefault(),Vc();else if(o.code==="KeyV")o.preventDefault(),lf();else if(o.code==="KeyP")o.preventDefault(),Hc();else if(o.code==="Enter"&&B.photoOpen)o.preventDefault(),wf();else if(o.code==="Escape"&&B.photoOpen)Hc(!1);else if(o.code==="KeyQ"){if(!nt||B.paused||B.photoOpen||we?.active)return;const t=nt.swapShoulder();B.toast(`${t}视角`,"第三人称换肩",1200)}else o.code==="KeyC"?pf():o.code==="KeyB"?mf():o.code==="KeyN"?af():o.code==="KeyY"?rf():o.code==="KeyX"&&gf()}});async function Yx(){try{ra(4,"正在读取校园数据…");const o=window.__CAMPUS_WORLD__;let t;if(o)t=o;else{const d=await fetch("./world/world.json",{cache:"no-cache"});if(!d.ok)throw new Error(`world.json HTTP ${d.status}`);t=await d.json()}bs=t,ra(12,"正在加载校园材质…"),await loadPhotographs(),ra(26,"正在铺装道路与球场…"),await Bl(),await la(60),Oe=new zw(t,an),campusDetail(Oe),photosInWorld(Oe),Oe.setSeason(X.season),hn.add(Oe.group),ra(58,"正在放下长椅与校猫…"),await Bl(),await la(60),Vn=new cx(hn,Oe.colliders),Vn.setCollected(X.badges);const e=Oe;we=new sx(hn,Oe.colliders,Di,(d,p)=>e.surfaceAt(d,p),(d,p)=>e.topAt(d,p)),tf=new ex(hn,t.paths,t.start),patrol23=new ex(hn,t.paths,t.start,true),ra(78,"正在种下第一排行道树…"),await Bl(),await la(60),B=new rx(t,hn),B.setTouch(Cn),B.onEnter=eu,B.onToggleMap=()=>{!$e||!B||B.toggleMap()},B.onCycleTime=Bx,B.onLightPreset=Gx,B.onToggleHelp=Ox,B.onInteract=ff,B.onView=lf,B.onTorch=Vc,B.onPhoto=wf,B.onPhotoMode=()=>Hc(),B.onCall=pf,B.onEmote=mf,B.onToss=gf,B.onJournal=()=>{B&&B.setJournal(ph())},B.onWeatherChange=d=>{un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),X.timeManual?$t.setPreset($t.index):$t.applyClockNow(new Date),B?.setLiveState(!1,"已切回手动天气"),B?.setLightState(X.timeManual?$t.index:"now")),$t.setWeather(d),X.weather=d,d==="snow"&&!X.firstSnow&&(X.firstSnow=!0,B?.toast("初雪","在实验园的第一场雪里，许个愿吧",4200)),_i(),B?.setWeatherState(d,X.season),Fe(),Hn()},B.onSeasonChange=d=>{const p=d;Oe?.setSeason(p),X.season=p,X.seasons|=1<<dh.indexOf(p),_i(),B?.setWeatherState(X.weather,p),B?.toast(`校园进入${p}季`,"树木的颜色已经换了",2e3),Fe(),Hn()},B.onStyleChange=d=>{nt?.setStyle(d),Object.assign(X.style,d),nt&&B?.setStyleState(nt.avatarStyle),Fe()},B.onQualityChange=d=>{if(recoveryMode){B.setQualityState("low");return}X.quality=d;Hr(d);Fe()},B.onFpsToggle=()=>{Pr=!Pr,B?.setFps(Pr?"… FPS":null)},B.onOverlay=()=>{B&&((B.paused||B.photoOpen)&&(nt?.unlock(),nt?.resetInput(),we?.resetInput()),xf())},B.onActivityClose=()=>Gn?.cancel(),B.onLiveToggle=d=>{tu(d)},B.onShare=()=>{Pa(),B?.openShare()},B.onShareNative=d=>{Nx(d)},B.onShareCopy=d=>{of(d)},B.onShareReset=()=>Fx(),B.onSoundToggle=()=>af(),B.onSwayToggle=()=>rf(),B.onTalkNext=()=>df(),B.onTalkClose=()=>mh(),Gn=new px(hn,Oe.colliders,Oe.entrances,X,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},bow:()=>{B?.closeActivity();const d=Gn?.getPoi("statue");d&&window.setTimeout(()=>Zn?.replay(d),90)}}),Ws=new vx(hn,Oe.colliders,X.study,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},unlockGown:()=>B?.setGownUnlocked(!0),wearGown:d=>{const p=d?"gown":"navy";nt?.setStyle({outfit:p}),X.style.outfit=p,B?.setStyleState(p==="gown"?{...X.style,outfit:p}:X.style),Fe()},tossCap:()=>{nt?.setEmote("toss"),X.emoteUsed=!0,Fe()}}),B.setGownUnlocked(X.study.graduated);const n=(d,p,w,g)=>Math.atan2(-(w-d),-(g-p)),i=(d,p,w,g,m)=>{const v=Ji(p,w,.45,Oe.colliders);Gl.push({def:d,x:v.x,z:v.z,yaw:n(v.x,v.z,g,m),baseY:Math.max(Oe.floorAt(v.x,v.z),Oe.surfaceAt(v.x,v.z))})},s=Gn?.getPoi("library")??null,a=Gn?.getPoi("canteen")??null,r=Gn?.getPoi("hoop")??null,l=Gn?.getPoi("fish")??null,c=Oe.entrances.find(d=>d.name==="礼堂")??null;i(zs.gate,-101.6,4.4,-94,0),s&&i(zs.library,s.x+2.4,s.z+2.2,s.x,s.z),a&&i(zs.canteen,a.x+2.6,a.z+2.2,a.x,a.z),r&&i(zs.hoop,r.x-2.4,r.z-2.4,r.x,r.z),l&&i(zs.lake,l.x+2.8,l.z+1.8,-54,-41),i(zs.club,c?c.x-2.4:70.5,c?c.z+3.25:-14.5,c?c.x:68,c?c.z:-17),Vr=new _x(hn,Gl);const h=Oe;nt=new jw(Ke,Oe.colliders,Di,t.start,hn,Oe.cameraBlockers,(d,p)=>h.isWater(d,p),(d,p)=>h.floorAt(d,p),(d,p)=>h.topAt(d,p)),X.style.outfit==="gown"&&!X.study.graduated&&(X.style.outfit="navy"),nt.setStyle(X.style),nt.lowSway=X.lowSway,nt.contact=new M(new Pt(.86,.67).rotateX(-Math.PI/2),footContact()),hn.add(nt.contact),Zn=new mx(hn,Ke,nt,h,Je,{hoopMade:()=>{X.hoops+=1,Fe(),Hn()},fishCaught:()=>{X.fish+=1,Fe(),Hn()},previewDone:d=>Gn?.interact(d),hoopTotal:()=>X.hoops,fishTotal:()=>X.fish,exit:()=>{if(!Cn)try{Di.requestPointerLock?.()?.catch(()=>{})}catch{}}}),nt.onParachuteLand=()=>{B?.toast("安全着陆","降落伞已收起",2e3),ns()};const u=kx();aa?(nt.place(aa.x,aa.z,aa.yaw),nt.pitch=aa.pitch):u&&(nt.place(u.x,u.z,u.yaw),nt.pitch=u.pitch),Rx?(X.timeManual=!1,$t.applyClockNow(new Date)):$d!==null?(X.timeManual=!0,$t.setPreset($d,!0)):X.timeManual&&u&&Number.isFinite(u.time)?$t.setPreset(u.time,!0):(X.timeManual=!1,$t.applyClockNow(new Date)),ra(100,"准备就绪"),Oe.setNight($t.night),B.setTimeLabel($t.label),B.setLightState(X.timeManual?$t.index:"now"),B.setTorchState(gh()),B.setWeatherState(X.weather,X.season),B.setStyleState(nt.avatarStyle),B.setQualityState(activeQuality),_i(),Hr(activeQuality),B.setLiveState(un,un?"正在连接沈阳实时天气…":"未开启 · 使用手动预设"),Pa(),un&&tu(!0,!1),B.setSoundState(X.sound),B.setSwayState(X.lowSway),Kr(),Hn(!0);if(!Cn&&!recoveryMode&&!graphicsLost){
     try{await Promise.race([an.compileAsync(hn,Ke),la(3500)])}catch{}
   }await la(300),B.hideLoading(),B.showStart(),va=!0,new URLSearchParams(location.search).has("debug")&&(window.__campus={get relief(){return relief23},get patrol(){return patrol23},get tag(){return tag21},world:Oe,player:nt,vehicles:we,env:$t,ui:B,scene:hn,camera:Ke,renderer:an,activities:Gn,activityStage:Zn,life:Vn,walkers:tf,study:Ws,progress:X,npcs:Vr,npcSpots:Gl,audio:Je,quests:Bo,startTalk:Gc,torch:{toggle:Vc,tick:(d=1/60)=>vf(d),light:ki,get on(){return Mi}},teleport:(d,p,w=0,g=0)=>{$e=!0,va=!0,document.getElementById("start")?.classList.add("hidden"),nt?.place(d,p,w),nt&&(nt.pitch=g),nt&&(nt.viewMode=0)},aerial:(d,p,w=120,g=0)=>{$e=!1,va=!0,Vs.set(d,0,p),Aa=w,Gs=g,document.getElementById("start")?.classList.add("hidden"),document.getElementById("loading")?.classList.add("gone","hidden")},start:()=>eu()})}catch(o){console.error(o);renderPaused=true;
@@ -14814,7 +15410,7 @@ body.handheld24 #touch21 button:nth-child(8).off{opacity:.42}
         <p class="help-p">
           校园建筑、道路、球场等几何数据 © OpenStreetMap contributors，遵循 ODbL 1.0 许可。
           建筑高度、屋顶与外观为依据常识和遥感影像的示意重建；树木、路灯、座椅由程序生成。
-          路面、树皮、墙面与天空素材来自 Poly Haven（CC0），树冠、猫和鸟的纹理使用生成素材。<br />本作品为个人学习项目，不代表学校官方立场。联机、聊天、账号与排行功能不在本离线版本中。
+          路面、树皮、墙面与天空素材来自 Poly Haven（CC0），树冠、猫和鸟的纹理使用生成素材。<br />本作品为个人学习项目，不代表学校官方立场。联机对战需运行随附的 multiplayer-server/server.js 小房间服务（用它给出的地址打开本页）；纯静态托管下仅单机模式可用。聊天、账号与排行不在本版本中。
         </p>
         <p class="help-p dim">位置会自动保存在本机浏览器中。</p>
       </div>
