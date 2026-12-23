@@ -9025,6 +9025,8 @@ function runOver27(v){
  for(const a of patrol23.people)test(a,true)
  if(nw||ng){
   if(v.speed)v.speed*=.82
+  // 开车撞倒人同样会惊动保安、引来追捕（追捕系统只在枪战模式中存在）
+  try{tag21?.onRunOver?.(nw,ng)}catch{}
   try{if(ng&&B?.toast)B.toast("撞倒保安","",1500);else if(nw&&B?.toast)B.toast(nw>1?"撞倒 "+nw+" 名路人":"撞倒路人","",1500)}catch{}
  }
 }
@@ -12949,6 +12951,15 @@ function shoot(){
  }else message(hot0?'命中 · 保安追捕中':'命中 · 枪击惊动保安',.5)
 }
 
+// 车辆撞倒路人/保安时由 runOver27 调用：按撞倒人数增加通缉（路人 +0.45，保安 +0.85），并上报当前位置
+function onRunOver(nw,ng){
+ if(!nw&&!ng)return
+ const pos=we.active?.position??nt.position,hot0=heat>0
+ heat=Math.min(5,heat+(nw||0)*.45+(ng||0)*.85)
+ quiet=0;report23=time;for(const b of guards)b.last={x:pos.x,z:pos.z}
+ hit=.16
+ message((ng?'撞倒保安':'撞倒路人')+(hot0?' · 保安追捕中':' · 惊动保安追捕'),1.05)
+}
 function update(dt){
  P=we.active?.position??nt.position
  const ride=riding26()
@@ -13121,7 +13132,7 @@ function update(dt){
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
 theme26();message(Cn?'按住开火并滑动瞄准 · 右侧「开镜」可放大瞄准':'左键或 I 开火 · 右键开镜 · Z 蹲伏 · 滚轮切枪',5)
-return {update,overlay,hand,release,mounted26,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime}}}
+return {update,overlay,hand,release,mounted26,onRunOver,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime}}}
 }
 
 
