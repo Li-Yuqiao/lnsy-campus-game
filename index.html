@@ -14546,6 +14546,11 @@ const MP32CSS=[
 '#mp32 .mp-btn:disabled{opacity:.45;cursor:not-allowed}',
 '#mp32 .mp-status{margin-top:10px;font-size:13px;color:#ffcf9a;min-height:18px;word-break:break-all}',
 '#mp32 .mp-tip{margin-top:10px;font-size:12px;line-height:1.55;color:#8fb0aa}',
+'#mp32 details.mp-adv{margin-top:12px;border:1px solid #ffffff1f;border-radius:12px;padding:0 12px;background:#ffffff08}',
+'#mp32 details.mp-adv summary{cursor:pointer;font-size:12px;color:#9fc0ba;padding:10px 0;list-style:none;user-select:none}',
+'#mp32 details.mp-adv summary::-webkit-details-marker{display:none}',
+'#mp32 details.mp-adv summary::before{content:"▸ "}',
+'#mp32 details.mp-adv[open] summary::before{content:"▾ "}',
 '#mp32 .mp-code{margin:6px 0 8px;text-align:center;font-size:34px;font-weight:800;letter-spacing:.3em;color:#ffe08b;text-shadow:0 0 18px #ffd34d55;padding-left:.3em}',
 '#mp32 .mp-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}',
 '#mp32 .mp-pl{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#ffffff0d;font-size:14px}',
@@ -14588,7 +14593,9 @@ const MP={
    const b=e.target.closest('[data-act]'); if(!b)return;
    const a=b.getAttribute('data-act');
    if(a==='close'){ this.close() }
-   else if(a==='create'){ this.enter(true) }
+   else if(a==='quick'){ this.enter('quick') }
+  else if(a==='create'){ this.enter(true) }
+  else if(a==='invite'){ this.invite() }
    else if(a==='join'){ this.enter(false) }
    else if(a==='leave'){ this.send({t:'leave'}); this.room=null; this.status='已离开房间'; this.render() }
    else if(a==='team'){ this.send({t:'team',team:b.getAttribute('data-v')}) }
@@ -14601,8 +14608,10 @@ const MP={
   this.build();
   try{ this.url=localStorage.getItem('mp32url')||this.defaultUrl(); this.name=localStorage.getItem('mp32name')||('同学'+Math.floor(100+Math.random()*900)) }
   catch(e){ this.url=this.url||this.defaultUrl(); this.name=this.name||'同学' }
-  this.status=''; this.panel.hidden=false; this.render();
+  if(!this._code){ const rp=MP.roomParam(); if(rp)this._code=rp }
+ this.status=''; this.panel.hidden=false; this.render();
  },
+ roomParam(){ try{ const r=(new URLSearchParams(location.search).get('room')||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4); return r.length===4?r:'' }catch(e){ return '' } },
  close(){ if(this.panel)this.panel.hidden=true },
  ensure(url,cb){
   url=String(url||'').trim(); if(!url){ this.status='请输入服务器地址'; this.render(); return }
@@ -14620,8 +14629,8 @@ const MP={
  },
  handle(m){
   if(!m||typeof m.t!=='string')return;
-  if(m.t==='welcome'){ this.id=m.id; if(!this.inGame)this.render(); return }
-  if(m.t==='room'){ this.room=m; this.host=m.host===this.id; this.code=m.code; this.mode=m.mode; this.players=m.players||[]; this.status=''; if(!this.inGame)this.render(); return }
+  if(m.t==='welcome'){ this.id=m.id; if(m.lan)this.lanBase=m.lan; if(!this.inGame)this.render(); return }
+  if(m.t==='room'){ this.room=m; this.host=m.host===this.id; this.code=m.code; this.mode=m.mode; this.players=m.players||[]; this.status=''; try{ if(MP.roomParam()&&history.replaceState){ const uu=new URL(location.href); uu.searchParams.delete('room'); history.replaceState(null,'',uu.toString()) } }catch(e){} if(!this.inGame)this.render(); return }
   if(m.t==='error'){ this.status='⚠ '+m.msg; this.render(); return }
   if(m.t==='left'){ this.room=null; this.render(); return }
   if(m.t==='start'){ this.beginGame(m); return }
@@ -14634,13 +14643,30 @@ const MP={
    return;
   }
  },
- enter(create){
+ enter(mode){
   const u=document.getElementById('mp-url'), n=document.getElementById('mp-name'), cd=document.getElementById('mp-code');
-  this.url=((u&&u.value.trim())||this.defaultUrl()); this.name=((n&&n.value.trim())||'同学').slice(0,10); this._code=((cd&&cd.value.trim().toUpperCase())||'');
+  this.url=((u&&u.value.trim())||this.defaultUrl()); this.name=((n&&n.value.trim())||'同学').slice(0,10); this._code=((cd&&cd.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''))||'');
   try{ localStorage.setItem('mp32url',this.url); localStorage.setItem('mp32name',this.name) }catch(e){}
+  if(mode==='quick'){ const qm={t:'quick',name:this.name}; this.ensure(this.url,()=>{ this.status='正在匹配房间…'; this.send(qm); this.render() }); return }
+  const create=mode===true||mode==='create';
   const msg=create?{t:'create',name:this.name}:{t:'join',code:this._code,name:this.name};
   if(!create&&!msg.code){ this.status='请输入 4 位房间码'; this.render(); return }
   this.ensure(this.url,()=>{ this.status=create?'正在创建房间…':'正在加入 '+msg.code+' …'; this.send(msg); this.render() });
+ },
+ inviteLink(){
+  const code=encodeURIComponent(this.code||'');
+  const isHttp=location.protocol==='http:'||location.protocol==='https:';
+  const local=isHttp&&/^(127\.|localhost$)/.test(location.hostname);
+  let base=isHttp?(location.origin+location.pathname):'';
+  if((!isHttp||local)&&this.lanBase)base=this.lanBase;
+  return (base||location.href.split(/[?#]/)[0])+'?room='+code;
+ },
+ execCopy(txt){ try{ const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); const ok=document.execCommand('copy'); ta.remove(); return ok }catch(e){ return false } },
+ invite(){
+  const link=this.inviteLink();
+  const done=ok=>{ this.status=ok?'已复制邀请链接，发给同一局域网的朋友吧：'+link:'复制失败，请手动分享房间码 '+this.code; this.render() };
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(()=>done(true),()=>done(this.execCopy(link))); return } }catch(e){}
+  done(this.execCopy(link));
  },
  render(){
   if(!this.panel)return;
@@ -14648,15 +14674,19 @@ const MP={
   const esc=mpEsc;
   let html='';
   if(!this.room){
-   const tip=(location.hostname&&location.hostname.endsWith('github.io'))?'当前是静态托管页面，无法直接联机：请在电脑上运行 multiplayer-server/server.js，再用它给出的地址（局域网 IP 或公网地址）打开本页。':'房间最多 8 人。让朋友打开同一个地址（局域网用主机 IP），输入房间码即可加入。';
-   html+='<label>服务器地址（运行 multiplayer-server/server.js 后显示的地址）</label><input id="mp-url" value="'+esc(this.url||this.defaultUrl())+'" spellcheck="false" autocomplete="off">'
-   +'<label>昵称</label><input id="mp-name" maxlength="10" value="'+esc(this.name||'')+'" autocomplete="off">'
-   +'<label>房间码（加入时填写房主给的 4 位码）</label><input id="mp-code" maxlength="4" placeholder="例如 K7Q2" value="'+esc(this._code||'')+'" style="text-transform:uppercase" autocomplete="off">'
-   +'<div class="mp-row"><button type="button" class="mp-btn pri" data-act="create">创建房间</button><button type="button" class="mp-btn" data-act="join">加入房间</button></div>'
+   const tip=(location.hostname&&location.hostname.endsWith('github.io'))?'当前是静态托管页面，无法直接联机：请在电脑上运行 multiplayer-server/server.js（或双击「启动联机服务.bat」自动打开），再用它给出的地址（局域网 IP 或公网地址）打开本页。':'房间最多 8 人。「快速开始」会自动加入等待中的房间，没有就新建一间；朋友打开同一个地址（局域网用主机 IP）后点「快速开始」，或直接打开你复制的邀请链接。';
+   const oa=body.querySelector('details.mp-adv'); if(oa)this.advOpen=oa.open;
+   html+='<label>昵称</label><input id="mp-name" maxlength="10" value="'+esc(this.name||'')+'" autocomplete="off">'
+   +'<div class="mp-row"><button type="button" class="mp-btn pri" data-act="quick">快速开始</button></div>'
+   +'<label>有房间码？加入朋友的房间</label><div class="mp-row" style="margin-top:0"><input id="mp-code" maxlength="4" placeholder="4 位房间码" value="'+esc(this._code||'')+'" style="text-transform:uppercase;flex:1;min-width:0;width:auto" autocomplete="off"><button type="button" class="mp-btn" data-act="join" style="flex:none;min-width:96px">加入</button></div>'
+   +'<details class="mp-adv"'+(this.advOpen?' open':'')+'><summary>高级 · 服务器地址</summary><label>服务器地址（运行 multiplayer-server/server.js 后显示的地址）</label><input id="mp-url" value="'+esc(this.url||this.defaultUrl())+'" spellcheck="false" autocomplete="off"></details>'
    +'<div class="mp-status">'+esc(this.status||'')+'</div><div class="mp-tip">'+tip+'</div>';
   } else {
    const me=this.players.find(p=>p.id===this.id)||{};
-   html+='<div class="mp-code">'+esc(this.code)+'</div><div style="font-size:12px;color:#a9c7c1;text-align:center;margin-bottom:8px">把服务器地址和房间码告诉朋友</div>';
+   const canInvite=(location.protocol==='http:'||location.protocol==='https:')||!!this.lanBase;
+  html+='<div class="mp-code">'+esc(this.code)+'</div>';
+  if(canInvite)html+='<div class="mp-row" style="margin-top:0;margin-bottom:6px"><button type="button" class="mp-btn" data-act="invite">复制邀请链接</button></div><div style="font-size:12px;color:#a9c7c1;text-align:center;margin-bottom:8px">朋友打开链接或输入房间码即可加入</div>';
+  else html+='<div style="font-size:12px;color:#a9c7c1;text-align:center;margin-bottom:8px">把房间码告诉朋友</div>';
    html+='<div class="mp-list">'+this.players.map(p=>'<div class="mp-pl'+(p.id===this.id?' me':'')+'"><i style="background:'+(p.team==='red'?'#ff6a52':p.team==='blue'?'#5aa2ff':'#ffd34d')+'"></i><span class="nm">'+esc(p.name)+(p.id===this.id?'（你）':'')+'</span>'+(p.id===this.room.host?'<span class="hg">房主</span>':'')+'<span class="tg">'+(p.team==='red'?'红队':p.team==='blue'?'蓝队':'混战')+'</span></div>').join('')+'</div>';
    if(this.mode==='ctf')html+='<label>我的队伍</label><div class="mp-row"><button type="button" class="mp-btn red sm'+(me.team==='red'?' on':'')+'" data-act="team" data-v="red">加入红队</button><button type="button" class="mp-btn blue sm'+(me.team==='blue'?' on':'')+'" data-act="team" data-v="blue">加入蓝队</button></div>';
    if(this.host){
@@ -14684,6 +14714,8 @@ try{
   pb.insertAdjacentHTML('afterend','<button id="btn-mp32" class="armory26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M2 12h20M12 4c3 2.5 3 13 0 16M12 4c-3 2.5-3 13 0 16"/></svg>联机对战</button>');
   document.getElementById('btn-mp32').onclick=()=>MP.openLobby();
  }
+ const rp0=MP.roomParam();
+ if(rp0){ let tries=0; const tmr=setInterval(()=>{ tries++; if(typeof va!=='undefined'&&va){ clearInterval(tmr); if(!MP.inGame)MP.openLobby() } else if(tries>2400)clearInterval(tmr) },250) }
 }catch(e){}
 if(typeof Ix!=='undefined'&&Ix){try{window.__mp32=MP}catch(e){}}
 
@@ -15410,7 +15442,7 @@ body.handheld24 #touch21 button:nth-child(8).off{opacity:.42}
         <p class="help-p">
           校园建筑、道路、球场等几何数据 © OpenStreetMap contributors，遵循 ODbL 1.0 许可。
           建筑高度、屋顶与外观为依据常识和遥感影像的示意重建；树木、路灯、座椅由程序生成。
-          路面、树皮、墙面与天空素材来自 Poly Haven（CC0），树冠、猫和鸟的纹理使用生成素材。<br />本作品为个人学习项目，不代表学校官方立场。联机对战需运行随附的 multiplayer-server/server.js 小房间服务（用它给出的地址打开本页）；纯静态托管下仅单机模式可用。聊天、账号与排行不在本版本中。
+          路面、树皮、墙面与天空素材来自 Poly Haven（CC0），树冠、猫和鸟的纹理使用生成素材。<br />本作品为个人学习项目，不代表学校官方立场。联机对战需运行随附的 multiplayer-server/server.js 小房间服务（Windows 可直接双击同目录的「启动联机服务.bat」，会自动打开浏览器）；大厅点「快速开始」即可建房或加入，也可复制邀请链接发给同一局域网的朋友。纯静态托管下仅单机模式可用。聊天、账号与排行不在本版本中。
         </p>
         <p class="help-p dim">位置会自动保存在本机浏览器中。</p>
       </div>
