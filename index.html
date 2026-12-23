@@ -12613,7 +12613,7 @@ hand.scale.setScalar(.78)
 const hud=document.createElement('div')
 hud.id='laser21'
 hud.innerHTML=`<div id="alert21"></div><div id="bar21"></div><div id="aim21"></div><div id="note21"></div>
-<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div>`
+<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button><button aria-label="投掷手雷">雷</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div>`
 document.body.append(hud);document.body.classList.add('tagMode')
 const [alert,bar,aim,note,pad,breathEl,dirsEl]=hud.children,breathFill=breathEl.firstElementChild
 pad.hidden=!Cn;if(Cn)document.body.classList.add('handheld24')
@@ -12747,6 +12747,14 @@ function cycleEffects(dt){
    p.position.addScaledVector(p.speed,dt);p.speed.y-=dt*4.1;p.rotation.x+=dt*12;p.rotation.z-=dt*19
    if(p.position.y<-.45||p.position.x>1.2)p.visible=false
  }
+ for(const b of blastPool26)if(b.on){
+   b.t+=dt;const k=b.t/b.dur
+   if(k>=1){b.on=false;b.sphere.visible=b.core.visible=b.ringM.visible=false;continue}
+   const e=1-Math.pow(1-k,3),f=1-k
+   b.sphere.scale.setScalar(.4+e*b.R*.62);b.sphere.material.opacity=.85*f*(1-k*.4)
+   b.core.scale.setScalar(.25+e*b.R*.34);b.core.material.opacity=.95*f
+   b.ringM.scale.set(.4+e*b.R,.45+.35*e,.4+e*b.R);b.ringM.material.opacity=.75*f
+ }
 }
 let noiseBuffer
 function ensureNoise(){
@@ -12865,14 +12873,15 @@ function finishReload(){
 }
 const drops=[],decals=[],decalGeo=new ot(.085,.085,.014,8)
 let decalIdx=0
-function dropAmmo(x,z,amt){
+function dropAmmo(x,z,amt,nade=0){
  let d=drops.find(o=>!o.on)
  if(!d){
   const g=group(scene)
   box(g,0x44552c,0,0,0,.36,.2,.24);box(g,0xd9b45a,0,.06,0,.37,.05,.25);box(g,0x1c2420,0,.105,0,.18,.04,.08)
+  box(g,0x3d4d2f,-.115,.135,0,.062,.085,.052);box(g,0x23282c,-.115,.19,0,.036,.024,.036)
   d={g,on:false};drops.push(d)
  }
- d.on=true;d.x=x;d.z=z;d.y=Oe.floorAt(x,z)||0;d.t=42;d.amt=amt;d.g.visible=true;d.g.position.set(x,d.y+.17,z)
+ d.on=true;d.x=x;d.z=z;d.y=Oe.floorAt(x,z)||0;d.t=42;d.amt=amt;d.nade=nade;d.g.visible=true;d.g.position.set(x,d.y+.17,z)
 }
 function bulletMark(res){
  let m=decals[decalIdx++%28]
@@ -12884,6 +12893,179 @@ function bulletMark(res){
  m.position.set(res.x-res.dx*.004,res.y-res.dy*.004,res.z-res.dz*.004)
  shotDir.set(res.dx,res.dy,res.dz);m.quaternion.setFromUnitVectors(UP26,shotDir)
  m.scale.setScalar(.7+Math.random()*.7)
+}
+// —— 破片手雷：玩家（F 键 / 手机「雷」键）与保安都可投掷：抛物线、弹跳、延时引信、范围伤害、红圈警示 ——
+const nades26=[],blastPool26=[]
+const nadeMax26=3,nadeR26=6.5,nadeRG26=6,nadeG=16
+let nades=2,nadeCool=0,nadeWarn26=0,enemyNadeLive=0,nadeGlobalAt=0
+function getNade26(){
+ let n=nades26.find(o=>!o.on)
+ if(!n){
+  const g=group(scene)
+  box(g,0x3d4d2f,0,0,0,.095,.115,.075);box(g,0x23282c,0,.068,0,.052,.036,.052);box(g,0xa3adb5,.03,.05,0,.012,.088,.02)
+  const rm=new se({color:0xff5238,transparent:true,opacity:0,blending:2,depthWrite:false,toneMapped:false,side:qt})
+  const ring=new M(new ot(1,1,1,40,1,true),rm);ring.visible=false;ring.frustumCulled=false;scene.add(ring)
+  n={g,ring,rm,on:false};nades26.push(n)
+ }
+ return n
+}
+function throwSfx(){
+ if(!audio||!X.sound)return
+ ensureNoise()
+ const t=audio.currentTime,src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain()
+ src.buffer=noiseBuffer;src.playbackRate.value=1.45
+ f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(2500,t+.17)
+ g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.07,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+.21)
+ src.connect(f).connect(g).connect(audio.destination);src.start();src.stop(t+.23)
+}
+function explodeSfx(d,pan){
+ if(!audio||!X.sound)return
+ ensureNoise()
+ const t=audio.currentTime,k=Math.max(0,Math.min(1,(d-4)/40)),v=1-.58*k
+ const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),st=audio.createStereoPanner()
+ st.pan.value=Math.max(-1,Math.min(1,pan))
+ src.buffer=noiseBuffer;src.playbackRate.value=.55+Math.random()*.14
+ f.type='lowpass';f.frequency.setValueAtTime(1500-950*k,t);f.frequency.exponentialRampToValueAtTime(110,t+.5)
+ g.gain.setValueAtTime(.5*v,t);g.gain.exponentialRampToValueAtTime(.13*v,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.78)
+ src.connect(f).connect(g).connect(st).connect(audio.destination);src.start();src.stop(t+.82)
+ tone(94-26*k,.5+.2*k,pan,.38*v);tone(48,.66,pan,.3*v,.02)
+}
+function throwNade26(ox,oy,oz,vx,vy,vz,fuse,owner){
+ const n=getNade26(),R=owner==='player'?nadeR26:nadeRG26
+ n.on=true;n.owner=owner;n.x=ox;n.y=oy;n.z=oz;n.vx=vx;n.vy=vy;n.vz=vz;n.fuse=fuse;n.fuse0=fuse;n.landed=false;n.beep=0;n.spin=(Math.random()-.5)*11
+ n.ring.scale.set(R,.06,R);n.ring.position.set(ox,Math.max(Oe.floorAt(ox,oz),.06)+.05,oz);n.ring.visible=true;n.rm.color.setHex(owner==='player'?0x7dffe9:0xff5238);n.rm.opacity=.1
+ n.g.visible=true;n.g.position.set(ox,oy,oz);n.g.rotation.set(0,0,0)
+ return n
+}
+function spawnBlast26(x,y,z,R){
+ let b=blastPool26.find(o=>!o.on)
+ if(!b){
+  const mk=(geo,color)=>{const m=new M(geo,new se({color,transparent:true,opacity:.9,blending:2,depthWrite:false,toneMapped:false}));m.frustumCulled=false;scene.add(m);return m}
+  b={sphere:mk(new ot(.55,.55,.9,12),0xffb04a),core:mk(new ot(.32,.32,.6,10),0xfff3cf),ringM:mk(new ot(1,1,1,40,1,true),0xffd08a),on:false};b.ringM.material.side=qt
+  blastPool26.push(b)
+ }
+ b.on=true;b.t=0;b.dur=.46;b.R=R
+ b.sphere.position.set(x,y+.05,z);b.core.position.set(x,y,z);b.ringM.position.set(x,Math.max(Oe.floorAt(x,z),.06)+.07,z)
+ b.sphere.visible=b.core.visible=b.ringM.visible=true
+}
+function explode26(n){
+ n.on=false;n.g.visible=false;n.ring.visible=false
+ const R=n.owner==='player'?nadeR26:nadeRG26
+ const cx=n.x,cz=n.z,cy=n.y,dP=Math.hypot(cx-P.x,cz-P.z)
+ const pan=Math.max(-1,Math.min(1,((cx-P.x)*Math.cos(nt.yaw)-(cz-P.z)*Math.sin(nt.yaw))/10))
+ explodeSfx(dP,pan)
+ spawnBlast26(cx,Math.max(cy,.25)+.12,cz,R)
+ for(let i=0;i<3;i++)particles(v(cx+(Math.random()-.5)*.9,Math.max(cy,.3)+Math.random()*.5,cz+(Math.random()-.5)*.9),false)
+ particles(v(cx,Math.max(cy,.3)+.25,cz),true)
+ scarePeople(cx,cz,R+8,2.1)
+ const sh=Math.max(0,1-dP/(R+10))
+ if(sh>0){shake=Math.min(.24,shake+.2*sh);roll24+=(Math.random()-.5)*.09*sh}
+ if(n.owner==='player'){
+  // 玩家手雷：击杀/连击/掉落全部沿用 applyHit26；不伤自己时为半径衰减，贴脸时按 28% 反噬
+  const tags0=tags;let hitN=0
+  for(const a of targets26()){
+   const dd=Math.hypot(a.x-cx,a.z-cz)
+   if(dd>R||Math.abs((a.ground||0)-cy)>4.5)continue
+   if(block({x:cx,z:cz},{x:a.x,z:a.z})<.97)continue
+   const t=1-dd/R
+   applyHit26(a,20+105*Math.pow(t,1.15),false);hitN++
+  }
+  if(hitN&&tags===tags0)message('破片手雷命中！',.8)
+  if(dP<=R&&Math.abs(P.y-cy)<3.2&&block({x:cx,z:cz},P)>=.95&&recovery<=0){
+   const dmg=Math.round((20+105*Math.pow(1-dP/R,1.15))*.28)
+   if(dmg>0){shield=Math.max(0,shield-dmg);damage=.42;hitDir26(cx-P.x,cz-P.z);shake=Math.min(.2,shake+.1);buzz(40);message('被自己的手雷波及！',1.0)}
+  }
+  for(const b of guards)if(b.assigned)b.lkp={x:P.x,z:P.z}
+ }else{
+  // 保安手雷：只对玩家结算伤害（不误伤同僚与路人），中心约 48、边缘约 10
+  for(const a of guards)if(a.assigned)a.lkp={x:P.x,z:P.z}
+  if(recovery<=0&&dP<=R&&Math.abs(P.y-cy)<3.2&&block({x:cx,z:cz},P)>=.95){
+   const dmg=Math.round(10+38*Math.pow(1-dP/R,1.1))
+   shield=Math.max(0,shield-dmg);damage=.42;hitDir26(cx-P.x,cz-P.z);shake=Math.min(.2,shake+.1);roll24+=(Math.random()-.5)*.09;buzz(60)
+   message('被保安的手雷炸到！',1.0)
+  }
+ }
+ quiet=0;report23=time
+}
+function updateNades26(dt){
+ nadeCool=Math.max(0,nadeCool-dt)
+ let warn=0,enemyLive=0
+ for(const n of nades26){
+  if(!n.on)continue
+  n.fuse-=dt
+  n.vy-=nadeG*dt
+  let nx=n.x+n.vx*dt,nz=n.z+n.vz*dt
+  if(n.y<Math.max(Oe.floorAt(n.x,n.z),.06)+1.2&&Ji(nx,nz,.07,Oe.colliders).hit){
+   const tx=Ji(n.x+n.vx*dt,n.z,.07,Oe.colliders),tz=Ji(n.x,n.z+n.vz*dt,.07,Oe.colliders)
+   if(!tx.hit){nx=tx.x;n.vz*=-.42;n.vx*=.8}
+   else if(!tz.hit){nz=tz.z;n.vx*=-.42;n.vz*=.8}
+   else{nx=n.x;nz=n.z;n.vx*=-.35;n.vz*=-.35}
+  }
+  n.x=nx;n.z=nz;n.y+=n.vy*dt
+  const gy=Math.max(Oe.floorAt(n.x,n.z),.06),floorY=gy+.06
+  if(n.y<=floorY){
+   n.y=floorY
+   if(n.vy<-1.5){n.vy=-n.vy*.32;n.vx*=.58;n.vz*=.58;if(!n.landed){n.landed=true;tone(230,.05,0,.045)}}
+   else{n.vy=0;const fr=Math.exp(-dt*4.6);n.vx*=fr;n.vz*=fr;if(Math.hypot(n.vx,n.vz)<.2){n.vx=0;n.vz=0}n.landed=true}
+  }
+  n.g.position.set(n.x,n.y,n.z)
+  n.g.rotation.x+=n.spin*dt*(n.vy===0?.35:1);n.g.rotation.z+=n.spin*.55*dt
+  n.ring.position.set(n.x,gy+.05,n.z)
+  const k=Math.max(0,Math.min(1,1-n.fuse/n.fuse0))
+  n.rm.opacity=(.2+.44*k*k)*(.72+.28*Math.sin(time*(5+15*k)+n.fuse0*7))
+  if(n.fuse<=0){explode26(n);continue}
+  if(n.owner==='guard'){
+   enemyLive++
+   const dd=Math.hypot(n.x-P.x,n.z-P.z)
+   if(dd<=nadeRG26+6||n.fuse<1.6)warn++
+   if(n.fuse<1.7){n.beep-=dt;if(n.beep<=0){n.beep=n.fuse<.6?.15:.32;const pan=Math.max(-1,Math.min(1,((n.x-P.x)*Math.cos(nt.yaw)-(n.z-P.z)*Math.sin(nt.yaw))/8));tone(1950+500*k,.04,pan,.05)}}
+  }
+ }
+ enemyNadeLive=enemyLive;nadeWarn26=warn
+}
+function nadeDodge26(a){
+ for(const n of nades26){
+  if(!n.on||n.owner!=='player'||n.fuse<=.3)continue
+  const gy=Math.max(Oe.floorAt(n.x,n.z),.06)
+  if(n.y>gy+.3&&n.fuse>1.1)continue
+  const dx=a.x-n.x,dz=a.z-n.z,dd=Math.hypot(dx,dz)
+  if(dd>nadeR26+1.8)continue
+  const base=Math.atan2(dx,dz),rad=nadeR26+4.4
+  for(const off of [0,.9,-.9,1.8,-1.8,2.6,-2.6]){
+   const x=n.x+Math.sin(base+off)*rad,z=n.z+Math.cos(base+off)*rad
+   if(clear23(x,z)&&Math.hypot(x-n.x,z-n.z)>nadeR26+2)return {x,z}
+  }
+ }
+ return null
+}
+function throwPlayer26(){
+ if(!can())return
+ if(!active||!riding26()&&nt.viewMode||riding26()&&we.viewMode!==1)first26()
+ unlock();if(!active)select(gun)
+ if(nadeCool>0)return
+ if(nades<=0){tone(210,.07,0,.08);buzz(6);message('手雷用完了 · 击倒保安或通过清剿波次可补充',1.1);return}
+ nades--;nadeCool=.9
+ const o=cam.position,d=v(0,0,-1).applyQuaternion(cam.quaternion)
+ const hx=nt.velocity?.x||0,hz=nt.velocity?.z||0
+ const vy=d.y*14+4.7+(riding26()?Math.max(0,we.active?.speed||0)*.25:0)
+ throwNade26(o.x+d.x*.5,o.y+d.y*.5-.05,o.z+d.z*.5,d.x*14+hx*.5,vy,d.z*14+hz*.5,2.35,'player')
+ throwSfx();buzz(12);message('手雷已投出 · 约 2 秒后爆炸',.8)
+}
+function guardNade26(a,d,open){
+ if(!open||a.down||a.stun>0)return
+ if(a.nadeLeft===undefined){a.nadeLeft=1;a.nadeAt=time+4+Math.random()*3}
+ if(!(a.nadeLeft>0)||d<8||d>24||time<a.nadeAt||enemyNadeLive>=2||time<nadeGlobalAt)return
+ if(block(a,P)!==1)return
+ a.nadeLeft=0;nadeGlobalAt=time+2.6
+ a.nadeAt=time+Math.max(8,17-Math.min(5,Math.ceil(heat))*1.8)+Math.random()*5
+ const T=Math.max(.95,Math.min(1.55,.82+d*.028))
+ const lead=Math.min(1,T*.55),px=P.x+(nt.velocity?.x||0)*lead+(Math.random()-.5)*2.6,pz=P.z+(nt.velocity?.z||0)*lead+(Math.random()-.5)*2.6
+ const ty=Math.max(Oe.floorAt(px,pz),.06),oy=(a.ground||0)+1.5
+ const ox=a.x,oz=a.z
+ throwNade26(ox,oy,oz,(px-ox)/T,(ty-oy+.5*nadeG*T*T)/T,(pz-oz)/T,T+1.55+Math.random()*.35,'guard')
+ const pan=Math.max(-1,Math.min(1,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/Math.max(6,d)))
+ tone(2250,.09,pan,.075);tone(2250,.09,pan,.075,.13);buzz(22)
+ message('保安投来手雷！快离开红圈',1.5)
 }
 function riding26(){return we.active?.kind==='bike'||we.active?.kind==='scooter'}
 function first26(){
@@ -12934,6 +13116,7 @@ crouchPad.onpointerdown=e=>{e.preventDefault();nt.touchCrouch=!0;try{crouchPad.s
 const crouchPadEnd=()=>{nt.touchCrouch=!1}
 crouchPad.onpointerup=crouchPadEnd;crouchPad.onpointercancel=crouchPadEnd;crouchPad.onlostpointercapture=crouchPadEnd
 pad.children[6].onclick=swap26
+pad.children[7].onclick=()=>throwPlayer26()
 Di.addEventListener('mousedown',e=>{
  if(can()&&active){
    if(e.button===0)fire('mouse')
@@ -12967,6 +13150,7 @@ window.addEventListener('keydown',e=>{
  if(e.repeat||!can()||e.altKey||e.metaKey||e.ctrlKey)return
  if(e.code==='KeyG')toggle()
  if(e.code==='KeyR'&&active)charge()
+ if(e.code==='KeyF'){e.preventDefault();throwPlayer26()}
  if(e.code==='KeyI'){e.preventDefault();fire('key')}
  if(e.code==='Digit8')swap26()
  if(/^Digit[1-7]$/.test(e.code)&&Number(e.code.slice(-1))<=guns.length)select(Number(e.code.slice(-1))-1)
@@ -13284,9 +13468,12 @@ function initGuardAI(a,idx){
  a.lkp={x:P.x,z:P.z};a.bad27=null;a.last=fl?flankPoint26(a,fl):{x:P.x,z:P.z}
  a.face26=Math.atan2(a.x-P.x,a.z-P.z);a.crouch26=0
  a.warned27=0;a.aim26=0;a.cd=Math.max(a.cd,.9)
+ a.nadeAt=time+4.2+Math.random()*3.6;a.nadeLeft=1
 }
 function guardAI26(a,ai,d,open,dt,stars){
  const px=P.x,pz=P.z
+ const dg=nadeDodge26(a)
+ if(dg){ai.cov=null;a.crouch26=0;a.last=dg;ai.faceLock=true;a.face26=Math.atan2(a.x-dg.x,a.z-dg.z);return}
  a.face26=Math.atan2(a.x-px,a.z-pz)
  const cov=ai.cov
  ai.faceLock=!!(cov&&(cov.phase==='in'||cov.phase==='peek'))
@@ -13453,7 +13640,8 @@ function missionUpdate26(dt){
   if(alive===0){
    if(ms.wave>=ms.total)return finishRound26(true,'清剿完成','三波保安全部被击倒，校园恢复平静。')
    ms.between=true;ms.wait=3.4;heat=0;quiet=0;backupAt=0
-   message('第 '+ms.wave+' 波已清空 · 下一波即将来袭',2.0);return false
+   nades=Math.min(nadeMax26,nades+1)
+   message('第 '+ms.wave+' 波已清空 · 下一波即将来袭 · 手雷 +1',2.0);return false
   }
   heat=alive;quiet=0
   return false
@@ -13476,6 +13664,9 @@ function resetRound26(endFlag){
  for(const d of drops){d.on=false;d.g.visible=false}
  for(const m of decals)m.visible=false
  for(const d of dirAnchors){d.on=false;d.el.style.opacity=0}
+ for(const n of nades26){n.on=false;n.g.visible=false;n.ring.visible=false}
+ for(const b of blastPool26){b.on=false;b.sphere.visible=b.core.visible=b.ringM.visible=false}
+ nades=2;nadeCool=0;nadeWarn26=0;enemyNadeLive=0;nadeGlobalAt=0
  for(const a of guards)releaseGuard(a)
  if(beacon)beacon.visible=false
  if(endFlag&&mode26!=='free'&&!we.active){
@@ -13528,7 +13719,7 @@ function applyHit26(a,dmg,head){
   if(!a.guard&&!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z}
   if(a.emitter){a.emitter.visible=false;a.emitter=null}
   a.scare27=null;a.yield27=null;a.idle27=null;a.dodge27=null
-  dropAmmo(a.x,a.z,a.guard?22:12)
+  dropAmmo(a.x,a.z,a.guard?22:12,a.guard?1:0)
   const dmsg=(a.guard?'保安':'路人')+'倒地'+(head?' · 爆头':'')+(streak>1?' · ×'+streak+' 连击':'')+(hot0?'':' · 枪击惊动保安')
   if(a.guard)allyDown27(a.x,a.z,dmsg);else message(dmsg,1.05)
  }else message((head?'爆头命中':'命中')+(streak>1?' · ×'+streak+' 连击':'')+(hot0?' · 保安追捕中':' · 枪击惊动保安'),.5)
@@ -13783,9 +13974,11 @@ function update(dt){
    a.angry=open&&d<22?1:0
    if(open&&d<18+stars&&!a.warned27){a.warned27=1;a.aim26=0;a.cd=Math.max(a.cd,.75);message('保安：站住！再动就开枪了！',1.25)}
    guardAI26(a,a.ai26,d,open,dt,stars)
+   guardNade26(a,d,open)
    if(a.assigned&&recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*24)
  }
  updateShots(dt)
+ updateNades26(dt)
  for(const d of drops){
   if(!d.on)continue
   d.t-=dt
@@ -13794,8 +13987,9 @@ function update(dt){
   if(Math.abs(P.y-d.y)<2.6&&Math.hypot(P.x-d.x,P.z-d.z)<1.75){
    d.on=false;d.g.visible=false
    for(let i=0;i<guns.length;i++)reserve[i]=Math.min(resMax26[+energy][i],reserve[i]+d.amt)
+   const ng=d.nade||0;if(ng)nades=Math.min(nadeMax26,nades+ng)
    tone(880,.07,0,.07);tone(1320,.09,0,.06,.06);buzz(7)
-   message('拾取弹药箱 · 备用弹药 +'+d.amt,1.15)
+   message('拾取弹药箱 · 备用弹药 +'+d.amt+(ng?' · 手雷 +'+ng:''),1.15)
   }
  }
  if(seen)quiet=0
@@ -13877,18 +14071,20 @@ function update(dt){
   aTxt=stars?'★'.repeat(stars)+'☆'.repeat(5-stars)+'　'+(quiet>6?'正在脱离':seen?'保安追捕':'警戒搜索')+(onDuty<stars?'  '+onDuty+'/'+stars+' 人':'')+(closest<99?'  '+Math.ceil(closest)+' m':''):(energy?'激光枪战':'经典枪战')+(riding26()?'　·　骑行':'　·　自由探索')
   aCol=stars?'#ffe08b':'#9fffea'
  }
+ if(nadeWarn26){aTxt+='　⚠ 手雷来袭';aCol='#ff8f78'}
  text(alert,aTxt);alert.style.color=aCol
  const gunTxt=armed?guns[gun][0]+'  '+(reload>0?((energy?'充能中 ':'换弹 ')+Math.round(Math.min(1,1-reload/guns[gun][4])*100)+'%'):mag[gun]+' / '+reserve[gun])+(ads>.6?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):'')+(scoped26?'　屏息 '+Math.round(breath*100)+'%'+(breathHold?'·屏息中':breathLock?'·力竭':''):''):((ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')
- text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
+ text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+'　手雷 ×'+nades+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　F 手雷　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
  aim.hidden=!armed;aim.classList.toggle('hit26',hit>0);aim.classList.toggle('head26',headHit>0);aim.classList.toggle('kill26',killMark>0)
  aim.classList.toggle('reddot26',armed&&ads>.6&&!energy&&(gun===0||gun===1))
  breathEl.hidden=!scoped26;breathEl.classList.toggle('low',breathLock);breathFill.style.transform='scaleX('+Math.max(0,Math.min(1,breath)).toFixed(3)+')'
  pad.children[4].classList.toggle('on',!!zoom);pad.children[5].classList.toggle('on',!!nt.touchCrouch);pad.children[2].classList.toggle('on',!active)
+ pad.children[7].textContent='雷×'+nades;pad.children[7].classList.toggle('off',nades<=0)
  note.hidden=info<=0
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
-initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 右侧「开镜」可放大瞄准':'左键或 I 开火 · 右键开镜 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt})),decals:decals.length}}}
+initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 右侧「开镜」可放大瞄准 · 「雷」键投掷手雷':'左键或 I 开火 · 右键开镜 · F 手雷 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
+return {update,overlay,hand,release,mounted26,onRunOver,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner}))}}}
 }
 
 
@@ -14065,8 +14261,8 @@ Yx();
 }
 
 #laser21>div#alert21{border-left:3px solid var(--glow26)}
-#touch21 button:last-child{grid-column:1/3;color:var(--glow26);width:100%;height:32px;border-radius:18px;border-color:currentColor}
-@media(max-height:500px){#laser21 #touch21 button:last-child{height:28px}}
+#touch21 button:nth-child(7){grid-column:1/3;color:var(--glow26);width:100%;height:32px;border-radius:18px;border-color:currentColor}
+@media(max-height:500px){#laser21 #touch21 button:nth-child(7){height:28px}}
 @media(min-width:1061px) and (max-width:1370px){#laser21>div#bar21{font-size:12px;padding:9px 11px}}
 
 @media(max-height:500px){#touch21:not([hidden]){bottom:13%;right:15%;gap:4px;grid-template-columns:repeat(2,42px)}#touch21 button{width:42px;height:42px;font-size:12px}#touch21 button:first-child{width:61px;height:61px}}
@@ -14173,6 +14369,13 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 .trials26 .trials-label{font-size:11px;letter-spacing:.24em;color:#f3eddf99;align-self:center;white-space:nowrap}
 #start .trial26{border-color:#e8b96a66;color:#ffe6b8}
 @media(max-width:680px),(max-height:540px){.trials26{margin-top:8px;gap:8px}.trials26 .trials-label{display:none}}
+</style>
+<style id="gun31">
+/* 破片手雷：手机端「雷」键（触控盘左侧、跳跃键上方），基础网格下独占一行 */
+#touch21 button:nth-child(8){grid-column:1/3;justify-self:center;width:48px;height:48px;background:#22382bd9}
+body.handheld24 #touch21 button:nth-child(8){position:absolute;left:-60px;bottom:116px;width:48px;height:48px;margin:0;font-size:12px;background:#22382be6;border-color:#bfe6c766;box-shadow:0 2px 6px #0004}
+body.handheld24 #touch21 button:nth-child(8).off{opacity:.42}
+@media (orientation:portrait) and (max-width:680px){body.handheld24 #touch21 button:nth-child(8){left:-58px;bottom:66px}}
 </style></head>
 <body>
   <div id="app">
@@ -14597,8 +14800,8 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
           骑行时“跳”变为“刹”；飞行时变为“升”，旁边出现“降”，按住即可持续
           上升或下降。点顶栏的「声」可以开关声音。
           “动”和“雪”按钮做动作、投雪球。
-          枪战模式右下角是 开火 / 切枪 / 收放 / 换弹 / 开镜 / 蹲 / 模式 按钮：按住「蹲」蹲下，
-          靠近掩体自动贴靠，按住「开镜」探身射击。
+          枪战模式右下角是 开火 / 切枪 / 收放 / 换弹 / 开镜 / 蹲 / 模式 按钮，触控盘左侧「雷」键投掷手雷（键盘 F）：按住「蹲」蹲下，
+          靠近掩体自动贴靠，按住「开镜」探身射击。保安也会扔手雷，看到红圈或「手雷来袭」提示记得跑开。
         </p>
         <h3>画质</h3>
         <div class="chips" id="quality-opts">
