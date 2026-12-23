@@ -5096,7 +5096,6 @@ appendGableRoof(t,e,n,i,s,a,r,peakLimit=6.2,endOverhang=.9){const l=t.slice(0,-1
 
 makeRoofNameTexture(t){const e=document.createElement("canvas");e.width=2048,e.height=280;const n=e.getContext("2d");n.clearRect(0,0,e.width,e.height),n.textAlign="center",n.textBaseline="middle",n.font='700 186px "STKaiti", "KaiTi", "Noto Serif CJK SC", "Songti SC", serif',n.lineWidth=5,n.strokeStyle="rgba(70,45,10,0.45)",n.strokeText(t,1024,142);const i=n.createLinearGradient(0,34,0,246);i.addColorStop(0,"#f3d98c"),i.addColorStop(.42,"#d5ab4c"),i.addColorStop(1,"#9a6f1f"),n.fillStyle=i,n.fillText(t,1024,142);const s=new ge(e);return s.colorSpace=ne,s.anisotropy=8,s}frontage(t){const e=this.data.paths;if(!e.length)return null;const n=vo(t);let i=null;for(let s=0;s<t.length-1;s++){const[a,r]=t[s],[l,c]=t[s+1],h=l-a,u=c-r,f=Math.hypot(h,u);if(f<2.5)continue;const d=Math.max(2,Math.min(16,Math.round(f/4)));for(let p=0;p<d;p++){const w=(p+.5)/d,g=a+h*w,m=r+u*w;let v=1/0;for(const T of e){const _=T.poly;for(let E=0;E<_.length-1;E++){const P=Or(g,m,_[E][0],_[E][1],_[E+1][0],_[E+1][1]);P.d<v&&(v=P.d)}}const y=Math.hypot(g-n[0],m-n[1]),x=v+y*.8;if(!i||x<i.score){const T=1/(f||1);i={x:g,z:m,ox:u*T,oz:-h*T,score:x,d:v}}}}return!i||i.d>60?null:{x:i.x,z:i.z,ox:i.ox,oz:i.oz}}buildEntrances(){const t={高一高二教学楼:{accent:"#4f6c7c",bay:!0,frieze:"#3f6478",custom:!0},高三教学楼:{accent:"#6e4b45",portico:!0,bay:!0,custom:!0},科技楼:{accent:"#4c5a5f",portico:!0},礼堂:{accent:"#8d3f33",custom:!0},图书馆:{accent:"#5a6d74",portico:!0},车库:{accent:"#8a6a52",custom:!0},艺术中心:{accent:"#7e352b",custom:!0},新疆部:{accent:"#8f3b30",custom:!0},食堂:{accent:"#b85532"},体育馆:{accent:"#55655e"},学生宿舍:{accent:"#7f5140"},室内训练场:{accent:"#55655e"},明佳学校:{accent:"#8f5a43"}},e=new L({color:"#cfc8b7",roughness:.9}),n=new L({color:"#7695a4",roughness:.1,metalness:.15,emissive:"#263942",emissiveIntensity:.5,transparent:!0,opacity:.72,side:qt}),i=new L({color:"#e3ded0",roughness:.82}),s=new L({color:"#b9b29f",roughness:.6,metalness:.2}),a=this.data.campus,r=ia();r.repeat.set(2.1,1.15);const l=new L({map:r,color:"#cfccc4",roughness:.95,side:qt});for(const c of this.data.buildings){if(!c.name)continue;const h=Ci(c.poly);if(h.length<4)continue;const u=vo(h);if(!on(u[0],u[1],a))continue;const f=t[c.name]??{accent:"#6a6252"},d=xo(c.name),p=this.makeBuildingSign(d),w={科技楼:{x:55.35,z:13.2,ox:-1,oz:0},高三教学楼:{x:-7.7,z:-131.7,ox:0,oz:1},图书馆:{x:-58,z:77.45,ox:0,oz:1}};let g=this.frontage(h);if(w[c.name]&&(g=w[c.name]),!g||f.custom)continue;const m=g.ox,v=g.oz,y=new Mt;if(y.position.set(g.x+m*.12,0,g.z+v*.12),y.rotation.y=Math.atan2(m,v),this.group.add(y),c.name!=="高一高二教学楼"){const A=new M(new Pt(6.4,3.1),l);A.rotation.x=-Math.PI/2,A.position.set(0,.108,2.62),A.receiveShadow=!0,y.add(A)}this.entrances.push({name:d,x:g.x+m*2.6,z:g.z+v*2.6,yaw:Math.atan2(m,v)});const x=(A,D,z,G)=>(A.position.set(D,z,G),A.castShadow=!0,A.receiveShadow=!0,y.add(A),A);x(new M(new N(5,.12,1.55),e),0,.07,1),x(new M(new N(4.4,.13,1.15),e),0,.18,.9),x(new M(new N(2.7,2.75,.18),s),0,1.38,.04),x(new M(new Pt(2.35,2.55),n),0,1.33,.145),x(new M(new N(.06,2.55,.06),i),0,1.33,.18),x(new M(new N(2.4,.07,.07),i),0,2.62,.18);const T=f.portico?5.2:4.5,_=new L({color:f.accent,roughness:.72});if(x(new M(new N(T,.26,1.95),_),0,3.16,1.02),x(new M(new N(T+.1,.12,.12),i),0,2.99,1.97),f.frieze&&x(new M(new N(T-.4,.34,.1),new L({color:f.frieze,roughness:.65})),0,3.46,1.93),f.portico)for(const A of[-1,1]){const D=new M(new ot(.15,.18,3,10),i);x(D,A*1.95,1.55,1.55),x(new M(new N(.48,.14,.48),e),A*1.95,.16,1.55),x(new M(new N(.46,.12,.46),e),A*1.95,3,1.55)}const E=f.bay?3.9:4.32,P=f.bay?1.96:.085,S=new M(new N(3.95,.7,.1),new L({color:"#d9d2c2",roughness:.8}));x(S,0,E,P-.02);const b=new M(new Pt(3.75,.58),new se({map:p}));if(x(b,0,E,P+.045),f.bay){for(let V=0;V<7;V++){const j=-.82+1.64*(V+.5)/7,et=2*2.6*Math.sin((.82- -.82)/(2*7))+.06,it=new M(new Pt(et,6.6),n);it.position.set(2.6*Math.sin(j),6.6/2+.15,-.9+2.6*Math.cos(j)),it.rotation.y=j,y.add(it);const yt=new M(new N(.07,6.6,.07),i);yt.position.set(2.6*Math.sin(j+(.82- -.82)/(2*7)),6.6/2+.15,-.9+2.6*Math.cos(j+(.82- -.82)/(2*7))),y.add(yt)}const Y=new M(new ot(2.6+.18,2.6+.18,.24,24,1,!1,0,Math.PI),e);Y.position.set(0,6.6+.28,-.9),Y.rotation.y=Math.PI/2,y.add(Y)}}}buildSignatures(){const t=new L({color:"#f0ece1",roughness:.86}),e=new L({color:"#ded7c7",roughness:.8}),n=new L({color:"#33576d",roughness:.12,metalness:.4,emissive:"#183446",emissiveIntensity:.28,transparent:!0,opacity:.9,side:qt}),i=new L({color:"#6399a8",roughness:.14,metalness:.5,emissive:"#1d4a5a",emissiveIntensity:.28,transparent:!0,opacity:.86,side:qt}),s=new L({color:"#aab6b5",roughness:.4,metalness:.45}),a=this.makeBrickTexture(),r=new L({map:a,color:"#efe5de",roughness:.9}),l=new L({color:"#5c241c",roughness:.7}),c=m=>this.data.buildings.find(v=>v.name===m),h=c("礼堂");if(h){
       this.appendAuditoriumFacade(h,t,e);
-      this.colliders.push(Ci(h.poly));
       this.entrances.push({name:xo("礼堂"),x:54-2.6,z:-11.5,yaw:-Math.PI/2});
     }const u=c("科技楼");if(u){const m=Ci(u.poly),v=Ai(m),y=(v.minX+v.maxX)/2,x=(v.minZ+v.maxZ)/2,T=Math.min(14.5,(v.maxX-v.minX)*.28),_=Math.min(19,(v.maxZ-v.minZ)*.36);this.appendScienceSkylight(u,new L({color:"#386d82",roughness:.23,metalness:.25}),
   new L({color:"#7da4ac",roughness:.54,metalness:.24}),e);
@@ -5104,10 +5103,10 @@ makeRoofNameTexture(t){const e=document.createElement("canvas");e.width=2048,e.h
   corner.position.set(v.minX+3.3,u.height/2,v.minZ+4.4);
   corner.castShadow=corner.receiveShadow=true;
   this.group.add(corner);
-  this.colliders.push(Ze(v.minX+3.3,v.minZ+4.4,3.3,18))}const f=c("图书馆");if(f){
+  this.colliders.push(En(v.minX+3.3,v.minZ+4.4,5.5,6.25,0))}const f=c("图书馆");if(f){
       this.appendLibraryFront(f);
-      const bounds=Ai(Ci(f.poly));
-      this.colliders.push(Ze(bounds.maxX-3.1,bounds.maxZ-2.9,3.1,16));
+      const cy=Math.cos(.066),sy=Math.sin(.066),ccx=-51.6+10.35*cy-.55*sy,ccz=76.3-10.35*sy-.55*cy;
+      this.colliders.push(Ze(ccx,ccz,3.76,20));
     }for (const name of ["艺术中心","新疆部"]) {
       const building = c(name);
       if (!building) continue;
@@ -9004,6 +9003,7 @@ function knockDown27(a,dx,dz,gd){
  a.yaw=Math.atan2(dx/L,dz/L)
  if(gd||a.guard){a.assigned=false;a.cd=.9;a.stun=0;a.hp=120}
  else{a.out=0;a.hp=150;if(!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z}}
+ a.aim26=0
  if(a.emitter){a.emitter.visible=false;a.emitter=null}
  return true
 }
@@ -9107,53 +9107,75 @@ function stepWalk16(w,dt16){
     facing=n.angry>0?Math.atan2(x-nt.position.x,z-nt.position.z):angle+(n.dir>0?pi:0);
     if(n.down&&n.yaw!==undefined)facing=n.yaw;
     }
-    // —— 身体碰撞：玩家走到路人/保安身前时，对方立刻侧身闪开，不再被玩家穿过 ——
+    // —— 身体碰撞：玩家走到路人/保安身前时，对方立刻朝侧前方闪开，不再被玩家穿过或卡在身旁 ——
     if(onFoot&&!n.down){
       const bx0=x-pnt.x,bz0=z-pnt.z,bd0=Math.hypot(bx0,bz0),lim=.38+.4*s;
-      if(bd0<lim){
+      if(bd0<lim+.1){
         let ox=1,oz=0;
         if(bd0>1e-3){ox=bx0/bd0;oz=bz0/bd0}
-        let ux=ox,uz=oz;
         const pvx=nt.velocity?nt.velocity.x:0,pvz=nt.velocity?nt.velocity.z:0,pv=Math.hypot(pvx,pvz);
-        if(pv>.6){
-          // 往玩家前进方向的侧前方让开
-          let sx=-pvz/pv,sz=pvx/pv;
-          if(ox*sx+oz*sz<0){sx=-sx;sz=-sz}
-          ux=ox*.5+sx*.78;uz=oz*.5+sz*.78;
-          const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;
-        }else if(onRoute){
-          // 玩家站着不动挡路：沿步道法线方向侧身绕开
-          const ld=ox*routeCs-oz*routeSn;
-          let sgn=Math.abs(ld)>.15?Math.sign(ld):((n.lateral||0)>=0?1:-1);
-          if((n.lateral||0)>1&&sgn>0)sgn=-1;else if((n.lateral||0)<-1&&sgn<0)sgn=1;
-          ux=ox*.35+routeCs*sgn*.94;uz=oz*.35-routeSn*sgn*.94;
-          const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;
-        }else{
-          const px2=-oz*.9+ox*.35,pz2=ox*.9+oz*.35,ul=Math.hypot(px2,pz2)||1;ux=px2/ul;uz=pz2/ul;
+        let dg=n.dodge27;
+        if(!dg&&bd0<lim+.08&&!(n.dodgeCd>0)&&(pv>.35||bd0<lim-.02)){
+          // 选一个侧向闪开的方向：优先避开玩家前进方向，其次沿玩家方位侧移
+          let sx=-pvz/(pv||1),sz=pvx/(pv||1);
+          if(pv<=.35||ox*sx+oz*sz<0){sx=-oz;sz=ox}
+          const lead=Math.min(.5,pv>1?.16:.05);
+          for(const sgn of [1,-1]){
+            let ux=sx*sgn+ox*lead,uz=sz*sgn+oz*lead;
+            const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;
+            if(clear23(x+ux*.95,z+uz*.95)){dg=n.dodge27={dx:ux,dz:uz,t:0};break}
+          }
+          if(dg){n.dodgeCd=.3;n.pause=Math.max(n.pause||0,.42);if(w.staff)n.v=0}
         }
-        const step=Math.min(lim-bd0,7.5*dt16);
-        if(step>1e-4){
-          let mx=ux*step,mz=uz*step,ok=false;
+        if(dg){
+          dg.t+=dt16;
+          const step=(w.staff?4.9:4.6)*dt16;
+          let mx=dg.dx*step,mz=dg.dz*step,ok=false;
           if(onRoute){
-            const lat0=n.lateral||0,lat1=Math.max(-1.25,Math.min(1.25,lat0+step*(ux*routeCs-uz*routeSn)));
-            const smax=Math.max(.3,route.total-.3),s1=Math.max(.3,Math.min(smax,n.s+step*(ux*routeSn+uz*routeCs)));
+            const lat0=n.lateral||0,latc=dg.dx*routeCs-dg.dz*routeSn;
+            if((lat0>=1.85&&latc>.05)||(lat0<=-1.85&&latc<-.05)){
+              // 已贴到步道侧边：改为沿步道快速后撤，并略微向步道中间回拉
+              let along=dg.dx*routeSn+dg.dz*routeCs;
+              if(Math.abs(along)<.15)along=(ox*routeSn+oz*routeCs)>=0?1:-1;
+              const sn=Math.sign(along),sl=Math.sign(lat0);
+              dg.dx=routeSn*sn*.92-routeCs*sl*.3;dg.dz=routeCs*sn*.92+routeSn*sl*.3;
+              const dl=Math.hypot(dg.dx,dg.dz)||1;dg.dx/=dl;dg.dz/=dl;
+            }
+            const lat1=Math.max(-1.9,Math.min(1.9,lat0+step*(dg.dx*routeCs-dg.dz*routeSn)));
+            const smax=Math.max(.3,route.total-.3),s1=Math.max(.3,Math.min(smax,n.s+step*(dg.dx*routeSn+dg.dz*routeCs)));
             const eLat=lat1-lat0,eAlong=s1-n.s;
             mx=eLat*routeCs+eAlong*routeSn;mz=-eLat*routeSn+eAlong*routeCs;
             if(Math.hypot(mx,mz)>.02&&clear23(x+mx,z+mz)){n.lateral=lat1;n.s=s1;ok=true}
           }else if(clear23(x+mx,z+mz))ok=true;
-          if(ok){
-            x+=mx;z+=mz;
-            if(w.staff)n.v=0;
-            n.pause=Math.max(n.pause||0,w.staff?.22:.16);
+          if(ok){x+=mx;z+=mz}
+          else{
+            // 这一侧被挡住：掉头往另一侧闪，仍不行就结束闪避
+            dg.dx=-dg.dx;dg.dz=-dg.dz;
+            if(dg.t>.18)n.dodge27=null;
           }
-          // 仍然贴得太近（退无可退或边路被挡）：把玩家顶回去，保证不穿模
-          const nd=Math.hypot(x-pnt.x,z-pnt.z);
-          if(nd<lim-.02){
-            const back=Math.min(lim-nd,.4);
-            nt.position.x-=ox*back;nt.position.z-=oz*back;
+          // 闪避途中若又贴近玩家，继续朝远离玩家的方向修正
+          if(n.dodge27&&Math.hypot(x-pnt.x,z-pnt.z)<lim+.05){
+            const fx=ox*.7+dg.dx*.7,fz=oz*.7+dg.dz*.7,fl=Math.hypot(fx,fz)||1;
+            dg.dx=fx/fl;dg.dz=fz/fl;
           }
+          if(n.dodge27&&dg.t>.44)n.dodge27=null;
+        }
+        // 已经贴身（例如退路被挡）：把玩家顶回，保证不穿模
+        const nd=Math.hypot(x-pnt.x,z-pnt.z);
+        if(nd<lim-.02){
+          const back=Math.min(lim-nd,.36);
+          nt.position.x-=ox*back;nt.position.z-=oz*back;
         }
       }
+      // 走远后慢慢回到步道中央
+      if(!n.roam26&&!n.dodge27&&Math.abs(n.lateral||0)>.03){
+        const lat=n.lateral,far=Math.hypot(x-pnt.x,z-pnt.z);
+        if(far>lim+1.1){
+          const dec=Math.min(Math.abs(lat),.26*dt16),nl=lat-Math.sign(lat)*dec;
+          if(clear23(x+(nl-lat)*routeCs,z-(nl-lat)*routeSn))n.lateral=nl;
+        }
+      }
+      if(n.dodgeCd>0)n.dodgeCd=Math.max(0,n.dodgeCd-dt16);
     }
     n.yaw??=facing;
     const diff=Math.atan2(Math.sin(facing-n.yaw),Math.cos(facing-n.yaw));
@@ -12622,8 +12644,8 @@ function first26(){
  else nt.viewMode=0
 }
 function mounted26(){
- if(!riding26())return
  release();returnPitch=0;shake=0
+ if(!riding26())return
  if(active)first26()
 }
 const can=()=>!restart30?.open&&!writing25(document.activeElement)&&!B.paused&&!B.photoOpen&&!Zn?.active&&!Gn?.isPlaying&&!nt.sitting&&!nt.parachuting&&(riding26()||nt.enabled&&!we.active)
@@ -12713,18 +12735,22 @@ function block(a,b){
  return f
 }
 function releaseGuard(a){
- a.assigned=false;a.angry=0;a.cd=.9
+ a.assigned=false;a.angry=0;a.cd=.9;a.aim26=0
  if(a.emitter){a.emitter.visible=false;a.emitter=null}
 }
 function respond(a){
- a.cd=(a.guard?.92:1.08)+Math.random()*(a.guard?.48:.6)
- let start=a.emitter?a.emitter.position.clone():v(a.x,a.ground+1.28*a.scale,a.z),end=v(P.x,P.y+1.26,P.z)
+ // 必须先亮出枪并持续瞄准一小段时间才会开火；命中率大幅降低，距离越远越不准
+ if(!a.emitter||!a.emitter.visible)return
+ if((a.aim26||0)<(a.guard?.62:.7)){a.cd=.05;return}
+ a.aim26=0
+ a.cd=(a.guard?1.22:1.38)+Math.random()*(a.guard?.72:.84)
+ let start=a.emitter.position.clone(),end=v(P.x,P.y+1.26,P.z)
  if(Math.abs(end.y-start.y)>5||block(a,P)<1)return
- let ok=Math.random()<(a.guard?.8:.72)-dist(a,P)*.014
+ let ok=Math.random()<Math.max(.06,(a.guard?.42:.36)-dist(a,P)*.011)
  if(!ok)end.x+=1.5
  particles(start,false,true)
  bang(true,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/10)
- if(ok&&recovery<=0){shield=Math.max(0,shield-(a.guard?15:12));damage=.38;message(a.guard?'保安追捕中':'路人反击',.65)}
+ if(ok&&recovery<=0){shield=Math.max(0,shield-(a.guard?12:9));damage=.38;message(a.guard?'保安追捕中':'路人反击',.65)}
 }
 // —— 路人掩体战斗：被惊动的路人在障碍物后蹲伏，探头还击，再缩回掩体。 ——
 function polyBounds27(poly){
@@ -12885,15 +12911,19 @@ function shoot(){
  if(!mag[gun])return charge()
  mag[gun]--;cool=gap;kick=.12
  let o=cam.position,d=v(0,0,-1).applyQuaternion(cam.quaternion),end=o.clone().addScaledVector(d,60)
- let limit=60*block(o,end),target
+ let wall=60*block(o,end),limit=wall,target,tBest=Infinity
  if(d.y<0)limit=Math.min(limit,(o.y-Oe.floorAt(P.x,P.z))/-d.y)
  for(let a of [...people,...guards]){
  if(a.out>0||a.stun>0||a.down)continue
  let dx=a.x-o.x,dz=a.z-o.z,t=(dx*d.x+dz*d.z)/(d.x*d.x+d.z*d.z)
- if(t<=0||t>limit+.05||Math.hypot(dx-d.x*t,dz-d.z*t)>.39*a.scale)continue
+ if(t<=0||t>60||t>=tBest||Math.hypot(dx-d.x*t,dz-d.z*t)>.39*a.scale)continue
  let y=o.y+d.y*t-a.ground
- if(y>=0&&y<1.93*a.scale){target=a;limit=t}
+ if(!(y>=0&&y<1.93*a.scale))continue
+ // 建筑/掩体只按真实轮廓遮挡：到目标自身的连线畅通时，准星只是擦到墙角、檐口也能命中
+ if(t>limit+.05&&(limit<wall-.001||wall>=59.98||block(o,{x:a.x,z:a.z})!==1))continue
+ target=a;tBest=t
  }
+ if(target)limit=tBest
  end.copy(o).addScaledVector(d,limit)
  discharge();if(energy)beam26(end)
  if(target||limit<59.98)particles(end,!!target)
@@ -12901,7 +12931,7 @@ function shoot(){
  if(!target){if(limit<59.98&&limit<45)message('子弹被掩体挡住',.4);return}
  let a=target
  a.impact24=.39;a.side24=Math.random()<.5?-1:1
- hit=.16;quiet=0;report23=time;for(let b of guards)b.last={x:P.x,z:P.z};heat=Math.min(5,heat+(a.guard?.85:.45));tone(1740,.1)
+ hit=.16;quiet=0;report23=time;for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0;heat=Math.min(5,heat+(a.guard?.85:.45));tone(1740,.1)
  if(!a.guard){
   a.angry=12;a.pause=.25;a.cd=Math.min(a.cd??0,.55);startFight27(a)
   // 枪声惊动附近最近的两名路人，他们也会一起找掩体还击
@@ -12912,11 +12942,11 @@ function shoot(){
  if(a.hp<=0){
  tags++;a.angry=0;a.hp=a.guard?120:150
  if(a.guard){releaseGuard(a);a.stun=0}else{a.out=0}
- a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null
+ a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.aim26=0
  if(!a.guard&&!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z}
  if(a.emitter){a.emitter.visible=false;a.emitter=null}
- message((a.guard?'保安':'路人')+'倒地 · 无法再行动',1.05)
- }else message('命中',.36)
+ message((a.guard?'保安':'路人')+'倒地 · 无法再行动'+(hot0?'':' · 枪击惊动保安'),1.05)
+ }else message(hot0?'命中 · 保安追捕中':'命中 · 枪击惊动保安',.5)
 }
 
 function update(dt){
@@ -12985,7 +13015,8 @@ function update(dt){
  a.emitter.visible=true
  const ey=a.ground+1.22*a.scale
  a.emitter.position.set(a.x,ey,a.z);a.emitter.lookAt(P.x,ey,P.z)
- }else{a.emitter.visible=false;a.emitter=null}
+ a.aim26=(a.aim26||0)+dt
+ }else{a.emitter.visible=false;a.emitter=null;a.aim26=0}
  }
  if(a.guard)continue
  if(a.down||a.out>0){if(a.out>0)a.out-=dt;continue}
@@ -13022,7 +13053,7 @@ function update(dt){
    if(open){seen=true;a.last={x:P.x,z:P.z}}
    closest=Math.min(d,closest)
    a.cd-=dt
-   a.angry=open&&d<14&&a.v<2?1:0
+   a.angry=open&&d<22?1:0
    if(open&&d<18&&a.cd<0)respond(a)
    if(recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*24)
  }
