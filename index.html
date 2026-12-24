@@ -12896,80 +12896,262 @@ const smokeMax26=2,smokeR26=4.6,smokeDur26=14
 let smokes=2,smokeCool=0,smokeSeq=0,chg26=null
 const UPv26=v(0,1,0),rollAx26=v()
 
-// —— 程序化烟团 / 焦痕贴图 ——
-function makePuff26(seed){
- const [cv,cx]=Ys(128),rd=ka(seed)
- for(let i=0;i<30;i++){
-  const a0=rd()*6.283,d0=rd()*30,x=64+Math.cos(a0)*d0,y=64+Math.sin(a0)*d0,r=10+rd()*20
-  const g=cx.createRadialGradient(x,y,0,x,y,r),a=.09+rd()*.13
-  g.addColorStop(0,'rgba(255,255,255,'+a.toFixed(3)+')')
-  g.addColorStop(.55,'rgba(255,255,255,'+(a*.58).toFixed(3)+')')
-  g.addColorStop(1,'rgba(255,255,255,0)')
-  cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,6.283);cx.fill()
+// —— 程序化噪声贴图：烟团 / 火焰 / 尘土 / 冲击环 / 焦痕 ——
+function makeGrid26(seed,gx){
+ const rd=ka(seed),g=new Float32Array((gx+1)*(gx+1))
+ for(let i=0;i<g.length;i++)g[i]=rd()
+ return (x,y)=>{
+  x*=gx;y*=gx
+  const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi
+  const ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy)
+  const x0=((xi%gx)+gx)%gx,x1=(x0+1)%gx,y0=((yi%gx)+gx)%gx,y1=(y0+1)%gx
+  const a=g[y0*(gx+1)+x0],b=g[y0*(gx+1)+x1],c=g[y1*(gx+1)+x0],d=g[y1*(gx+1)+x1]
+  return a+(b-a)*ux+(c-a)*uy+(a-b-c+d)*ux*uy
  }
- const t=new ge(cv);t.needsUpdate=true;return t
 }
-const puffTexA26=makePuff26(7),puffTexB26=makePuff26(23),puffGeo26=new Pt(1,1)
+function makeFbm26(seed){
+ const f0=makeGrid26(seed,5),f1=makeGrid26(seed+131,11),f2=makeGrid26(seed+577,23),f3=makeGrid26(seed+911,41)
+ return (x,y)=>(f0(x,y)+f1(x,y)*.52+f2(x,y)*.27+f3(x,y)*.14)/1.93
+}
+const texS26=Cn?128:192,texR26=Cn?160:256
+function makePuffTex26(seed,kind){
+ const S=texS26,[cv,cx]=Ys(S),img=cx.createImageData(S,S),d=img.data
+ const rd=ka(seed),fw=makeFbm26(seed),fn=makeFbm26(seed+443),fn2=makeFbm26(seed+877)
+ const fire=kind==='fire',dust=kind==='dust',wisp=kind==='wisp'
+ const nb=fire?13:dust?9:wisp?10:13,blobs=[]
+ for(let i=0;i<nb;i++){
+  const a=rd()*6.283,r=Math.sqrt(rd())*(wisp?.46:.52)
+  blobs.push([Math.cos(a)*r,Math.sin(a)*r,.16+rd()*(fire?.19:.23),.5+rd()*.7])
+ }
+ const warp=fire?.5:wisp?.7:.5
+ for(let j=0;j<S;j++){
+  const v=(j+.5)/S*2-1
+  for(let i=0;i<S;i++){
+   const u=(i+.5)/S*2-1,r=Math.sqrt(u*u+v*v),o=(j*S+i)*4
+   const wx=fw(u*.27+.5,v*.27+.5)-.5,wy=fn(u*.27+.87,v*.27+.71)-.5
+   const pu=u+wx*warp*2,pv=v+wy*warp*2
+   let m=0
+   for(const b of blobs){
+    const dx=pu-b[0],dy=pv-b[1],dd=(dx*dx+dy*dy)/(b[2]*b[2])
+    if(dd<8)m+=b[3]*Math.exp(-dd)
+   }
+   const n=fn(u*.62+.13+(v+.5)*.19,v*.62+.41)*.6+fn2(u*.9+.31,v*.9+.17)*.4
+   const n2=fn(u*.48+.67,v*.48+.29)*.55+fn2(u*.74+.11,v*.74+.59)*.45
+   let a,br,core=0
+   if(fire){
+    a=(m+(n-.5)*1.5-.48)/.44
+    core=Math.min(1,Math.max(0,(m-.45)/.75))
+    br=.44+.3*core+.5*((n2-.5)*1.8)+.12*(-v)
+   } else {
+    const lobe=Math.min(1,m*.75)
+    if(dust){
+     a=(m*.8+(n-.5)*.9-.28)/.55
+     br=.46+.28*lobe+.12*Math.max(0,-v)+.42*(n2-.5)
+    } else {
+     a=(m*(wisp?.8:.92)+(n-.5)*(wisp?1.15:.8)-(wisp?.38:.56))/(wisp?.5:.38)
+     br=.38+.32*lobe+.16*Math.max(0,-v)+.48*(n2-.5)+.1*(n-.5)-(wisp?.03:0)
+    }
+   }
+   a=a<=0?0:a>=1?1:a
+   a=a*a*(3-2*a)
+   a*=Math.min(1,Math.max(0,(1-r)/.16))
+   if(a<=.004){d[o+3]=0;continue}
+   br=br<.28?.28:br>1?1:br
+   if(fire){
+    d[o]=br*255;d[o+1]=br*(.82+.18*core)*255;d[o+2]=br*(.42+.5*core)*255
+   } else {
+    const q=br*255;d[o]=q;d[o+1]=q;d[o+2]=q
+   }
+   d[o+3]=a*255+.5
+  }
+ }
+ cx.putImageData(img,0,0)
+ const t=new ge(cv);t.colorSpace=ne;t.needsUpdate=true;return t
+}
+function makeRingTex26(seed,soft){
+ const S=texR26,[cv,cx]=Ys(S),img=cx.createImageData(S,S),d=img.data
+ const rd=ka(seed),p0=rd()*6.283,p1=rd()*6.283,p2=rd()*6.283,p3=rd()*6.283,p4=rd()*6.283,p5=rd()*6.283
+ const ss=t=>{t=t<=0?0:t>=1?1:t;return t*t*(3-2*t)}
+ for(let j=0;j<S;j++){
+  const v=(j+.5)/S*2-1
+  for(let i=0;i<S;i++){
+   const u=(i+.5)/S*2-1,r=Math.sqrt(u*u+v*v),a=Math.atan2(v,u),o=(j*S+i)*4
+   const nA=(Math.sin(a*3+p0)*.55+Math.sin(a*5+p1)*.7+Math.sin(a*9+p2)*.5+Math.sin(a*14+p3)*.35+Math.sin(a*23+p4)*.22)/2.32
+   const nS=nA*.5+.5
+   let al=0,br=1
+   if(!soft){
+    const r0=.66+.035*nA
+    const band=ss((r-r0+.015)/.03)*(1-ss((r-r0)/.24))
+    const streak=.5+.5*nS
+    const ray=Math.pow(Math.max(0,Math.sin(a*19+p1*2+Math.sin(a*5+p0)*1.4)),16)*ss((r-.3)/.3)*(1-ss((r-.78)/.2))*.5
+    const glow=r<r0?Math.pow(Math.max(0,1-(r0-r)/.66),2.4)*.3:0
+    al=Math.max(band*band*(.5+.5*streak)+ray,glow)*ss((1-r)/.05)
+    br=.85+.15*nS
+   }else{
+    const nB=(Math.sin(r*26+p5*3+a*2)+Math.sin(r*43+p2*2-a*3)*.6)/1.6
+    const nz=Math.min(1,Math.max(0,nS*.55+(nB*.5+.5)*.45))
+    const band=ss((r-.4)/.17)*(1-ss((r-.6)/.36))
+    const holes=ss((nz-.15)/.34)
+    al=Math.max(band*holes*(.42+.58*nz)*.82,(1-ss((r-.02)/.8))*.13)*ss((1-r)/.05)
+    br=.8+.2*nz
+   }
+   const q=(br>1?1:br)*255
+   d[o]=q;d[o+1]=q;d[o+2]=q
+   d[o+3]=Math.min(1,Math.max(0,al))*255+.5
+  }
+ }
+ cx.putImageData(img,0,0)
+ const t=new ge(cv);t.colorSpace=ne;t.needsUpdate=true;return t
+}
 const scorchTex26=(()=>{
- const [cv,cx]=Ys(128),g=cx.createRadialGradient(64,64,4,64,64,62)
- g.addColorStop(0,'rgba(10,8,7,.8)');g.addColorStop(.45,'rgba(15,12,10,.55)');g.addColorStop(.8,'rgba(22,18,14,.22)');g.addColorStop(1,'rgba(24,20,16,0)')
- cx.fillStyle=g;cx.beginPath();cx.arc(64,64,62,0,6.283);cx.fill()
- const rd=ka(99)
- for(let i=0;i<26;i++){
-  const a=rd()*6.283,r=8+rd()*48,x=64+Math.cos(a)*r,y=64+Math.sin(a)*r,rr=4+rd()*10
-  const gg=cx.createRadialGradient(x,y,0,x,y,rr);gg.addColorStop(0,'rgba(8,7,6,.42)');gg.addColorStop(1,'rgba(8,7,6,0)')
+ const S=256,[cv,cx]=Ys(S),rd=ka(99),C=S/2
+ const g=cx.createRadialGradient(C,C,4,C,C,C-2)
+ g.addColorStop(0,'rgba(40,35,30,.72)');g.addColorStop(.26,'rgba(18,15,13,.86)');g.addColorStop(.52,'rgba(11,9,8,.7)');g.addColorStop(.78,'rgba(14,12,10,.34)');g.addColorStop(1,'rgba(16,13,11,0)')
+ cx.fillStyle=g;cx.beginPath();cx.arc(C,C,C-2,0,6.283);cx.fill()
+ for(let i=0;i<70;i++){
+  const a=rd()*6.283,r0=C*(.08+rd()*.2),r1=C*(.52+rd()*.46),w=.7+rd()*2.2
+  const x0=C+Math.cos(a)*r0,y0=C+Math.sin(a)*r0,x1=C+Math.cos(a)*r1,y1=C+Math.sin(a)*r1,al=.14+rd()*.32
+  const lg=cx.createLinearGradient(x0,y0,x1,y1)
+  lg.addColorStop(0,'rgba(6,5,4,'+al.toFixed(3)+')');lg.addColorStop(.55,'rgba(8,7,6,'+(al*.62).toFixed(3)+')');lg.addColorStop(1,'rgba(8,7,6,0)')
+  cx.strokeStyle=lg;cx.lineWidth=w;cx.lineCap='round'
+  cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke()
+ }
+ for(let i=0;i<44;i++){
+  const a=rd()*6.283,r=Math.sqrt(rd())*C*.8,x=C+Math.cos(a)*r,y=C+Math.sin(a)*r,rr=5+rd()*15
+  const gg=cx.createRadialGradient(x,y,0,x,y,rr)
+  gg.addColorStop(0,'rgba(8,7,6,'+(.18+rd()*.3).toFixed(3)+')');gg.addColorStop(1,'rgba(8,7,6,0)')
   cx.fillStyle=gg;cx.beginPath();cx.arc(x,y,rr,0,6.283);cx.fill()
  }
- const t=new ge(cv);t.needsUpdate=true;return t
+ for(let i=0;i<180;i++){
+  const a=rd()*6.283,r=Math.sqrt(rd())*C*.94,x=C+Math.cos(a)*r,y=C+Math.sin(a)*r
+  cx.fillStyle='rgba(6,5,4,'+(.2+rd()*.4).toFixed(3)+')'
+  cx.fillRect(x,y,1+rd()*2,1+rd()*2)
+ }
+ const t=new ge(cv);t.colorSpace=ne;t.needsUpdate=true;return t
 })()
+const smokeTexA26=makePuffTex26(11),smokeTexB26=makePuffTex26(37),smokeTexC26=makePuffTex26(59,'wisp')
+const fireTexA26=makePuffTex26(101,'fire'),fireTexB26=makePuffTex26(131,'fire')
+const dustTexA26=makePuffTex26(151,'dust'),dustTexB26=makePuffTex26(181,'dust')
+const smokeTexes26=[smokeTexA26,smokeTexB26,smokeTexA26,smokeTexC26],fireTexes26=[fireTexA26,fireTexB26],dustTexes26=[dustTexA26,dustTexB26]
+const ringTex26=makeRingTex26(301),dustRingTex26=makeRingTex26(419,true)
+const puffGeo26=new Pt(1,1)
 
 // —— 爆炸特效池 ——
-const boomPuffs26=Array.from({length:46},(_,i)=>{
- const m=new M(puffGeo26,new se({map:i%2?puffTexB26:puffTexA26,transparent:true,depthWrite:false,opacity:0,toneMapped:false}))
+const boomPuffs26=Array.from({length:80},()=>{
+ const m=new M(puffGeo26,new se({map:smokeTexA26,transparent:true,depthWrite:false,opacity:0,toneMapped:false}))
  m.visible=false;m.frustumCulled=false;scene.add(m)
- return {m,on:false,t:0,life:1,x:0,y:0,z:0,vx:0,vy:0,vz:0,s0:1,s1:2,drag:2,grav:0,op:1,rot:0,spin:0,c0:[1,1,1],c1:[1,1,1],c2:[1,1,1]}
+ const d=new M(puffGeo26,new se({map:smokeTexA26,transparent:true,alphaTest:.5,depthWrite:true,colorWrite:false}))
+ d.frustumCulled=false;d.renderOrder=2;m.add(d)
+ return {m,d,on:false,t:0,life:1,x:0,y:0,z:0,vx:0,vy:0,vz:0,s0:1,s1:2,drag:2,grav:0,op:1,rot:0,spin:0,c0:[1,1,1],c1:[1,1,1],c2:[1,1,1]}
 })
-function puffSpawn26(x,y,z,vx,vy,vz,life,s0,s1,c0,c1,c2,op,drag,grav){
- const p=boomPuffs26.find(o=>!o.on);if(!p)return
- p.on=true;p.t=0;p.life=life;p.x=x;p.y=y;p.z=z;p.vx=vx;p.vy=vy;p.vz=vz;p.s0=s0;p.s1=s1;p.op=op;p.drag=drag;p.grav=grav;p.c0=c0;p.c1=c1;p.c2=c2
- p.c0=c0.map(q=>Math.pow(q,2.2));p.c1=c1.map(q=>Math.pow(q,2.2));p.c2=c2.map(q=>Math.pow(q,2.2))
+function puffSpawn26(x,y,z,vx,vy,vz,o){
+ const p=boomPuffs26.find(q=>!q.on);if(!p)return null
+ p.on=true;p.t=0;p.life=o.life;p.x=x;p.y=y;p.z=z;p.vx=vx;p.vy=vy;p.vz=vz;p.s0=o.s0;p.s1=o.s1;p.op=o.op;p.drag=o.drag;p.grav=o.grav
+ p.c0=o.c0.map(q=>Math.pow(q,2.2));p.c1=o.c1.map(q=>Math.pow(q,2.2));p.c2=o.c2.map(q=>Math.pow(q,2.2));p.hot=o.hot||.22
  p.rot=Math.random()*6.28;p.spin=(Math.random()-.5)*1.2
+ p.m.material.map=o.tex||smokeTexA26;p.d.material.map=p.m.material.map
  p.m.visible=true
+ return p
 }
-const boomSparks26=Array.from({length:24},()=>{const m=sparkPlane(scene,0xffd9a0);m.scale.set(.06,.3,1);m.visible=false;m.frustumCulled=false;return {m,on:false,t:0,life:1,x:0,y:0,z:0,vx:0,vy:0,vz:0}})
-function sparkSpawn26(x,y,z,vx,vy,vz,life){const s=boomSparks26.find(o=>!o.on);if(!s)return;s.on=true;s.t=0;s.life=life;s.x=x;s.y=y;s.z=z;s.vx=vx;s.vy=vy;s.vz=vz;s.m.visible=true}
-const boomFlash26=Array.from({length:2},()=>{const m=sparkPlane(scene,0xfff1c8);m.visible=false;m.frustumCulled=false;return {m,on:false,t:0,dur:.13,R:1}})
-const boomRings26=Array.from({length:2},()=>{
- const mat=new se({color:0xffd08a,transparent:true,opacity:0,blending:2,depthWrite:false,toneMapped:false,side:qt})
- const m=new M(new ot(1,1,1,40,1,true),mat);m.visible=false;m.frustumCulled=false;scene.add(m);return {m,on:false,t:0,dur:.36,R:1}
+const boomSparks26=Array.from({length:36},()=>{const m=sparkPlane(scene,0xffd9a0);m.scale.set(.06,.3,1);m.visible=false;m.frustumCulled=false;return {m,on:false,t:0,life:1,x:0,y:0,z:0,vx:0,vy:0,vz:0,w:1}})
+function sparkSpawn26(x,y,z,vx,vy,vz,life,w){const s=boomSparks26.find(o=>!o.on);if(!s)return;s.on=true;s.t=0;s.life=life;s.x=x;s.y=y;s.z=z;s.vx=vx;s.vy=vy;s.vz=vz;s.w=w||1;s.m.visible=true}
+const boomFlash26=Array.from({length:2},()=>{
+ const m=sparkPlane(scene,0xfff4d8);m.visible=false;m.frustumCulled=false
+ const halo=sparkPlane(scene,0xffb060);halo.visible=false;halo.frustumCulled=false
+ return {m,halo,on:false,t:0,dur:.3,dur2:.14,R:1}
 })
-const boomLights26=Array.from({length:2},()=>{const l=new Ew(0xffb466,0,18,2);l.position.set(0,-80,0);scene.add(l);return {l,on:false,t:0,dur:.26,I:0}})
+const boomRings26=Array.from({length:2},()=>{
+ const mat=new se({map:ringTex26,color:0xffd9a8,transparent:true,opacity:0,blending:2,depthWrite:false,toneMapped:false,side:qt})
+ const m=new M(puffGeo26,mat);m.rotation.x=-Math.PI/2;m.visible=false;m.frustumCulled=false;scene.add(m);return {m,mat,on:false,t:0,dur:.42,R:1}
+})
+const boomDustRings26=Array.from({length:2},()=>{
+ const mat=new se({map:dustRingTex26,color:0xcfc1a6,transparent:true,opacity:0,depthWrite:false,toneMapped:false,side:qt})
+ const m=new M(puffGeo26,mat);m.rotation.x=-Math.PI/2;m.visible=false;m.frustumCulled=false;scene.add(m);return {m,mat,on:false,t:0,dur:1.2,R:1}
+})
+const boomLights26=Array.from({length:2},(_,i)=>{
+ const nm='boomLight26_'+i;let l=scene.getObjectByName(nm)
+ if(!l){l=new qu(0xffac5c,0,30,2);l.name=nm;l.position.set(0,-80,0);scene.add(l)}
+ l.intensity=0
+ return {l,on:false,t:0,dur:.34,I:0}
+})
+const boomDebris26=Array.from({length:18},(_,i)=>{
+ const m=new M(new N(1,1,1),new se({color:[0x4a433b,0x6a6359,0x8b8376,0x3a3530][i%4]}))
+ m.visible=false;m.frustumCulled=false;scene.add(m)
+ return {m,on:false,t:0,life:2,x:0,y:0,z:0,vx:0,vy:0,vz:0,ax:0,ay:0,az:0,hx:.1,hy:.08,hz:.1}
+})
+const boomEmitters26=Array.from({length:2},()=>({on:false,t:0,next:0,dur:1.15,x:0,y:0,z:0,gy:0,R:1}))
 const scorchDecals26=Array.from({length:6},()=>{
  const mat=new se({map:scorchTex26,transparent:true,depthWrite:false,opacity:0,polygonOffset:true,polygonOffsetFactor:-3})
- const m=new M(puffGeo26,mat);m.rotation.x=-Math.PI/2;m.visible=false;m.frustumCulled=false;scene.add(m);return {m,mat,on:false,t:0,dur:24}
+ const m=new M(puffGeo26,mat);m.rotation.x=-Math.PI/2;m.visible=false;m.frustumCulled=false;scene.add(m);return {m,mat,on:false,t:0,dur:26}
 })
 let scorchIdx26=0
 
-// —— 烟雾云（浓烟团，持续约 14 秒） ——
-const smokePlanes26=Array.from({length:56},(_,i)=>{
- const m=new M(puffGeo26,new se({map:i%3?puffTexA26:puffTexB26,transparent:true,depthWrite:false,opacity:0,toneMapped:false}))
- m.visible=false;m.frustumCulled=false;m.renderOrder=3;scene.add(m);return {m,used:false}
+// —— 烟雾云：起爆瞬间外扩 + 持续喷发约 2.6 秒 + 上升翻滚，约 14 秒消散 ——
+const smokePlanes26=Array.from({length:160},()=>{
+ const m=new M(puffGeo26,new se({map:smokeTexA26,transparent:true,depthWrite:false,opacity:0,toneMapped:false}))
+ m.visible=false;m.frustumCulled=false;m.renderOrder=3;scene.add(m)
+ const d=new M(puffGeo26,new se({map:smokeTexA26,transparent:true,alphaTest:.5,depthWrite:true,colorWrite:false}))
+ d.frustumCulled=false;d.renderOrder=2;m.add(d)
+ return {m,d,used:false}
 })
+function smokeAcquire26(dense){
+ const pl=smokePlanes26.find(o=>!o.used);if(!pl)return null
+ pl.used=true;pl.m.visible=false;pl.m.material.opacity=0;pl.m.material.map=dense?(Math.random()<.5?smokeTexA26:smokeTexB26):smokeTexes26[(Math.random()*smokeTexes26.length)|0];pl.d.material.map=pl.m.material.map;return pl
+}
+function smokeSpawnPuff26(cl,kind){
+ const pl=smokeAcquire26(kind>=3);if(!pl)return
+ const a=Math.random()*6.283,life=Math.max(.5,cl.dur-cl.t)
+ let p
+ if(kind===0){
+  p={pl,da:a,r0:.2+Math.random()*.35,dr:1.1+Math.random()*1.5,kr:2.1+Math.random()*.9,slow:.05+Math.random()*.07,
+   y0:.14+Math.random()*.25,rise:.9+Math.random()*1.5,ky:1.15+Math.random()*.7,lift:.04+Math.random()*.05,
+   s0:.55+Math.random()*.5,s1:2.4+Math.random()*.9,grow:.8+Math.random()*.45,big:.5+Math.random()*.5,
+   rot:Math.random()*6.28,spin:(Math.random()<.5?-1:1)*(.05+Math.random()*.13),
+   tone:.4+Math.random()*.2,op:.68+Math.random()*.18,ph:Math.random()*6.28,wob:.16+Math.random()*.2,flat:0,birth:cl.t,life:life}
+ }else if(kind===1){
+  p={pl,da:a,r0:.1+Math.random()*.4,dr:.45+Math.random()*1.4,kr:1.4+Math.random()*.8,slow:.06+Math.random()*.08,
+   y0:.16+Math.random()*.4,rise:.7+Math.random()*1.6,ky:.9+Math.random()*.8,lift:.035+Math.random()*.05,
+   s0:.6+Math.random()*.5,s1:2.5+Math.random()*1.4,grow:1+Math.random()*.6,big:.5+Math.random()*.7,
+   rot:Math.random()*6.28,spin:(Math.random()<.5?-1:1)*(.04+Math.random()*.12),
+   tone:.42+Math.random()*.2,op:.64+Math.random()*.2,ph:Math.random()*6.28,wob:.15+Math.random()*.22,flat:0,birth:cl.t,life:life}
+ }else if(kind===3){
+  p={pl,da:a,r0:Math.random()*.35,dr:.2+Math.random()*.6,kr:1.2+Math.random()*.5,slow:.03+Math.random()*.04,
+   y0:.3+Math.random()*.5,rise:.8+Math.random()*1.2,ky:1+Math.random()*.6,lift:.04+Math.random()*.05,
+   s0:.8+Math.random()*.4,s1:3+Math.random()*.9,grow:.9+Math.random()*.4,big:.5+Math.random()*.5,
+   rot:Math.random()*6.28,spin:(Math.random()<.5?-1:1)*(.03+Math.random()*.08),
+   tone:.42+Math.random()*.16,op:.74+Math.random()*.12,ph:Math.random()*6.28,wob:.12+Math.random()*.16,flat:0,birth:cl.t,life:life}
+ }else if(kind===4){
+  p={pl,da:a,r0:.2+Math.random()*.7,dr:.3+Math.random()*.8,kr:1.2+Math.random()*.5,slow:.03+Math.random()*.04,
+   y0:.6+Math.random()*.8,rise:1.1+Math.random()*1,ky:1+Math.random()*.5,lift:.04+Math.random()*.03,
+   s0:1.9+Math.random()*.6,s1:5+Math.random()*1,grow:1+Math.random()*.4,big:.6+Math.random()*.5,
+   rot:Math.random()*6.28,spin:(Math.random()<.5?-1:1)*(.02+Math.random()*.05),
+   tone:.4+Math.random()*.14,op:.88+Math.random()*.08,ph:Math.random()*6.28,wob:.1+Math.random()*.12,flat:0,birth:cl.t,life:life}
+ }else{
+  p={pl,da:a,r0:.3+Math.random()*.7,dr:.8+Math.random()*1.6,kr:1.3+Math.random()*.6,slow:.05+Math.random()*.07,
+   y0:.2+Math.random()*.1,rise:.1+Math.random()*.2,ky:1.4,lift:.012+Math.random()*.02,
+   s0:.9+Math.random()*.5,s1:2.3+Math.random()*1.1,grow:.9+Math.random()*.5,big:.5+Math.random()*.5,
+   rot:Math.random()*6.28,spin:(Math.random()<.5?-1:1)*(.02+Math.random()*.05),
+   tone:.44+Math.random()*.16,op:.5+Math.random()*.16,ph:Math.random()*6.28,wob:.1+Math.random()*.12,flat:1,birth:cl.t,life:life}
+ }
+ p.fout=Math.min(3.8,Math.max(.8,p.life*.4))
+ cl.puffs.push(p)
+}
 function spawnSmokeCloud26(x,z){
  if(!isFinite(x)||!isFinite(z))return null
  const y=Math.max(Oe.floorAt(x,z),.06)
- const cl={on:true,x:x,z:z,y:y,t:0,dur:smokeDur26,r:smokeR26,puffs:[]}
- for(let i=0;i<16;i++){
-  const pl=smokePlanes26.find(o=>!o.used);if(!pl)break
-  pl.used=true;pl.m.visible=true;pl.m.material.opacity=0
-  const a=Math.random()*6.283,rr=smokeR26*Math.sqrt(Math.random())*.62
-  cl.puffs.push({pl,ax:Math.cos(a)*rr,az:Math.sin(a)*rr,ay:.3+Math.random()*1.6,s:smokeR26*(.72+Math.random()*.52),rot:Math.random()*6.28,spin:(Math.random()-.5)*.22,ph:Math.random()*6.28,da:Math.random()*6.283,dr:.12+Math.random()*.22,tone:.5+Math.random()*.26,op:.34+Math.random()*.2})
- }
+ const cl={on:true,x:x,z:z,y:y,t:0,dur:smokeDur26,r:smokeR26,puffs:[],queue:[]}
+ for(let i=0;i<10;i++)cl.queue.push({t:0,k:0})
+ for(let i=0;i<34;i++)cl.queue.push({t:.06+i*.076+Math.random()*.04,k:1})
+ for(let i=0;i<8;i++)cl.queue.push({t:.15+i*.19+Math.random()*.06,k:3})
+ for(let i=0;i<14;i++)cl.queue.push({t:.08+i*.11+Math.random()*.04,k:4})
+ for(let i=0;i<6;i++)cl.queue.push({t:.18+i*.4+Math.random()*.12,k:2})
+ cl.queue.sort((a,b)=>a.t-b.t)
  smokes26.push(cl)
  return cl
 }
 function dropSmokeCloud26(cl){
  for(const p of cl.puffs){p.pl.used=false;p.pl.m.visible=false;p.pl.m.material.opacity=0}
+ cl.puffs.length=0;cl.queue.length=0
 }
 function clearSmokes26(){
  for(const cl of smokes26)if(cl.on)dropSmokeCloud26(cl)
@@ -12980,16 +13162,23 @@ function updateSmokes26(dt){
   const cl=smokes26[i]
   cl.t+=dt
   if(cl.t>=cl.dur){dropSmokeCloud26(cl);smokes26.splice(i,1);continue}
-  const g=.28+.72*(1-Math.pow(1-Math.min(1,cl.t/.75),3))
-  const fo=cl.t<.3?cl.t/.3:Math.min(1,Math.max(0,(cl.dur-cl.t)/2.8))
+  while(cl.queue.length&&cl.t>=cl.queue[0].t)smokeSpawnPuff26(cl,cl.queue.shift().k)
   for(const p of cl.puffs){
-   const m=p.pl.m,wob=Math.sin(cl.t*.45+p.ph)*.25,rad=p.dr*cl.t*(.4+.6*g)
-   m.position.set(cl.x+p.ax*g+Math.cos(p.da)*rad+wob*Math.cos(p.ph+cl.t*.3),cl.y+.15+p.ay*(.4+.6*g)+cl.t*.1+Math.sin(cl.t*.6+p.ph)*.14,cl.z+p.az*g+Math.sin(p.da)*rad+wob*Math.sin(p.ph+cl.t*.3))
-   const sc=p.s*(.25+.75*g)
-   m.scale.set(sc,sc,1)
-   m.quaternion.copy(cam.quaternion);m.rotateZ(p.rot+cl.t*p.spin)
-   m.material.color.setRGB(p.tone*.98,p.tone,p.tone*1.03)
-   m.material.opacity=p.op*fo*(.75+.25*Math.min(1,cl.t/.5))
+   const m=p.pl.m,age=cl.t-p.birth
+   if(age<0||p.life<=.1){m.visible=false;continue}
+   const R=p.r0+p.dr*(1-Math.exp(-age*p.kr))+p.slow*age
+   const wob=Math.sin(cl.t*.42+p.ph)*p.wob,wob2=Math.cos(cl.t*.33+p.ph*1.7)*p.wob
+   const yy=cl.y+.06+p.y0+p.rise*(1-Math.exp(-age*p.ky))+p.lift*age+Math.sin(cl.t*.62+p.ph)*p.wob*.6
+   m.position.set(cl.x+Math.cos(p.da)*R+wob,yy,cl.z+Math.sin(p.da)*R+wob2)
+   const sc=p.s0+(p.s1-p.s0)*(1-Math.pow(1-Math.min(1,age/p.grow),2.3))+p.big*Math.min(1,age/p.life)
+   if(p.flat)m.scale.set(sc*1.55,sc*.62,1)
+   else m.scale.set(sc,sc,1)
+   m.quaternion.copy(cam.quaternion);m.rotateZ(p.rot+age*p.spin)
+   m.material.color.setRGB(p.tone*.97,p.tone,p.tone*1.035)
+   const fi=age<.32?age/.32:1,fo=age>p.life-p.fout?Math.max(0,(p.life-age)/p.fout):1
+   const op=p.op*fi*fo*(p.flat?.9:1)
+   m.material.opacity=op
+   m.visible=op>.004
   }
  }
 }
@@ -13020,6 +13209,12 @@ function smokePopSfx26(x,z){
   f.type='bandpass';f.Q.value=.8;f.frequency.setValueAtTime(2400,t);f.frequency.exponentialRampToValueAtTime(700,t+.5)
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,v),t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.75)
   src.connect(f).connect(g).connect(st).connect(audio.destination);src.start();src.stop(t+.8)
+  // 持续喷烟的咝咝声
+  const s2=audio.createBufferSource(),f2=audio.createBiquadFilter(),g2=audio.createGain(),st2=audio.createStereoPanner()
+  st2.pan.value=pan;s2.buffer=noiseBuffer;s2.loop=true;s2.playbackRate.value=.92
+  f2.type='bandpass';f2.Q.value=.6;f2.frequency.setValueAtTime(1900,t+.05);f2.frequency.exponentialRampToValueAtTime(950,t+2.4)
+  g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(Math.max(.001,v*.62),t+.18);g2.gain.setValueAtTime(Math.max(.001,v*.62),t+2);g2.gain.exponentialRampToValueAtTime(.0001,t+3)
+  s2.connect(f2).connect(g2).connect(st2).connect(audio.destination);s2.start(t+.02);s2.stop(t+3.1)
  }
  tone(120,.22,pan,.1*Math.max(0,1-dP/30),.02)
 }
@@ -13144,33 +13339,74 @@ function stepNade26(n,dt){
  return gy
 }
 
-// —— 爆炸演出：白闪 → 火球 → 黑烟柱 + 地面尘环 + 火花破片 + 冲击波环 + 瞬时点光 + 焦痕 ——
+// —— 爆炸演出：白闪+光晕 → 白热火球+外扩火焰 → 黑烟柱持续涌出 + 贴地尘浪/冲击环/扬尘环 + 火花 + 碎块 + 点光 + 焦痕 ——
 function boom26(x,y,z,R,dP){
  const gy=Math.max(Oe.floorAt(x,z),.06)
+ // 白闪核心 + 暖色光晕
  const f=boomFlash26.find(o=>!o.on)||boomFlash26[0]
- f.on=true;f.t=0;f.dur=.12;f.R=R;f.m.visible=true;f.m.position.set(x,y+.3,z);f.m.scale.set(R*1.35,R*1.35,1);f.m.material.opacity=.95;f.m.quaternion.copy(cam.quaternion)
- for(let i=0;i<10;i++){
-  const a=Math.random()*6.283,sp=2.0+Math.random()*3.8
-  puffSpawn26(x+Math.cos(a)*.45,y+.3+Math.random()*.55,z+Math.sin(a)*.45,Math.cos(a)*sp,1.0+Math.random()*2.8,Math.sin(a)*sp,.5+Math.random()*.42,1.2+Math.random()*.6,4.0+Math.random()*1.3,[1,.9,.62],[1,.48,.1],[.16,.12,.1],.96,3.2,-1.1)
+ f.on=true;f.t=0;f.R=R;f.dur=.3;f.dur2=.14
+ f.m.visible=true;f.m.position.set(x,y+.32,z);f.m.scale.set(R*1.15,R*1.15,1);f.m.material.opacity=.98;f.m.quaternion.copy(cam.quaternion)
+ f.halo.visible=true;f.halo.position.set(x,y+.32,z);f.halo.scale.set(R*2.0,R*2.0,1);f.halo.material.opacity=.42;f.halo.quaternion.copy(cam.quaternion)
+ // 白热火球核心
+ for(let i=0;i<4;i++){
+  const a=Math.random()*6.283,rr=Math.random()*.4
+  puffSpawn26(x+Math.cos(a)*rr,y+.35+Math.random()*.35,z+Math.sin(a)*rr,Math.cos(a)*.9,1.2+Math.random()*1.2,Math.sin(a)*.9,
+   {life:.38+Math.random()*.2,s0:1+Math.random()*.4,s1:3.4+Math.random()*.9,c0:[1,.99,.92],c1:[1,.76,.34],c2:[.5,.14,.04],op:.97,drag:2.6,grav:-1.2,tex:fireTexes26[i&1],hot:.42})
  }
- for(let i=0;i<7;i++){
+ // 外扩火焰团
+ for(let i=0;i<12;i++){
+  const a=i/12*6.283+Math.random()*.5,sp=1.9+Math.random()*2.4,rr=.35+Math.random()*.45
+  puffSpawn26(x+Math.cos(a)*rr,y+.3+Math.random()*.5,z+Math.sin(a)*rr,Math.cos(a)*sp,1.1+Math.random()*2.6,Math.sin(a)*sp,
+   {life:.55+Math.random()*.42,s0:1.1+Math.random()*.55,s1:3.6+Math.random()*1.2,c0:[1,.95,.72],c1:[1,.62,.22],c2:[.3,.08,.04],op:.9,drag:3.3,grav:-1.15,tex:fireTexes26[i&1],hot:.26})
+ }
+ // 余焰
+ for(let i=0;i<4;i++){
+  const a=Math.random()*6.283,sp=.5+Math.random()*1.2
+  puffSpawn26(x+Math.cos(a)*.5,y+.6+Math.random()*.5,z+Math.sin(a)*.5,Math.cos(a)*sp,1.0+Math.random()*1.3,Math.sin(a)*sp,
+   {life:.85+Math.random()*.5,s0:.7+Math.random()*.4,s1:1.6+Math.random()*.7,c0:[1,.5,.14],c1:[.62,.2,.06],c2:[.1,.07,.05],op:.55,drag:1.6,grav:-.9,tex:fireTexes26[(i+1)&1],hot:.06})
+ }
+ // 初始黑烟
+ for(let i=0;i<8;i++){
   const a=Math.random()*6.283,rr=Math.random()*1.1
-  puffSpawn26(x+Math.cos(a)*rr,y+.7+Math.random()*.9,z+Math.sin(a)*rr,(Math.random()-.5)*.9,.8+Math.random()*1.1,(Math.random()-.5)*.9,1.6+Math.random()*1.5,1.2+Math.random()*.5,3.1+Math.random()*1.2,[.2,.18,.16],[.32,.29,.26],[.52,.5,.46],.52,1.2,-.35)
+  puffSpawn26(x+Math.cos(a)*rr,y+.65+Math.random()*.9,z+Math.sin(a)*rr,(Math.random()-.5)*.9,.8+Math.random()*1.2,(Math.random()-.5)*.9,
+   {life:2+Math.random()*1.5,s0:1.2+Math.random()*.55,s1:3.4+Math.random()*1.3,c0:[.2,.19,.18],c1:[.36,.34,.32],c2:[.64,.62,.58],op:.66,drag:1.1,grav:-.45,tex:smokeTexes26[i%3]})
  }
- for(let i=0;i<12;i++){
-  const a=i/12*6.283+Math.random()*.4,sp=R*(.55+Math.random()*.5)
-  puffSpawn26(x+Math.cos(a)*.5,gy+.22+Math.random()*.15,z+Math.sin(a)*.5,Math.cos(a)*sp,.15+Math.random()*.5,Math.sin(a)*sp,.85+Math.random()*.6,1+Math.random()*.5,2.7+Math.random()*.9,[.8,.74,.62],[.7,.64,.53],[.56,.52,.45],.42,3.1,.25)
+ // 烟柱持续涌出
+ const em=boomEmitters26.find(o=>!o.on)||boomEmitters26[0]
+ em.on=true;em.t=0;em.next=0;em.dur=1.35;em.x=x;em.y=y;em.z=z;em.gy=gy;em.R=R
+ // 贴地尘浪
+ for(let i=0;i<14;i++){
+  const a=i/14*6.283+Math.random()*.35,sp=R*(.52+Math.random()*.5)
+  puffSpawn26(x+Math.cos(a)*.55,gy+.2+Math.random()*.18,z+Math.sin(a)*.55,Math.cos(a)*sp,.12+Math.random()*.45,Math.sin(a)*sp,
+   {life:.9+Math.random()*.7,s0:1+Math.random()*.5,s1:2.8+Math.random()*.9,c0:[.78,.73,.64],c1:[.68,.63,.55],c2:[.58,.55,.49],op:.4,drag:2.9,grav:.14,tex:dustTexes26[i&1]})
  }
- for(let i=0;i<12;i++){
-  const a=Math.random()*6.283,up=.25+Math.random()*.95,sp=6+Math.random()*9,h=Math.sqrt(Math.max(0,1-up*up))
-  sparkSpawn26(x,y+.3+Math.random()*.3,z,Math.cos(a)*h*sp,up*sp,Math.sin(a)*h*sp,.22+Math.random()*.3)
- }
+ // 冲击波亮环 + 扬尘环
  const r=boomRings26.find(o=>!o.on)||boomRings26[0]
- r.on=true;r.t=0;r.dur=.36;r.R=R;r.m.visible=true;r.m.position.set(x,gy+.07,z);r.m.scale.set(.6,.4,.6);r.m.material.opacity=.85
+ r.on=true;r.t=0;r.dur=.42;r.R=R;r.m.visible=true;r.m.position.set(x,gy+.05,z);r.m.rotation.z=Math.random()*6.28;r.m.scale.set(R*.9,R*.9,1);r.mat.opacity=.8
+ const dR=boomDustRings26.find(o=>!o.on)||boomDustRings26[0]
+ dR.on=true;dR.t=0;dR.dur=1.2;dR.R=R;dR.m.visible=true;dR.m.position.set(x,gy+.06,z);dR.m.rotation.z=Math.random()*6.28;dR.m.scale.set(R*1.1,R*1.1,1);dR.mat.opacity=.62
+ // 火花
+ for(let i=0;i<20;i++){
+  const a=Math.random()*6.283,up=.2+Math.random()*.9,sp=6.5+Math.random()*12,h=Math.sqrt(Math.max(0,1-up*up))
+  sparkSpawn26(x+Math.cos(a)*.25,y+.3+Math.random()*.3,z+Math.sin(a)*.25,Math.cos(a)*h*sp,up*sp,Math.sin(a)*h*sp,.26+Math.random()*.38,.75+Math.random()*.7)
+ }
+ // 飞溅碎块
+ for(let i=0;i<12;i++){
+  const d=boomDebris26.find(o=>!o.on);if(!d)break
+  const a=Math.random()*6.283,sp=3+Math.random()*6.2,up=2.4+Math.random()*4.4
+  d.on=true;d.t=0;d.life=1.5+Math.random()*1.5
+  d.x=x+Math.cos(a)*.4;d.y=gy+.14+Math.random()*.25;d.z=z+Math.sin(a)*.4
+  d.vx=Math.cos(a)*sp;d.vz=Math.sin(a)*sp;d.vy=up
+  d.hx=.045+Math.random()*.12;d.hy=.03+Math.random()*.075;d.hz=.04+Math.random()*.1
+  d.ax=(Math.random()-.5)*20;d.ay=(Math.random()-.5)*20;d.az=(Math.random()-.5)*20
+  d.m.position.set(d.x,d.y,d.z);d.m.scale.set(d.hx,d.hy,d.hz);d.m.rotation.set(Math.random()*6.28,Math.random()*6.28,Math.random()*6.28);d.m.visible=true
+ }
+ // 瞬时点光
  const L0=boomLights26.find(o=>!o.on)||boomLights26[0]
- L0.on=true;L0.t=0;L0.dur=.26;L0.I=130*Math.max(.2,1-dP/26);L0.l.position.set(x,y+1.1,z);L0.l.intensity=L0.I
+ L0.on=true;L0.t=0;L0.dur=.32;L0.I=80*Math.max(.25,1-dP/28);L0.l.position.set(x,y+1.0,z);L0.l.intensity=L0.I
+ // 焦痕
  const s=scorchDecals26[scorchIdx26++%scorchDecals26.length]
- s.on=true;s.t=0;s.m.position.set(x,gy+.03,z);s.m.rotation.z=Math.random()*6.28;s.m.scale.setScalar(R*.5+Math.random()*.4);s.mat.opacity=.85;s.m.visible=true
+ s.on=true;s.t=0;s.m.position.set(x,gy+.03,z);s.m.rotation.z=Math.random()*6.28;s.m.scale.setScalar(R*.62+Math.random()*.5);s.mat.opacity=.9;s.m.visible=true
 }
 function fxBoom26(dt){
  for(const p of boomPuffs26)if(p.on){
@@ -13181,49 +13417,84 @@ function fxBoom26(dt){
   const e=1-Math.pow(1-Math.min(1,k*1.3),2.2),sc=p.s0+(p.s1-p.s0)*e
   const m=p.m;m.position.set(p.x,p.y,p.z);m.scale.set(sc,sc,1);m.quaternion.copy(cam.quaternion);m.rotateZ(p.rot+p.t*p.spin)
   let r,g,b
-  if(k<.36){const u=k/.36;r=p.c0[0]+(p.c1[0]-p.c0[0])*u;g=p.c0[1]+(p.c1[1]-p.c0[1])*u;b=p.c0[2]+(p.c1[2]-p.c0[2])*u}
-  else{const u=(k-.36)/.64;r=p.c1[0]+(p.c2[0]-p.c1[0])*u;g=p.c1[1]+(p.c2[1]-p.c1[1])*u;b=p.c1[2]+(p.c2[2]-p.c1[2])*u}
+  const hk=p.hot||.22
+  if(k<hk){const u=k/hk;r=p.c0[0]+(p.c1[0]-p.c0[0])*u;g=p.c0[1]+(p.c1[1]-p.c0[1])*u;b=p.c0[2]+(p.c1[2]-p.c0[2])*u}
+  else{const u=(k-hk)/(1-hk);r=p.c1[0]+(p.c2[0]-p.c1[0])*u;g=p.c1[1]+(p.c2[1]-p.c1[1])*u;b=p.c1[2]+(p.c2[2]-p.c1[2])*u}
   m.material.color.setRGB(r,g,b)
-  const fi=k<.08?k/.08:1,fo=1-Math.max(0,(k-.58)/.42)
+  const fi=k<.07?k/.07:1,fo=1-Math.max(0,(k-.56)/.44)
   m.material.opacity=p.op*fi*fo
+ }
+ for(const e of boomEmitters26)if(e.on){
+  e.t+=dt
+  while(e.t>=e.next&&e.next<e.dur){
+   const a=Math.random()*6.283,rr=Math.random()*.6
+   puffSpawn26(e.x+Math.cos(a)*rr,e.y+.65+Math.random()*.75,e.z+Math.sin(a)*rr,(Math.random()-.5)*.9+Math.cos(a)*.35,.95+Math.random()*1.1,(Math.random()-.5)*.9+Math.sin(a)*.35,
+    {life:2.4+Math.random()*1.4,s0:.9+Math.random()*.5,s1:3.2+Math.random()*1.2,c0:[.22,.21,.2],c1:[.4,.38,.36],c2:[.68,.66,.62],op:.58,drag:.85,grav:-.55,tex:smokeTexes26[(Math.random()*3)|0]})
+   e.next+=.065+Math.random()*.025
+  }
+  if(e.t>=e.dur+.9)e.on=false
  }
  for(const s of boomSparks26)if(s.on){
   s.t+=dt;const k=s.t/s.life
   if(k>=1){s.on=false;s.m.visible=false;continue}
-  s.vy-=11*dt;s.vx*=Math.exp(-dt*1.3);s.vz*=Math.exp(-dt*1.3)
+  s.vy-=12*dt;s.vx*=Math.exp(-dt*1.15);s.vz*=Math.exp(-dt*1.15)
   s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt
-  const gy=Oe.floorAt(s.x,s.z)
-  if(s.y<gy+.05){s.y=gy+.05;s.vy=Math.abs(s.vy)*.3;s.vx*=.5;s.vz*=.5}
+  const gy=Math.max(Oe.floorAt(s.x,s.z),.06)
+  if(s.y<gy+.04){s.y=gy+.04;s.vy=Math.abs(s.vy)*.32;s.vx*=.55;s.vz*=.55}
   const sp=Math.hypot(s.vx,s.vy,s.vz)
-  if(sp<.4){s.on=false;s.m.visible=false;continue}
+  if(sp<.35){s.on=false;s.m.visible=false;continue}
   s.m.position.set(s.x,s.y,s.z)
   rollAx26.set(s.vx/sp,s.vy/sp,s.vz/sp);s.m.quaternion.setFromUnitVectors(UPv26,rollAx26)
-  s.m.scale.set(.028,.05+sp*.018,1)
-  s.m.material.opacity=(1-k)*.8
+  s.m.scale.set(.03*s.w,.05*s.w+sp*.02*s.w,1)
+  s.m.material.opacity=(1-k)*(.65+.35*Math.min(1,k*8))
  }
  for(const f of boomFlash26)if(f.on){
-  f.t+=dt;const k=f.t/f.dur
-  if(k>=1){f.on=false;f.m.visible=false;continue}
-  f.m.material.opacity=(1-k)*(1-k)*.9
-  f.m.quaternion.copy(cam.quaternion)
-  const sc=f.R*(1.35+k*.8);f.m.scale.set(sc,sc,1)
+  f.t+=dt
+  const k1=f.t/f.dur2
+  if(k1>=1)f.m.visible=false
+  else{f.m.visible=true;f.m.material.opacity=(1-k1)*(1-k1)*.95;f.m.quaternion.copy(cam.quaternion);const sc=f.R*(1.15+k1*.8);f.m.scale.set(sc,sc,1)}
+  const k2=f.t/f.dur
+  if(k2>=1){f.halo.visible=false;f.on=false;continue}
+  f.halo.visible=true;f.halo.material.opacity=(1-k2)*(1-k2)*.42;f.halo.quaternion.copy(cam.quaternion);const sc2=f.R*(2.0+k2*1.25);f.halo.scale.set(sc2,sc2,1)
  }
  for(const r of boomRings26)if(r.on){
   r.t+=dt;const k=r.t/r.dur
   if(k>=1){r.on=false;r.m.visible=false;continue}
-  const e=1-Math.pow(1-k,3)
-  r.m.scale.set(.6+e*r.R,.4+.3*e,.6+e*r.R)
-  r.m.material.opacity=.85*(1-k)*(1-k*.35)
+  const e=1-Math.pow(1-k,3),sc=r.R*(.9+e*1.85)
+  r.m.scale.set(sc,sc,1);r.mat.opacity=.8*(1-k)*(1-k*.3)
+ }
+ for(const dr of boomDustRings26)if(dr.on){
+  dr.t+=dt;const k=dr.t/dr.dur
+  if(k>=1){dr.on=false;dr.m.visible=false;continue}
+  const e=1-Math.pow(1-k,2.2),sc=dr.R*(1.1+e*2.3)
+  dr.m.scale.set(sc,sc,1);dr.mat.opacity=.62*(1-k)*(.55+.45*(1-k))
  }
  for(const L0 of boomLights26)if(L0.on){
   L0.t+=dt;const k=L0.t/L0.dur
   if(k>=1){L0.on=false;L0.l.intensity=0;continue}
   L0.l.intensity=L0.I*(1-k)*(1-k)
  }
+ for(const d of boomDebris26)if(d.on){
+  d.t+=dt
+  if(d.t>=d.life||d.y<-2){d.on=false;d.m.visible=false;continue}
+  d.vy-=16*dt
+  const dg=Math.exp(-dt*2.1);d.vx*=dg;d.vz*=dg
+  d.x+=d.vx*dt;d.y+=d.vy*dt;d.z+=d.vz*dt
+  const fy=Math.max(Oe.floorAt(d.x,d.z),.06)+d.hy*.5
+  if(d.y<fy){
+   d.y=fy
+   if(d.vy<-1.1){d.vy*=-.33;d.vx*=.62;d.vz*=.62;d.ax*=.55;d.ay*=.55;d.az*=.55}
+   else{d.vy=0;const f=Math.exp(-dt*8);d.vx*=f;d.vz*=f;d.ax*=f;d.ay*=f;d.az*=f}
+  }
+  d.m.position.set(d.x,d.y,d.z)
+  d.m.rotation.x+=d.ax*dt;d.m.rotation.y+=d.ay*dt;d.m.rotation.z+=d.az*dt
+  const fo=d.t>d.life-.3?Math.max(0,(d.life-d.t)/.3):1
+  d.m.scale.set(d.hx*fo,d.hy*fo,d.hz*fo)
+ }
  for(const s of scorchDecals26)if(s.on){
   s.t+=dt
   if(s.t>=s.dur){s.on=false;s.m.visible=false;continue}
-  if(s.t>s.dur-2.5)s.mat.opacity=.85*Math.max(0,(s.dur-s.t)/2.5)
+  if(s.t>s.dur-3)s.mat.opacity=.9*Math.max(0,(s.dur-s.t)/3)
  }
 }
 function explode26(n){
@@ -13378,9 +13649,12 @@ function clearNadeFx26(){
  clearSmokes26()
  for(const p of boomPuffs26){p.on=false;p.m.visible=false}
  for(const s of boomSparks26){s.on=false;s.m.visible=false}
- for(const f of boomFlash26){f.on=false;f.m.visible=false}
+ for(const f of boomFlash26){f.on=false;f.m.visible=false;f.halo.visible=false}
  for(const r of boomRings26){r.on=false;r.m.visible=false}
+ for(const r of boomDustRings26){r.on=false;r.m.visible=false}
+ for(const e of boomEmitters26){e.on=false}
  for(const L0 of boomLights26){L0.on=false;L0.l.intensity=0}
+ for(const d of boomDebris26){d.on=false;d.m.visible=false}
  for(const s of scorchDecals26){s.on=false;s.m.visible=false}
 }
 function nadeDodge26(a){
