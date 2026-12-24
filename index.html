@@ -14574,7 +14574,7 @@ function pvTick(dt){
  if(pv.netDown&&!wasDown)message('联机已断开 · 刷新页面可重新进入房间',2.4)
  pv.sendT-=dt
  if(!pv.netDown&&pv.sendT<=0){
-  pv.sendT=.066
+  pv.sendT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.14:.066
   MP.relay({t:'st',x:+P.x.toFixed(2),y:+nt.position.y.toFixed(2),z:+P.z.toFixed(2),yaw:+nt.yaw.toFixed(3),gun:gun,hp:Math.max(0,Math.ceil(shield)),alive:!pv.dead,flag:pvCarry()?1:0,crouch:nt.crouchAmt>.5?1:0,shots:pv.shotSeq})
  }
  if(!pv.dead&&shield<=0)pvDie('',false)
@@ -14595,7 +14595,7 @@ function pvTick(dt){
    if(pv.timeLeft<=0&&pv.phase==='play')pvHostEnd()
   }
   pv.hostT-=dt
-  if(pv.hostT<=0){ pv.hostT=.22; pvHostBroadcast() }
+  if(pv.hostT<=0){ pv.hostT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.55:.22; pvHostBroadcast() }
  }
  if(pv.phase==='end')pvShowEnd()
  pvVisual(dt)
@@ -15266,11 +15266,41 @@ const MP32CSS=[
 '#btn-mp32-game #mp-badge[hidden]{display:none}'
 ].join('\n');
 function mpEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+// ===== 云联机：极简 MQTT 3.1.1 over WebSocket 客户端（公共中继，免启动服务器） =====
+function mqVarint(n){const a=[];do{let b=n%128;n=Math.floor(n/128);if(n>0)b|=128;a.push(b)}while(n>0);return a}
+function mqBytes(s){return new TextEncoder().encode(String(s==null?'':s))}
+function mqPacket(type,flags,body){const b=body instanceof Uint8Array?body:Uint8Array.from(body);const len=mqVarint(b.length);const o=new Uint8Array(1+len.length+b.length);o[0]=(type<<4)|(flags||0);o.set(len,1);o.set(b,1+len.length);return o}
+function mqStrArr(s){const b=mqBytes(s),o=[b.length>>8,b.length&255];for(let i=0;i<b.length;i++)o.push(b[i]);return o}
+function mqConnectPkt(cid){return mqPacket(1,0,[0,4,77,81,84,84,4,2,0,30,...mqStrArr(cid)])}
+function mqSubPkt(pid,topics){const b=[pid>>8,pid&255];for(const t of topics){const s=mqStrArr(t);for(let i=0;i<s.length;i++)b.push(s[i]);b.push(0)}return mqPacket(8,2,b)}
+function mqPubPkt(topic,payload){const t=mqBytes(topic),p=mqBytes(payload);const b=new Uint8Array(2+t.length+p.length);b[0]=t.length>>8;b[1]=t.length&255;b.set(t,2);b.set(p,2+t.length);return mqPacket(3,0,b)}
+function mqParse(u){
+ if(!u||u.length<2)return null;
+ const type=u[0]>>4,flags=u[0]&15;
+ let pos=1,mul=1,len=0,b,guard=0;
+ do{ if(pos>=u.length)return null; b=u[pos++]; len+=(b&127)*mul; mul*=128; guard++ }while((b&128)&&guard<4);
+ const end=Math.min(u.length,pos+len);
+ if(type===3){
+  if(pos+2>end)return null;
+  const tl=(u[pos]<<8)|u[pos+1]; pos+=2;
+  const topic=new TextDecoder().decode(u.subarray(pos,pos+tl)); pos+=tl;
+  if((flags>>1)&3)pos+=2;
+  const payload=new TextDecoder().decode(u.subarray(pos,end));
+  return {type,flags,topic,payload};
+ }
+ return {type,flags,topic:'',payload:''};
+}
 const MP={
- ws:null,url:'',id:'',name:'',room:null,host:false,code:'',mode:'ctf',players:[],status:'',pending:null,inGame:false,game:null,panel:null,_code:'',
+ ws:null,url:'',id:'',name:'',room:null,host:false,code:'',mode:'ctf',players:[],status:'',pending:null,inGame:false,game:null,panel:null,_code:'',cloud:null,
  send(o){ try{ if(this.ws&&this.ws.readyState===1){ this.ws.send(JSON.stringify(o)); return true } }catch(e){} return false },
  relay(d){ return this.send({t:'relay',d:d}) },
- defaultUrl(){ if(location.protocol==='http:'||location.protocol==='https:') return (location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws'; return 'ws://127.0.0.1:8124/ws' },
+ defaultUrl(){
+  const h=location.hostname||'', http=location.protocol==='http:'||location.protocol==='https:';
+  const local=http&&(/^(localhost$|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)||location.port==='8124');
+  if(local)return (location.protocol==='https:'?'wss':'ws')+'://'+location.host+'/ws';
+  return 'mqtts://broker.emqx.io:8084/mqtt';
+ },
+ isCloudUrl(u){ return /^mqtts?:\/\//i.test(String(u||'').trim()) },
  build(){
   if(this.panel)return;
   const st=document.createElement('style'); st.id='mp32-css'; st.textContent=MP32CSS; document.head.appendChild(st);
@@ -15311,6 +15341,7 @@ const MP={
   this.build();
   try{ this.url=localStorage.getItem('mp32url')||this.defaultUrl(); this.name=localStorage.getItem('mp32name')||('同学'+Math.floor(100+Math.random()*900)) }
   catch(e){ this.url=this.url||this.defaultUrl(); this.name=this.name||'同学' }
+  if(!this.url||/^wss?:\/\/([^/]+\.)?github\.io(\/|$)/i.test(this.url))this.url=this.defaultUrl();
   if(!this._code){ const rp=MP.roomParam(); if(rp)this._code=rp }
  this.status=''; this.setPanel(true); this.render();
  },
@@ -15343,6 +15374,13 @@ const MP={
   if(this.ws&&this.url===url&&this.ws.readyState===0){ this.pending=cb; return }
   try{ if(this.ws){ this.ws.onclose=null; this.ws.onerror=null; this.ws.close() } }catch(e){}
   this.url=url; this.room=null; this.status='正在连接…'; this.render();
+  if(this.isCloudUrl(url)){
+   this.cloudClose();
+   const conn={ readyState:0, onopen:null, onmessage:null, onclose:null, onerror:null, send:str=>{ let o; try{ o=JSON.parse(str) }catch(e){ return } MP.cloudSend(o) }, close:()=>{ MP.cloudClose() } };
+   this.ws=conn; this.pending=cb;
+   this.cloudConnect(url);
+   return;
+  }
   let ws;
   try{ ws=new WebSocket(url) }catch(e){ this.status='服务器地址无效：'+url; this.render(); return }
   this.ws=ws; this.pending=cb;
@@ -15350,6 +15388,277 @@ const MP={
   ws.onmessage=ev=>{ if(MP.ws!==ws)return; let m; try{ m=JSON.parse(ev.data) }catch(e){ return } MP.handle(m) };
   ws.onclose=()=>{ if(MP.ws!==ws)return; MP.ws=null; if(MP.status.indexOf('连接失败')!==0)MP.status='连接已断开'; if(!MP.inGame){ MP.render(); } else if(typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('down') };
   ws.onerror=()=>{ if(MP.ws!==ws)return; MP.status='连接失败：请确认联机服务已启动（node multiplayer-server/server.js）'; if(!MP.inGame)MP.render() };
+ },
+ // ---- 云联机（公共 MQTT 中继，房主客户端维护房间状态） ----
+ cloudPrefix:'lnsyc/v1/',
+ cloudConnect(url){
+  const cl=this.cloud={ url, sock:null, conn:this.ws, cid:'lnsyc'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4), sid:1, connected:false, code:'', hostId:'', topics:{}, seen:{}, hostSeen:Date.now(), lastRecv:0, tmr:0, tickN:0, evSeq:0, evSeen:{}, joinCode:'', joinName:'', joinR1:0, joinR2:0, quick:null, quickT:0, failed:false };
+  const wsUrl=url.replace(/^mqtts:/i,'wss:').replace(/^mqtt:/i,'ws:');
+  if(!/^wss?:\/\//i.test(wsUrl)){ this.cloudFail('服务器地址无效：'+url); return }
+  let sock;
+  try{ sock=new WebSocket(wsUrl,'mqtt') }catch(e){ this.cloudFail('连接失败：无法连接云端中继 '+url); return }
+  sock.binaryType='arraybuffer'; cl.sock=sock;
+  const to=setTimeout(()=>{ if(MP.cloud===cl&&!cl.connected)MP.cloudFail('连接失败：云端中继连接超时（'+url+'）') },12000);
+  sock.onopen=()=>{ if(MP.cloud!==cl)return; try{ sock.send(mqConnectPkt(cl.cid)) }catch(e){} };
+  sock.onerror=()=>{ if(MP.cloud!==cl)return; if(!cl.connected)MP.cloudFail('连接失败：无法访问云端中继（'+url+'）') };
+  sock.onclose=()=>{ if(MP.cloud!==cl)return; clearTimeout(to); const was=cl.connected; cl.connected=false; if(was){ cl.sock=null; MP.cloudClose(); MP.ws=null; if(MP.status.indexOf('连接失败')!==0)MP.status='连接已断开'; if(!MP.inGame){ MP.render() } else if(typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('down'); } else if(!cl.failed){ MP.cloudFail('连接失败：云端中继连接已断开（'+url+'）') } };
+  sock.onmessage=(ev)=>{ if(MP.cloud!==cl)return; let u; try{ u=new Uint8Array(ev.data) }catch(e){ return } const pk=mqParse(u); if(!pk)return; cl.lastRecv=Date.now();
+   if(pk.type===2){ clearTimeout(to); if(cl.connected)return; cl.connected=true; MP.id='c'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,5); MP.handle({t:'welcome', id:MP.id}); try{ sock.send(mqPacket(12,0,[])) }catch(e){} cl.tmr=setInterval(()=>MP.cloudTick(),1600);
+    const c=cl.conn; if(c)c.readyState=1; MP.status='已连接'; const p=MP.pending; MP.pending=null; if(p){ try{ p() }catch(e){ console.error(e) } } else if(!MP.inGame)MP.render(); return }
+   if(pk.type===3){ MP.cloudBus(pk.topic,pk.payload); return }
+  };
+ },
+ cloudFail(msg){
+  const cl=this.cloud, conn=cl&&cl.conn;
+  this.cloudClose();
+  if(conn)conn.readyState=3;
+  this.ws=null; this.pending=null; this.status=msg; if(!this.inGame)this.render();
+ },
+ cloudClose(){
+  const cl=this.cloud; this.cloud=null; if(!cl)return;
+  try{ clearTimeout(cl.joinR1); clearTimeout(cl.joinR2); clearTimeout(cl.quickT); if(cl.tmr)clearInterval(cl.tmr) }catch(e){}
+  try{ const s=cl.sock; if(s){ s.onopen=null; s.onmessage=null; s.onerror=null; s.onclose=null; s.close() } }catch(e){}
+ },
+ cloudSub(topics){
+  const cl=this.cloud; if(!cl||!cl.connected)return;
+  const fresh=topics.filter(t=>t&&!cl.topics[t]); if(!fresh.length)return;
+  for(const t of fresh)cl.topics[t]=1;
+  try{ cl.sock.send(mqSubPkt(cl.sid++,fresh)) }catch(e){}
+ },
+ cloudPub(topic,obj){
+  const cl=this.cloud; if(!cl||!cl.connected)return false;
+  try{ cl.sock.send(mqPubPkt(topic,typeof obj==='string'?obj:JSON.stringify(obj))); return true }catch(e){ return false }
+ },
+ roomTopic(code){ return this.cloudPrefix+'r/'+(code||''); },
+ cloudPubRoom(obj){ const cl=this.cloud; if(!cl||!cl.code)return false; return this.cloudPub(this.roomTopic(cl.code),obj) },
+ cloudSnapshot(){
+  const cl=this.cloud, room=this.room;
+  const hid=cl?cl.hostId:this.id; return {t:'room', from:hid, code:cl?cl.code:this.code, host:hid, mode:room?room.mode:this.mode, started:!!((room&&room.started)||this.inGame), players:((room&&room.players)||this.players||[]).map(p=>({id:p.id,name:p.name,team:p.team}))};
+ },
+ cloudApplyRoom(m){ this.handle({t:'room', you:this.id, host:m.host, code:m.code, mode:m.mode, started:!!m.started, players:m.players||[]}); },
+ cloudClearJoin(){
+  const cl=this.cloud; if(!cl)return;
+  try{ clearTimeout(cl.joinR1); clearTimeout(cl.joinR2); clearTimeout(cl.quickT) }catch(e){}
+  cl.joinR1=cl.joinR2=cl.quickT=0; cl.joinCode=''; cl.quick=null;
+ },
+ cloudLeaveRoomLocal(){
+  const cl=this.cloud; if(!cl)return;
+  this.cloudClearJoin();
+  cl.code=''; cl.hostId=''; cl.seen={};
+  this.room=null; this.host=false; this.code=''; this.players=[];
+ },
+ cloudAnnounceLobby(){
+  const cl=this.cloud; if(!cl||!cl.connected||!cl.code)return;
+  if(!(this.room&&!this.room.started&&!this.inGame))return;
+  this.cloudPub(this.cloudPrefix+'lobby',{t:'lobby',code:cl.code,host:this.id,n:(this.players||[]).length,mode:this.mode,at:Date.now()});
+ },
+ cloudSend(o){
+  if(!o||typeof o.t!=='string')return;
+  const t=o.t, cl=this.cloud; if(!cl)return;
+  if(t==='hello'||t==='ping')return;
+  if(t==='create'){ this.cloudCreate(o.name); return }
+  if(t==='join'){ this.cloudJoin(String(o.code||'').toUpperCase().replace(/[^A-Z0-9]/g,''), o.name); return }
+  if(t==='quick'){ this.cloudQuick(o.name); return }
+  if(t==='leave'){ this.cloudLeave(); return }
+  if(t==='relay'){
+   const d=o.d, ev=d&&d.t, crit=ev&&ev!=='st'&&ev!=='fl';
+   if(crit){ const eid=this.id+':'+(++cl.evSeq); const pkt={t:'relay',from:this.id,eid,d}; this.cloudPubRoom(pkt); setTimeout(()=>{ if(MP.cloud===cl)MP.cloudPubRoom(pkt) },380); }
+   else this.cloudPubRoom({t:'relay',from:this.id,d});
+   return;
+  }
+  if(t==='team'){ if(this.host&&this.room&&!this.room.started){ this.cloudHostTeam(this.id,o.team) } else this.cloudPubRoom({t:'team',from:this.id,team:o.team}); return }
+  if(t==='mode'){ if(this.host&&this.room&&!this.room.started){ this.cloudHostMode(o.mode) } else this.cloudPubRoom({t:'mode',from:this.id,mode:o.mode}); return }
+  if(t==='start'){ if(this.host&&this.room&&!this.room.started){ this.cloudHostStart() } else this.cloudPubRoom({t:'start',from:this.id}); return }
+ },
+ cloudCreate(name){
+  const cl=this.cloud; if(!cl||!cl.connected)return;
+  this.cloudLeaveRoomLocal();
+  const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let code=''; for(let i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+  cl.code=code; cl.hostId=this.id; cl.seen[this.id]=Date.now(); cl.hostSeen=Date.now();
+  this.cloudSub([this.roomTopic(code)]);
+  this.cloudApplyRoom({code, host:this.id, mode:'ctf', started:false, players:[{id:this.id, name:(String(name||this.name||'同学').trim().slice(0,10)||'同学'), team:'red'}]});
+  this.cloudPubRoom(this.cloudSnapshot());
+  this.cloudAnnounceLobby();
+  this.render();
+ },
+ cloudJoin(code,name){
+  const cl=this.cloud; if(!cl||!cl.connected)return;
+  if(!/^[A-Z0-9]{4}$/.test(code)){ this.handle({t:'error', msg:'请输入 4 位房间码'}); return }
+  this.cloudLeaveRoomLocal();
+  cl.code=code; cl.joinCode=code; cl.joinName=(String(name||this.name||'同学').trim().slice(0,10)||'同学'); cl.seen={};
+  this.cloudSub([this.roomTopic(code)]);
+  this.status='正在加入 '+code+' …'; this.render();
+  const hi=()=>{ if(MP.cloud!==cl||!cl.joinCode||MP.room)return; MP.cloudPubRoom({t:'hi', from:MP.id, name:cl.joinName}) };
+  hi();
+  cl.joinR1=setTimeout(hi,1200);
+  cl.joinR2=setTimeout(()=>{ if(MP.cloud!==cl||cl.joinCode!==code||MP.room)return; cl.joinCode=''; cl.code=''; MP.handle({t:'error', msg:'加入失败：房间 '+code+' 不存在或房主不在线'}); },3600);
+ },
+ cloudPickLobby(q){
+  const now=Date.now(); let best=null;
+  for(const k in q.rooms){ const r=q.rooms[k]; if(!r||now-r.localAt>4200||r.n>=8)continue; if(!best||r.n>best.n||(r.n===best.n&&r.localAt<best.localAt))best=r }
+  return best;
+ },
+ cloudQuick(name){
+  const cl=this.cloud; if(!cl||!cl.connected)return;
+  this.cloudLeaveRoomLocal();
+  cl.quick={name:(String(name||this.name||'同学').trim().slice(0,10)||'同学'), rooms:{}, phase:0};
+  this.cloudSub([this.cloudPrefix+'lobby']);
+  this.status='正在匹配房间…'; this.render();
+  const done=(q)=>{
+   const best=this.cloudPickLobby(q); cl.quick=null; cl.quickT=0;
+   if(best)MP.cloudJoin(best.code,q.name); else MP.cloudCreate(q.name);
+  };
+  cl.quickT=setTimeout(()=>{
+   if(MP.cloud!==cl)return; const q=cl.quick; if(!q)return;
+   if(this.cloudPickLobby(q)){ done(q); return }
+   cl.quickT=setTimeout(()=>{ if(MP.cloud!==cl)return; const q2=cl.quick; if(!q2)return; done(q2) }, 450+Math.random()*450);
+  }, 1800);
+ },
+ cloudLeave(){
+  this.cloudPubRoom({t:'leave', from:this.id});
+  this.cloudLeaveRoomLocal();
+  this.status='已离开房间';
+  if(!this.inGame)this.render();
+ },
+ cloudHostTeam(id,team){
+  const room=this.room; if(!this.host||!room||room.started)return;
+  const p=room.players.find(p=>p.id===id); if(!p)return;
+  p.team=room.mode==='gun'?'ffa':(team==='blue'?'blue':'red');
+  this.players=room.players;
+  this.cloudApplyRoom(this.cloudSnapshot()); this.cloudPubRoom(this.cloudSnapshot());
+ },
+ cloudHostMode(mode){
+  const room=this.room; if(!this.host||!room||room.started)return;
+  room.mode=mode==='gun'?'gun':'ctf';
+  let i=0; for(const p of room.players){ p.team=room.mode==='gun'?'ffa':((i%2===0)?'red':'blue'); i++ }
+  this.mode=room.mode; this.players=room.players;
+  this.cloudApplyRoom(this.cloudSnapshot()); this.cloudPubRoom(this.cloudSnapshot());
+ },
+ cloudHostAdd(id,name){
+  const room=this.room; if(!room||room.started)return false;
+  if(room.players.some(p=>p.id===id))return true;
+  if(room.players.length>=8)return false;
+  let red=0,blue=0; for(const p of room.players){ if(p.team==='red')red++; else if(p.team==='blue')blue++ }
+  const team=room.mode==='gun'?'ffa':(red<=blue?'red':'blue');
+  room.players=room.players.concat([{id, name:(String(name||'同学').replace(/[\u0000-\u001f<>]/g,'').trim().slice(0,10)||'同学'), team}]);
+  return true;
+ },
+ cloudHostStart(){
+  const cl=this.cloud, room=this.room; if(!this.host||!cl||!room||room.started)return;
+  const ps=room.players;
+  if(ps.length<2){ this.handle({t:'error', msg:'至少需要 2 名玩家才能开始'}); return }
+  if(room.mode==='ctf'){ const red=ps.filter(p=>p.team==='red').length, blue=ps.filter(p=>p.team==='blue').length; if(!red||!blue){ this.handle({t:'error', msg:'红蓝两队都至少需要 1 人（可在房间里切换队伍）'}); return } }
+  room.started=true;
+  const st={t:'start', from:cl.hostId, mode:room.mode, seed:(Math.random()*1e9)|0, host:cl.hostId, code:cl.code, players:ps.map(p=>({id:p.id,name:p.name,team:room.mode==='gun'?'ffa':p.team}))};
+  this.cloudPubRoom(st);
+  this.handle(st);
+ },
+ cloudHostRemove(id){
+  const room=this.room; if(!this.host||!room)return;
+  const i=room.players.findIndex(p=>p.id===id); if(i<0)return;
+  const left=room.players[i]; room.players=room.players.filter(p=>p.id!==id);
+  if(room.started||this.inGame)this.cloudPubRoom({t:'relay', from:'sys', d:{t:'peerLeft', id, name:left.name}});
+  this.cloudApplyRoom(this.cloudSnapshot()); this.cloudPubRoom(this.cloudSnapshot());
+ },
+ cloudPromote(oldHost,rest,started){
+  const cl=this.cloud, room=this.room; if(!cl||!room)return;
+  cl.hostId=this.id; cl.hostSeen=Date.now(); cl.seen[this.id]=Date.now();
+  room.players=rest.slice(); this.players=room.players;
+  this.cloudApplyRoom(this.cloudSnapshot());
+  if(started){
+   const s1={t:'relay', from:'sys', d:{t:'peerLeft', id:oldHost}}, s2={t:'relay', from:'sys', d:{t:'hostchange', host:this.id}};
+   this.cloudPubRoom(s1); this.cloudPubRoom(s2);
+   if(this.game)this.game.host=this.id;
+   this.handle({t:'relay', from:'sys', d:s1.d}); this.handle({t:'relay', from:'sys', d:s2.d});
+  }
+  this.cloudPubRoom(this.cloudSnapshot()); this.cloudAnnounceLobby();
+ },
+ cloudTakeover(oldHost,players){
+  const cl=this.cloud; if(!cl||!this.room)return;
+  const nh=players[0];
+  cl.hostId=nh.id;
+  this.room.players=players.slice(); this.players=this.room.players;
+  this.cloudApplyRoom(this.cloudSnapshot());
+ },
+ cloudTick(){
+  const cl=this.cloud; if(!cl||!cl.connected)return;
+  const now=Date.now();
+  if(cl.lastRecv&&now-cl.lastRecv>48000){ try{ cl.sock.close() }catch(e){} return }
+  cl.tickN++;
+  if(cl.tickN%13===0){ try{ cl.sock.send(mqPacket(12,0,[])) }catch(e){} }
+  if(cl.code&&(this.room||cl.joinCode))this.cloudPubRoom({t:'hb', from:this.id, host:!!this.host});
+  if(this.host&&this.room&&cl.code){
+   const started=!!(this.room.started||this.inGame);
+   if(!started)this.cloudAnnounceLobby();
+   for(const p of this.room.players.slice()){ if(p.id===this.id)continue; if(now-(cl.seen[p.id]||now)>(started?15000:12000))this.cloudHostRemove(p.id) }
+  } else if(this.room&&cl.code&&cl.hostId&&cl.hostId!==this.id&&now-(cl.hostSeen||now)>12000){
+   const room=this.room, started=!!(room.started||this.inGame);
+   const rest=room.players.filter(p=>p.id!==cl.hostId);
+   if(!rest.length)return;
+   const alive=rest.filter(p=>p.id===this.id||(now-(cl.seen[p.id]||now)<12000));
+   const list=alive.length?alive:rest;
+   if(list[0].id!==this.id)return;
+   this.cloudPromote(cl.hostId,list,started);
+  }
+ },
+ cloudBus(topic,payload){
+  const cl=this.cloud; if(!cl||!cl.connected)return;
+  let m; try{ m=JSON.parse(payload) }catch(e){ return }
+  if(!m||typeof m.t!=='string')return;
+  const now=Date.now();
+  if(topic===this.cloudPrefix+'lobby'){
+   if(m.t==='lobby'&&cl.quick&&cl.quick.rooms&&m.code){ cl.quick.rooms[m.code]={code:m.code, host:m.host, n:+m.n||1, localAt:now}; }
+   return;
+  }
+  if(!cl.code||topic!==this.roomTopic(cl.code))return;
+  if(m.from){ cl.seen[m.from]=now; if(cl.hostId&&m.from===cl.hostId)cl.hostSeen=now; }
+  if(m.from===this.id)return;
+  if(m.t==='hb')return;
+  if(m.t==='hi'){
+   if(this.host&&cl.code&&this.room){
+    const room=this.room;
+    if(room.started||this.inGame){ this.cloudPubRoom({t:'error', id:m.from, msg:'该房间已开始对战，等这一局结束再进吧'}); return }
+    if(room.players.some(p=>p.id===m.from)){ this.cloudPubRoom(this.cloudSnapshot()); return }
+    if(!this.cloudHostAdd(m.from,m.name)){ this.cloudPubRoom({t:'error', id:m.from, msg:'房间已满（最多 8 人）'}); return }
+    cl.seen[m.from]=now;
+    this.cloudApplyRoom(this.cloudSnapshot()); this.cloudPubRoom(this.cloudSnapshot());
+   }
+   return;
+  }
+  if(m.t==='room'){
+   if(m.from!==m.host)return;
+   cl.hostId=m.host; cl.hostSeen=now;
+   if(cl.joinCode&&m.players&&m.players.some(p=>p.id===this.id)){ cl.joinCode=''; try{ clearTimeout(cl.joinR1); clearTimeout(cl.joinR2) }catch(e){} cl.joinR1=cl.joinR2=0; }
+   this.cloudApplyRoom(m);
+   if(this.host)this.cloudAnnounceLobby();
+   return;
+  }
+  if(m.t==='error'){ if(m.id===this.id){ cl.joinCode=''; cl.code=''; try{ clearTimeout(cl.joinR1); clearTimeout(cl.joinR2) }catch(e){} cl.joinR1=cl.joinR2=0; this.handle({t:'error', msg:m.msg||'加入失败'}); } return }
+  if(m.t==='team'){ if(this.host)this.cloudHostTeam(m.from,m.team); return }
+  if(m.t==='mode'){ if(this.host)this.cloudHostMode(m.mode); return }
+  if(m.t==='start'){
+   if(this.host){ this.cloudHostStart(); return }
+   if(m.from!==m.host||(cl.hostId&&m.from!==cl.hostId))return;
+   this.handle({t:'start', from:m.from, mode:m.mode, seed:m.seed, host:m.host, code:m.code, players:m.players});
+   return;
+  }
+  if(m.t==='leave'){
+   if(this.host&&this.room){ this.cloudHostRemove(m.from); return }
+   if(this.room&&cl.hostId&&m.from===cl.hostId){
+    const room=this.room, started=!!(room.started||this.inGame);
+    const rest=room.players.filter(p=>p.id!==m.from);
+    if(!rest.length){ cl.hostId=''; cl.code=''; this.room=null; this.host=false; this.render(); return }
+    if(rest[0].id===this.id)this.cloudPromote(m.from,rest,started);
+    else this.cloudTakeover(m.from,rest);
+   }
+   return;
+  }
+  if(m.t==='relay'){
+   if(m.eid){ if(cl.evSeen[m.eid])return; cl.evSeen[m.eid]=1; const ks=Object.keys(cl.evSeen); if(ks.length>240){ for(let i=0;i<80;i++)delete cl.evSeen[ks[i]] } }
+   if(m.from==='sys'){ this.handle({t:'relay', from:'sys', d:m.d}); return }
+   this.handle({t:'relay', from:m.from, d:m.d});
+   return;
+  }
  },
  handle(m){
   if(!m||typeof m.t!=='string')return;
@@ -15403,7 +15712,7 @@ const MP={
  execCopy(txt){ try{ const ta=document.createElement('textarea'); ta.value=txt; ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); ta.select(); const ok=document.execCommand('copy'); ta.remove(); return ok }catch(e){ return false } },
  invite(){
   const link=this.inviteLink();
-  const done=ok=>{ this.status=ok?'已复制邀请链接，发给同一局域网的朋友吧：'+link:'复制失败，请手动分享房间码 '+this.code; this.render() };
+  const done=ok=>{ this.status=ok?'已复制邀请链接，发给朋友打开即可加入：'+link:'复制失败，请手动分享房间码 '+this.code; this.render() };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(link).then(()=>done(true),()=>done(this.execCopy(link))); return } }catch(e){}
   done(this.execCopy(link));
  },
@@ -15414,12 +15723,13 @@ const MP={
   let html='';
   if(!this.room){
    const ingame=typeof $e!=='undefined'&&$e;
-   const tip=(location.hostname&&location.hostname.endsWith('github.io'))?'当前是静态托管页面，无法直接联机：请在电脑上运行 multiplayer-server/server.js（或双击「启动联机服务.bat」自动打开），再用它给出的地址（局域网 IP 或公网地址）打开本页。':(ingame?'已在校园里：点「创建房间」当房主，不用退出游戏；建好后可点「收起面板」继续逛，朋友加入后点「开始对战」直接开打。也可以输入朋友的房间码加入。':'房间最多 8 人。点「创建房间」当房主开一间新房；「快速开始」自动加入等待中的房间，没有就新建一间；朋友输入房间码或打开邀请链接即可加入。');
+   const cloud=this.isCloudUrl(this.url||this.defaultUrl());
+   const tip=cloud?(ingame?'已在校园里 · 云联机已就绪（公共中继，无需启动服务器）：点「创建房间」当房主，把房间码或邀请链接发给朋友；建好后可点「收起面板」继续逛，朋友加入后按「开始对战」直接开打。也可以输入朋友的房间码加入。':'云联机已就绪（公共中继，无需启动服务器，异地可玩）：点「创建房间」当房主；「快速开始」自动加入等待中的房间，没有就新建一间；朋友输入房间码或打开邀请链接即可加入。'):(ingame?'已在校园里：点「创建房间」当房主，不用退出游戏；建好后可点「收起面板」继续逛，朋友加入后点「开始对战」直接开打。也可以输入朋友的房间码加入。':'已选择自建服务器：点「创建房间」当房主；「快速开始」自动加入等待中的房间，没有就新建一间；朋友输入房间码或打开邀请链接即可加入。');
    const oa=body.querySelector('details.mp-adv'); if(oa)this.advOpen=oa.open;
    html+='<label>昵称</label><input id="mp-name" maxlength="10" value="'+esc(this.name||'')+'" autocomplete="off">'
    +'<div class="mp-row"><button type="button" class="mp-btn pri" data-act="create">创建房间</button><button type="button" class="mp-btn" data-act="quick">快速开始</button></div>'
    +'<label>有房间码？加入朋友的房间</label><div class="mp-row" style="margin-top:0"><input id="mp-code" maxlength="4" placeholder="4 位房间码" value="'+esc(this._code||'')+'" style="text-transform:uppercase;flex:1;min-width:0;width:auto" autocomplete="off"><button type="button" class="mp-btn" data-act="join" style="flex:none;min-width:96px">加入</button></div>'
-   +'<details class="mp-adv"'+(this.advOpen?' open':'')+'><summary>高级 · 服务器地址</summary><label>服务器地址（运行 multiplayer-server/server.js 后显示的地址）</label><input id="mp-url" value="'+esc(this.url||this.defaultUrl())+'" spellcheck="false" autocomplete="off"></details>'
+   +'<details class="mp-adv"'+(this.advOpen?' open':'')+'><summary>高级 · 中继 / 服务器地址</summary><label>默认公共中继 mqtts://broker.emqx.io:8084/mqtt（免启动）；自建服务器填 ws://…/ws</label><input id="mp-url" value="'+esc(this.url||this.defaultUrl())+'" spellcheck="false" autocomplete="off"></details>'
    +'<div class="mp-status">'+esc(this.status||'')+'</div><div class="mp-tip">'+tip+'</div>';
   } else {
    const me=this.players.find(p=>p.id===this.id)||{};
@@ -15436,7 +15746,7 @@ const MP={
    const ingame=typeof $e!=='undefined'&&$e;
    html+='<div class="mp-row"><button type="button" class="mp-btn sm" data-act="leave">离开房间</button><button type="button" class="mp-btn sm" data-act="close">收起面板</button></div>'
    +'<div class="mp-status">'+esc(this.status||'')+'</div>'+(ingame&&!this.inGame?'<div class="mp-tip" style="color:#ffd98f">'+(this.host?'可以先点「收起面板」继续逛校园：朋友加入后联机按钮会出现人数角标，点它回来按「开始对战」即可就地开打。':'可以先点「收起面板」继续逛校园：房主开始对战后会自动进入对战。')+'</div>':'')
-   +'<div class="mp-tip">保安和路人会作为第三方搅局者（火力已下调）。对局中刷新页面即退出。</div>';
+   +'<div class="mp-tip">保安和路人会作为第三方搅局者（火力已下调）。'+(this.isCloudUrl(this.url||this.defaultUrl())?'云联机：房主掉线会自动移交房主；':'')+'对局中刷新页面即退出。</div>';
   }
   body.innerHTML=html;
   this.updateBadge();
@@ -16152,11 +16462,12 @@ body.handheld24 #touch21 button:nth-child(9).off{opacity:.42}
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
-          需要先运行随附的 multiplayer-server/server.js（Windows 双击「启动联机服务.bat」会自动打开浏览器）。
+          默认走「云联机」：通过公共 MQTT 中继（broker.emqx.io）转发消息，打开页面就能异地联机，不需要启动任何服务器。
           开始界面点「联机对战」，或进入校园后点右下角「联机」按钮，都能直接建房：点「创建房间」当房主，
-          把房间码或邀请链接发给同一局域网的朋友即可加入；「快速开始」会自动加入等待中的房间，没有就新建一间。
+          把房间码或邀请链接发给朋友（异地也可以）即可加入；「快速开始」会自动加入等待中的房间，没有就新建一间。
           在校园里建房后可以点「收起面板」继续逛，联机按钮上的数字显示房间人数，朋友到齐后点它回来按「开始对战」
-          就地开打，无需刷新页面。房主可选「校徽争夺 3v3」或「军备竞赛 混战」，对局中刷新页面即退出。
+          就地开打，无需刷新页面。房主可选「校徽争夺 3v3」或「军备竞赛 混战」；房主掉线会自动移交房主，对局中刷新页面即退出。
+          也可以在「高级 · 中继 / 服务器地址」改填自建服务器（随附的 multiplayer-server/server.js，双击「启动联机服务.bat」，填 ws://…/ws，适合局域网或离线）或其他 MQTT 中继（mqtts://…）。
           经典枪战 / 激光枪战 / 挑战模式等单机枪战模式进行中不能直接建房，刷新回主界面即可。
         </p>
         <h3>载具</h3>
@@ -16224,7 +16535,7 @@ body.handheld24 #touch21 button:nth-child(9).off{opacity:.42}
         <p class="help-p">
           校园建筑、道路、球场等几何数据 © OpenStreetMap contributors，遵循 ODbL 1.0 许可。
           建筑高度、屋顶与外观为依据常识和遥感影像的示意重建；树木、路灯、座椅由程序生成。
-          路面、树皮、墙面与天空素材来自 Poly Haven（CC0），树冠、猫和鸟的纹理使用生成素材。<br />本作品为个人学习项目，不代表学校官方立场。联机对战需运行随附的 multiplayer-server/server.js 小房间服务（Windows 可直接双击同目录的「启动联机服务.bat」，会自动打开浏览器）；点「创建房间」即可当房主建房（在开始界面或进入校园后点右下角「联机」按钮都可以，不用退出游戏），「快速开始」会自动加入等待中的房间或新建一间；建好后复制邀请链接发给同一局域网的朋友即可加入。纯静态托管下仅单机模式可用。聊天、账号与排行不在本版本中。
+          路面、树皮、墙面与天空素材来自 Poly Haven（CC0），树冠、猫和鸟的纹理使用生成素材。<br />本作品为个人学习项目，不代表学校官方立场。联机对战需运行随附的 multiplayer-server/server.js 小房间服务（Windows 可直接双击同目录的「启动联机服务.bat」，会自动打开浏览器）；点「创建房间」即可当房主建房（在开始界面或进入校园后点右下角「联机」按钮都可以，不用退出游戏），把房间码或邀请链接发给朋友即可异地加入；「快速开始」会自动加入等待中的房间或新建一间。默认经公共 MQTT 中继（broker.emqx.io）转发，无需启动服务器；也可双击随附的「启动联机服务.bat」自建小房间服务器并在「高级 · 中继 / 服务器地址」切换。聊天、账号与排行不在本版本中。
         </p>
         <p class="help-p dim">位置会自动保存在本机浏览器中。</p>
       </div>
