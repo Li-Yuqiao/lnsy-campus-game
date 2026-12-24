@@ -12613,8 +12613,9 @@ hand.scale.setScalar(.78)
 const hud=document.createElement('div')
 hud.id='laser21'
 hud.innerHTML=`<div id="alert21"></div><div id="bar21"></div><div id="aim21"></div><div id="note21"></div>
-<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button><button aria-label="投掷手雷">雷</button><button aria-label="投掷烟雾弹">烟</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div><div id="scope21" aria-hidden="true"><div class="sc-shade"></div><div class="sc-ring"><svg viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#0b1117" stroke-opacity="0.92"><path d="M0 200H116M284 200H400" stroke-width="11"/><path d="M200 0V116M200 284V400" stroke-width="11"/><path d="M0 200H128M272 200H400" stroke-width="3"/><path d="M200 0V128M200 272V400" stroke-width="3"/><path d="M116 200H284M200 116V284" stroke-width="1.5"/><circle cx="200" cy="200" r="5.5" stroke-width="1.4"/></g><g fill="#0b1117" fill-opacity="0.92"><circle cx="150" cy="200" r="3.1"/><circle cx="172" cy="200" r="3.1"/><circle cx="228" cy="200" r="3.1"/><circle cx="250" cy="200" r="3.1"/><circle cx="200" cy="150" r="3.1"/><circle cx="200" cy="172" r="3.1"/><circle cx="200" cy="228" r="3.1"/><circle cx="200" cy="250" r="3.1"/><circle cx="128" cy="128" r="2.4"/><circle cx="272" cy="272" r="2.4"/><circle cx="272" cy="128" r="2.4"/><circle cx="128" cy="272" r="2.4"/></g><circle cx="200" cy="200" r="196" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.2"/></svg></div><div class="sc-flash"></div></div>`
+<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button><button aria-label="投掷手雷">雷</button><button aria-label="投掷烟雾弹">烟</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div><div id="scope21" aria-hidden="true"><div class="sc-shade"></div><div class="sc-ring"><svg viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#0b1117" stroke-opacity="0.92"><path d="M0 200H116M284 200H400" stroke-width="11"/><path d="M200 0V116M200 284V400" stroke-width="11"/><path d="M0 200H128M272 200H400" stroke-width="3"/><path d="M200 0V128M200 272V400" stroke-width="3"/><path d="M116 200H284M200 116V284" stroke-width="1.5"/><circle cx="200" cy="200" r="5.5" stroke-width="1.4"/></g><g fill="#0b1117" fill-opacity="0.92"><circle cx="150" cy="200" r="3.1"/><circle cx="172" cy="200" r="3.1"/><circle cx="228" cy="200" r="3.1"/><circle cx="250" cy="200" r="3.1"/><circle cx="200" cy="150" r="3.1"/><circle cx="200" cy="172" r="3.1"/><circle cx="200" cy="228" r="3.1"/><circle cx="200" cy="250" r="3.1"/><circle cx="128" cy="128" r="2.4"/><circle cx="272" cy="272" r="2.4"/><circle cx="272" cy="128" r="2.4"/><circle cx="128" cy="272" r="2.4"/></g><circle cx="200" cy="200" r="196" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.2"/></svg></div><div class="sc-flash"></div></div><button id="exit21" type="button" title="退出对战并返回主界面（Backspace）">退出对战</button>`
 document.body.append(hud);document.body.classList.add('tagMode')
+{ const xb=hud.querySelector('#exit21'); if(xb)xb.onclick=()=>{ try{ MP.askExit() }catch(e){ try{ location.reload() }catch(e2){} } } }
 const [alert,bar,aim,note,pad,breathEl,dirsEl,scopeEl]=hud.children,breathFill=breathEl.firstElementChild
 pad.hidden=!Cn;if(Cn)document.body.classList.add('handheld24')
 let gun=0,mag=ammo26[+energy],active=true,down=false,zoom=false,zoomLatch=false,zoomDownAt=-1,cool=0,reload=0,kick=0,ads=0,shield=100,heat=0,quiet=0,tags=0,time=0,damage=0,hit=0,info=0,audio=null,recovery=0,backupAt=0,spin26=0
@@ -13829,6 +13830,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)release()})
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement)release()})
 window.addEventListener('keydown',e=>{
  if(e.repeat||!can()||e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.code==='Backspace'){ e.preventDefault(); try{ MP.askExit() }catch(err){} return }
  if(e.code==='KeyG')toggle()
  if(e.code==='KeyR'&&active)charge()
  if(e.code==='KeyF'){e.preventDefault();startCharge26('frag')}
@@ -14515,7 +14517,7 @@ function pvShowEnd(){
  const title=pv.mode==='gun'?(pv.winner&&pv.winner!=='none'?pvRName(pv.winner)+' 赢得军备竞赛！':'平局'):(pv.winner==='red'?'红队获胜！':pv.winner==='blue'?'蓝队获胜！':'平局')
  const sub=pv.mode==='gun'?'每击倒 1 人升级一把枪 · 第 7 把枪完成最后一击获胜':('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝')
  const el=document.createElement('div'); el.id='pv-end31'
- el.innerHTML='<div class="pv-end-card"><h2>'+pvEsc(title)+'</h2><p>'+pvEsc(sub)+'</p><table><tr><td style="color:#8fb0aa">玩家</td><td style="color:#8fb0aa">阵营</td><td style="color:#8fb0aa">击杀</td></tr>'+rows+'</table><div class="pv-end-btns">'+(pv.isHost?'<button type="button" id="pv-rematch">再来一局</button>':'<span class="pv-wait">等待房主再来一局…</span>')+'<button type="button" id="pv-quit">离开房间</button></div></div>'
+ el.innerHTML='<div class="pv-end-card"><h2>'+pvEsc(title)+'</h2><p>'+pvEsc(sub)+'</p><table><tr><td style="color:#8fb0aa">玩家</td><td style="color:#8fb0aa">阵营</td><td style="color:#8fb0aa">击杀</td></tr>'+rows+'</table><div class="pv-end-btns">'+(pv.isHost?'<button type="button" id="pv-rematch">再来一局</button>':'<span class="pv-wait">等待房主再来一局…</span>')+'<button type="button" id="pv-quit">退出到主界面</button></div></div>'
  document.body.appendChild(el)
  const rb=el.querySelector('#pv-rematch')
  if(rb)rb.onclick=()=>{ rb.disabled=true; MP.relay({t:'rematch'}); pvReset() }
@@ -14538,7 +14540,7 @@ function pvReset(){
 }
 function pvMsg(from,d){
  if(!pv||!d||typeof d.t!=='string')return
- if(d.t==='st'){ pvOnState(from,d); return }
+ if(d.t==='st'){ pvOnState(from,d); if(d.hits&&d.hits.length){ for(const h of d.hits){ if(h&&h.to===pv.id&&+h.dmg>0)pvTakeHit(from,+h.dmg,!!h.head) } } return }
  if(d.t==='hit'){ if(d.to===pv.id)pvTakeHit(from,d.dmg,d.head); return }
  if(d.t==='dead'){ pvFeed(from,d); if(pv.isHost)pvHostDead(from,d.k||''); return }
  if(d.t==='ftake'){ if(pv.isHost)pvHostTake(from,d.w); return }
@@ -14565,16 +14567,19 @@ function pvSys(kind,arg){
    }
    pv.hostT=0
   }
+ } else if(kind==='roster'){
+  const ids=arg||[]
+  for(const p of pv.peers){ if(p.left&&ids.indexOf(p.id)>=0){ p.left=false; p.vis=false } }
  } else if(kind==='down'){ pv.netDown=true }
 }
 function pvTick(dt){
  if(!pv)return
  const wasDown=pv.netDown
  pv.netDown=!(MP.ws&&MP.ws.readyState===1)
- if(pv.netDown&&!wasDown)message('联机已断开 · 刷新页面可重新进入房间',2.4)
+  if(pv.netDown&&!wasDown)message((typeof MP!=='undefined'&&MP&&MP.cloud&&MP.cloud.welcomed)?'网络波动 · 正在自动重连…':'联机已断开 · 点上方「退出对战」返回主界面',2.4)
  pv.sendT-=dt
  if(!pv.netDown&&pv.sendT<=0){
-  pv.sendT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.14:.066
+  pv.sendT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.18:.066
   MP.relay({t:'st',x:+P.x.toFixed(2),y:+nt.position.y.toFixed(2),z:+P.z.toFixed(2),yaw:+nt.yaw.toFixed(3),gun:gun,hp:Math.max(0,Math.ceil(shield)),alive:!pv.dead,flag:pvCarry()?1:0,crouch:nt.crouchAmt>.5?1:0,shots:pv.shotSeq})
  }
  if(!pv.dead&&shield<=0)pvDie('',false)
@@ -14595,7 +14600,7 @@ function pvTick(dt){
    if(pv.timeLeft<=0&&pv.phase==='play')pvHostEnd()
   }
   pv.hostT-=dt
-  if(pv.hostT<=0){ pv.hostT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.55:.22; pvHostBroadcast() }
+  if(pv.hostT<=0){ pv.hostT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.85:.22; pvHostBroadcast() }
  }
  if(pv.phase==='end')pvShowEnd()
  pvVisual(dt)
@@ -14640,7 +14645,7 @@ function pvVisual(dt){
 }
 function pvAlertTxt(){
  if(!pv)return '联机对战'
- if(pv.netDown)return '联机已断开 · 刷新页面可重新进入房间'
+ if(pv.netDown)return (typeof MP!=='undefined'&&MP&&MP.cloud&&MP.cloud.welcomed)?'网络波动 · 正在自动重连…':'联机已断开 · 点上方「退出对战」返回主界面'
  const sec=Math.max(0,Math.ceil(pv.timeLeft)), mm=Math.floor(sec/60), ss=('0'+(sec%60)).slice(-2)
  if(pv.mode==='gun'){
   const my=pv.kills[pv.id]||0
@@ -15211,6 +15216,20 @@ for(const [id,energy,mode] of [["arena",false,"free"],["photon26",true,"free"],[
  Br(id).onclick=()=>{if(va&&!$e&&!Kd){try{if(typeof MP!=='undefined'&&MP&&MP.room){MP.send({t:'leave'});MP.room=null}}catch(e){}tag21=startTag21(energy,mode);nt.viewMode=0;eu()}}
 }
 // ===== MP32: 联机对战客户端（大厅 + WebSocket 房间中继） =====
+const EXIT31CSS=[
+'#laser21 #exit21{position:absolute;top:calc(274px + env(safe-area-inset-top,0px));right:18px;pointer-events:auto;height:34px;padding:0 14px;border-radius:9px;border:1px solid #ff8f7866;background:#10222be6;color:#ffd9cf;font:700 13px system-ui;cursor:pointer;z-index:3;letter-spacing:.04em;box-shadow:0 4px 14px #0006}',
+'#laser21 #exit21:hover{background:#8a3324f0;color:#fff;border-color:#ff8f78cc}',
+'@media(max-width:1080px){#laser21 #exit21{top:calc(208px + env(safe-area-inset-top,0px));right:12px;left:auto;height:32px;padding:0 12px;font-size:12px}}',
+'body.handheld24 #laser21 #exit21{top:calc(150px + env(safe-area-inset-top,0px));left:8px;right:auto;height:34px;padding:0 14px;font-size:13px}',
+'#exit31{position:fixed;inset:0;z-index:118;display:flex;align-items:center;justify-content:center;background:rgba(4,14,12,.66);backdrop-filter:blur(5px);padding:16px}',
+'#exit31[hidden]{display:none}',
+'#exit31 .ex-card{width:min(360px,92vw);box-sizing:border-box;background:#0e2220f8;color:#e9f5f2;border:1px solid #ffffff2b;border-radius:18px;padding:20px 18px 16px;text-align:center;box-shadow:0 24px 80px #000a}',
+'#exit31 .ex-card b{display:block;font-size:19px;margin-bottom:6px}',
+'#exit31 .ex-card p{margin:0 0 14px;font-size:13px;line-height:1.5;color:#a9c7c1}',
+'#exit31 .ex-row{display:flex;gap:10px}',
+'#exit31 button{flex:1;height:42px;border-radius:11px;border:1px solid #ffffff30;background:#16332fd9;color:#eafff9;font-size:14px;font-weight:700;cursor:pointer}',
+'#exit31 button[data-v="yes"]{background:#a33326;border-color:#ff8f7866;color:#fff}',
+];
 const MP32CSS=[
 '#mp32{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(5,16,15,.66);backdrop-filter:blur(6px);padding:16px}',
 '#mp32[hidden]{display:none}',
@@ -15271,7 +15290,7 @@ function mqVarint(n){const a=[];do{let b=n%128;n=Math.floor(n/128);if(n>0)b|=128
 function mqBytes(s){return new TextEncoder().encode(String(s==null?'':s))}
 function mqPacket(type,flags,body){const b=body instanceof Uint8Array?body:Uint8Array.from(body);const len=mqVarint(b.length);const o=new Uint8Array(1+len.length+b.length);o[0]=(type<<4)|(flags||0);o.set(len,1);o.set(b,1+len.length);return o}
 function mqStrArr(s){const b=mqBytes(s),o=[b.length>>8,b.length&255];for(let i=0;i<b.length;i++)o.push(b[i]);return o}
-function mqConnectPkt(cid){return mqPacket(1,0,[0,4,77,81,84,84,4,2,0,30,...mqStrArr(cid)])}
+function mqConnectPkt(cid){return mqPacket(1,0,[0,4,77,81,84,84,4,2,0,120,...mqStrArr(cid)])}
 function mqSubPkt(pid,topics){const b=[pid>>8,pid&255];for(const t of topics){const s=mqStrArr(t);for(let i=0;i<s.length;i++)b.push(s[i]);b.push(0)}return mqPacket(8,2,b)}
 function mqPubPkt(topic,payload){const t=mqBytes(topic),p=mqBytes(payload);const b=new Uint8Array(2+t.length+p.length);b[0]=t.length>>8;b[1]=t.length&255;b.set(t,2);b.set(p,2+t.length);return mqPacket(3,0,b)}
 function mqParse(u){
@@ -15346,8 +15365,8 @@ const MP={
  this.status=''; this.setPanel(true); this.render();
  },
  openFromGame(){
-  if(this.inGame){ try{ if(typeof B!=='undefined'&&B&&B.toast)B.toast('正在联机对战中','本局结束后刷新页面即可重新建房',2000) }catch(e){} return }
-  if(typeof tag21!=='undefined'&&tag21){ try{ if(typeof B!=='undefined'&&B&&B.toast)B.toast('单机枪战模式中','请刷新页面后从主界面点「联机对战」建房；进入校园漫游时可直接点右下角「联机」',3200) }catch(e){} return }
+  if(this.inGame){ try{ if(typeof B!=='undefined'&&B&&B.toast)B.toast('正在联机对战中','点左上角「退出对战」可返回主界面',2200) }catch(e){} return }
+  if(typeof tag21!=='undefined'&&tag21){ try{ if(typeof B!=='undefined'&&B&&B.toast)B.toast('单机枪战模式中','点左上角「退出对战」返回主界面，再从「联机对战」进入校园即可建房',3200) }catch(e){} return }
   if(this.panel&&!this.panel.hidden){ this.close(); return }
   this.openLobby();
  },
@@ -15392,21 +15411,79 @@ const MP={
  // ---- 云联机（公共 MQTT 中继，房主客户端维护房间状态） ----
  cloudPrefix:'lnsyc/v1/',
  cloudConnect(url){
-  const cl=this.cloud={ url, sock:null, conn:this.ws, cid:'lnsyc'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4), sid:1, connected:false, code:'', hostId:'', topics:{}, seen:{}, hostSeen:Date.now(), lastRecv:0, tmr:0, tickN:0, evSeq:0, evSeen:{}, joinCode:'', joinName:'', joinR1:0, joinR2:0, quick:null, quickT:0, failed:false };
+  this.cloud={ url, sock:null, conn:this.ws, cid:'lnsyc'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4), sid:1, connected:false, welcomed:false, code:'', hostId:'', topics:{}, seen:{}, hostSeen:Date.now(), lastRecv:0, tmr:0, tickN:0, evSeq:0, evSeen:{}, hitAcc:[], lastStart:null, joinCode:'', joinName:'', joinR1:0, joinR2:0, quick:null, quickT:0, failed:false, retryN:0, retryT:0, cto:0, resumeT:0 };
+  this.cloudOpen(false);
+ },
+ cloudOpen(retry){
+  const cl=this.cloud; if(!cl)return;
+  const url=cl.url;
   const wsUrl=url.replace(/^mqtts:/i,'wss:').replace(/^mqtt:/i,'ws:');
   if(!/^wss?:\/\//i.test(wsUrl)){ this.cloudFail('服务器地址无效：'+url); return }
+  cl.connected=false; cl.topics={};
+  const conn=cl.conn; if(conn)conn.readyState=0;
   let sock;
-  try{ sock=new WebSocket(wsUrl,'mqtt') }catch(e){ this.cloudFail('连接失败：无法连接云端中继 '+url); return }
+  try{ sock=new WebSocket(wsUrl,'mqtt') }catch(e){ if(retry){ this.cloudRetry(); return } this.cloudFail('连接失败：无法连接云端中继 '+url); return }
   sock.binaryType='arraybuffer'; cl.sock=sock;
-  const to=setTimeout(()=>{ if(MP.cloud===cl&&!cl.connected)MP.cloudFail('连接失败：云端中继连接超时（'+url+'）') },12000);
-  sock.onopen=()=>{ if(MP.cloud!==cl)return; try{ sock.send(mqConnectPkt(cl.cid)) }catch(e){} };
-  sock.onerror=()=>{ if(MP.cloud!==cl)return; if(!cl.connected)MP.cloudFail('连接失败：无法访问云端中继（'+url+'）') };
-  sock.onclose=()=>{ if(MP.cloud!==cl)return; clearTimeout(to); const was=cl.connected; cl.connected=false; if(was){ cl.sock=null; MP.cloudClose(); MP.ws=null; if(MP.status.indexOf('连接失败')!==0)MP.status='连接已断开'; if(!MP.inGame){ MP.render() } else if(typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('down'); } else if(!cl.failed){ MP.cloudFail('连接失败：云端中继连接已断开（'+url+'）') } };
-  sock.onmessage=(ev)=>{ if(MP.cloud!==cl)return; let u; try{ u=new Uint8Array(ev.data) }catch(e){ return } const pk=mqParse(u); if(!pk)return; cl.lastRecv=Date.now();
-   if(pk.type===2){ clearTimeout(to); if(cl.connected)return; cl.connected=true; MP.id='c'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,5); MP.handle({t:'welcome', id:MP.id}); try{ sock.send(mqPacket(12,0,[])) }catch(e){} cl.tmr=setInterval(()=>MP.cloudTick(),1600);
-    const c=cl.conn; if(c)c.readyState=1; MP.status='已连接'; const p=MP.pending; MP.pending=null; if(p){ try{ p() }catch(e){ console.error(e) } } else if(!MP.inGame)MP.render(); return }
+  const to=setTimeout(()=>{ if(MP.cloud!==cl||cl.sock!==sock||cl.connected)return; try{ sock.onopen=null; sock.onmessage=null; sock.onerror=null; sock.onclose=null; sock.close() }catch(e){} cl.sock=null; if(cl.welcomed||retry)MP.cloudLost(); else MP.cloudFail('连接失败：云端中继连接超时（'+url+'）') },retry?5000:12000);
+  cl.cto=to;
+  sock.onopen=()=>{ if(MP.cloud!==cl||cl.sock!==sock)return; try{ sock.send(mqConnectPkt(cl.cid)) }catch(e){} };
+  sock.onerror=()=>{ if(MP.cloud!==cl||cl.sock!==sock)return; };
+  sock.onclose=()=>{ if(MP.cloud!==cl||cl.sock!==sock)return; clearTimeout(to); cl.connected=false; cl.sock=null; if(cl.welcomed||retry)MP.cloudLost(); else if(!cl.failed)MP.cloudFail('连接失败：云端中继连接已断开（'+url+'）'); };
+  sock.onmessage=(ev)=>{ if(MP.cloud!==cl||cl.sock!==sock)return; let u; try{ u=new Uint8Array(ev.data) }catch(e){ return } const pk=mqParse(u); if(!pk)return; cl.lastRecv=Date.now();
+   if(pk.type===2){ clearTimeout(to); if(cl.connected)return; cl.connected=true; cl.retryN=0; const first=!cl.welcomed; if(first){ cl.welcomed=true; MP.id='c'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,5); MP.handle({t:'welcome', id:MP.id}); }
+    try{ sock.send(mqPacket(12,0,[])) }catch(e){} if(!cl.tmr)cl.tmr=setInterval(()=>MP.cloudTick(),1600);
+    if(conn)conn.readyState=1; MP.ws=conn; MP.status='已连接';
+    if(first){ const p=MP.pending; MP.pending=null; if(p){ try{ p() }catch(e){ console.error(e) } } else if(!MP.inGame)MP.render(); }
+    else MP.cloudResume();
+    return }
    if(pk.type===3){ MP.cloudBus(pk.topic,pk.payload); return }
   };
+ },
+ cloudLost(){
+  const cl=this.cloud; if(!cl||MP.cloud!==cl)return;
+  if(cl.retryT)return;
+  cl.connected=false; cl.topics={}; cl.hostSeen=Date.now();
+  if(cl.conn)cl.conn.readyState=0;
+  try{ if(cl.sock){ const s=cl.sock; cl.sock=null; s.onopen=null; s.onmessage=null; s.onerror=null; s.onclose=null; s.close() } }catch(e){}
+  MP.ws=cl.conn;
+  this.status=(MP.inGame||cl.code||cl.joinCode)?'网络波动，正在自动重连…':'连接中断，正在自动重连…';
+  if(!MP.inGame)this.render();
+  this.cloudRetry();
+ },
+ cloudRetry(){
+  const cl=this.cloud; if(!cl||MP.cloud!==cl)return;
+  cl.retryN=(cl.retryN||0)+1;
+  const max=7; if(cl.retryN>max){ this.cloudReconnectFail(); return }
+  const waits=[400,800,1200,1600,2200,2800,3200]; const d=waits[Math.min(waits.length-1,cl.retryN-1)];
+  try{ clearTimeout(cl.retryT) }catch(e){}
+  cl.retryT=setTimeout(()=>{ cl.retryT=0; if(MP.cloud!==cl||cl.connected)return; MP.cloudOpen(true) },d);
+ },
+ cloudReconnectFail(){
+  const cl=this.cloud, conn=cl&&cl.conn;
+  try{ clearTimeout(cl&&cl.retryT) }catch(e){}
+  this.cloudClose();
+  if(conn)conn.readyState=3;
+  this.ws=null; this.pending=null;
+  this.status='连接中断：自动重连失败，请检查网络后重试';
+  if(!this.inGame)this.render();
+ },
+ cloudResume(){
+  const cl=this.cloud; if(!cl||!cl.connected)return;
+  cl.hostSeen=Date.now(); cl.topics={}; cl.lastRecv=Date.now();
+  const subs=[];
+  if(cl.code)subs.push(this.roomTopic(cl.code));
+  if(cl.quick)subs.push(this.cloudPrefix+'lobby');
+  if(subs.length)this.cloudSub(subs);
+  if(this.room&&cl.code){
+   if(this.host){
+    this.cloudPubRoom({t:'hb',from:this.id,host:true});
+    cl.resumeT=setTimeout(()=>{ const c=MP.cloud; if(c!==cl||!cl.connected)return; if(this.host&&cl.hostId===this.id){ this.cloudPubRoom(this.cloudSnapshot()); this.cloudAnnounceLobby(); } },900);
+   } else {
+    this.cloudPubRoom({t:'hb',from:this.id,host:false});
+    this.cloudPubRoom({t:'hi',from:this.id,name:cl.joinName||this.name});
+   }
+  } else if(cl.joinCode){ this.cloudPubRoom({t:'hi',from:this.id,name:cl.joinName||this.name}); }
+  if(!MP.inGame)this.render();
  },
  cloudFail(msg){
   const cl=this.cloud, conn=cl&&cl.conn;
@@ -15416,17 +15493,17 @@ const MP={
  },
  cloudClose(){
   const cl=this.cloud; this.cloud=null; if(!cl)return;
-  try{ clearTimeout(cl.joinR1); clearTimeout(cl.joinR2); clearTimeout(cl.quickT); if(cl.tmr)clearInterval(cl.tmr) }catch(e){}
+  try{ clearTimeout(cl.joinR1); clearTimeout(cl.joinR2); clearTimeout(cl.quickT); clearTimeout(cl.retryT); clearTimeout(cl.cto); clearTimeout(cl.resumeT); if(cl.tmr)clearInterval(cl.tmr) }catch(e){}
   try{ const s=cl.sock; if(s){ s.onopen=null; s.onmessage=null; s.onerror=null; s.onclose=null; s.close() } }catch(e){}
  },
  cloudSub(topics){
   const cl=this.cloud; if(!cl||!cl.connected)return;
   const fresh=topics.filter(t=>t&&!cl.topics[t]); if(!fresh.length)return;
   for(const t of fresh)cl.topics[t]=1;
-  try{ cl.sock.send(mqSubPkt(cl.sid++,fresh)) }catch(e){}
+  try{ if(cl.sock&&cl.sock.readyState===1)cl.sock.send(mqSubPkt(cl.sid++,fresh)) }catch(e){}
  },
  cloudPub(topic,obj){
-  const cl=this.cloud; if(!cl||!cl.connected)return false;
+  const cl=this.cloud; if(!cl||!cl.connected||!cl.sock||cl.sock.readyState!==1)return false;
   try{ cl.sock.send(mqPubPkt(topic,typeof obj==='string'?obj:JSON.stringify(obj))); return true }catch(e){ return false }
  },
  roomTopic(code){ return this.cloudPrefix+'r/'+(code||''); },
@@ -15444,7 +15521,7 @@ const MP={
  cloudLeaveRoomLocal(){
   const cl=this.cloud; if(!cl)return;
   this.cloudClearJoin();
-  cl.code=''; cl.hostId=''; cl.seen={};
+  cl.code=''; cl.hostId=''; cl.seen={}; cl.hitAcc=[]; cl.lastStart=null; cl.evSeen={};
   this.room=null; this.host=false; this.code=''; this.players=[];
  },
  cloudAnnounceLobby(){
@@ -15461,9 +15538,20 @@ const MP={
   if(t==='quick'){ this.cloudQuick(o.name); return }
   if(t==='leave'){ this.cloudLeave(); return }
   if(t==='relay'){
-   const d=o.d, ev=d&&d.t, crit=ev&&ev!=='st'&&ev!=='fl';
-   if(crit){ const eid=this.id+':'+(++cl.evSeq); const pkt={t:'relay',from:this.id,eid,d}; this.cloudPubRoom(pkt); setTimeout(()=>{ if(MP.cloud===cl)MP.cloudPubRoom(pkt) },380); }
-   else this.cloudPubRoom({t:'relay',from:this.id,d});
+   const d=o.d; if(!d)return; const ev=d.t;
+   if(ev==='hit'){
+    const to=String(d.to||''), dmg=Math.max(0,+d.dmg||0), head=!!d.head;
+    if(to&&dmg>0){ const q=cl.hitAcc||(cl.hitAcc=[]); let e=null; for(const h of q){ if(h.to===to){ e=h; break } } if(e){ e.dmg=Math.round((e.dmg+dmg)*10)/10; e.head=e.head||head } else if(q.length<9)q.push({to,dmg:Math.round(dmg*10)/10,head}); }
+    return;
+   }
+   if(ev==='st'){
+    if(cl.hitAcc&&cl.hitAcc.length){ const d2={t:'st',x:d.x,y:d.y,z:d.z,yaw:d.yaw,gun:d.gun,hp:d.hp,alive:d.alive,flag:d.flag,crouch:d.crouch,shots:d.shots,hits:cl.hitAcc}; cl.hitAcc=[]; this.cloudPubRoom({t:'relay',from:this.id,d:d2}); }
+    else this.cloudPubRoom({t:'relay',from:this.id,d});
+    return;
+   }
+   if(ev==='fl'||ev==='smoke'){ this.cloudPubRoom({t:'relay',from:this.id,d}); return }
+   const eid=this.id+':'+(++cl.evSeq); const pkt={t:'relay',from:this.id,eid,d}; this.cloudPubRoom(pkt);
+   setTimeout(()=>{ try{ if(MP.cloud===cl&&cl.connected)MP.cloudPubRoom(pkt) }catch(e){} },420);
    return;
   }
   if(t==='team'){ if(this.host&&this.room&&!this.room.started){ this.cloudHostTeam(this.id,o.team) } else this.cloudPubRoom({t:'team',from:this.id,team:o.team}); return }
@@ -15550,6 +15638,7 @@ const MP={
   if(room.mode==='ctf'){ const red=ps.filter(p=>p.team==='red').length, blue=ps.filter(p=>p.team==='blue').length; if(!red||!blue){ this.handle({t:'error', msg:'红蓝两队都至少需要 1 人（可在房间里切换队伍）'}); return } }
   room.started=true;
   const st={t:'start', from:cl.hostId, mode:room.mode, seed:(Math.random()*1e9)|0, host:cl.hostId, code:cl.code, players:ps.map(p=>({id:p.id,name:p.name,team:room.mode==='gun'?'ffa':p.team}))};
+  cl.lastStart=st;
   this.cloudPubRoom(st);
   this.handle(st);
  },
@@ -15583,19 +15672,19 @@ const MP={
  cloudTick(){
   const cl=this.cloud; if(!cl||!cl.connected)return;
   const now=Date.now();
-  if(cl.lastRecv&&now-cl.lastRecv>48000){ try{ cl.sock.close() }catch(e){} return }
+  if(cl.lastRecv&&now-cl.lastRecv>48000){ this.cloudLost(); return }
   cl.tickN++;
-  if(cl.tickN%13===0){ try{ cl.sock.send(mqPacket(12,0,[])) }catch(e){} }
-  if(cl.code&&(this.room||cl.joinCode))this.cloudPubRoom({t:'hb', from:this.id, host:!!this.host});
+  if(cl.tickN%5===0){ try{ if(cl.sock&&cl.sock.readyState===1)cl.sock.send(mqPacket(12,0,[])) }catch(e){} }
+  if(cl.code&&(this.room||cl.joinCode)&&(cl.tickN%2===0))this.cloudPubRoom({t:'hb', from:this.id, host:!!this.host});
   if(this.host&&this.room&&cl.code){
    const started=!!(this.room.started||this.inGame);
    if(!started)this.cloudAnnounceLobby();
-   for(const p of this.room.players.slice()){ if(p.id===this.id)continue; if(now-(cl.seen[p.id]||now)>(started?15000:12000))this.cloudHostRemove(p.id) }
-  } else if(this.room&&cl.code&&cl.hostId&&cl.hostId!==this.id&&now-(cl.hostSeen||now)>12000){
+   for(const p of this.room.players.slice()){ if(p.id===this.id)continue; if(now-(cl.seen[p.id]||now)>(started?26000:20000))this.cloudHostRemove(p.id) }
+  } else if(this.room&&cl.code&&cl.hostId&&cl.hostId!==this.id&&now-(cl.hostSeen||now)>18000){
    const room=this.room, started=!!(room.started||this.inGame);
    const rest=room.players.filter(p=>p.id!==cl.hostId);
    if(!rest.length)return;
-   const alive=rest.filter(p=>p.id===this.id||(now-(cl.seen[p.id]||now)<12000));
+   const alive=rest.filter(p=>p.id===this.id||(now-(cl.seen[p.id]||now)<18000));
    const list=alive.length?alive:rest;
    if(list[0].id!==this.id)return;
    this.cloudPromote(cl.hostId,list,started);
@@ -15617,8 +15706,8 @@ const MP={
   if(m.t==='hi'){
    if(this.host&&cl.code&&this.room){
     const room=this.room;
+    if(room.players.some(p=>p.id===m.from)){ cl.seen[m.from]=now; this.cloudPubRoom(this.cloudSnapshot()); if((room.started||this.inGame)&&cl.lastStart)this.cloudPubRoom(cl.lastStart); return }
     if(room.started||this.inGame){ this.cloudPubRoom({t:'error', id:m.from, msg:'该房间已开始对战，等这一局结束再进吧'}); return }
-    if(room.players.some(p=>p.id===m.from)){ this.cloudPubRoom(this.cloudSnapshot()); return }
     if(!this.cloudHostAdd(m.from,m.name)){ this.cloudPubRoom({t:'error', id:m.from, msg:'房间已满（最多 8 人）'}); return }
     cl.seen[m.from]=now;
     this.cloudApplyRoom(this.cloudSnapshot()); this.cloudPubRoom(this.cloudSnapshot());
@@ -15639,6 +15728,7 @@ const MP={
   if(m.t==='start'){
    if(this.host){ this.cloudHostStart(); return }
    if(m.from!==m.host||(cl.hostId&&m.from!==cl.hostId))return;
+   if(this.inGame)return;
    this.handle({t:'start', from:m.from, mode:m.mode, seed:m.seed, host:m.host, code:m.code, players:m.players});
    return;
   }
@@ -15668,6 +15758,10 @@ const MP={
    this.room=m; this.host=m.host===this.id; this.code=m.code; this.mode=m.mode; this.players=m.players||[]; this.status='';
    try{ if(MP.roomParam()&&history.replaceState){ const uu=new URL(location.href); uu.searchParams.delete('room'); history.replaceState(null,'',uu.toString()) } }catch(e){}
    if(!this.inGame)this.render();
+   if(this.inGame){
+    try{ if(this.players&&typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('roster',this.players.map(p=>p.id)) }catch(e){}
+    if(this.game&&m.host&&this.game.host!==m.host){ this.game.host=m.host; try{ if(typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('host',m.host) }catch(e){} }
+   }
    const ingame=typeof $e!=='undefined'&&$e;
    if(ingame&&!this.inGame&&this.panel&&this.panel.hidden){
     try{
@@ -15746,7 +15840,7 @@ const MP={
    const ingame=typeof $e!=='undefined'&&$e;
    html+='<div class="mp-row"><button type="button" class="mp-btn sm" data-act="leave">离开房间</button><button type="button" class="mp-btn sm" data-act="close">收起面板</button></div>'
    +'<div class="mp-status">'+esc(this.status||'')+'</div>'+(ingame&&!this.inGame?'<div class="mp-tip" style="color:#ffd98f">'+(this.host?'可以先点「收起面板」继续逛校园：朋友加入后联机按钮会出现人数角标，点它回来按「开始对战」即可就地开打。':'可以先点「收起面板」继续逛校园：房主开始对战后会自动进入对战。')+'</div>':'')
-   +'<div class="mp-tip">保安和路人会作为第三方搅局者（火力已下调）。'+(this.isCloudUrl(this.url||this.defaultUrl())?'云联机：房主掉线会自动移交房主；':'')+'对局中刷新页面即退出。</div>';
+   +'<div class="mp-tip">保安和路人会作为第三方搅局者（火力已下调）。'+(this.isCloudUrl(this.url||this.defaultUrl())?'云联机：掉线会自动重连，房主掉线会自动移交；':'')+'对局中可点左上角「退出对战」返回主界面。</div>';
   }
   body.innerHTML=html;
   this.updateBadge();
@@ -15773,7 +15867,32 @@ const MP={
   }
   catch(e){ this.inGame=false; this.setPanel(true); this.status='进入对战失败：'+(e&&e.message||e); this.render(); console.error(e) }
  },
- leaveGame(){ try{ this.send({t:'leave'}) }catch(e){} this.inGame=false; try{ if(this.ws){ this.ws.onclose=null; this.ws.close() } }catch(e){} try{ location.reload() }catch(e){} }
+ leaveGame(){
+  const cloud=!!(this.cloud&&this.isCloudUrl(this.url));
+  const wasConnected=!!(this.cloud&&this.cloud.connected);
+  this.inGame=false;
+  try{ this.send({t:'leave'}) }catch(e){}
+  const go=()=>{ try{ location.reload() }catch(e){} };
+  if(cloud){ setTimeout(go,wasConnected?300:60); return }
+  try{ if(this.ws){ this.ws.onclose=null; this.ws.close() } }catch(e){}
+  go();
+ },
+ askExit(){
+  let el=document.getElementById('exit31');
+  if(!el){
+   el=document.createElement('div'); el.id='exit31'; el.hidden=true;
+   el.innerHTML='<div class="ex-card"><b>退出当前对战？</b><p>'+(this.inGame?'将离开联机房间并返回主界面，当前对局结束。':'将结束本局并返回主界面。')+'</p><div class="ex-row"><button type="button" data-v="no">继续游戏</button><button type="button" data-v="yes">退出对战</button></div></div>';
+   document.body.appendChild(el);
+   el.addEventListener('click',e=>{
+    const b=e.target.closest('[data-v]');
+    if(!b){ if(e.target===el)el.hidden=true; return }
+    if(b.getAttribute('data-v')==='yes'){ el.hidden=true; try{ MP.leaveGame() }catch(err){ try{ location.reload() }catch(e2){} } }
+    else el.hidden=true;
+   });
+  }
+  el.hidden=false;
+  try{ document.exitPointerLock&&document.exitPointerLock() }catch(e){}
+ }
 };
 try{
  const pb=document.getElementById('photon26');
@@ -15783,6 +15902,7 @@ try{
  }
  const gb0=document.getElementById('btn-mp32-game');
  if(gb0){ gb0.onclick=()=>MP.openFromGame(); MP.updateBadge() }
+ try{ if(!document.getElementById('exit31-css')){ const st31=document.createElement('style'); st31.id='exit31-css'; st31.textContent=EXIT31CSS.join(''); document.head.appendChild(st31) } }catch(e){}
  const rp0=MP.roomParam();
  if(rp0){ let tries=0; const tmr=setInterval(()=>{ tries++; if(typeof va!=='undefined'&&va){ clearInterval(tmr); if(!MP.inGame)MP.openLobby() } else if(tries>2400)clearInterval(tmr) },250) }
 }catch(e){}
@@ -16466,9 +16586,9 @@ body.handheld24 #touch21 button:nth-child(9).off{opacity:.42}
           开始界面点「联机对战」，或进入校园后点右下角「联机」按钮，都能直接建房：点「创建房间」当房主，
           把房间码或邀请链接发给朋友（异地也可以）即可加入；「快速开始」会自动加入等待中的房间，没有就新建一间。
           在校园里建房后可以点「收起面板」继续逛，联机按钮上的数字显示房间人数，朋友到齐后点它回来按「开始对战」
-          就地开打，无需刷新页面。房主可选「校徽争夺 3v3」或「军备竞赛 混战」；房主掉线会自动移交房主，对局中刷新页面即退出。
+          就地开打，无需刷新页面。房主可选「校徽争夺 3v3」或「军备竞赛 混战」；房主掉线会自动移交房主，网络波动会自动重连，对局中可点画面左上角「退出对战」（或按 Backspace）返回主界面。
           也可以在「高级 · 中继 / 服务器地址」改填自建服务器（随附的 multiplayer-server/server.js，双击「启动联机服务.bat」，填 ws://…/ws，适合局域网或离线）或其他 MQTT 中继（mqtts://…）。
-          经典枪战 / 激光枪战 / 挑战模式等单机枪战模式进行中不能直接建房，刷新回主界面即可。
+          经典枪战 / 激光枪战 / 挑战模式等单机枪战模式进行中不能直接建房，可点左上角「退出对战」（或按 Backspace）返回主界面后再建房。
         </p>
         <h3>载具</h3>
         <p class="help-p">
