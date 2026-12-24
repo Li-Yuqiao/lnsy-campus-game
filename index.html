@@ -12254,7 +12254,7 @@ const plasma26=[
 ]
 const tint26=[0x42f5ff,0x98ff50,0xb088ff,0xff527f,0xffab32,0x45a1ff]
 const packages26=[classic26,plasma26],ammo26=packages26.map(list=>list.map(g=>g[3])),reserve26=packages26.map(list=>list.map(g=>g[3]*3)),resMax26=packages26.map(list=>list.map(g=>g[3]*5)),slots26=[0,0]
-const adsZoom26=[.85,.68,2.3,.38,.28,.55,1.15],adsSpd26=[14,16,8.5,15,10.5,10,11.5],rollAmp26=[.055,.045,.1,.055,.085,.085,.062],swapDelay26=[.13,.1,.32,.1,.26,.24,.18]
+const adsZoom26=[.85,.68,2.3,.38,.28,.55,1.15],adsSpd26=[15,17,12.5,16,12,12,13.5],rollAmp26=[.055,.045,.1,.055,.085,.085,.062],swapDelay26=[.13,.1,.32,.1,.26,.24,.18]
 let guns=packages26[+energy],reserve=reserve26[+energy]
 const hand=group(camRig),iron=0x394047,rubber=0x22262a,steel=0x727880,bronze=0xb59864
 const finish=[0x957859,0x43504b,0x814525,0x485259,0x8c4d29,0xb5b8b7,0x59604f]
@@ -12613,11 +12613,11 @@ hand.scale.setScalar(.78)
 const hud=document.createElement('div')
 hud.id='laser21'
 hud.innerHTML=`<div id="alert21"></div><div id="bar21"></div><div id="aim21"></div><div id="note21"></div>
-<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button><button aria-label="投掷手雷">雷</button><button aria-label="投掷烟雾弹">烟</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div>`
+<div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button><button aria-label="投掷手雷">雷</button><button aria-label="投掷烟雾弹">烟</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div><div id="scope21" aria-hidden="true"><div class="sc-shade"></div><div class="sc-ring"><svg viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#0b1117" stroke-opacity="0.92"><path d="M0 200H116M284 200H400" stroke-width="11"/><path d="M200 0V116M200 284V400" stroke-width="11"/><path d="M0 200H128M272 200H400" stroke-width="3"/><path d="M200 0V128M200 272V400" stroke-width="3"/><path d="M116 200H284M200 116V284" stroke-width="1.5"/><circle cx="200" cy="200" r="5.5" stroke-width="1.4"/></g><g fill="#0b1117" fill-opacity="0.92"><circle cx="150" cy="200" r="3.1"/><circle cx="172" cy="200" r="3.1"/><circle cx="228" cy="200" r="3.1"/><circle cx="250" cy="200" r="3.1"/><circle cx="200" cy="150" r="3.1"/><circle cx="200" cy="172" r="3.1"/><circle cx="200" cy="228" r="3.1"/><circle cx="200" cy="250" r="3.1"/><circle cx="128" cy="128" r="2.4"/><circle cx="272" cy="272" r="2.4"/><circle cx="272" cy="128" r="2.4"/><circle cx="128" cy="272" r="2.4"/></g><circle cx="200" cy="200" r="196" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.2"/></svg></div><div class="sc-flash"></div></div>`
 document.body.append(hud);document.body.classList.add('tagMode')
-const [alert,bar,aim,note,pad,breathEl,dirsEl]=hud.children,breathFill=breathEl.firstElementChild
+const [alert,bar,aim,note,pad,breathEl,dirsEl,scopeEl]=hud.children,breathFill=breathEl.firstElementChild
 pad.hidden=!Cn;if(Cn)document.body.classList.add('handheld24')
-let gun=0,mag=ammo26[+energy],active=true,down=false,zoom=false,cool=0,reload=0,kick=0,ads=0,shield=100,heat=0,quiet=0,tags=0,time=0,damage=0,hit=0,info=0,audio=null,recovery=0,backupAt=0,spin26=0
+let gun=0,mag=ammo26[+energy],active=true,down=false,zoom=false,zoomLatch=false,zoomDownAt=-1,cool=0,reload=0,kick=0,ads=0,shield=100,heat=0,quiet=0,tags=0,time=0,damage=0,hit=0,info=0,audio=null,recovery=0,backupAt=0,spin26=0
 let mode26=mission26,ms=null,end26=null,roundStart=0,heads=0,streak=0,streakT=-9,maxStreak=0,shotsFired=0,shotsHit=0,lastHit=null,headHit=0,killMark=0,lastStep26=0
 let breath=1,breathLock=false,aimHeld=false,aimDownAt=-1,relHalf=false,scoped26=false,breathHold=false,swayY=0,swayP=0
 const dirAnchors=[]
@@ -12834,14 +12834,14 @@ function message(s,d=1.7){note.textContent=s;info=d}
 function unlock(){if(!audio&&window.AudioContext)audio=new AudioContext();audio?.resume()}
 const triggers=new Set()
 let buffered=0,pressed=null,dragAim=null
-function release(){triggers.clear();down=zoom=false;pressed=dragAim=null;buffered=0;aimHeld=false;nt&&(nt.peekHeld=!1,nt.lookScale=1);cancelCharge26()}
+function release(){triggers.clear();down=zoom=false;zoomLatch=false;zoomDownAt=-1;pressed=dragAim=null;buffered=0;aimHeld=false;if(scopeEl){scopeEl.classList.remove('on','flash');aim.classList.remove('scope')}nt&&(nt.peekHeld=!1,nt.lookScale=1);cancelCharge26()}
 function select(i){
  if(!can())return
  first26();held26.pivot.visible=false
  gun=i;slots26[+energy]=i;held26=model26(i)
  active=true;reload=0;relHalf=false;cool=swapDelay26[i]??.13;kick=0;lightTime=0;flare.visible=false
  theme26()
- zoom=false;message(guns[i][0],.58)
+ zoom=false;zoomLatch=false;zoomDownAt=-1;message(guns[i][0],.58)
 }
 function theme26(){
   const accent=energy?'#'+tint26[gun].toString(16).padStart(6,'0'):'#e7c387'
@@ -13790,10 +13790,21 @@ smokePad.onpointercancel=()=>cancelCharge26();smokePad.onlostpointercapture=()=>
 Di.addEventListener('mousedown',e=>{
  if(can()&&active){
    if(e.button===0)fire('mouse')
-   if(e.button===2)zoom=true
+   if(e.button===2){
+     e.preventDefault()
+     if(zoomLatch){zoomLatch=false;zoom=false;zoomDownAt=-1}
+     else{zoom=true;zoomDownAt=performance.now()}
+   }
  }
 })
-window.addEventListener('mouseup',e=>{if(e.button===2)zoom=false;if(e.button===0)endFire('mouse')})
+window.addEventListener('mouseup',e=>{
+ if(e.button===2&&zoom&&zoomDownAt>=0){
+   if(performance.now()-zoomDownAt<230)zoomLatch=true
+   else zoom=false
+   zoomDownAt=-1
+ }
+ if(e.button===0)endFire('mouse')
+})
 // 指针未能锁定（如内置预览浏览器）时：按住左键开火的同时移动鼠标即可转向瞄准，WASD 照常移动
 window.addEventListener('mousemove',e=>{
  if(document.pointerLockElement===Di)return
@@ -14921,23 +14932,23 @@ function update(dt){
   if(reload<=0){reload=0;finishReload()}
  }
  armed=can()&&active&&(ride?we.viewMode===1:!nt.viewMode)
- if(!armed)release();if(Cn)document.body.classList.toggle('aiming24',armed)
+ if(!armed){release();scopeEl.classList.remove('on','flash');aim.classList.remove('scope')}if(Cn)document.body.classList.toggle('aiming24',armed)
  ads+=((zoom&&reload<=0?1:0)-ads)*Math.min(1,dt*(adsSpd26[gun]||14))
  cam.zoom=1+ads*(energy?.44:adsZoom26[gun]);cam.updateProjectionMatrix()
- nt.lookScale=armed?Math.max(.3,1/cam.zoom):1
+ nt.lookScale=armed?Math.max(.44,1/cam.zoom):1
  // 呼吸晃动与屏息：H9/D2 开镜后镜头轻微起伏，屏息可稳住（桌面 Shift，手机按住开镜键）
- scoped26=armed&&(gun===2||gun===6)&&ads>.65
+ scoped26=armed&&(gun===2||gun===6)&&ads>.55
  const spd26=Math.min(1,Math.hypot(nt.velocity.x,nt.velocity.z)/5)
  breathHold=scoped26&&breath>0&&!breathLock&&(Cn?aimHeld:((nt.keys.has('ShiftLeft')||nt.keys.has('ShiftRight'))&&spd26<.3))
  if(scoped26){
-  if(breathHold){breath=Math.max(0,breath-dt/5.5);if(breath<=0)breathLock=true}
-  else breath=Math.min(1,breath+dt/5.2)
-  if(breathLock&&breath>=.35)breathLock=false
+  if(breathHold){breath=Math.max(0,breath-dt/8);if(breath<=0)breathLock=true}
+  else breath=Math.min(1,breath+dt/4.2)
+  if(breathLock&&breath>=.3)breathLock=false
  }else{breath=Math.min(1,breath+dt/3.6);breathLock=false}
  if(scoped26&&!ride){
   const mul=(breathHold?.1:breathLock?1.8:1)*(1+.55*spd26+(nt.crouchAmt>.5?-.3:0))
-  swayY=(Math.sin(time*.95)*.62+Math.sin(time*1.87+.7)*.27)*.0034*mul*ads
-  swayP=(Math.cos(time*1.21+.4)*.58+Math.sin(time*2.43)*.23)*.0031*mul*ads
+  swayY=(Math.sin(time*.95)*.62+Math.sin(time*1.87+.7)*.27)*.0028*mul*ads
+  swayP=(Math.cos(time*1.21+.4)*.58+Math.sin(time*2.43)*.23)*.0025*mul*ads
   cam.rotateY(swayY);cam.rotateX(swayP)
  }
  nt.peekHeld=!ride&&!!zoom
@@ -14951,6 +14962,7 @@ function update(dt){
  const scoped=scoped26
  hand.visible=!scoped
  aim.classList.toggle('scope',scoped)
+ scopeEl.classList.toggle('on',scoped)
  held26.pivot.visible=true
  const prop=held26,short=gun===3||(!energy&&gun===5)
  const phase=reload>0?1-reload/guns[gun][4]:1
@@ -14982,8 +14994,7 @@ function update(dt){
  }else prop.magazine.position.set(!energy&&gun===5?-.107*pull:0,(energy?-.11:-.239)*pull,.035*pull)
  prop.magazine.rotation.x=-.23*pull
  prop.sleeve.position.y=-.035*swap
- if(scoped)aim.style.boxShadow=lightTime>0?'inset 0 0 120px #ffd376a6,0 0 0 110vmax #010815cc':''
- else aim.style.boxShadow=''
+ scopeEl.classList.toggle('flash',scoped&&lightTime>0)
  key.color.setHex(energy&&lightTime>0?tint26[gun]:0xffeed5)
  key.intensity=(lightTime>0?6:2.2)*(1-.48*$t.night)
  }
@@ -15180,10 +15191,10 @@ function update(dt){
  }
  if(nadeWarn26){aTxt+='　⚠ 手雷来袭';aCol='#ff8f78'}
  text(alert,aTxt);alert.style.color=aCol
- const gunTxt=armed?guns[gun][0]+'  '+(reload>0?((energy?'充能中 ':'换弹 ')+Math.round(Math.min(1,1-reload/guns[gun][4])*100)+'%'):mag[gun]+' / '+reserve[gun])+(ads>.6?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):'')+(scoped26?'　屏息 '+Math.round(breath*100)+'%'+(breathHold?'·屏息中':breathLock?'·力竭':''):''):((ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')
+ const gunTxt=armed?guns[gun][0]+'  '+(reload>0?((energy?'充能中 ':'换弹 ')+Math.round(Math.min(1,1-reload/guns[gun][4])*100)+'%'):mag[gun]+' / '+reserve[gun])+(ads>.5?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):'')+(scoped26?'　屏息 '+Math.round(breath*100)+'%'+(breathHold?'·屏息中':breathLock?'·力竭':''):''):((ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')
  text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+'　手雷 ×'+nades+'　烟雾 ×'+smokes+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　F 手雷　9 烟雾弹　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
  aim.hidden=!armed;aim.classList.toggle('hit26',hit>0);aim.classList.toggle('head26',headHit>0);aim.classList.toggle('kill26',killMark>0)
- aim.classList.toggle('reddot26',armed&&ads>.6&&!energy&&(gun===0||gun===1))
+ aim.classList.toggle('reddot26',armed&&ads>.5&&!energy&&(gun===0||gun===1))
  breathEl.hidden=!scoped26;breathEl.classList.toggle('low',breathLock);breathFill.style.transform='scaleX('+Math.max(0,Math.min(1,breath)).toFixed(3)+')'
  pad.children[4].classList.toggle('on',!!zoom);pad.children[5].classList.toggle('on',!!nt.touchCrouch);pad.children[2].classList.toggle('on',!active)
  pad.children[7].textContent='雷×'+nades;pad.children[7].classList.toggle('off',nades<=0)
@@ -15191,7 +15202,7 @@ function update(dt){
  note.hidden=info<=0
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
-initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 右侧「开镜」可放大瞄准 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜 · 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
+initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
 return {update,overlay,hand,release,mounted26,onRunOver,mpMsg:pvMsg,mpSys:pvSys,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
@@ -15540,7 +15551,7 @@ Yx();
  .tagMode #hud .brand{display:none}#laser21>div#alert21{top:19px;left:18px;transform:none;letter-spacing:1px}#laser21>div#bar21{bottom:18px;left:18px;transform:none;border-bottom:3px solid #63f4cd}
 #laser21>div#aim21{top:50%;transform:translate(-50%,-50%);font-size:28px;background:none;padding:0}
 #note21{top:59%}
-#laser21>div#aim21.scope{width:85vmin;height:85vmin;border-radius:50%;border:5px solid #0c1622;box-shadow:0 0 0 110vmax #010815cc;display:grid;place-items:center;background:linear-gradient(90deg,transparent 49.9%,#112131 49.9% 50.1%,transparent 50.1%),linear-gradient(0deg,transparent 49.9%,#112131 49.9% 50.1%,transparent 50.1%);z-index:-1}
+#laser21>div#aim21.scope{z-index:-1}
 #laser21>div#aim21[hidden]{display:none}#touch21{position:absolute;right:13%;bottom:16%}
 #touch21 button{pointer-events:auto;touch-action:none;border:1px solid #fff8;color:white;background:#112738cd;border-radius:50%;width:52px;height:52px;margin:2px;font-size:14px}
 #touch21 button:first-child{background:#a43b20da;width:65px;height:65px}
@@ -15597,8 +15608,7 @@ Yx();
 }
 
 </style><style id="ads26">
-/* 开镜体验增强：H9/D2 光学瞄准镜采用粗柱+细十字+密位点分划与镜筒暗角；R7/S3 红点准星发光并带红点镜环。 */
-#laser21>div#aim21.scope{background:radial-gradient(circle at 50% 44%,#bfdfff12 0%,#00000000 48%),url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20400%20400'%3E%3Cdefs%3E%3CradialGradient%20id='v'%20cx='50%'%20cy='50%'%20r='50%'%3E%3Cstop%20offset='0.55'%20stop-color='%23000000'%20stop-opacity='0'/%3E%3Cstop%20offset='0.8'%20stop-color='%23020810'%20stop-opacity='0.2'/%3E%3Cstop%20offset='0.94'%20stop-color='%23010408'%20stop-opacity='0.68'/%3E%3Cstop%20offset='1'%20stop-color='%23000206'%20stop-opacity='0.96'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx='200'%20cy='200'%20r='200'%20fill='url%28%23v%29'/%3E%3Cg%20fill='none'%20stroke='%230b1117'%20stroke-opacity='0.92'%3E%3Cpath%20d='M0%20200H116M284%20200H400'%20stroke-width='11'/%3E%3Cpath%20d='M200%200V116M200%20284V400'%20stroke-width='11'/%3E%3Cpath%20d='M0%20200H128M272%20200H400'%20stroke-width='3'/%3E%3Cpath%20d='M200%200V128M200%20272V400'%20stroke-width='3'/%3E%3Cpath%20d='M116%20200H284M200%20116V284'%20stroke-width='1.5'/%3E%3Ccircle%20cx='200'%20cy='200'%20r='5.5'%20stroke-width='1.4'/%3E%3C/g%3E%3Cg%20fill='%230b1117'%20fill-opacity='0.92'%3E%3Ccircle%20cx='150'%20cy='200'%20r='3.1'/%3E%3Ccircle%20cx='172'%20cy='200'%20r='3.1'/%3E%3Ccircle%20cx='228'%20cy='200'%20r='3.1'/%3E%3Ccircle%20cx='250'%20cy='200'%20r='3.1'/%3E%3Ccircle%20cx='200'%20cy='150'%20r='3.1'/%3E%3Ccircle%20cx='200'%20cy='172'%20r='3.1'/%3E%3Ccircle%20cx='200'%20cy='228'%20r='3.1'/%3E%3Ccircle%20cx='200'%20cy='250'%20r='3.1'/%3E%3Ccircle%20cx='128'%20cy='128'%20r='2.4'/%3E%3Ccircle%20cx='272'%20cy='272'%20r='2.4'/%3E%3Ccircle%20cx='272'%20cy='128'%20r='2.4'/%3E%3Ccircle%20cx='128'%20cy='272'%20r='2.4'/%3E%3C/g%3E%3Ccircle%20cx='200'%20cy='200'%20r='196'%20fill='none'%20stroke='%23ffffff'%20stroke-opacity='0.09'%20stroke-width='1.2'/%3E%3C/svg%3E") center/100% 100% no-repeat;font-size:22px;line-height:1;text-shadow:0 0 8px #000c}
+/* 开镜体验增强：R7/S3 红点准星发光并带红点镜环；H9/D2 光学瞄准镜分划与镜筒见 scope26 样式。 */
 #laser21>div#aim21.reddot26{font-size:26px;line-height:1;color:#ff5238;text-shadow:0 0 4px #ff8a5e,0 0 12px #ff3a14,0 0 24px #ff3a1499}
 #laser21>div#aim21.reddot26::after{content:"";position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;border:1px solid #ff6a4a66;box-shadow:0 0 16px #ff3a1a40,inset 0 0 12px #ff3a1a29,0 0 4px #ff9a7a55;pointer-events:none}
 </style>
@@ -15683,6 +15693,16 @@ body.handheld24 #touch21 button:nth-child(8).off{opacity:.42}
 body.handheld24 #touch21 button:nth-child(9){position:absolute;left:-60px;bottom:172px;width:48px;height:48px;margin:0;font-size:12px;background:#26303ee6;border-color:#bfd2ee66;box-shadow:0 2px 6px #0004}
 body.handheld24 #touch21 button:nth-child(9).off{opacity:.42}
 @media (orientation:portrait) and (max-width:680px){body.handheld24 #touch21 button:nth-child(9){left:-58px;bottom:122px}}
+</style>
+<style id="scope26">
+/* 开镜镜筒层：全屏径向渐变暗角 + 85vmin 圆形镜片（CSS 渐变 + 内联 SVG 分划），替代原先 110vmax 巨型 box-shadow，显著降低合成层与显存占用 */
+#laser21>div#scope21{display:none;position:absolute;inset:0;left:0;top:0;width:auto;height:auto;padding:0;margin:0;transform:none;background:none;border-radius:0;white-space:normal;text-shadow:none;pointer-events:none;z-index:-1}
+#laser21>div#scope21.on{display:block}
+#laser21>div#scope21 .sc-shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 0,rgba(0,0,0,0) calc(42.5vmin - 6px),#0c1622 calc(42.5vmin - 6px) calc(42.5vmin - 1px),rgba(2,9,20,.86) calc(42.5vmin + 1px),rgba(1,7,18,.92) calc(60vmin),rgba(1,6,16,.95) 100%)}
+#laser21>div#scope21 .sc-ring{position:absolute;left:50%;top:50%;width:85vmin;height:85vmin;margin:-42.5vmin 0 0 -42.5vmin;box-sizing:border-box;border:5px solid #0c1622;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 44%,rgba(191,223,255,.07) 0%,rgba(0,0,0,0) 48%,rgba(2,8,16,.2) 80%,rgba(1,4,8,.68) 94%,rgba(0,2,6,.96) 100%)}
+#laser21>div#scope21 .sc-ring svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#laser21>div#scope21 .sc-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 44%,rgba(255,211,118,.46) 0%,rgba(255,211,118,.18) 34%,rgba(255,211,118,0) 60%)}
+#laser21>div#scope21.flash .sc-flash{opacity:1}
 </style></head>
 <body>
   <div id="app">
@@ -16049,7 +16069,7 @@ body.handheld24 #touch21 button:nth-child(9).off{opacity:.42}
         </div>
         <h3>枪战模式</h3>
         <p class="help-p">
-          开始界面点「经典枪战」或「激光枪战」进入：WASD 移动，左键或 I 开火，右键开镜，
+          开始界面点「经典枪战」或「激光枪战」进入：WASD 移动，左键或 I 开火，右键开镜（轻点右键可切换常开、再点关闭；按住右键则按住期间开镜），
           G 收放枪，1–7 切枪，8 切换模式，R 换弹 / 充能，滚轮切枪。
           按住 Z 蹲下：走得更慢、身形更矮，子弹更难打中你；
           靠近墙、花坛、树、长椅等掩体会自动贴靠隐蔽，保安和路人打不到你，
@@ -16108,7 +16128,7 @@ body.handheld24 #touch21 button:nth-child(9).off{opacity:.42}
           上升或下降。点顶栏的「声」可以开关声音。
           “动”和“雪”按钮做动作、投雪球。
           枪战模式右下角是 开火 / 切枪 / 收放 / 换弹 / 开镜 / 蹲 / 模式 按钮，触控盘左侧「雷」键投掷手雷（键盘 F）、「烟」键投掷烟雾弹（键盘 9）：按住「蹲」蹲下，
-          靠近掩体自动贴靠，按住「开镜」探身射击。保安也会扔手雷，看到红圈或「手雷来袭」提示记得跑开。
+          靠近掩体自动贴靠，点按「开镜」切换瞄准镜、按住「开镜」屏息稳镜并探身射击。保安也会扔手雷，看到红圈或「手雷来袭」提示记得跑开。
         </p>
         <h3>画质</h3>
         <div class="chips" id="quality-opts">
