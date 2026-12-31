@@ -16124,6 +16124,7 @@ function pvOnState(from,d){
  if(sh>p.shots&&p.vis&&!p.hid){
   const gy=Math.max(Oe.floorAt(p.x,p.z),.06)
   particles(v(p.x-Math.sin(p.yaw)*.45,gy+1.22,p.z-Math.cos(p.yaw)*.45),false,true)
+  try{ const fx0=-Math.sin(p.yaw),fz0=-Math.cos(p.yaw),tx0=p.x+fx0*.55,tz0=p.z+fz0*.55; tracer26(v(tx0,gy+1.24,tz0),v(tx0+fx0*26,gy+1.0,tz0+fz0*26)) }catch(e){}
   const dd=Math.hypot(p.x-P.x,p.z-P.z)
   if(dd<70)enemyFire(dd,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))))
  }
@@ -17012,6 +17013,7 @@ function cpOnState(from,d){
  if(sh>p.shots&&p.vis){
   const gy=Math.max(Oe.floorAt(p.x,p.z),.06)
   particles(v(p.x-Math.sin(p.yaw)*.45,gy+1.22,p.z-Math.cos(p.yaw)*.45),false,true)
+  try{ const fx0=-Math.sin(p.yaw),fz0=-Math.cos(p.yaw),tx0=p.x+fx0*.55,tz0=p.z+fz0*.55; tracer26(v(tx0,gy+1.24,tz0),v(tx0+fx0*26,gy+1.0,tz0+fz0*26)) }catch(e){}
   const dd=Math.hypot(p.x-P.x,p.z-P.z)
   if(dd<70)enemyFire(dd,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))))
  }
