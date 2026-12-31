@@ -13094,6 +13094,19 @@ const plasma26=[
 const tint26=[0x42f5ff,0x98ff50,0xb088ff,0xff527f,0xffab32,0x45a1ff]
 const packages26=[classic26,plasma26],ammo26=packages26.map(list=>list.map(g=>g[3])),reserve26=packages26.map(list=>list.map(g=>g[3]*3)),resMax26=packages26.map(list=>list.map(g=>g[3]*5)),slots26=[0,0]
 const adsZoom26=[.85,.68,2.3,.38,.28,.55,1.15],adsSpd26=[15,17,12.5,16,12,12,13.5],rollAmp26=[.055,.045,.1,.055,.085,.085,.062],swapDelay26=[.13,.1,.32,.1,.26,.24,.18]
+// —— 枪械弹道散布：腰射/开镜/移动/腾空/下蹲与连发累积（经典 7 把枪各有系数；激光枪用较温和的默认值） ——
+const hipK26=[1.9,1.35,3.2,1.35,1,1.6,1.7],adsK26=[.5,.55,.15,.5,.8,.55,.45],moveK26=[1.1,.7,1.8,.9,.2,1.2,1.2],bloomG26=[.0045,.004,.03,.006,0,.014,.006],bloomM26=[.022,.018,.05,.022,0,.05,.036]
+let bloom26=0,lastSp26=0
+function spreadNow26(){
+ const e=!!energy,base=guns[gun][5]||.01
+ const hip=e?1.4:hipK26[gun],ak=e?.55:adsK26[gun],mk=e?.5:moveK26[gun]
+ let sp=(base+bloom26)*(hip*(1-ads)+ak*ads)
+ const spd=Math.min(1,Math.hypot(nt.velocity.x,nt.velocity.z)/5)
+ sp*=1+mk*spd*spd
+ if(!nt.onGround)sp*=e?1.8:2.6
+ if(nt.crouchAmt>.5)sp*=.72
+ return Math.min(e?.09:.14,sp)
+}
 let guns=packages26[+energy],reserve=reserve26[+energy]
 const hand=group(camRig),iron=0x394047,rubber=0x22262a,steel=0x727880,bronze=0xb59864
 const finish=[0x957859,0x43504b,0x814525,0x485259,0x8c4d29,0xb5b8b7,0x59604f]
@@ -13679,7 +13692,7 @@ function select(i){
  if(!can())return
  first26();held26.pivot.visible=false
  gun=i;slots26[+energy]=i;held26=model26(i)
- active=true;reload=0;relHalf=false;cool=swapDelay26[i]??.13;kick=0;lightTime=0;flare.visible=false
+ active=true;reload=0;relHalf=false;cool=swapDelay26[i]??.13;kick=0;lightTime=0;flare.visible=false;bloom26=0
  theme26()
  zoom=false;zoomLatch=false;zoomDownAt=-1;message(guns[i][0],.58)
 }
@@ -17293,6 +17306,17 @@ function shoot(){
   }
   if(best){const k=.6;d.x=d.x*(1-k)+bx*k;d.y=d.y*(1-k)+by*k;d.z=d.z*(1-k)+bz*k;d.normalize()}
  }
+ if(energy||gun!==4){
+  // 弹道散布：按枪械/开镜/移动/连发累积把射线随机偏转到散布圆锥内（霰弹枪另有弹丸散布）
+  const sp=spreadNow26()
+  if(sp>.0005){
+   const ang=Math.random()*6.2832,rad=sp*Math.sqrt(Math.random()),ca=Math.cos(ang),sa=Math.sin(ang)
+   const rx=v(1,0,0).applyQuaternion(cam.quaternion),ry=v(0,1,0).applyQuaternion(cam.quaternion)
+   d.x+=(rx.x*ca+ry.x*sa)*rad;d.y+=(rx.y*ca+ry.y*sa)*rad;d.z+=(rx.z*ca+ry.z*sa)*rad
+   const il=1/Math.hypot(d.x,d.y,d.z);d.x*=il;d.y*=il;d.z*=il
+  }
+ }
+ bloom26=Math.min(energy?.02:bloomM26[gun],bloom26+(energy?.0035:bloomG26[gun]))
  const list=targets26(),hits=new Map(),pvHits=new Map();let wallEnd=null
  if(!energy&&gun===4){
   // M8 霰弹枪：一次击发 7 颗弹丸，各自独立散布、独立判定
@@ -17370,6 +17394,7 @@ function update(dt){
  hud.hidden=!!paused;hand.visible=false
  if(paused){release();cam.zoom=1;cam.updateProjectionMatrix();return}
  time+=dt;quiet+=dt;cool-=dt;damage-=dt;hit-=dt;kick-=dt;info-=dt;headHit-=dt;killMark-=dt
+ if(bloom26>0)bloom26=Math.max(0,bloom26*Math.exp(-dt*4.2))
  if(streak&&time-streakT>4.5)streak=0
  for(const d of dirAnchors){if(!d.on)continue;d.t-=dt;if(d.t<=0){d.on=false;d.el.style.opacity=0;continue}
   const fx=-Math.sin(nt.yaw),fz=-Math.cos(nt.yaw),rx=Math.cos(nt.yaw),rz=-Math.sin(nt.yaw)
@@ -17662,6 +17687,12 @@ function update(dt){
  const gunTxt=armed?guns[gun][0]+'  '+(reload>0?((energy?'充能中 ':'换弹 ')+Math.round(Math.min(1,1-reload/guns[gun][4])*100)+'%'):mag[gun]+' / '+reserve[gun])+(ads>.5?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):'')+(scoped26?'　屏息 '+Math.round(breath*100)+'%'+(breathHold?'·屏息中':breathLock?'·力竭':''):''):((ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')
  text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+'　手雷 ×'+nades+'　烟雾 ×'+smokes+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　F 手雷　9 烟雾弹　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
  aim.hidden=!armed;aim.classList.toggle('hit26',hit>0);aim.classList.toggle('head26',headHit>0);aim.classList.toggle('kill26',killMark>0)
+ try{
+  if(armed&&!scoped26){
+   const dm=Math.round(Math.tan(spreadNow26())*(innerHeight/Math.tan(cam.fov*Math.PI/360))*cam.zoom*2),dd=Math.max(8,Math.min(220,dm))
+   if(Math.abs(dd-lastSp26)>=1||!lastSp26){lastSp26=dd;aim.style.setProperty('--sp26',dd+'px');aim.style.setProperty('--sp26o','1')}
+  }else if(lastSp26){lastSp26=0;aim.style.setProperty('--sp26o','0')}
+ }catch(e){}
  aim.classList.toggle('reddot26',armed&&ads>.5&&!energy&&(gun===0||gun===1))
  breathEl.hidden=!scoped26;breathEl.classList.toggle('low',breathLock);breathFill.style.transform='scaleX('+Math.max(0,Math.min(1,breath)).toFixed(3)+')'
  pad.children[4].classList.toggle('on',!!zoom);pad.children[5].classList.toggle('on',!!nt.touchCrouch);pad.children[2].classList.toggle('on',!active)
@@ -17671,7 +17702,7 @@ function update(dt){
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,profileToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,profileOpen:profOpen,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
+return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,profileToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,bloom:+bloom26.toFixed(4),spread:+spreadNow26().toFixed(4),mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,profileOpen:profOpen,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
 
@@ -20007,6 +20038,7 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 #laser21>div#aim21.hit26.head26::before,#laser21>div#aim21.reddot26.hit26.head26::before,#laser21>div#aim21.scope.hit26.head26::before{left:-13px;top:-13px;width:26px;height:26px;margin:0;border-radius:0;background:linear-gradient(45deg,transparent 40%,#ff5636 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#ff5636 40% 60%,transparent 60%);box-shadow:none;filter:drop-shadow(0 0 4px #ff2a00)}
 #laser21>div#aim21.scope.hit26.head26::before{left:50%;top:50%;margin:-13px 0 0 -13px}
 #laser21>div#aim21.kill26.hit26::before{filter:drop-shadow(0 0 5px #ff5a3c)}
+#laser21>div#aim21:not(.kill26):not(.scope)::after{content:"";position:absolute;left:50%;top:50%;width:var(--sp26,0px);height:var(--sp26,0px);margin:calc(var(--sp26,0px) * -0.5) 0 0 calc(var(--sp26,0px) * -0.5);border-radius:50%;border:1.5px solid #ffffffb0;box-shadow:0 0 0 1px #00000055;pointer-events:none;opacity:var(--sp26o,0);box-sizing:border-box}
 .trials26{margin-top:10px;gap:10px}
 .trials26 .trials-label{font-size:11px;letter-spacing:.24em;color:#f3eddf99;align-self:center;white-space:nowrap}
 #start .trial26{border-color:#e8b96a66;color:#ffe6b8}
