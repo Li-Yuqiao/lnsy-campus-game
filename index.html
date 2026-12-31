@@ -15675,7 +15675,7 @@ function initCoop33(){
  const me=glob?{id:MP.id||'',name:(typeof X!=='undefined'&&X&&X.nick)||MP.name||'我'}:ps[mi]||{id:G.id,name:'我'}
  cp33={id:me.id,global:glob,host:glob?'':G.host,isHost:glob?false:G.host===G.id,code:glob?'':(G.code||''),me:{id:me.id,name:me.name||'我',idx:mi},
   roster:ps.map((p,i)=>({id:p.id,name:p.name||('玩家'+(i+1)),idx:i})),
-  peers:[],dead:false,respawnT:0,sendT:0,netDown:false,shotSeq:0,nzT:-9,noiseMsgT:-9,npT:-9,hiT:-9,reT:-9,wasUp:false}
+  peers:[],dead:false,respawnT:0,sendT:0,netDown:false,shotSeq:0,nzT:-9,noiseMsgT:-9,npT:-9,hiT:-9,reT:-9,wasUp:false,lastSig:'',idle:false}
  cpBuildPeers(); cpSpawnLocal(true)
  cp33.envSig='';cp33.envT=0;cp33.envAt=0
  if(cp33.global){mpEnvGlobalEnter()}
@@ -15689,6 +15689,7 @@ function cpTakeHit(fromId,dmg,head){
  const p=cp33.peers.find(q=>q.id===fromId)
  const fx=p?p.x:P.x+.01,fz=p?p.z:P.z
  shield=Math.max(0,shield-dmg)
+ cp33.sendT=Math.min(cp33.sendT,.06)
  lastHit={dmg:Math.round(dmg*10)/10,head:!!head,guard:false,mp:true,t:time}
  damage=.42; hitDir26(fx-P.x,fz-P.z); shake=Math.min(.16,shake+.08); roll24+=(Math.random()-.5)*.06; buzz(30)
  if(head){headHit=.3;tone(2400,.12,0,.1);tone(1120,.09,0,.05,.03)}else tone(1740,.09,0,.075)
@@ -15720,7 +15721,7 @@ function cpAimHit(o,dx,dy,dz,maxT){
 function cpDie(killerId,head){
  if(!cp33||cp33.dead)return
  glEnd(!killerId)
- cp33.dead=true; cp33.respawnT=4; shield=0; heat=0; quiet=0; backupAt=0
+ cp33.dead=true; cp33.respawnT=4; shield=0; heat=0; quiet=0; backupAt=0; cp33.sendT=0; cp33.idle=false
  release(); nt.resetInput(); nt.enabled=false
  const kn=killerId?cpRName(killerId):''
  message(kn?'你被 '+kn+' 击倒 · '+Math.ceil(cp33.respawnT)+' 秒后在广场重生':'你倒下了 · '+Math.ceil(cp33.respawnT)+' 秒后在广场重生',2.2)
@@ -15728,7 +15729,7 @@ function cpDie(killerId,head){
 }
 function cpRespawn(){
  if(!cp33)return
- cp33.dead=false; cp33.respawnT=0
+ cp33.dead=false; cp33.respawnT=0; cp33.sendT=0; cp33.idle=false
  const sp=cpSpawnPoint(cp33.me.idx)
  nt.place(sp.x,sp.z,sp.yaw); nt.pitch=0; nt.viewMode=0; nt.enabled=true; nt.velocity.set(0,0,0)
  shield=100; recovery=2.5; heat=0; quiet=0; active=false; release(); nt.resetInput()
@@ -15905,14 +15906,23 @@ function cpTick(dt){
  }
  if(up){
   cp33.sendT-=dt
+  let g=null
+  if(heat>0)for(let i=0;i<guards.length;i++){
+   const a=guards[i]; if(a.down)continue
+   if(a.angry>0||a.assigned)(g||(g=[])).push([i,+a.x.toFixed(1),+a.z.toFixed(1),+(a.face26??a.yaw??0).toFixed(2),(a.crouch26>.5||(a.duck24||0)>.4)?1:0])
+  }
+  const stx=+P.x.toFixed(2),sty=+nt.position.y.toFixed(2),stz=+P.z.toFixed(2),styaw=+nt.yaw.toFixed(3),sthp=Math.max(0,Math.ceil(shield)),stalive=!cp33.dead,stcr=nt.crouchAmt>.5?1:0,stw=heat>0?Math.min(5,Math.ceil(heat)):0
+  const sig=stx+','+sty+','+stz+','+styaw+','+gun+','+sthp+','+(stalive?1:0)+','+stcr+','+cp33.shotSeq+','+stw
+  const changed=sig!==cp33.lastSig
+  // 长时间原地不动就降到约 0.8Hz 静默心跳；状态一变立刻恢复高频，并带随机抖动错开大家发包的节奏
+  if(changed&&cp33.idle&&cp33.sendT>.06){ cp33.idle=false; cp33.sendT=.05 }
   if(cp33.sendT<=0){
-   cp33.sendT=(typeof MP!=='undefined'&&MP&&MP.cloud)?(cp33.peers.length>7?.28:.2):(cp33.peers.length>7?.09:.07)
-   let g=null
-   if(heat>0)for(let i=0;i<guards.length;i++){
-    const a=guards[i]; if(a.down)continue
-    if(a.angry>0||a.assigned)(g||(g=[])).push([i,+a.x.toFixed(1),+a.z.toFixed(1),+(a.face26??a.yaw??0).toFixed(2),(a.crouch26>.5||(a.duck24||0)>.4)?1:0])
-   }
-   cpNet({t:'st',x:+P.x.toFixed(2),y:+nt.position.y.toFixed(2),z:+P.z.toFixed(2),yaw:+nt.yaw.toFixed(3),gun:gun,hp:Math.max(0,Math.ceil(shield)),alive:!cp33.dead,flag:0,crouch:nt.crouchAmt>.5?1:0,shots:cp33.shotSeq,w:heat>0?Math.min(5,Math.ceil(heat)):0,g:g})
+   const npeer=cp33.peers.length
+   const base=(typeof MP!=='undefined'&&MP&&MP.cloud)?(npeer>9?.3:.24):(npeer>9?.1:.07)
+   cp33.idle=!changed&&!g
+   cp33.lastSig=sig
+   cp33.sendT=cp33.idle?(1.2+Math.random()*.3):base*(.88+Math.random()*.28)
+   cpNet({t:'st',x:stx,y:sty,z:stz,yaw:styaw,gun:gun,hp:sthp,alive:stalive,flag:0,crouch:stcr,shots:cp33.shotSeq,w:stw,g:g})
   }
   if(time-cp33.npT>6){ cp33.npT=time; cpNet({t:'np',n:cp33.me.name,s:cpStyleCode()}) }
  }
@@ -16098,7 +16108,7 @@ function shoot(){
  }
  mag[gun]--;cool=gap;kick=.12;shotsFired++
  if(mode26==='pvp'&&pv)pv.shotSeq++
- if(cp33)cp33.shotSeq++
+ if(cp33){cp33.shotSeq++;cp33.sendT=Math.min(cp33.sendT,.05)}
  const o=cam.position,d=v(0,0,-1).applyQuaternion(cam.quaternion)
  // 触屏开火时的轻微辅助瞄准：小锥角内吸附到有视线的目标
  if(Cn&&down){
@@ -16571,7 +16581,7 @@ function mqVarint(n){const a=[];do{let b=n%128;n=Math.floor(n/128);if(n>0)b|=128
 function mqBytes(s){return new TextEncoder().encode(String(s==null?'':s))}
 function mqPacket(type,flags,body){const b=body instanceof Uint8Array?body:Uint8Array.from(body);const len=mqVarint(b.length);const o=new Uint8Array(1+len.length+b.length);o[0]=(type<<4)|(flags||0);o.set(len,1);o.set(b,1+len.length);return o}
 function mqStrArr(s){const b=mqBytes(s),o=[b.length>>8,b.length&255];for(let i=0;i<b.length;i++)o.push(b[i]);return o}
-function mqConnectPkt(cid){return mqPacket(1,0,[0,4,77,81,84,84,4,2,0,120,...mqStrArr(cid)])}
+function mqConnectPkt(cid){return mqPacket(1,0,[0,4,77,81,84,84,4,2,0,240,...mqStrArr(cid)])}
 function mqSubPkt(pid,topics){const b=[pid>>8,pid&255];for(const t of topics){const s=mqStrArr(t);for(let i=0;i<s.length;i++)b.push(s[i]);b.push(0)}return mqPacket(8,2,b)}
 function mqPubPkt(topic,payload){const t=mqBytes(topic),p=mqBytes(payload);const b=new Uint8Array(2+t.length+p.length);b[0]=t.length>>8;b[1]=t.length&255;b.set(t,2);b.set(p,2+t.length);return mqPacket(3,0,b)}
 function mqParse(u){
@@ -16692,7 +16702,7 @@ const MP={
  // ---- 云联机（公共 MQTT 中继，房主客户端维护房间状态） ----
  cloudPrefix:'lnsyc/v1/',
  cloudConnect(url){
-  this.cloud={ url, sock:null, conn:this.ws, cid:'lnsyc'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4), sid:1, connected:false, welcomed:false, code:'', hostId:'', topics:{}, seen:{}, hostSeen:Date.now(), lastRecv:0, tmr:0, tickN:0, evSeq:0, evSeen:{}, hitAcc:[], lastStart:null, joinCode:'', joinName:'', joinR1:0, joinR2:0, quick:null, quickT:0, failed:false, retryN:0, retryT:0, cto:0, resumeT:0 };
+  this.cloud={ url, sock:null, conn:this.ws, cid:'lnsyc'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4), sid:1, connected:false, welcomed:false, code:'', hostId:'', topics:{}, seen:{}, hostSeen:Date.now(), lastRecv:0, tmr:0, tickN:0, evSeq:0, evSeen:{}, pingAt:0, hitAcc:[], lastStart:null, joinCode:'', joinName:'', joinR1:0, joinR2:0, quick:null, quickT:0, failed:false, retryN:0, retryT:0, cto:0, resumeT:0 };
   this.cloudOpen(false);
  },
  cloudOpen(retry){
@@ -16703,13 +16713,13 @@ const MP={
   cl.connected=false; cl.topics={};
   const conn=cl.conn; if(conn)conn.readyState=0;
   let sock;
-  try{ sock=new WebSocket(wsUrl,'mqtt') }catch(e){ if(retry){ this.cloudRetry(); return } this.cloudFail('连接失败：无法连接云端中继 '+url); return }
+  try{ sock=new WebSocket(wsUrl,'mqtt') }catch(e){ if(retry||this.campusOn){ this.cloudLost(); return } this.cloudFail('连接失败：无法连接云端中继 '+url); return }
   sock.binaryType='arraybuffer'; cl.sock=sock;
-  const to=setTimeout(()=>{ if(MP.cloud!==cl||cl.sock!==sock||cl.connected)return; try{ sock.onopen=null; sock.onmessage=null; sock.onerror=null; sock.onclose=null; sock.close() }catch(e){} cl.sock=null; if(cl.welcomed||retry)MP.cloudLost(); else MP.cloudFail('连接失败：云端中继连接超时（'+url+'）') },retry?5000:12000);
+  const to=setTimeout(()=>{ if(MP.cloud!==cl||cl.sock!==sock||cl.connected)return; try{ sock.onopen=null; sock.onmessage=null; sock.onerror=null; sock.onclose=null; sock.close() }catch(e){} cl.sock=null; if(cl.welcomed||retry||MP.campusOn)MP.cloudLost(); else MP.cloudFail('连接失败：云端中继连接超时（'+url+'）') },retry?5000:12000);
   cl.cto=to;
   sock.onopen=()=>{ if(MP.cloud!==cl||cl.sock!==sock)return; try{ sock.send(mqConnectPkt(cl.cid)) }catch(e){} };
   sock.onerror=()=>{ if(MP.cloud!==cl||cl.sock!==sock)return; };
-  sock.onclose=()=>{ if(MP.cloud!==cl||cl.sock!==sock)return; clearTimeout(to); cl.connected=false; cl.sock=null; if(cl.welcomed||retry)MP.cloudLost(); else if(!cl.failed)MP.cloudFail('连接失败：云端中继连接已断开（'+url+'）'); };
+  sock.onclose=()=>{ if(MP.cloud!==cl||cl.sock!==sock)return; clearTimeout(to); cl.connected=false; cl.sock=null; if(cl.welcomed||retry||MP.campusOn)MP.cloudLost(); else if(!cl.failed)MP.cloudFail('连接失败：云端中继连接已断开（'+url+'）'); };
   sock.onmessage=(ev)=>{ if(MP.cloud!==cl||cl.sock!==sock)return; let u; try{ u=new Uint8Array(ev.data) }catch(e){ return } const pk=mqParse(u); if(!pk)return; cl.lastRecv=Date.now();
    if(pk.type===2){ if(u.length<4||u[3]!==0){MP.cloudLost();return} cl.lastTick=Date.now(); clearTimeout(to); if(cl.connected)return; cl.connected=true; cl.retryN=0; const first=!cl.welcomed; if(first){ cl.welcomed=true; if(!MP.id)MP.id='c'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,5); MP.handle({t:'welcome', id:MP.id}); try{ if(MP.campusOn&&typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('campusId',MP.id) }catch(e){} }
     try{ sock.send(mqPacket(12,0,[])) }catch(e){} if(!cl.tmr)cl.tmr=setInterval(()=>MP.cloudTick(),1600);
@@ -16723,7 +16733,7 @@ const MP={
  cloudLost(){
   const cl=this.cloud; if(!cl||MP.cloud!==cl)return;
   if(cl.retryT)return;
-  cl.hitAcc=[]; clearTimeout(cl.resumeT); cl.connected=false; cl.topics={}; cl.hostSeen=Date.now();
+  cl.hitAcc=[]; clearTimeout(cl.resumeT); try{ clearTimeout(cl.cto); cl.cto=0 }catch(e){} cl.connected=false; cl.topics={}; cl.hostSeen=Date.now();
   if(cl.conn)cl.conn.readyState=0;
   try{ if(cl.sock){ const s=cl.sock; cl.sock=null; s.onopen=null; s.onmessage=null; s.onerror=null; s.onclose=null; s.close() } }catch(e){}
   MP.ws=cl.conn;
@@ -16735,7 +16745,7 @@ const MP={
   const cl=this.cloud; if(!cl||MP.cloud!==cl)return;
   cl.retryN=(cl.retryN||0)+1;
   if(cl.retryN>7&&!cl.code&&!this.inGame&&!this.campusOn){ this.cloudReconnectFail(); return }
-  const waits=[400,800,1500,2500,4000,6000,8000]; const d=waits[Math.min(waits.length-1,cl.retryN-1)]+Math.random()*350;
+  const waits=[300,700,1300,2200,3500,5000]; const d=waits[Math.min(waits.length-1,cl.retryN-1)]+Math.random()*450;
   try{ clearTimeout(cl.retryT) }catch(e){}
   cl.retryT=setTimeout(()=>{ cl.retryT=0; if(MP.cloud!==cl||cl.connected)return; MP.cloudOpen(true) },d);
  },
@@ -16750,7 +16760,7 @@ const MP={
  },
  cloudResume(){
   const cl=this.cloud; if(!cl||!cl.connected)return;
-  cl.hostSeen=Date.now(); cl.topics={}; cl.lastRecv=Date.now();
+  cl.hostSeen=Date.now(); cl.topics={}; cl.lastRecv=Date.now(); cl.pingAt=0;
   const subs=[];
   if(cl.code)subs.push(this.roomTopic(cl.code));
   if(cl.quick)subs.push(this.cloudPrefix+'lobby');
@@ -16818,7 +16828,24 @@ const MP={
  },
  campusBus(m){
   if(!this.campusOn||!m||m.from===this.id)return;
+  if(m.eid){ const cl=this.cloud; if(cl){ cl.evSeen=cl.evSeen||{}; if(cl.evSeen[m.eid])return; cl.evSeen[m.eid]=1; const ks=Object.keys(cl.evSeen); if(ks.length>300){ for(let i=0;i<150;i++)delete cl.evSeen[ks[i]] } } }
   if((m.t==='cp'||m.t==='cst')&&m.d){ try{ if(typeof tag21!=='undefined'&&tag21&&tag21.mpMsg)tag21.mpMsg(m.from,m.d) }catch(e){} }
+ },
+ campusWake(){
+  // 回到前台 / 网络恢复 / 从休眠恢复：不必等退避计时，立刻探测并重连
+  if(!this.campusOn)return;
+  const cl=this.cloud;
+  if(!cl){ try{ this.startCampus(this.name) }catch(e){} return }
+  if(cl.connected){
+   const now=Date.now();
+   if(cl.lastRecv&&now-cl.lastRecv>22000){
+    try{ this.cloudLost() }catch(e){}
+    if(cl.retryT){ try{ clearTimeout(cl.retryT) }catch(e){} cl.retryT=0; try{ this.cloudOpen(true) }catch(e){} }
+   }
+   return;
+  }
+  if(cl.retryT){ try{ clearTimeout(cl.retryT) }catch(e){} cl.retryT=0; try{ this.cloudOpen(true) }catch(e){} return }
+  if(!cl.sock){ try{ this.cloudOpen(true) }catch(e){} }
  },
  campusNet(d){
   if(!d||!this.campusOn||typeof d.t!=='string')return false;
@@ -16836,7 +16863,10 @@ const MP={
    if(cl.hitAcc&&cl.hitAcc.length){ o=Object.assign({},d,{hits:cl.hitAcc}); cl.hitAcc=[] }
    return this.cloudPub(this.campusTopic(),{t:'cst',from:this.id,d:o});
   }
-  return this.cloudPub(this.campusTopic(),{t:'cp',from:this.id,d});
+  // np 走周期重播；dead/gd/nz 等事件带 eid 补发一次，降低公共中继偶发丢包的影响
+  const pkt={t:'cp',from:this.id,d};
+  if(t!=='np'){ pkt.eid=this.id+':'+(++cl.evSeq); const ok=this.cloudPub(this.campusTopic(),pkt); if(ok)setTimeout(()=>{ try{ if(MP.cloud===cl&&cl.connected&&MP.campusOn)MP.cloudPub(MP.campusTopic(),pkt) }catch(e){} },500); return ok }
+  return this.cloudPub(this.campusTopic(),pkt);
  },
  cloudPubRoom(obj){ const cl=this.cloud; if(!cl||!cl.code)return false; return this.cloudPub(this.roomTopic(cl.code),obj) },
  cloudSnapshot(){
@@ -17003,10 +17033,12 @@ const MP={
  cloudTick(){
   const cl=this.cloud; if(!cl||!cl.connected)return;
   const now=Date.now();
-    const stalled=now-(cl.lastTick||now)>15000; cl.lastTick=now;
-    if(stalled||(cl.lastRecv&&now-cl.lastRecv>12000)){ this.cloudLost(); return }
+  // 后台标签页会被浏览器节流（定时器可能降到每分钟一次），放宽心跳/假死阈值，避免后台反复掉线重连
+  const hidden=typeof document!=='undefined'&&document.hidden;
+  const stalled=now-(cl.lastTick||now)>(hidden?95000:15000); cl.lastTick=now;
+  if(stalled||(cl.lastRecv&&now-cl.lastRecv>(hidden?150000:13000))){ this.cloudLost(); return }
   cl.tickN++;
-  if(cl.tickN%3===0){ try{ if(cl.sock&&cl.sock.readyState===1)cl.sock.send(mqPacket(12,0,[])) }catch(e){} }
+  if(now-(cl.pingAt||0)>4500){ cl.pingAt=now; try{ if(cl.sock&&cl.sock.readyState===1)cl.sock.send(mqPacket(12,0,[])) }catch(e){} }
   if(cl.code&&(this.room||cl.joinCode)&&(cl.tickN%2===0))this.cloudPubRoom({t:'hb', from:this.id, host:!!this.host});
   if(this.host&&this.room&&cl.code){
    const started=!!(this.room.started||this.inGame);
@@ -17278,6 +17310,11 @@ try{
  if(rp0){ let tries=0; const tmr=setInterval(()=>{ tries++; if(typeof va!=='undefined'&&va){ clearInterval(tmr); if(!MP.inGame)MP.openLobby() } else if(tries>2400)clearInterval(tmr) },250) }
 }catch(e){}
 if(typeof Ix!=='undefined'&&Ix){try{window.__mp32=MP}catch(e){}}
+try{
+ window.addEventListener('online',()=>{ try{ MP.campusWake() }catch(e){} });
+ window.addEventListener('pageshow',e=>{ try{ if(e&&e.persisted)MP.campusWake() }catch(e){} });
+ document.addEventListener('visibilitychange',()=>{ try{ if(document.visibilityState==='visible')MP.campusWake() }catch(e){} });
+}catch(e){}
 
 // —— 校园大平台：进入校园前的身份设定（昵称 + 外观），确认后加入常开的全局频道 ——
 let cid31=null,cidSel=null
@@ -17351,6 +17388,7 @@ function campusIdGo(act){
  try{ Fe() }catch(e){}
  cid31.root.hidden=true
  if(typeof MP!=='undefined'&&MP)MP.name=nm
+ try{ localStorage.setItem('mp32name',nm) }catch(e){}
  if(act==='join'){
   try{
    if(MP.room&&!MP.inGame){ MP.send({t:'leave'}); MP.room=null }
