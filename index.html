@@ -20057,11 +20057,11 @@ function festDecor39(scene,world,f){
     if(!arr.length)return null;
     const geo=new ze();
     geo.setAttribute("position",new ue(new Float32Array(arr),3));
-    const mat=new zr({size,map:festGlowTex39(),transparent:!0,opacity:0,depthWrite:!1,depthTest:!1,blending:ui,fog:!1,toneMapped:!1,color:"#ffb15e"});
+    const mat=new zr({size,map:festGlowTex39(),transparent:!0,opacity:0,depthWrite:!1,blending:ui,fog:!1,toneMapped:!1,color:"#ffb15e"});
     const pts=new Ur(geo,mat);pts.frustumCulled=!1;pts.renderOrder=3;pts.visible=!1;g.add(pts);
     return{pts,mat};
   };
-  const haloSm=mkHalo(haloS,2.6),haloBg=mkHalo(haloB,5.2);
+  const haloSm=mkHalo(haloS,2.2),haloBg=mkHalo(haloB,4.4);
   // ---- 动画 ----
   const fxM4=new ae(),fxP=new k(),fxS=new k(),fxQ=new An();
   const fx=(dt,now)=>{
@@ -20069,7 +20069,7 @@ function festDecor39(scene,world,f){
     const pulse=.86+.14*Math.sin(now*.0021)+.05*Math.sin(now*.0053);
     for(const m of glowMats)m.emissiveIntensity=(.11+1.05*night)*pulse;
     if(bulbMat)bulbMat.opacity=.6+.3*Math.sin(now*.0055)+.08*Math.sin(now*.017);
-    const ho=Math.max(0,night-.04)*.62;
+    const ho=Math.max(0,night-.04)*.5;
     for(const hm of [haloSm,haloBg])if(hm){hm.mat.opacity=ho*(.85+.15*Math.sin(now*.0031+1));hm.pts.visible=ho>.02}
     if(skyMesh){
       const so=night<.14?0:Math.min(.9,(night-.14)*1.15)*(.9+.1*Math.sin(now*.0017+1));
