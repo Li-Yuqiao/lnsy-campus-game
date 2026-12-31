@@ -14305,10 +14305,10 @@ function respond(a){
  // 必须先亮出枪并持续瞄准一小段时间才会开火；子弹沿真实弹道飞行，是否命中由弹道决定；星级越高瞄准越快越准
  if(!a.emitter||!a.emitter.visible)return
  const stars=Math.min(5,Math.ceil(heat)),gd=!!a.guard,pvp=mode26==='pvp'
- const aimT=gd?Math.max(.22,.5-stars*.05):Math.max(.32,.7-stars*.045)
+ const aimT=gd?Math.max(.2,.6-stars*.065):Math.max(.32,.7-stars*.045)
  if((a.aim26||0)<aimT){a.cd=.05;return}
  a.aim26=0
- a.cd=gd?Math.max(.36,1.02-stars*.1)+Math.random()*Math.max(.24,.56-stars*.045):Math.max(.42,1.38-stars*.09)+Math.random()*Math.max(.3,.84-stars*.045)
+ a.cd=gd?Math.max(.42,1.14-stars*.1)+Math.random()*Math.max(.26,.58-stars*.05):Math.max(.42,1.38-stars*.09)+Math.random()*Math.max(.3,.84-stars*.045)
  if(pvp)a.cd*=1.55
  const dP=dist(a,P),start=a.emitter.position.clone()
  // 预判走位：按子弹飞行时间向玩家速度方向取提前量（星级越高预判越准），急停变向才能甩开弹道
@@ -14540,7 +14540,7 @@ function flankPoint26(a,flank,at){
 function initGuardAI(a,idx,at){
  const fl=idx>1?(idx%2?1:-1)*(.5+Math.random()*.35):0
  const sx=at?at.x:P.x,sz=at?at.z:P.z
- a.ai26={flank:fl,nextFlank:time+2.2,mode:fl?'flank':'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null,lkV:null,strafe:0,strafeT:0,strafeDir:(idx%2?1:-1),g:null}
+ a.ai26={flank:fl,nextFlank:time+2.2,mode:fl?'flank':'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null,lkV:null,strafe:0,strafeT:0,strafeDir:(idx%2?1:-1),g:null,hurtT:-9}
  a.lkp={x:sx,z:sz};a.bad27=null;a.last=fl?flankPoint26(a,fl,{x:sx,z:sz}):{x:sx,z:sz}
  a.face26=Math.atan2(a.x-sx,a.z-sz);a.crouch26=0
  a.warned27=0;a.aim26=0;a.loseT=0;a.cd=Math.max(a.cd,.9)
@@ -14611,12 +14611,13 @@ function guardAI26(a,ai,d,open,dt,stars){
  if(open){
   ai.mode='direct'
   a.crouch26=(a.crouch26||0)*(1-Math.min(1,dt*6))
-  if(d<=22.5&&d>4.2&&time>=ai.nextTry){
+  // 看见玩家优先开火：只有受伤或刚中弹被压制时才找掩体，不为躲而放弃射击窗口
+  if((a.hp<=58||time-ai.hurtT<3.5)&&d<=22.5&&d>4.2&&time>=ai.nextTry){
    const pick=findCover27(a)
    if(pick){ai.cov={x:pick.x,z:pick.z,px:0,pz:0,poly:pick.poly,phase:'seek',t:0,tt:0};a.crouch26=0;a.last={x:pick.x,z:pick.z};ai.strafe=0;ai.g=null;return}
    ai.nextTry=time+.75
   }
-  // 掩体不可用：保持交火距离并侧向滑步绕行，逼玩家跟着转枪口
+  // 其余情况保持交火距离并侧向滑步绕行，边移动边开火
   ai.strafe=1;ai.faceLock=true
   ai.strafeT-=dt
   if(ai.strafeT<=0){ai.strafeT=Math.max(.5,1.15+Math.random()*.7-stars*.1);if(Math.random()<.35)ai.strafeDir=-ai.strafeDir;ai.g=null}
@@ -15238,8 +15239,8 @@ function applyHit26(a,dmg,head){
   const near=people.filter(b=>b!==a&&!b.down&&!b.guard&&!(b.angry>0)&&Math.hypot(b.x-a.x,b.z-a.z)<9.5).sort((b,c)=>Math.hypot(b.x-a.x,b.z-a.z)-Math.hypot(c.x-a.x,c.z-a.z)).slice(0,2)
   for(const b of near){b.angry=9;b.cd=.8+Math.random()*1.1;b.bad27=null;b.nav27=null;b.pause=0;startFight27(b)}
  }else if(a.ai26){
-  // 中弹未倒：立刻弃用当前掩体与走位点，换点再打
-  a.ai26.nextTry=0;a.ai26.g=null;a.ai26.strafeT=0
+  // 中弹未倒：记下被压制时刻，立刻弃用当前掩体与走位点，受伤则换点还击
+  a.ai26.nextTry=0;a.ai26.g=null;a.ai26.strafeT=0;a.ai26.hurtT=time
   const cv=a.ai26.cov
   if(cv&&cv.poly)(a.bad27||(a.bad27=new Set())).add(cv.poly)
   a.ai26.cov=null;a.crouch26=0
@@ -15534,7 +15535,7 @@ function update(dt){
    else a.loseT=(a.loseT||0)+dt
    closest=Math.min(d,closest)
    a.cd-=dt;a.heat26=stars
-   if(!a.ai26)a.ai26={flank:0,nextFlank:time+2.2,mode:'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null,lkV:null,strafe:0,strafeT:0,strafeDir:1,g:null}
+   if(!a.ai26)a.ai26={flank:0,nextFlank:time+2.2,mode:'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null,lkV:null,strafe:0,strafeT:0,strafeDir:1,g:null,hurtT:-9}
    a.angry=open&&d<22?1:0
    if(open&&d<18+stars&&!a.warned27){a.warned27=1;a.aim26=0;a.cd=Math.max(a.cd,.75);message('保安：站住！再动就开枪了！',1.25)}
    guardAI26(a,a.ai26,d,open,dt,stars)
