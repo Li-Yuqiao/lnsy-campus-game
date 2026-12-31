@@ -13387,7 +13387,7 @@ function banner26(title,sub,cls){
   try{ bn26El.style.animation='none'; void bn26El.offsetWidth; bn26El.style.animation='' }catch(e){}
  }catch(e){}
 }
-let bloom26=0,pinned26=0,landG26=true,landV26=0,fovP26=0,killFreeze26=0,killFlash26=0,hcP26=0,hcY26=0
+let bloom26=0,pinned26=0,landG26=true,landV26=0,fovP26=0,killFreeze26=0,killFlash26=0,hcP26=0,hcY26=0,kickSide26=0,kickAt26=0
 function spreadNow26(){
  const e=!!energy,base=guns[gun][5]||.01
  const hip=e?1.4:hipK26[gun],ak=e?.55:adsK26[gun],mk=e?.5:moveK26[gun]
@@ -13786,6 +13786,8 @@ function camKick26(ex,ez,k){
  // 方向性镜头冲量：正前方来弹/爆炸→镜头后仰上抬；侧面→镜头朝反侧甩一下，随后快速回正
  hcP26=Math.max(-.16,Math.min(.16,hcP26+(ex*fx+ez*fz)*.05*m))
  hcY26=Math.max(-.16,Math.min(.16,hcY26+(ex*rx+ez*rz)*.06*m))
+ // 记录冲击来自左侧还是右侧，buzz() 据此让手柄对应一侧握把马达震得更强
+ kickSide26=ex*rx+ez*rz;kickAt26=performance.now()
 }
 function responder(a){
  let m=emitters.find(o=>!o.visible)
@@ -13975,7 +13977,7 @@ function ensureNoise(){
 }
 function buzz(p){
  if(Cn)try{navigator.vibrate&&navigator.vibrate(p)}catch{}
- try{ if(typeof xgpRumble==='function'&&typeof xgp!=='undefined'&&xgp&&xgp.on){ let ms=120,m=1; if(Array.isArray(p)){ ms=p.reduce((a,b)=>a+b,0)+p.length*45; m=.62 } else if(typeof p==='number'){ ms=Math.min(320,Math.max(60,p*6)); m=Math.min(1,.22+p/75) } xgpRumble(m*.8,m*.45,ms) } }catch(e){}
+ try{ if(typeof xgpRumble==='function'&&typeof xgp!=='undefined'&&xgp&&xgp.on){ let ms=120,m=1,lo=1,hi=1; if(Array.isArray(p)){ ms=p.reduce((a,b)=>a+b,0)+p.length*45; m=.62 } else if(typeof p==='number'){ ms=Math.min(320,Math.max(60,p*6)); m=Math.min(1,.22+p/75); if(kickAt26&&performance.now()-kickAt26<90){ hi=Math.min(1,.42+.58*Math.max(0,kickSide26)); lo=Math.min(1,.42+.58*Math.max(0,-kickSide26)) } } xgpRumble(m*.8*lo,m*.45*hi,ms) } }catch(e){}
 }
 function killSfx(n){
  const b=520+Math.min(6,n)*55
@@ -14109,7 +14111,7 @@ function swap26(){
  message((energy?'激光枪战':'经典枪战')+'  ·  '+guns[gun][0],1.18)
 }
 function toggle(){active=!active;if(active)first26();release();message(active?'已拔枪':'已收起 · 自由探索')}
-function charge(){if(reload<=0&&mag[gun]<guns[gun][3]&&reserve[gun]>0){reload=guns[gun][4];relHalf=false;tone(320);tone(1180,.028,0,.045,.09)}}
+function charge(){if(reload<=0&&mag[gun]<guns[gun][3]&&reserve[gun]>0){reload=guns[gun][4];relHalf=false;tone(320);tone(1180,.028,0,.045,.09);buzz(10)}}
 function finishReload(){
  const need=guns[gun][3]-mag[gun],take=Math.min(need,reserve[gun])
  mag[gun]+=take;reserve[gun]-=take
@@ -17988,7 +17990,7 @@ function update(dt){
  shake*=Math.exp(-17*dt);roll24*=Math.exp(-16*dt)
  if(reload>0){
   reload-=dt
-  if(!relHalf&&reload<=guns[gun][4]*.55){relHalf=true;tone(1150,.035,0,.055);tone(700,.04,0,.05,.05)}
+  if(!relHalf&&reload<=guns[gun][4]*.55){relHalf=true;tone(1150,.035,0,.055);tone(700,.04,0,.05,.05);buzz(12)}
   if(reload<=0){reload=0;finishReload()}
  }
  armed=can()&&active&&(ride?we.viewMode===1:!nt.viewMode)
@@ -22259,6 +22261,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           子弹打在水面会溅起水花并伴随水声；打在草地/地面是低沉的着弹声；打在墙面/掩体有跳弹声，弹壳落地也有零星金属响。多名保安接敌时会分工：最近的一人压制、其余绕侧翼包抄（伴随电台吱声），星级上涨时远处保安会喊话增援。
           命中威力越大的枪屏幕冲击越强（H9/霰弹枪命中时镜头抖动明显），枪模后坐幅度也按威力放大。
           被击中时镜头会按来袭方向"甩头"（前方来弹后仰、侧面来弹偏转）；手雷爆炸的冲击波会把镜头向外掀开并短暂拉宽视野。击倒敌人回复少量护盾（单机/合作 +6，PVP/大平台 +8）。
+          接入手柄（Xbox 布局）后开火、受击、爆炸、换弹、击杀均有双马达震动；受击与爆炸的震动会偏向来袭一侧的握把。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
