@@ -5547,13 +5547,15 @@ function updateSky38(env,dt,eye){
     obj.material.opacity=amount*(flakes?.92:.29);
     const attr=(flakes?env.snowGeo:env.rainGeo).getAttribute('position');
     const data=attr.array,seed=flakes?env.snowSeed:env.rainSeed;
+    const keepN=activeQuality==="low"?Math.floor(seed.length/5*.5)*5:seed.length;
+    (flakes?env.snowGeo:env.rainGeo).setDrawRange(0,flakes?keepN/5:keepN/5*2);
     const side=flakes?80:76,high=flakes?26:30,base=Math.max(0,eye.y-(flakes?6:5));
     const previous=flakes?env.snowOrigin38:env.rainOrigin38;
     const ox=previous?previous.x-eye.x:0,oz=previous?previous.z-eye.z:0,oy=previous?previous.y-base:0;
     const origin=previous||{};
     origin.x=eye.x;origin.y=base;origin.z=eye.z;
     if(flakes)env.snowOrigin38=origin;else env.rainOrigin38=origin;
-    for(let i=0,j=0;i<seed.length;i+=5,j+=flakes?3:6){
+    for(let i=0,j=0;i<keepN;i+=5,j+=flakes?3:6){
       const speed=seed[i+3],phase=seed[i+4],drift=flakes?.29:1;
       let x=seed[i]+ox+dt*dx*drift,z=seed[i+2]+oz+dt*dz*drift,y=seed[i+1]+oy-dt*speed;
       x-=side*Math.floor(x/side+.5);z-=side*Math.floor(z/side+.5);y-=high*Math.floor(y/high);
