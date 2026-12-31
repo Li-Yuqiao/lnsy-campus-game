@@ -13592,12 +13592,32 @@ function beam26(end){
    r.life=r.duration=[.096,.085,.18,.102,.137,.134][gun]
  }
 }
+// 经典枪械曳光弹：从枪口到弹着点的短促亮线，开火瞬间可见
+const tracers26=Array.from({length:10},()=>{
+ const rail=group(scene);rail.visible=false
+ const m=new M(new ot(1,1,1,5),new se({color:0xffe6a8,transparent:true,depthWrite:false,blending:2,toneMapped:false}))
+ rail.add(m);return {rail,m,life:0,dur:1}
+})
+let nextTracer26=0
+function tracer26(a,b){
+ if(relief23)return
+ const r=tracers26[nextTracer26++%tracers26.length]
+ forward26.subVectors(b,a);const len=forward26.length()
+ if(len<1.6)return
+ r.rail.visible=true;r.rail.quaternion.setFromUnitVectors(axis26,forward26.normalize());r.rail.position.copy(a).lerp(b,.5)
+ r.m.scale.set(.02,len,.02);r.m.material.opacity=.72;r.life=r.dur=.08
+}
 function cycleEffects(dt){
  for(const r of rays26)if(r.rail.visible){
    r.life-=dt
    if(r.life<=0){r.rail.visible=false;continue}
    const t=r.life/r.duration
    r.glow.material.opacity=t*.23;r.core.material.opacity=t*.97
+ }
+ for(const r of tracers26)if(r.rail.visible){
+   r.life-=dt
+   if(r.life<=0){r.rail.visible=false;continue}
+   r.m.material.opacity=.72*(r.life/r.dur)
  }
  lightTime=Math.max(0,lightTime-dt)
  flare.visible=lightTime>0
@@ -13660,19 +13680,21 @@ function footstep(q){
  g.gain.setValueAtTime(.055*q,t);g.gain.exponentialRampToValueAtTime(.0001,t+.085)
  src.connect(f).connect(g).connect(audio.destination);src.start();src.stop(t+.1)
 }
+// —— 枪声按枪械区分音色：f 起始截止频率 / r 噪声速率 / t 尾音时长 / l 低频冲击基频 / b 冲击音量（R7 S3 H9 P4 M8 V6 D2） ——
+const gunSfx26={f:[5000,6200,2500,4400,2900,3400,4100],r:[.8,.94,.6,.96,.64,.68,.86],t:[.4,.3,.66,.3,.58,.52,.44],l:[177,208,112,222,128,146,168],b:[.034,.028,.06,.03,.055,.05,.04]}
 function bang(far=false,pan=0){
  if(!audio||!X.sound)return
- const t=audio.currentTime
+ const t=audio.currentTime,e=!!energy,g=gun,S=gunSfx26
  ensureNoise()
- const power=far?.61:guns[gun][6]
+ const power=far?.61:guns[g][6],tl=e?.4:(S.t[g]||.4),low=far?1280:(e?4200:(S.f[g]||4800))
  const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain(),stereo=audio.createStereoPanner()
  stereo.pan.value=Math.min(1,Math.max(-1,pan))
- src.buffer=noiseBuffer;src.playbackRate.value=.76+Math.random()*.11
- filter.type='lowpass';filter.frequency.setValueAtTime(far?1280:4800,t);filter.frequency.exponentialRampToValueAtTime(240,t+.17)
- gain.gain.setValueAtTime(far?.12:.32,t);gain.gain.exponentialRampToValueAtTime(.032,t+.055*power);gain.gain.exponentialRampToValueAtTime(.0001,t+.37)
+ src.buffer=noiseBuffer;src.playbackRate.value=(e?.8:(S.r[g]||.78))+Math.random()*.1
+ filter.type='lowpass';filter.frequency.setValueAtTime(low,t);filter.frequency.exponentialRampToValueAtTime(!e&&g===2?110:220,t+Math.max(.08,tl-.22))
+ gain.gain.setValueAtTime(far?.12:.32,t);gain.gain.exponentialRampToValueAtTime(.032,t+.055*power);gain.gain.exponentialRampToValueAtTime(.0001,t+tl*.92)
  src.connect(filter).connect(gain).connect(stereo).connect(audio.destination)
- src.start();src.stop(t+.4)
- tone(177/Math.sqrt(power),.16+.046*power,pan,far?.044:.15)
+ src.start();src.stop(t+tl)
+ tone((e?177:(S.l[g]||177))/Math.sqrt(power),e?.16+.046*power:.13+.05*power,pan,far?.044:(e?.15:(S.b[g]||.15)))
 }
 function discharge(){
  const strength=guns[gun][6]
@@ -16070,7 +16092,7 @@ function pvOnState(from,d){
   const gy=Math.max(Oe.floorAt(p.x,p.z),.06)
   particles(v(p.x-Math.sin(p.yaw)*.45,gy+1.22,p.z-Math.cos(p.yaw)*.45),false,true)
   const dd=Math.hypot(p.x-P.x,p.z-P.z)
-  if(dd<48)tone(280,.05,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))),.05)
+  if(dd<70)enemyFire(dd,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))))
  }
  p.shots=sh
  if(!p.vis&&p.salive){ p.vis=true; p.x=p.sx; p.y=p.sy; p.z=p.sz; p.yaw=p.syaw }
@@ -16951,7 +16973,7 @@ function cpOnState(from,d){
   const gy=Math.max(Oe.floorAt(p.x,p.z),.06)
   particles(v(p.x-Math.sin(p.yaw)*.45,gy+1.22,p.z-Math.cos(p.yaw)*.45),false,true)
   const dd=Math.hypot(p.x-P.x,p.z-P.z)
-  if(dd<48)tone(280,.05,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))),.05)
+  if(dd<70)enemyFire(dd,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))))
  }
  p.shots=sh
  if(!p.vis&&p.salive){p.vis=true;p.x=p.sx;p.y=p.sy;p.z=p.sz;p.yaw=p.syaw}
@@ -17391,6 +17413,10 @@ function shoot(){
  const res=traceShot(o,d.x,d.y,d.z,list),end=v(res.x,res.y,res.z)
  const ph=mode26==='pvp'?pvAimHit(o,d.x,d.y,d.z,res.limit):cpAimHit(o,d.x,d.y,d.z,res.limit)
  if(ph)end.set(o.x+d.x*ph.t,o.y+d.y*ph.t,o.z+d.z*ph.t)
+ if(!energy){
+  const rt=v(1,0,0).applyQuaternion(cam.quaternion),u2=v(0,1,0).applyQuaternion(cam.quaternion),ox=ads?.028:.1,oy=ads?-.045:-.085
+  tracer26(v(o.x+rt.x*ox+u2.x*oy+d.x*.6,o.y+rt.y*ox+u2.y*oy+d.y*.6,o.z+rt.z*ox+u2.z*oy+d.z*.6),end)
+ }
  discharge();if(energy)beam26(end)
  scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
  if(!mag[gun])charge()
