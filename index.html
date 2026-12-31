@@ -17703,88 +17703,12 @@ function ny39BannerTex39(text){
   const t=new ge(c);t.colorSpace=ne;t.anisotropy=8;return t;
 }
 function ny39Decor39(scene,world){
-  if(!world)return null;
-  const g=new Mt();g.name="ny39festive";g.visible=!1;scene.add(g);
-  const Ls=[],Cs=[],Ts=[],Rd=[];
-  const addLantern=(x,hy,z,s)=>{
-    Ls.push({x,y:hy-.6*s,z,sx:.27*s,sy:.23*s,sz:.27*s});
-    Cs.push({x,y:hy-.335*s,z,s},{x,y:hy-.865*s,z,s});
-    Rd.push({x,y:hy-.15*s,z,s});
-    Ts.push({x,y:hy-1.035*s,z,s});
-  };
-  const kept=[];
-  for(const l of world.allLamps||[]){
-    if(kept.some(p=>Math.abs(p.x-l.x)<.35&&Math.abs(p.z-l.z)<.35))continue;
-    kept.push(l);
-    const rot=l.rot||0;
-    addLantern(l.x+Math.sin(rot)*.77,(l.y||0)+3.2,l.z+Math.cos(rot)*.77,1);
-  }
-  const ents={};
-  for(const e of world.entrances||[]){const nm=e.name||e.label||e.title||e.id;if(nm&&!ents[nm])ents[nm]=e}
-  const addBanner=(e,text,h,y,off=2.33,dx=0)=>{
-    if(!e||typeof e.yaw!=="number")return;
-    const sx=Math.sin(e.yaw),sz=Math.cos(e.yaw);
-    const m=new M(new Pt(h*6.4,h),new se({map:ny39BannerTex39(text),side:qt}));
-    m.position.set(e.x-sx*off+sz*dx,y,e.z-sz*off-sx*dx);
-    m.rotation.y=e.yaw;g.add(m);
-  };
-  addBanner(ents["礼堂"],"2027 · 元旦联欢会",1.08,5.15);
-  addBanner(ents["高一高二教学楼"],"欢度元旦 · 新年快乐",.95,4.75,-.53,2.76);
-  addBanner(ents["逸夫图书馆"],"新年快乐 · 开卷有益",.8,4.3);
-  addBanner(ents["生活服务中心"],"元旦快乐 · 好好吃饭",.66,2.72,-.24,0);
-  addBanner(ents["永志科技楼"],"新年快乐 · 逐梦前行",.95,4.42,1.45,0);
-  addBanner(ents["艺术中心"],"元旦快乐 · 艺彩纷呈",.8,4.9,1.73,.11);
-  const hall=ents["礼堂"];
-  if(hall){
-    const sx=Math.sin(hall.yaw),sz=Math.cos(hall.yaw);
-    for(const sd of[-1,1])addLantern(hall.x-sx*2.2+sz*sd*3,4.62,hall.z-sz*2.2-sx*sd*3,1.5);
-  }
-  const ax=-89.5,pz1=-3.5,pz2=6.1,cz=1.3,bw=8.32,bh=1.3;
-  const redM=new L({color:"#a8261c",emissive:"#4a0d07",emissiveIntensity:.3,roughness:.55,metalness:.05});
-  const goldM=new L({color:"#e2b25c",emissive:"#6a4a17",emissiveIntensity:.35,roughness:.4,metalness:.3});
-  for(const pz of[pz1,pz2]){
-    const base=Math.max(world.floorAt?world.floorAt(ax,pz):0,0);
-    const post=new M(new ot(.13,.17,5.4,10),redM);post.position.set(ax,base+2.7,pz);g.add(post);
-    const ball=new M(new Vt(.2,12,8),goldM);ball.position.set(ax,base+5.52,pz);g.add(ball);
-  }
-  const fW=new M(new Pt(bw,bh),new se({map:ny39BannerTex39("欢度元旦 · 喜迎 2027"),side:qt}));
-  fW.position.set(ax-.04,4.5,cz);fW.rotation.y=-Math.PI/2;g.add(fW);
-  const fE=new M(new Pt(bw,bh),new se({map:ny39BannerTex39("新年快乐 · 2027"),side:qt}));
-  fE.position.set(ax+.04,4.5,cz);fE.rotation.y=Math.PI/2;g.add(fE);
-  for(const lz of[cz-(bw/2-.55),cz+(bw/2-.55)])addLantern(ax,3.84,lz,1.45);
-  const findLamp=(x,z)=>{let best=null,bd=1e9;for(const l of world.allLamps||[]){const d=Math.hypot(l.x-x,l.z-z);if(d<bd){bd=d;best=l}}return bd<1.5?best:null};
-  const flagsR=[],flagsG=[],cordPts=[];
-  const pairs=[[[-29.1,-72.7],[-21.7,-72.5]],[[29.9,-18.1],[30.6,-7]],[[-21.7,-72.5],[-33.2,-65]]];
-  for(const [a,b] of pairs){
-    const la=findLamp(a[0],a[1]),lb=findLamp(b[0],b[1]);
-    const A={x:a[0],y:(la?(la.y||0):0)+3.45,z:a[1]},B={x:b[0],y:(lb?(lb.y||0):0)+3.45,z:b[1]};
-    const P=t=>{const s4=4*t*(1-t)*.55;return{x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t-s4,z:A.z+(B.z-A.z)*t}};
-    const ry=Math.atan2(-(B.z-A.z),B.x-A.x);
-    for(let i=0;i<9;i++){const p=P((i+.5)/9);(i%2?flagsG:flagsR).push({x:p.x,y:p.y-.245,z:p.z,ry})}
-    for(let i=0;i<10;i++){const p0=P(i/10),p1=P((i+1)/10);cordPts.push(p0.x,p0.y,p0.z,p1.x,p1.y,p1.z)}
-    const mid=P(.5);addLantern(mid.x,mid.y+.02,mid.z,.82);
-  }
-  if(cordPts.length){
-    const cg=new ze();cg.setAttribute("position",new ue(new Float32Array(cordPts),3));
-    const cl=new W2(cg,new oh({color:"#7a5a34",transparent:!0,opacity:.9}));cl.frustumCulled=!1;g.add(cl);
-  }
-  const inst=(geo,mat,list)=>{
-    if(!list.length)return;
-    const im=new Se(geo,mat,list.length),m4=new ae(),p3=new k(),s3=new k(),q=new An(),ax3=new k(0,1,0);
-    list.forEach((it,i)=>{
-      p3.set(it.x,it.y,it.z);const s=it.s??1;s3.set(it.sx??s,it.sy??s,it.sz??s);
-      if(it.ry)q.setFromAxisAngle(ax3,it.ry);else q.identity();
-      m4.compose(p3,q,s3);im.setMatrixAt(i,m4);
-    });
-    im.instanceMatrix.needsUpdate=!0;im.frustumCulled=!1;g.add(im);
-  };
-  inst(new Vt(1,12,9),new L({color:"#cf2a1e",emissive:"#ff3a22",emissiveIntensity:.42,roughness:.5,metalness:.02}),Ls);
-  inst(new ot(.10,.125,.07,10),new L({color:"#e6b55f",emissive:"#7a5218",emissiveIntensity:.32,roughness:.42,metalness:.3}),Cs);
-  inst(new ot(.014,.014,.30,5),new se({color:"#5c3d1d"}),Rd);
-  inst(new ot(.036,.014,.26,6),new se({color:"#dfa64b"}),Ts);
-  inst(new Pt(.3,.46),new se({color:"#d53024",side:qt}),flagsR);
-  inst(new Pt(.3,.46),new se({color:"#efc56e",side:qt}),flagsG);
-  return g;
+  return festDecor39(scene,world,{
+    id:"newyear",name:"元旦",pal:FEST39_PAL.red,lantern:FEST39_LAN.red,
+    gate:{post:"#a8261c",finial:"#e2b25c",w:"欢度元旦 · 喜迎 2027",e:"新年快乐 · 2027"},
+    banners:[["礼堂","2027 · 元旦联欢会"],["高一高二教学楼","欢度元旦 · 新年快乐"],["逸夫图书馆","新年快乐 · 开卷有益"],["生活服务中心","元旦快乐 · 好好吃饭"],["永志科技楼","新年快乐 · 逐梦前行"],["艺术中心","元旦快乐 · 艺彩纷呈"]],
+    pennants:["#d53024","#efc56e"]
+  });
 }
 const FEST39_SLOTS={"礼堂":[2.33,0,5.15,1.08],"高一高二教学楼":[-.53,2.76,4.75,.95],"逸夫图书馆":[2.33,0,4.3,.8],"生活服务中心":[-.24,0,2.72,.66],"永志科技楼":[1.45,0,4.42,.95],"艺术中心":[1.73,.11,4.9,.8]};
 const FEST39_PAL={
@@ -17812,7 +17736,7 @@ const FEST39_LAN={
   ballXmas:{kind:"ball",colors:["#d7373f","#f2c14e","#3f9147","#f5f5f5"],size:1.1,cord:"#3a2a12"}
 };
 const FEST39=[
-{id:"spring",name:"春节",marker:"#ff9a7a",pal:FEST39_PAL.red,lantern:FEST39_LAN.red,
+{id:"spring",name:"春节",marker:"#ff9a7a",pal:FEST39_PAL.red,lantern:FEST39_LAN.red,extra:"market",
  match:(g,l,n)=> (l.m===1&&l.d>=1&&l.d<=6)||(n.m===1&&n.d===1),
  gate:{post:"#a8261c",finial:"#e2b25c",w:"欢度春节 · 福满校园",e:"新春快乐 · 万事如意"},
  banners:[["礼堂","新春庙会 · 联欢演出"],["高一高二教学楼","欢度春节 · 福满校园"],["逸夫图书馆","新春快乐 · 开卷有益"],["生活服务中心","新春快乐 · 好好吃饭"],["永志科技楼","新春快乐 · 逐梦前行"],["艺术中心","新春快乐 · 艺彩纷呈"]],
@@ -17829,10 +17753,10 @@ const FEST39=[
   result:"白天庙会不断场，每晚 18:00 起烟花秀，20:00 整点大秀。",
   note:"春节假期从除夕一直到正月初六，校园装扮与烟花秀全程在线。按 0 随时可以自己放礼花。"}},
 
-{id:"lantern",name:"元宵节",marker:"#ffd27a",pal:FEST39_PAL.red,lantern:FEST39_LAN.gold,
+{id:"lantern",name:"元宵节",marker:"#ffd27a",pal:FEST39_PAL.red,lantern:FEST39_LAN.gold,extra:"market",
  match:(g,l)=>l.m===1&&l.d===15,
  gate:{post:"#a8261c",finial:"#f2c76a",w:"元宵佳节 · 花灯如昼",e:"团团圆圆 · 元宵快乐"},
- banners:[["礼堂","元宵灯会 · 猜灯谜"],["高一高二教学楼","元宵快乐 · 团团圆圆"],["逸夫图书馆","花灯映书香 · 元宵快乐"],["生活服务中心","元宵节 · 汤圆管够"]],
+ banners:[["礼堂","元宵灯会 · 猜灯谜"],["高一高二教学楼","元宵快乐 · 团团圆圆"],["逸夫图书馆","花灯映书香 · 元宵快乐"],["生活服务中心","元宵节 · 汤圆管够"],["永志科技楼","元宵快乐 · 逐梦前行"],["艺术中心","花灯映艺彩 · 元宵快乐"]],
  pennants:["#ffb347","#ffd98a"],
  shows:{h0:18,h1:22,big:{h:19,m:30,dur:360}},
  prompt:"参加元宵灯会",chip:"元宵节 · 花灯如昼",
@@ -17849,7 +17773,7 @@ const FEST39=[
 {id:"womens",name:"妇女节",marker:"#ff9ec4",pal:FEST39_PAL.pink,lantern:FEST39_LAN.ballPink,
  match:(g)=>g.m===3&&g.d===8,
  gate:{post:"#b1346b",finial:"#f6c3d8",w:"3·8 妇女节快乐",e:"致敬了不起的她"},
- banners:[["礼堂","妇女节 · 致敬最美的她"],["高一高二教学楼","3·8 妇女节快乐"],["逸夫图书馆","书香润芳华 · 妇女节快乐"],["艺术中心","巧手慧心 · 节日快乐"]],
+ banners:[["礼堂","妇女节 · 致敬最美的她"],["高一高二教学楼","3·8 妇女节快乐"],["逸夫图书馆","书香润芳华 · 妇女节快乐"],["艺术中心","巧手慧心 · 节日快乐"],["生活服务中心","妇女节 · 甜暖心意"],["永志科技楼","致敬她力量 · 逐梦前行"]],
  pennants:["#ff7fb0","#ffd0e0"],
  shows:{h0:19,h1:20,big:{h:19,m:30,dur:240}},
  prompt:"参加妇女节活动",chip:"3·8 妇女节 · 致敬了不起的她",
@@ -17866,7 +17790,7 @@ const FEST39=[
 {id:"tree",name:"植树节",marker:"#8fd19a",pal:FEST39_PAL.green,lantern:FEST39_LAN.ballGreen,
  match:(g)=>g.m===3&&g.d===12,
  gate:{post:"#2f6b3c",finial:"#c8e6a0",w:"植树节 · 为校园添一抹绿",e:"爱绿护绿 · 从我做起"},
- banners:[["礼堂","植树节 · 绿色校园行动"],["高一高二教学楼","植树节 · 种下一年希望"],["逸夫图书馆","读一本自然之书"],["生活服务中心","绿色生活 · 从我做起"]],
+ banners:[["礼堂","植树节 · 绿色校园行动"],["高一高二教学楼","植树节 · 种下一年希望"],["逸夫图书馆","读一本自然之书"],["生活服务中心","绿色生活 · 从我做起"],["永志科技楼","绿色科技 · 播种未来"],["艺术中心","绘绿校园 · 植树节快乐"]],
  pennants:["#2e9e5b","#a5d6a7"],
  shows:{h0:19,h1:20,big:{h:19,m:30,dur:240}},
  prompt:"参加植树节活动",chip:"植树节 · 为校园添一抹绿",
@@ -17896,7 +17820,7 @@ const FEST39=[
 {id:"labor",name:"劳动节",marker:"#ffb27a",pal:FEST39_PAL.orange,lantern:FEST39_LAN.red,
  match:(g)=>g.m===5&&g.d===1,
  gate:{post:"#a63a16",finial:"#ffd08a",w:"五一劳动节 · 劳动最光荣",e:"致敬每一位劳动者"},
- banners:[["礼堂","五一 · 劳动者赞歌"],["高一高二教学楼","劳动最光荣 · 五一快乐"],["生活服务中心","劳动节 · 加餐致敬"],["永志科技楼","致敬每一位劳动者"]],
+ banners:[["礼堂","五一 · 劳动者赞歌"],["高一高二教学楼","劳动最光荣 · 五一快乐"],["生活服务中心","劳动节 · 加餐致敬"],["永志科技楼","致敬每一位劳动者"],["逸夫图书馆","劳动节 · 书香伴耕耘"],["艺术中心","劳动美 · 艺彩纷呈"]],
  pennants:["#e0531f","#ffd08a"],
  shows:{h0:19,h1:21,big:{h:19,m:30,dur:300}},
  prompt:"参加五一活动",chip:"五一劳动节 · 劳动最光荣",
@@ -17913,7 +17837,7 @@ const FEST39=[
 {id:"youth",name:"青年节",marker:"#8fd0ff",pal:FEST39_PAL.blue,lantern:FEST39_LAN.ballBlue,
  match:(g)=>g.m===5&&g.d===4,
  gate:{post:"#1c4f8f",finial:"#ffd97a",w:"五四青年节 · 青春有为",e:"以梦为马 · 不负韶华"},
- banners:[["礼堂","五四 · 青春诗会"],["高一高二教学楼","青春有为 · 强国有我"],["逸夫图书馆","青春读书正当时"],["艺术中心","青春艺彩纷呈"]],
+ banners:[["礼堂","五四 · 青春诗会"],["高一高二教学楼","青春有为 · 强国有我"],["逸夫图书馆","青春读书正当时"],["艺术中心","青春艺彩纷呈"],["生活服务中心","五四青年节快乐"],["永志科技楼","青春逐梦 · 科技报国"]],
  pennants:["#1f7fd4","#ffd54f"],
  shows:{h0:19,h1:21,big:{h:19,m:30,dur:300}},
  prompt:"参加五四活动",chip:"五四青年节 · 青春有为",
@@ -17947,7 +17871,7 @@ const FEST39=[
 {id:"duanwu",name:"端午节",marker:"#9fe0a8",pal:FEST39_PAL.teal,lantern:FEST39_LAN.green,
  match:(g,l)=>l.m===5&&l.d===5,
  gate:{post:"#2a7040",finial:"#e6c15f",w:"端午安康 · 粽叶飘香",e:"龙舟竞渡 · 端午安康"},
- banners:[["礼堂","端午 · 旱地龙舟赛"],["高一高二教学楼","端午安康 · 粽叶飘香"],["生活服务中心","端午节 · 粽子管够"],["逸夫图书馆","书香伴艾香 · 端午安康"]],
+ banners:[["礼堂","端午 · 旱地龙舟赛"],["高一高二教学楼","端午安康 · 粽叶飘香"],["生活服务中心","端午节 · 粽子管够"],["逸夫图书馆","书香伴艾香 · 端午安康"],["永志科技楼","端午安康 · 逐梦前行"],["艺术中心","粽香艺韵 · 端午快乐"]],
  pennants:["#3f9147","#e6c15f"],
  shows:{h0:19,h1:21,big:{h:19,m:30,dur:300}},
  prompt:"参加端午活动",chip:"端午节 · 粽叶飘香",
@@ -17961,10 +17885,10 @@ const FEST39=[
   result:"今晚 19:00 起有烟花秀，19:30 端午大秀。",
   note:"按 0 随时可以自己放礼花。"}},
 
-{id:"kids",name:"儿童节",marker:"#ffd93d",pal:FEST39_PAL.candy,lantern:FEST39_LAN.ballKids,extra:"balloons",
+{id:"kids",name:"儿童节",marker:"#ffd93d",pal:FEST39_PAL.candy,lantern:FEST39_LAN.ballKids,extra:"balloons,market",
  match:(g)=>g.m===6&&g.d===1,
  gate:{post:"#ff5d8f",finial:"#ffd93d",w:"六一儿童节快乐",e:"永远童真 · 永远快乐"},
- banners:[["礼堂","六一 · 童年游园会"],["高一高二教学楼","六一儿童节快乐"],["生活服务中心","儿童节 · 糖果免费派送"],["艺术中心","童心绘梦"]],
+ banners:[["礼堂","六一 · 童年游园会"],["高一高二教学楼","六一儿童节快乐"],["生活服务中心","儿童节 · 糖果免费派送"],["艺术中心","童心绘梦"],["永志科技楼","六一快乐 · 好奇心永驻"],["逸夫图书馆","童心阅读 · 快乐成长"]],
  pennants:["#ff5d8f","#ffd93d"],
  shows:{h0:19,h1:21,big:{h:20,m:0,dur:300}},
  prompt:"参加六一游园会",chip:"六一儿童节 · 永远童真",
@@ -17981,7 +17905,7 @@ const FEST39=[
 {id:"school",name:"开学季",marker:"#8fd0ff",pal:FEST39_PAL.blue,lantern:FEST39_LAN.blue,
  match:(g)=>g.m===9&&g.d>=1&&g.d<=3,
  gate:{post:"#1f5f9e",finial:"#ffd97a",w:"新学期 · 新起点",e:"欢迎同学们返校"},
- banners:[["礼堂","开学典礼 · 新学期致辞"],["高一高二教学楼","新学期 · 新起点 · 新目标"],["逸夫图书馆","开学季 · 泡图书馆正当时"],["生活服务中心","返校第一餐 · 好好吃饭"]],
+ banners:[["礼堂","开学典礼 · 新学期致辞"],["高一高二教学楼","新学期 · 新起点 · 新目标"],["逸夫图书馆","开学季 · 泡图书馆正当时"],["生活服务中心","返校第一餐 · 好好吃饭"],["永志科技楼","新学期 · 逐梦前行"],["艺术中心","新学期 · 艺彩纷呈"]],
  pennants:["#2f7fd0","#ffd54f"],
  shows:{h0:19,h1:20,big:{h:19,m:30,dur:240}},
  prompt:"参加开学典礼",chip:"开学季 · 新学期新起点",
@@ -17998,7 +17922,7 @@ const FEST39=[
 {id:"teacher",name:"教师节",marker:"#ff9a9a",pal:FEST39_PAL.warm,lantern:FEST39_LAN.ballCarn,
  match:(g)=>g.m===9&&g.d===10,
  gate:{post:"#b23a24",finial:"#ffd9a8",w:"教师节快乐 · 桃李满园",e:"师恩难忘 · 感谢有您"},
- banners:[["礼堂","教师节 · 谢师会"],["高一高二教学楼","老师辛苦了 · 教师节快乐"],["逸夫图书馆","桃李不言 · 下自成蹊"],["艺术中心","致最美的引路人"]],
+ banners:[["礼堂","教师节 · 谢师会"],["高一高二教学楼","老师辛苦了 · 教师节快乐"],["逸夫图书馆","桃李不言 · 下自成蹊"],["艺术中心","致最美的引路人"],["生活服务中心","老师辛苦了 · 节日快乐"],["永志科技楼","师恩如光 · 逐梦前行"]],
  pennants:["#ff6f91","#ffd9a8"],
  shows:{h0:19,h1:21,big:{h:20,m:0,dur:300}},
  prompt:"参加谢师会",chip:"教师节 · 桃李满园",
@@ -18012,10 +17936,10 @@ const FEST39=[
   result:"今晚 19:00 起有烟花秀，20:00 谢师大秀。",
   note:"按 0 随时可以自己放礼花。"}},
 
-{id:"midautumn",name:"中秋节",marker:"#ffd98a",pal:FEST39_PAL.indigo,lantern:FEST39_LAN.gold,
+{id:"midautumn",name:"中秋节",marker:"#ffd98a",pal:FEST39_PAL.indigo,lantern:FEST39_LAN.gold,extra:"market",
  match:(g,l)=>l.m===8&&l.d===15,
  gate:{post:"#2a3577",finial:"#ffd98a",w:"中秋佳节 · 花好月圆",e:"但愿人长久 · 千里共婵娟"},
- banners:[["礼堂","中秋赏月会 · 猜灯谜"],["高一高二教学楼","中秋快乐 · 花好月圆"],["逸夫图书馆","月是故乡明 · 中秋快乐"],["生活服务中心","中秋节 · 月饼管够"],["艺术中心","彩绘兔儿爷"]],
+ banners:[["礼堂","中秋赏月会 · 猜灯谜"],["高一高二教学楼","中秋快乐 · 花好月圆"],["逸夫图书馆","月是故乡明 · 中秋快乐"],["生活服务中心","中秋节 · 月饼管够"],["艺术中心","彩绘兔儿爷"],["永志科技楼","中秋快乐 · 逐梦前行"]],
  pennants:["#ffd98a","#8fa8ff"],
  shows:{h0:18,h1:22,big:{h:20,m:0,dur:360}},
  prompt:"参加中秋赏月会",chip:"中秋节 · 花好月圆",
@@ -18049,7 +17973,7 @@ const FEST39=[
 {id:"xmas",name:"圣诞节",marker:"#ffd0c2",pal:FEST39_PAL.xmas,lantern:FEST39_LAN.ballXmas,extra:"xmasTree",
  match:(g)=>g.m===12&&(g.d===24||g.d===25),
  gate:{post:"#a8362f",finial:"#f2c14e",w:"圣诞快乐 · 平安喜乐",e:"Merry Christmas"},
- banners:[["礼堂","平安夜 · 圣诞音乐会"],["高一高二教学楼","圣诞快乐 · 平安喜乐"],["生活服务中心","平安夜 · 热可可与姜饼"],["艺术中心","圣诞手作工坊"]],
+ banners:[["礼堂","平安夜 · 圣诞音乐会"],["高一高二教学楼","圣诞快乐 · 平安喜乐"],["生活服务中心","平安夜 · 热可可与姜饼"],["艺术中心","圣诞手作工坊"],["逸夫图书馆","圣诞快乐 · 书香暖心"],["永志科技楼","圣诞快乐 · 逐梦前行"]],
  pennants:["#d7373f","#f2c14e"],
  shows:{h0:18,h1:22,big:{h:20,m:0,dur:360}},
  prompt:"参加圣诞音乐会",chip:"圣诞节 · 平安喜乐",
@@ -18119,11 +18043,57 @@ function festBannerTex39(text,pal){
   g.fillText(text,512,84);
   const t=new ge(c);t.colorSpace=ne;t.anisotropy=8;return t;
 }
+function festVertTex39(name,pal){
+  const c=document.createElement("canvas");c.width=160;c.height=420;const g=c.getContext("2d");
+  const gr=g.createLinearGradient(0,0,0,420);gr.addColorStop(0,pal.bg[0]);gr.addColorStop(.55,pal.bg[1]);gr.addColorStop(1,pal.bg[2]);
+  g.fillStyle=gr;g.fillRect(0,0,160,420);
+  g.strokeStyle=pal.border;g.lineWidth=6;g.strokeRect(7,7,146,406);
+  g.strokeStyle=pal.inner;g.lineWidth=2;g.strokeRect(17,17,126,386);
+  g.fillStyle=pal.border;g.beginPath();g.moveTo(80,26);g.lineTo(102,48);g.lineTo(80,70);g.lineTo(58,48);g.closePath();g.fill();
+  g.fillStyle=pal.bg[1];g.beginPath();g.moveTo(80,36);g.lineTo(92,48);g.lineTo(80,60);g.lineTo(68,48);g.closePath();g.fill();
+  const ch=[...name],n=ch.length,fs=n>=4?62:n===3?72:88,step=fs+4,top=98+(252-n*step)/2+fs/2;
+  g.textAlign="center";g.textBaseline="middle";g.fillStyle=pal.text;
+  g.font='bold '+fs+'px "Songti SC","STSong","Noto Serif CJK SC",serif';
+  g.shadowColor="rgba(0,0,0,.36)";g.shadowBlur=6;g.shadowOffsetY=3;
+  for(let i=0;i<n;i++)g.fillText(ch[i],80,top+i*step);
+  g.shadowColor="transparent";g.shadowBlur=0;g.shadowOffsetY=0;
+  g.fillStyle=pal.border;g.beginPath();g.moveTo(60,392);g.lineTo(100,392);g.lineTo(80,408);g.closePath();g.fill();
+  g.fillStyle=pal.text;g.globalAlpha=.85;g.font='500 15px "PingFang SC","Microsoft YaHei",sans-serif';g.fillText("实验园",80,376);g.globalAlpha=1;
+  const t=new ge(c);t.colorSpace=ne;t.anisotropy=4;return t;
+}
+function festGroundTex39(f){
+  const pal=f.pal||FEST39_PAL.red,c=document.createElement("canvas");c.width=c.height=512;const g=c.getContext("2d"),cx=256;
+  g.clearRect(0,0,512,512);
+  g.strokeStyle=pal.border;g.globalAlpha=.9;g.lineWidth=12;g.beginPath();g.arc(cx,cx,232,0,6.283);g.stroke();
+  g.lineWidth=4;g.globalAlpha=.7;g.beginPath();g.arc(cx,cx,208,0,6.283);g.stroke();
+  g.fillStyle=pal.border;g.globalAlpha=.24;
+  for(let i=0;i<12;i++){const a=i/12*6.283;g.beginPath();g.arc(cx+Math.cos(a)*176,cx+Math.sin(a)*176,25,0,6.283);g.fill()}
+  g.globalAlpha=.5;g.fillStyle=pal.bg[1];g.beginPath();g.arc(cx,cx,152,0,6.283);g.fill();
+  g.globalAlpha=.92;g.strokeStyle=pal.border;g.lineWidth=6;g.beginPath();g.arc(cx,cx,152,0,6.283);g.stroke();
+  g.globalAlpha=1;g.fillStyle=pal.text;g.textAlign="center";g.textBaseline="middle";
+  const nm=[...f.name],fs=nm.length>=4?82:nm.length===3?98:120;
+  g.font='bold '+fs+'px "Songti SC","STSong","Noto Serif CJK SC",serif';
+  g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=10;g.shadowOffsetY=4;
+  g.fillText(f.name,cx,cx-14);
+  g.shadowColor="transparent";g.shadowBlur=0;g.shadowOffsetY=0;
+  g.fillStyle=pal.border;g.font='500 30px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText("实验园 · 节日快乐",cx,cx+92);
+  g.fillStyle=pal.border;for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;g.beginPath();g.arc(cx+Math.cos(a)*232,cx+Math.sin(a)*232,13,0,6.283);g.fill()}
+  const t=new ge(c);t.colorSpace=ne;t.anisotropy=4;return t;
+}
+function festAwningTex39(pal){
+  const c=document.createElement("canvas");c.width=256;c.height=32;const g=c.getContext("2d");
+  for(let i=0;i<8;i++){g.fillStyle=i%2?pal.border:pal.bg[0];g.fillRect(i*32,0,32,32)}
+  g.fillStyle="rgba(0,0,0,.12)";g.fillRect(0,26,256,6);
+  const t=new ge(c);t.colorSpace=ne;t.anisotropy=4;return t;
+}
 function festDecor39(scene,world,f){
   if(!world||f.decor===!1)return null;
-  const pal=f.pal||FEST39_PAL.red,LK=f.lantern||FEST39_LAN.red,kind=LK.kind||"lantern",cols=LK.colors||["#ff6f91","#ffd93d","#4fc3f7"],cords=LK.cord||"#5c3d1d";
-  const g=new Mt();g.name="fest39-"+f.id;g.visible=!1;scene.add(g);
-  const Ls=[],Cs=[],Ts=[],Rd=[],Bs=[],flagsR=[],flagsG=[],cordPts=[];let ci=0;
+  const pal=f.pal||FEST39_PAL.red,LK=f.lantern||FEST39_LAN.red,kind=LK.kind||"lantern",cols=LK.colors||["#ff6f91","#ffd93d","#4fc3f7"],cords=LK.cord||"#5c3d1d",EX=String(f.extra||"");
+  const g=new Mt();g.name=f.id==="newyear"?"ny39festive":"fest39-"+f.id;g.visible=!1;scene.add(g);
+  const F=(x,z)=>{try{return Math.max(world.floorAt?world.floorAt(x,z):0,0)}catch(e){return 0}};
+  const Ls=[],Cs=[],Ts=[],Rd=[],Bs=[],flagsR=[],flagsG=[],cordPts=[],bulbs=[],Vfs=[],poles=[],skies=[],stalls=[],goods=[];
+  let ci=0;
   const addLamp=(x,hy,z,s)=>{
     if(kind==="lantern"){
       Ls.push({x,y:hy-.6*s,z,sx:.27*s,sy:.23*s,sz:.27*s});
@@ -18131,18 +18101,22 @@ function festDecor39(scene,world,f){
       Rd.push({x,y:hy-.15*s,z,s});
       Ts.push({x,y:hy-1.035*s,z,s});
     }else{
-      const k=LK.size||1;
-      Bs.push({x,y:hy-.42*s,z,s:.34*s*k,color:cols[(ci++)%cols.length]});
+      const kk=LK.size||1;
+      Bs.push({x,y:hy-.42*s,z,s:.30*s*kk,color:cols[(ci++)%cols.length]});
       Rd.push({x,y:hy-.17*s,z,s});
     }
   };
-  const kept=[];
+  // ---- 路灯：灯笼 / 气球 + 校训旗另一侧的节日道旗 ----
+  const lamps=[];
   for(const l of world.allLamps||[]){
-    if(kept.some(p=>Math.abs(p.x-l.x)<.35&&Math.abs(p.z-l.z)<.35))continue;
-    kept.push(l);
+    if(lamps.some(p=>Math.abs(p.x-l.x)<.35&&Math.abs(p.z-l.z)<.35))continue;
+    lamps.push(l);
     const rot=l.rot||0;
     addLamp(l.x+Math.sin(rot)*.77,(l.y||0)+3.2,l.z+Math.cos(rot)*.77,1);
   }
+  const vTex=festVertTex39(f.name,pal);
+  for(const l of lamps){const rot=l.rot||0;Vfs.push({x:l.x-.465*Math.cos(rot),y:(l.y||0)+2.74,z:l.z+.465*Math.sin(rot),ry:rot,s:1});}
+  // ---- 建筑横幅 ----
   const ents={};
   for(const e of world.entrances||[]){const nm=e.name||e.label||e.title||e.id;if(nm&&!ents[nm])ents[nm]=e}
   const addBanner=(e,text,h,y,off,dx)=>{
@@ -18155,6 +18129,7 @@ function festDecor39(scene,world,f){
   for(const [nm,text] of f.banners||[]){const sl=FEST39_SLOTS[nm];if(sl)addBanner(ents[nm],text,sl[3],sl[2],sl[0],sl[1])}
   const hall=ents["礼堂"];
   if(hall){const sx=Math.sin(hall.yaw),sz=Math.cos(hall.yaw);for(const sd of[-1,1])addLamp(hall.x-sx*2.2+sz*sd*3,4.62,hall.z-sz*2.2-sx*sd*3,1.5)}
+  // ---- 校门牌楼 ----
   if(f.gate){
     const G=f.gate,ax=-89.5,pz1=-3.5,pz2=6.1,cz=1.3,bw=8.32,bh=1.3;
     const postM=new L({color:G.post,emissive:"#2a0d07",emissiveIntensity:.22,roughness:.55,metalness:.05});
@@ -18164,7 +18139,7 @@ function festDecor39(scene,world,f){
       const base=Math.max(world.floorAt?world.floorAt(ax,pz):0,0);
       const post=new M(new ot(.13,.17,5.4,10),postM);post.position.set(ax,base+2.7,pz);g.add(post);
       const ball=new M(new Vt(.2,12,8),goldM);ball.position.set(ax,base+5.52,pz);g.add(ball);
-      if(f.extra==="balloons"){
+      if(EX.includes("balloons")){
         [-.32,.34,0].forEach((off,i)=>{
           const b=new M(new Vt(.24,10,8),new se({color:bc[i]}));
           b.position.set(ax+(i===2?.26:0),base+5.9+(i===2?.34:0),pz+off);g.add(b);
@@ -18176,64 +18151,205 @@ function festDecor39(scene,world,f){
     const fE=new M(new Pt(bw,bh),new se({map:festBannerTex39(G.e,pal),side:qt}));
     fE.position.set(ax+.04,4.5,cz);fE.rotation.y=Math.PI/2;g.add(fE);
     for(const lz of[cz-(bw/2-.55),cz+(bw/2-.55)])addLamp(ax,3.84,lz,1.45);
+    addLamp(ax,3.98,cz,1.62);
+    addLamp(ax,3.92,cz-1.35,1.12);
+    addLamp(ax,3.92,cz+1.35,1.12);
   }
-  if(f.pennants){
-    const findLamp=(x,z)=>{let best=null,bd=1e9;for(const l of world.allLamps||[]){const d=Math.hypot(l.x-x,l.z-z);if(d<bd){bd=d;best=l}}return bd<1.5?best:null};
-    const pairs=[[[-29.1,-72.7],[-21.7,-72.5]],[[29.9,-18.1],[30.6,-7]],[[-21.7,-72.5],[-33.2,-65]]];
-    for(const [a,b] of pairs){
-      const la=findLamp(a[0],a[1]),lb=findLamp(b[0],b[1]);
-      const A={x:a[0],y:(la?(la.y||0):0)+3.45,z:a[1]},B={x:b[0],y:(lb?(lb.y||0):0)+3.45,z:b[1]};
-      const P=t=>{const s4=4*t*(1-t)*.55;return{x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t-s4,z:A.z+(B.z-A.z)*t}};
-      const ry=Math.atan2(-(B.z-A.z),B.x-A.x);
-      for(let i=0;i<9;i++){const p=P((i+.5)/9);(i%2?flagsG:flagsR).push({x:p.x,y:p.y-.245,z:p.z,ry})}
-      for(let i=0;i<10;i++){const p0=P(i/10),p1=P((i+1)/10);cordPts.push(p0.x,p0.y,p0.z,p1.x,p1.y,p1.z)}
-      const mid=P(.5);addLamp(mid.x,mid.y+.02,mid.z,.82);
+  // ---- 校园上空灯串：就近成对连接路灯 ----
+  const cand=[];
+  for(let i=0;i<lamps.length;i++)for(let j=i+1;j<lamps.length;j++){
+    const dx=lamps[i].x-lamps[j].x,dz=lamps[i].z-lamps[j].z,d=Math.hypot(dx,dz);
+    if(d<7||d>23)continue;
+    cand.push([d,i,j]);
+  }
+  cand.sort((a,b)=>a[0]-b[0]);
+  const used=new Set(),strings=[];
+  for(const [d,i,j] of cand){
+    if(strings.length>=26)break;
+    if(used.has(i)||used.has(j))continue;
+    const a=lamps[i],b=lamps[j],mx=(a.x+b.x)/2,mz=(a.z+b.z)/2;
+    if(world.isWater&&world.isWater(mx,mz))continue;
+    strings.push({a,b,d});used.add(i);used.add(j);
+  }
+  for(const s of strings){
+    const a=s.a,b=s.b;
+    const A={x:a.x,y:(a.y||0)+3.98,z:a.z},B={x:b.x,y:(b.y||0)+3.98,z:b.z};
+    const sag=Math.max(.42,Math.min(1.05,s.d*.046));
+    const P=t=>({x:A.x+(B.x-A.x)*t,y:A.y+(B.y-A.y)*t-sag*4*t*(1-t),z:A.z+(B.z-A.z)*t});
+    for(let i=0;i<10;i++){const p0=P(i/10),p1=P((i+1)/10);cordPts.push(p0.x,p0.y,p0.z,p1.x,p1.y,p1.z)}
+    const nb=Math.min(10,Math.max(4,Math.round(s.d/1.5)));
+    for(let i=1;i<nb;i++){const p=P(i/nb);bulbs.push({x:p.x,y:p.y-.07,z:p.z,s:.55+Math.random()*.3})}
+    const ry=Math.atan2(-(B.z-A.z),B.x-A.x);
+    const n=Math.max(3,Math.min(6,Math.round(s.d/2.7)));
+    if(kind==="lantern"){
+      for(let i=0;i<n;i++){
+        const p=P((i+.5)/n),big=(n%2===1&&i===(n>>1));
+        addLamp(p.x,p.y+.04,p.z,big?1.12:(i%2?.72:.84));
+      }
+    }else{
+      const nf=Math.max(4,Math.min(13,Math.round(s.d/.95)));
+      for(let i=0;i<nf;i++){const p=P((i+.5)/nf);(i%2?flagsG:flagsR).push({x:p.x,y:p.y-.235,z:p.z,ry})}
+      for(const t of[.28,.72]){const p=P(t);addLamp(p.x,p.y+.02,p.z,.9)}
+      const p=P(.5);
+      for(let q=0;q<3;q++)Bs.push({x:p.x+(q-1)*.28,y:p.y-.34+(q===1?.11:0),z:p.z+(q===1?.16:0),s:.24*(LK.size||1),color:cols[(ci++)%cols.length]});
     }
   }
-  if(f.extra==="xmasTree"){
-    const tx=33.2,tz=-13,tb=Math.max(world.floorAt?world.floorAt(tx,tz):0,0);
+  // ---- 雷锋广场节日主景：彩柱 + 地贴 + 摊位 ----
+  const PX=25,PZ=-12;
+  const colDeg=f.cols||[66,118,150,210,242,294];
+  for(const deg of colDeg){
+    const a=deg*Math.PI/180,x=PX+Math.cos(a)*7.2,z=PZ+Math.sin(a)*9.4;
+    if(world.isWater&&world.isWater(x,z))continue;
+    if(lamps.some(l=>Math.hypot(l.x-x,l.z-z)<2.0))continue;
+    const gy=F(x,z);
+    if(kind==="lantern"){
+      poles.push({x,y:gy+1.5,z,s:1,sx:1,sy:3.0,sz:1});
+      addLamp(x,gy+4.42,z,1.5);
+    }else{
+      poles.push({x,y:gy+1.15,z,s:1,sx:1,sy:2.3,sz:1});
+      addLamp(x,gy+2.8,z,1.15);
+      Bs.push({x:x-.3,y:gy+2.82,z:z+.17,s:.27*(LK.size||1),color:cols[(ci++)%cols.length]});
+      Bs.push({x:x+.28,y:gy+2.93,z:z-.15,s:.245*(LK.size||1),color:cols[(ci++)%cols.length]});
+    }
+  }
+  const decMat=new se({map:festGroundTex39(f),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  const decs=f.decs||[[25,-21.2,6.8],[25,-2.8,6.8],[33.6,-12,5.6]];
+  for(const [ddx,ddz,dds] of decs){
+    const dm=new M(new Pt(dds,dds),decMat);dm.rotation.x=-Math.PI/2;dm.position.set(ddx,F(ddx,ddz)+.06,ddz);g.add(dm);
+  }
+  if(EX.includes("market")){
+    const stDeg=[18,162,198,342];
+    for(const deg of stDeg){
+      const a=deg*Math.PI/180,x=PX+Math.cos(a)*9.4,z=PZ+Math.sin(a)*11.6;
+      if(world.isWater&&world.isWater(x,z))continue;
+      if(lamps.some(l=>Math.hypot(l.x-x,l.z-z)<2.4))continue;
+      const gy=F(x,z),ry=Math.atan2(PX-x,PZ-z),cs=Math.cos(ry),sn=Math.sin(ry);
+      stalls.push({x,y:gy+.46,z,ry});
+      for(const lx of[-.82,.82])for(const lz of[-.55,.62])poles.push({x:x+lx*cs+lz*sn,y:gy+1.32,z:z-lx*sn+lz*cs,s:1,sx:.55,sy:2.64,sz:.55});
+      goods.push({x:x+(-.56*cs+.1*sn),y:gy+.96,z:z+.56*sn+.1*cs,s:1,sx:.34,sy:.26,sz:.32,ry,color:cols[0]});
+      goods.push({x:x+(0*cs+.1*sn),y:gy+1.0,z:z+0*sn+.1*cs,s:1,sx:.3,sy:.34,sz:.3,ry,color:pal.border});
+      goods.push({x:x+(.56*cs+.1*sn),y:gy+.95,z:z+.56*sn+.1*cs,s:1,sx:.36,sy:.24,sz:.3,ry,color:cols[1%cols.length]});
+      addLamp(x+(-.86*cs+.64*sn),gy+2.34,z-.86*sn+.64*cs,.62);
+      addLamp(x+(.86*cs+.64*sn),gy+2.34,z+.86*sn+.64*cs,.62);
+    }
+  }
+  // ---- 圣诞树 / 气球 ----
+  if(EX.includes("xmasTree")){
+    const tx=33.2,tz=-13,tb=F(tx,tz);
     const trunkM=new L({color:"#6b4423",roughness:.8});
     const leafM=new L({color:"#1f6b3a",roughness:.7});
     const trunk=new M(new ot(.18,.26,1.2,8),trunkM);trunk.position.set(tx,tb+.6,tz);g.add(trunk);
     const layers=[[2.3,2.4,2.2],[1.75,2.1,3.95],[1.2,1.9,5.5]];
     for(const [r,hh,cy] of layers){const cone=new M(new ot(.02,r,hh,12),leafM);cone.position.set(tx,tb+cy,tz);g.add(cone)}
-    const star=new M(new Vt(.26,10,8),new se({color:"#ffd54f"}));star.position.set(tx,tb+6.72,tz);g.add(star);
+    const starMat=new se({color:"#ffd54f"});
+    const star=new M(new Vt(.26,10,8),starMat);star.position.set(tx,tb+6.72,tz);g.add(star);
+    g.userData.starMat=starMat;
+    for(let li=0;li<3;li++){
+      const [r,hh,cy]=layers[li];
+      for(let i=0;i<14;i++){const tt2=(i+.5)/14,rr=r*(1-tt2)*1.03+.1,a=tt2*7.2+li*2.1;bulbs.push({x:tx+Math.cos(a)*rr,y:tb+cy-hh/2+tt2*hh,z:tz+Math.sin(a)*rr,s:.8})}
+    }
     const tc=["#e53935","#ffd54f","#4fc3f7","#ffffff","#ff7043"];
     for(let i=0;i<26;i++){
       const li=i%3,r=layers[li][0],hh=layers[li][1],cy=layers[li][2];
-      const tt=.2+Math.random()*.62,rr=r*(1-tt)*1.02,a=Math.random()*6.283;
-      Bs.push({x:tx+Math.cos(a)*rr,y:tb+cy-hh/2+tt*hh,z:tz+Math.sin(a)*rr,s:.11+Math.random()*.05,color:tc[i%5]});
+      const tt3=.2+Math.random()*.62,rr=r*(1-tt3)*1.02,a=Math.random()*6.283;
+      Bs.push({x:tx+Math.cos(a)*rr,y:tb+cy-hh/2+tt3*hh,z:tz+Math.sin(a)*rr,s:.11+Math.random()*.05,color:tc[i%5]});
+    }
+    const boxG=new N();
+    for(let i=0;i<7;i++){
+      const a=i/7*6.283+.4,rr=1.55+((i*5)%4)*.28,sz=.42+((i*3)%3)*.16;
+      const gm=new M(boxG,new L({color:tc[(i*2+1)%5],roughness:.55}));
+      gm.position.set(tx+Math.cos(a)*rr,tb+sz*.4,tz+Math.sin(a)*rr);gm.scale.set(sz,sz*.8,sz);gm.rotation.y=a*1.6;g.add(gm);
+      const rb=new M(boxG,new se({color:"#ffe08a"}));
+      rb.position.set(gm.position.x,tb+sz*.8+.015,tz+Math.sin(a)*rr);rb.scale.set(sz*1.02,.03,sz*.22);rb.rotation.y=a*1.6;g.add(rb);
     }
   }
+  if(EX.includes("balloons")){
+    for(let i=0;i<12;i++){
+      const a=i/12*6.283+.3,rr=10.2+((i*3)%4)*1.1,x=PX+Math.cos(a)*rr,z=PZ+Math.sin(a)*rr*1.15;
+      Bs.push({x,y:F(x,z)+5.6+((i*5)%4)*.8,z,s:.42+((i*7)%3)*.07,color:cols[i%cols.length]});
+    }
+  }
+  // ---- 天灯 ----
+  const NSKY=26;
+  for(let i=0;i<NSKY;i++)skies.push({x:-60+Math.random()*190,z:-140+Math.random()*240,y:24+Math.random()*60,v:.5+Math.random()*.85,dx:(Math.random()-.5)*.5,ph:Math.random()*6.283,s:.42+Math.random()*.36});
+  // ---- 组装几何 ----
   if(cordPts.length){
     const cg=new ze();cg.setAttribute("position",new ue(new Float32Array(cordPts),3));
     const cl=new W2(cg,new oh({color:"#7a5a34",transparent:!0,opacity:.9}));cl.frustumCulled=!1;g.add(cl);
   }
-  const inst=(geo,mat,list)=>{
-    if(!list.length)return;
-    const im=new Se(geo,mat,list.length),m4=new ae(),p3=new k(),s3=new k(),q=new An(),ax3=new k(0,1,0);
+  const inst=(geo,mat,list,colorize)=>{
+    if(!list.length)return null;
+    const im=new Se(geo,mat,list.length),m4=new ae(),p3=new k(),s3=new k(),q=new An(),ax3=new k(0,1,0),col=new dt();
     list.forEach((it,i)=>{
       p3.set(it.x,it.y,it.z);const s=it.s??1;s3.set(it.sx??s,it.sy??s,it.sz??s);
       if(it.ry)q.setFromAxisAngle(ax3,it.ry);else q.identity();
       m4.compose(p3,q,s3);im.setMatrixAt(i,m4);
+      if(colorize&&it.color){col.set(it.color);im.setColorAt(i,col)}
     });
-    im.instanceMatrix.needsUpdate=!0;im.frustumCulled=!1;g.add(im);
+    im.instanceMatrix.needsUpdate=!0;if(colorize&&im.instanceColor)im.instanceColor.needsUpdate=!0;im.frustumCulled=!1;g.add(im);return im;
   };
+  let lanternMat=null,bulbMat=null,starMat=g.userData.starMat||null;
   if(kind==="lantern"&&Ls.length){
-    inst(new Vt(1,12,9),new L({color:LK.body,emissive:LK.emissive,emissiveIntensity:.42,roughness:.5,metalness:.02}),Ls);
+    lanternMat=new L({color:LK.body,emissive:LK.emissive,emissiveIntensity:.46,roughness:.5,metalness:.02});
+    inst(new Vt(1,12,9),lanternMat,Ls);
     inst(new ot(.10,.125,.07,10),new L({color:LK.cap,emissive:"#7a5218",emissiveIntensity:.32,roughness:.42,metalness:.3}),Cs);
     inst(new ot(.036,.014,.26,6),new se({color:LK.tassel}),Ts);
   }
   if(Rd.length)inst(new ot(.014,.014,.30,5),new se({color:cords}),Rd);
-  if(Bs.length){
-    const im=new Se(new Vt(1,12,9),new se({color:"#ffffff"}),Bs.length),m4=new ae(),p3=new k(),s3=new k(),q=new An(),col=new dt();
-    Bs.forEach((b,i)=>{p3.set(b.x,b.y,b.z);s3.set(b.s,b.s,b.s);q.identity();m4.compose(p3,q,s3);im.setMatrixAt(i,m4);col.set(b.color);im.setColorAt(i,col)});
-    im.instanceMatrix.needsUpdate=!0;if(im.instanceColor)im.instanceColor.needsUpdate=!0;im.frustumCulled=!1;g.add(im);
+  if(Vfs.length)inst(new Pt(.568,1.49),new L({map:vTex,emissive:0xffffff,emissiveMap:vTex,emissiveIntensity:.26,side:qt,roughness:.9,metalness:0}),Vfs);
+  if(poles.length)inst(new ot(.09,.14,1,8),new L({color:"#7a1c14",emissive:"#3a0c06",emissiveIntensity:.28,roughness:.5,metalness:.15}),poles);
+  if(Bs.length)inst(new Vt(1,12,9),new se({color:"#ffffff"}),Bs,true);
+  if(flagsR.length)inst(new Pt(.3,.46),new se({color:(f.pennants&&f.pennants[0])||"#d53024",side:qt}),flagsR);
+  if(flagsG.length)inst(new Pt(.3,.46),new se({color:(f.pennants&&f.pennants[1])||"#efc56e",side:qt}),flagsG);
+  if(bulbs.length){bulbMat=new se({color:"#ffe2a0",transparent:true,opacity:.95,toneMapped:false});inst(new Vt(1,8,6),bulbMat,bulbs.map(b=>({x:b.x,y:b.y,z:b.z,s:.075*b.s})));}
+  if(stalls.length){
+    const aMat=new L({map:festAwningTex39(pal),side:qt,roughness:.85,metalness:0});
+    inst(new N(),new L({color:"#8a5a2b",roughness:.7}),stalls.map(s=>({x:s.x,y:s.y,z:s.z,ry:s.ry,s:1,sx:2.0,sy:.9,sz:.85})));
+    inst(new Pt(2.5,1.7).rotateX(-1.17),aMat,stalls.map(s=>({x:s.x,y:s.y+1.96,z:s.z,ry:s.ry,s:1})));
+    if(goods.length)inst(new N(),new se({color:"#ffffff"}),goods,true);
   }
-  if(flagsR.length||flagsG.length){
-    inst(new Pt(.3,.46),new se({color:f.pennants[0],side:qt}),flagsR);
-    inst(new Pt(.3,.46),new se({color:f.pennants[1],side:qt}),flagsG);
-  }
+  let skyMesh=null,skyMat=null;
+  if(skies.length){skyMat=new se({color:"#ff9a38",transparent:true,opacity:.7,toneMapped:false});skyMesh=new Se(new Vt(1,8,6),skyMat,skies.length);skyMesh.frustumCulled=false;skyMesh.renderOrder=4;g.add(skyMesh);}
+  // ---- 氛围粒子（围绕镜头飘落的彩屑/花瓣光点） ----
+  const NP=160,pPos=new Float32Array(NP*3),pCol=new Float32Array(NP*3),pDat=[];
+  const pPalette=kind==="lantern"?["#ffd27a","#ffb347","#ff6b5e","#fff2c9","#ff9a4d"]:[...(LK.colors||["#ffffff"]),"#ffffff",pal.border];
+  {const cc=new dt();for(let i=0;i<NP;i++){pDat.push({ox:(Math.random()-.5)*44,oy:Math.random()*16.5-6.5,oz:(Math.random()-.5)*44,vy:.32+Math.random()*.72,ph:Math.random()*6.283,sw:.3+Math.random()*.5,sp:.6+Math.random()*1.2});cc.set(pPalette[i%pPalette.length]);pCol[i*3]=cc.r;pCol[i*3+1]=cc.g;pCol[i*3+2]=cc.b;}}
+  const pGeo=new ze();const pPosA=new ue(pPos,3),pColA=new ue(pCol,3);pGeo.setAttribute("position",pPosA);pGeo.setAttribute("color",pColA);
+  const pMat=new zr({size:.5,sizeAttenuation:true,vertexColors:true,map:ny39DotTex(),transparent:true,depthWrite:false,blending:ui,fog:false,toneMapped:false});
+  const pPts=new Ur(pGeo,pMat);pPts.frustumCulled=false;pPts.renderOrder=5;g.add(pPts);
+  const fxM4=new ae(),fxP=new k(),fxS=new k(),fxQ=new An();
+  const fx=(dt,now)=>{
+    const night=($t&&$t.night)||0;
+    if(lanternMat)lanternMat.emissiveIntensity=.46*(.74+1.16*night+.1*Math.sin(now*.0023));
+    if(bulbMat){bulbMat.opacity=.62+.3*Math.sin(now*.0055)+.08*Math.sin(now*.017)}
+    if(skyMat)skyMat.opacity=.16+.72*night+.06*Math.sin(now*.0017);
+    if(starMat){const s=.78+.22*Math.sin(now*.004);starMat.color.setRGB(s,.84*s,.31*s)}
+    if(skyMesh){
+      for(let i=0;i<skies.length;i++){
+        const q=skies[i];q.y+=q.v*dt;q.x+=q.dx*dt+Math.sin(now*.0006+q.ph)*dt*.25;
+        if(q.y>94){q.y=24+Math.random()*8;q.x=-60+Math.random()*190;q.z=-140+Math.random()*240}
+        fxM4.compose(fxP.set(q.x,q.y,q.z),fxQ.identity(),fxS.set(q.s,q.s*1.16,q.s));skyMesh.setMatrixAt(i,fxM4);
+      }
+      skyMesh.instanceMatrix.needsUpdate=true;
+    }
+    const cam=Ke,cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;
+    pPts.visible=cy<48;
+    if(pPts.visible){
+      for(let i=0;i<NP;i++){
+        const p=pDat[i];
+        p.oy-=p.vy*dt;
+        p.ox+=Math.sin(now*.001*p.sp+p.ph)*dt*p.sw;
+        p.oz+=Math.cos(now*.0012*p.sp+p.ph)*dt*p.sw*.7;
+        if(p.oy<-6.5){p.oy+=16.5;p.ox=(Math.random()-.5)*44;p.oz=(Math.random()-.5)*44}
+        if(p.ox>23)p.ox-=46;else if(p.ox<-23)p.ox+=46;
+        if(p.oz>23)p.oz-=46;else if(p.oz<-23)p.oz+=46;
+        pPos[i*3]=cx+p.ox;pPos[i*3+1]=cy+p.oy;pPos[i*3+2]=cz+p.oz;
+      }
+      pPosA.needsUpdate=true;
+    }
+  };
+  g.userData.fx=fx;
+  try{fx(0,typeof performance!=="undefined"?performance.now():0)}catch(e){}
   return g;
 }
 class Ny39{
@@ -18329,6 +18445,7 @@ class Ny39{
     if(show&&show.on&&$e){if(this._activeId==="newyear"){if(!X.newyear){X.newyear=!0;Fe(),Hn()}}else if(this._activeId)this.markSeen(this._activeId)}
     if(show&&show.on&&sdt>0)this._direct(show,sdt);
     if(sdt>0&&(this.rockets.length||this.main.n||this.small.n))this._step(sdt);
+    if(sdt>0&&this.decor&&this.decor.userData&&this.decor.userData.fx)this.decor.userData.fx(sdt,now);
   }
   _direct(show,sdt){
     if(show.tau>=show.dur-6)return;
