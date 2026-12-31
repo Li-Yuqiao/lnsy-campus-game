@@ -13096,6 +13096,8 @@ const packages26=[classic26,plasma26],ammo26=packages26.map(list=>list.map(g=>g[
 const adsZoom26=[.85,.68,2.3,.38,.28,.55,1.15],adsSpd26=[15,17,12.5,16,12,12,13.5],rollAmp26=[.055,.045,.1,.055,.085,.085,.062],swapDelay26=[.13,.1,.32,.1,.26,.24,.18]
 // —— 枪械弹道散布：腰射/开镜/移动/腾空/下蹲与连发累积（经典 7 把枪各有系数；激光枪用较温和的默认值） ——
 const hipK26=[1.9,1.35,3.2,1.35,1,1.6,1.7],adsK26=[.5,.55,.15,.5,.8,.55,.45],moveK26=[1.1,.7,1.8,.9,.2,1.2,1.2],bloomG26=[.0045,.004,.03,.006,0,.014,.006],bloomM26=[.022,.018,.05,.022,0,.05,.036]
+// —— 后坐力：每把枪的垂直上跳 / 水平摆动 / 自动回正比例（未回正部分留在准星上，需要玩家压枪） ——
+const recV26=[.0115,.0075,.095,.024,.075,.062,.03],recH26=[.0048,.0042,.012,.005,.01,.008,.0055],recB26=[.6,.68,.85,.72,.8,.82,.72]
 let bloom26=0,lastSp26=0
 function spreadNow26(){
  const e=!!energy,base=guns[gun][5]||.01
@@ -13532,7 +13534,7 @@ const events=Array.from({length:36},(_,i)=>{
  const el=i<6?sparkPlane(scene,0xffce86):new M(new Pt(2.35,2.35),new se({map:ion26,transparent:true,depthWrite:false}))
  scene.add(el);el.visible=false;el.speed=v();return el
 })
-let serial=0,counter=0,smokeIndex=0,lightTime=0,returnPitch=0,roll24=0,shake=0,shotCount=0
+let serial=0,counter=0,smokeIndex=0,lightTime=0,returnPitch=0,roll24=0,shake=0,shotCount=0,returnYaw=0,recIdx26=0,recT26=-9
 function particles(pos,actor,muzzle=false){
  const count=muzzle?1:relief23?3:6
  for(let j=0;j<count;j++){
@@ -13675,10 +13677,18 @@ function discharge(){
     const f=[1240,1760,690,1490,415,945][gun]
     tone(f,.092+.048*strength,0,.113);tone(f*.51,.167+.055*strength,0,.069)
  }else bang()
- const lift=(nt.lowSway?.005:.014)*strength*(1-.41*ads)
+ const vv=energy?.0072*strength:recV26[gun],hh=energy?.003*strength:recH26[gun],bk=energy?.66:recB26[gun]
+ const n=time-recT26<.34?recIdx26+1:1
+ recIdx26=n;recT26=time
+ const ramp=1+Math.min(.55,.06*(n-1))
  if(!riding26()){
+   const lift=vv*ramp*(nt.lowSway?.36:1)*(1-.42*ads)
    const old=nt.pitch;nt.pitch=Math.min(1.25,nt.pitch+lift)
-   returnPitch+=nt.pitch-old
+   returnPitch+=(nt.pitch-old)*Math.min(.95,bk+.06*ads)
+   // 水平后坐力：随连发按枪械节奏左右摆动并带随机扰动（开镜更稳），只有一半自动回正，其余留在准星上
+   const hpat=(Math.sin(n*2.17+gun*1.9)*.62+(Math.random()-.5)*.95)*hh*ramp*(1-.36*ads)
+   nt.yaw=nt.yaw-hpat
+   returnYaw+=hpat*.5
  }
  roll24=(Math.random()-.5)*(rollAmp26[gun]||.059)*strength;shake=Math.min(.09,shake+.043*strength)
  shotCount++
@@ -13692,7 +13702,7 @@ function select(i){
  if(!can())return
  first26();held26.pivot.visible=false
  gun=i;slots26[+energy]=i;held26=model26(i)
- active=true;reload=0;relHalf=false;cool=swapDelay26[i]??.13;kick=0;lightTime=0;flare.visible=false;bloom26=0
+ active=true;reload=0;relHalf=false;cool=swapDelay26[i]??.13;kick=0;lightTime=0;flare.visible=false;bloom26=0;recIdx26=0;recT26=-9
  theme26()
  zoom=false;zoomLatch=false;zoomDownAt=-1;message(guns[i][0],.58)
 }
@@ -14601,7 +14611,7 @@ function first26(){
  else nt.viewMode=0
 }
 function mounted26(){
- release();returnPitch=0;shake=0
+ release();returnPitch=0;shake=0;returnYaw=0
  if(!riding26())return
  if(active)first26()
 }
@@ -17389,7 +17399,7 @@ function gunNoise26(x,z,r){
 function update(dt){
  P=we.active?.position??nt.position
  const ride=riding26()
- if(ride) returnPitch=0
+ if(ride){ returnPitch=0; returnYaw=0 }
  const paused=B.paused||B.photoOpen||Zn?.active
  hud.hidden=!!paused;hand.visible=false
  if(paused){release();cam.zoom=1;cam.updateProjectionMatrix();return}
@@ -17403,6 +17413,8 @@ function update(dt){
  cycleEffects(dt)
  const recover=returnPitch*(1-Math.exp(-dt*8))
  nt.pitch=Math.max(-1.25,nt.pitch-recover);returnPitch-=recover
+ const recY=returnYaw*(1-Math.exp(-dt*7))
+ nt.yaw+=recY;returnYaw-=recY
  shake*=Math.exp(-17*dt);roll24*=Math.exp(-16*dt)
  if(reload>0){
   reload-=dt
