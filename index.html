@@ -13657,6 +13657,7 @@ hud.id='laser21'
 hud.innerHTML=`<div id="alert21"></div><div id="bar21"></div><div id="aim21"></div><div id="note21"></div>
 <div id="touch21"><button>开火</button><button>切枪</button><button>收放</button><button>换弹</button><button>开镜</button><button>蹲</button><button aria-label="切换枪战模式">模式</button><button aria-label="投掷手雷">雷</button><button aria-label="投掷烟雾弹">烟</button></div><div id="breath21" hidden><i></i></div><div id="dmgdir21"></div><div id="scope21" aria-hidden="true"><div class="sc-shade"></div><div class="sc-ring"><svg viewBox="0 0 400 400" aria-hidden="true"><g fill="none" stroke="#0b1117" stroke-opacity="0.92"><path d="M0 200H116M284 200H400" stroke-width="11"/><path d="M200 0V116M200 284V400" stroke-width="11"/><path d="M0 200H128M272 200H400" stroke-width="3"/><path d="M200 0V128M200 272V400" stroke-width="3"/><path d="M116 200H284M200 116V284" stroke-width="1.5"/><circle cx="200" cy="200" r="5.5" stroke-width="1.4"/></g><g fill="#0b1117" fill-opacity="0.92"><circle cx="150" cy="200" r="3.1"/><circle cx="172" cy="200" r="3.1"/><circle cx="228" cy="200" r="3.1"/><circle cx="250" cy="200" r="3.1"/><circle cx="200" cy="150" r="3.1"/><circle cx="200" cy="172" r="3.1"/><circle cx="200" cy="228" r="3.1"/><circle cx="200" cy="250" r="3.1"/><circle cx="128" cy="128" r="2.4"/><circle cx="272" cy="272" r="2.4"/><circle cx="272" cy="128" r="2.4"/><circle cx="128" cy="272" r="2.4"/></g><circle cx="200" cy="200" r="196" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1.2"/></svg></div><div class="sc-flash"></div></div><button id="exit21" type="button" title="退出对战并返回主界面（Backspace）">退出对战</button>`
 document.body.append(hud);document.body.classList.add('tagMode')
+const netEl=document.createElement('div');netEl.id='net26';netEl.style.cssText='position:absolute;right:14px;bottom:14px;z-index:2;font:600 12px/1.5 system-ui;color:#9fe3c9;text-shadow:0 1px 3px #000;opacity:.9;display:none';document.body.append(netEl)
 { const xb=hud.querySelector('#exit21'); if(xb)xb.onclick=()=>{ try{ MP.askExit() }catch(e){ try{ location.reload() }catch(e2){} } } }
 const [alert,bar,aim,note,pad,breathEl,dirsEl,scopeEl]=hud.children,breathFill=breathEl.firstElementChild
 pad.hidden=!Cn;if(Cn)document.body.classList.add('handheld24')
@@ -17357,7 +17358,7 @@ function cpVisual(dt){
   const fall=p.salive?0:(p.deadAt?Math.min(1,(time-p.deadAt)/.3):1)
   p.root.rotation.x=(p.deadAt&&!p.salive?-1.32*fall*fall:0)
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
-  if(p.root.userData.pose){ p.walkW=(p.walkW||0)+Math.hypot(p.vx||0,p.vz||0)*dt*1.4; try{ p.root.userData.pose(p.walkW,Math.min(90,dd)) }catch(e){} }
+  if(p.root.userData.pose&&dd<=70){ p.walkW=(p.walkW||0)+Math.hypot(p.vx||0,p.vz||0)*dt*1.4; try{ p.root.userData.pose(p.walkW,Math.min(90,dd)) }catch(e){} }
   if(p.salive){
    const sp2=Math.hypot(p.vx||0,p.vz||0)
    if(sp2>.6){
@@ -17437,8 +17438,9 @@ function cpTick(dt){
   // 长时间原地不动就降到约 0.8Hz 静默心跳；状态一变立刻恢复高频，并带随机抖动错开大家发包的节奏
   if(changed&&cp33.idle&&cp33.sendT>.06){ cp33.idle=false; cp33.sendT=.05 }
   if(cp33.sendT<=0){
-   const npeer=cp33.peers.length
-   const base=(typeof MP!=='undefined'&&MP&&MP.cloud)?(npeer>9?.17:.13):(npeer>9?.08:.06)
+   let dmin=Infinity
+   for(const q of cp33.peers){ if(q.left||!q.salive)continue; const dq=Math.hypot(q.x-P.x,q.z-P.z); if(dq<dmin)dmin=dq }
+   const base=(typeof MP!=='undefined'&&MP&&MP.cloud)?(dmin<60?.12:dmin<150?.2:.32):(dmin<60?.06:dmin<150?.1:.16)
    cp33.idle=!changed&&!g
    cp33.lastSig=sig
    cp33.sendT=cp33.idle?(1.2+Math.random()*.3):base*(.88+Math.random()*.28)
@@ -17724,7 +17726,7 @@ function onRunOver(nw,ng){
  if(ng)allyDown27(pos.x,pos.z,rmsg);else message(rmsg,1.05)
 }
 // 压制射击：子弹从追捕保安身边 1.25 米内呼啸而过时，他会被迫躲避片刻——降低命中率、拖慢开火并更倾向找掩体
-let supMsgAt=-9,rldMsgAt=-9,hb26=-9,pinMsgAt=-9
+let supMsgAt=-9,rldMsgAt=-9,hb26=-9,pinMsgAt=-9,radio26At=-9,lastNetT=-9
 // 濒危反馈：盾量 ≤32 时红色边缘脉动 + 双重心跳（越低越快越强），单机与联机共用
 function lowHp26(){
  const low=armed&&recovery<=0&&shield>0&&shield<=32, k=low?1-shield/32:0
@@ -18088,6 +18090,13 @@ function update(dt){
  pad.children[8].textContent='烟×'+smokes;pad.children[8].classList.toggle('off',smokes<=0)
  note.hidden=info<=0
  { const k=lowHp26(),pu=.5+.5*Math.sin(time*(5.4+k*3.2)); hud.style.boxShadow=[damage>0?'inset 0 0 90px #ff422999':'',k>=0?'inset 0 0 '+(56+42*pu*(.65+k*.7)).toFixed(1)+'px rgba(255,46,42,'+(.12+.3*pu*(.45+k*.7)).toFixed(3)+')':'',pinned26>.04?'inset 0 0 '+(90+30*pinned26).toFixed(0)+'px rgba(8,10,14,'+(.42*pinned26).toFixed(3)+')':''].filter(Boolean).join(',')||'none' }
+ if(lastNetT<0||time-lastNetT>.5){ lastNetT=time
+  if(cp33||pv){ if(typeof MP!=='undefined'&&MP){ netEl.style.display='block'
+    if(MP.ws&&MP.ws.readyState===1){ const r=MP.cloud&&typeof MP.cloud.rtt==='number'?MP.cloud.rtt:0; netEl.textContent=r>0?('联机 '+r+'ms'):'联机 已连接'; netEl.style.color='#9fe3c9' }
+    else{ netEl.textContent='联机断线 · 自动重连中'; netEl.style.color='#ffb27d' }
+  } }
+  else netEl.style.display='none'
+ }
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':(document.body.classList.contains('gp-on')?'手柄：左摇杆移动 · 右摇杆瞄准 · RT 开火 · LT 开镜 · RB 换弹 · R3 收放枪 · 十字键 切枪/手雷/烟雾弹 · B 蹲伏':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪'),5);else message(ms.intro,5.5)
 return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,profileToggle,depDeploy,radioToggle,radioKey,msnAdd,gpFire:on=>{if(on)fire('gp');else endFire('gp')},gpAim:on=>{if(on){if(can()&&active){aimHeld=true;zoom=true;zoomLatch=false;zoomDownAt=-1}}else{aimHeld=false;zoom=false;zoomLatch=false;zoomDownAt=-1}},gpReload:()=>{if(can()&&active)charge()},gpToggle:()=>{if(can())toggle()},gpCycle:dir=>{if(can()&&active)select((gun+(dir||1)+guns.length)%guns.length)},gpNade:on=>{if(on)startCharge26('frag');else releaseCharge26('frag')},gpSmoke:on=>{if(on)startCharge26('smoke');else releaseCharge26('smoke')},gpState:()=>({active,armed,zoom,gun,guns:guns.length,ads}),get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,bloom:+bloom26.toFixed(4),spread:+spreadNow26().toFixed(4),fall25:+falloff26(25).toFixed(3),hitStop:+hitStop26.toFixed(3),mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,profileOpen:profOpen,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
