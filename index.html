@@ -13134,7 +13134,7 @@ function banner26(title,sub,cls){
   try{ bn26El.style.animation='none'; void bn26El.offsetWidth; bn26El.style.animation='' }catch(e){}
  }catch(e){}
 }
-let bloom26=0,lastSp26=0,spHot26=-1
+let bloom26=0,pinned26=0,lastSp26=0,spHot26=-1
 function spreadNow26(){
  const e=!!energy,base=guns[gun][5]||.01
  const hip=e?1.4:hipK26[gun],ak=e?.55:adsK26[gun],mk=e?.5:moveK26[gun]
@@ -13143,6 +13143,7 @@ function spreadNow26(){
  sp*=1+mk*spd*spd
  if(!nt.onGround)sp*=e?1.8:2.6
  if(nt.crouchAmt>.5)sp*=.72
+ sp*=1+.55*pinned26
  return Math.min(e?.09:.14,sp)
 }
 let guns=packages26[+energy],reserve=reserve26[+energy]
@@ -14869,7 +14870,7 @@ function updateShots(dt){
      if(recovery<=0){shield=Math.max(0,shield-s.dmg);bloom26=Math.min(.06,bloom26+.014);damage=.38;hitDir26(-s.vx,-s.vz);shake=Math.min(.1,shake+.05);roll24+=(Math.random()-.5)*.06;buzz(38);message(s.guard?'保安追捕中':'路人反击',.65);if(s.guard)glHit(s.role)}
      break
    }
-   if(!s.whiz&&Math.hypot(s.x-P.x,s.z-P.z)<1.25&&Math.abs(s.y-(P.y+1.15))<1.15){s.whiz=true;whiz(((s.x-P.x)*Math.cos(nt.yaw)-(s.z-P.z)*Math.sin(nt.yaw))/1.6)}
+   if(!s.whiz&&Math.hypot(s.x-P.x,s.z-P.z)<1.25&&Math.abs(s.y-(P.y+1.15))<1.15){s.whiz=true;whiz(((s.x-P.x)*Math.cos(nt.yaw)-(s.z-P.z)*Math.sin(nt.yaw))/1.6);pinned26=Math.min(1,pinned26+.5)}
    if(s.y<=Math.max(Oe.floorAt(s.x,s.z),.06)){done=true;break}
    if(Ji(s.x,s.z,.02,Oe.colliders).hit&&s.y<=(Oe.topAt(s.x,s.z)||2.6)){done=true;break}
   }
@@ -16156,7 +16157,7 @@ function pvOnState(from,d){
   try{ const fx0=-Math.sin(p.yaw),fz0=-Math.cos(p.yaw),tx0=p.x+fx0*.55,tz0=p.z+fz0*.55; tracer26(v(tx0,gy+1.24,tz0),v(tx0+fx0*26,gy+1.0,tz0+fz0*26)) }catch(e){}
   const dd=Math.hypot(p.x-P.x,p.z-P.z)
   if(dd<70)enemyFire(dd,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))))
-  { const fx1=-Math.sin(p.yaw),fz1=-Math.cos(p.yaw),rxx=P.x-p.x,rzz=P.z-p.z,t0=rxx*fx1+rzz*fz1; if(t0>1&&t0<32){ const lat0=Math.abs(rxx*fz1-rzz*fx1); if(lat0<1.4&&Math.abs((P.y+1.2)-(gy+1.24))<1.7)whiz(Math.max(-1,Math.min(1,(rxx*Math.cos(nt.yaw)-rzz*Math.sin(nt.yaw))/Math.max(2,Math.hypot(rxx,rzz))))) } }
+  { const fx1=-Math.sin(p.yaw),fz1=-Math.cos(p.yaw),rxx=P.x-p.x,rzz=P.z-p.z,t0=rxx*fx1+rzz*fz1; if(t0>1&&t0<32){ const lat0=Math.abs(rxx*fz1-rzz*fx1); if(lat0<1.4&&Math.abs((P.y+1.2)-(gy+1.24))<1.7){whiz(Math.max(-1,Math.min(1,(rxx*Math.cos(nt.yaw)-rzz*Math.sin(nt.yaw))/Math.max(2,Math.hypot(rxx,rzz)))));pinned26=Math.min(1,pinned26+.5)} } }
  }
  p.shots=sh
  const rl=d.rl?1:0
@@ -17055,7 +17056,7 @@ function cpOnState(from,d){
   try{ const fx0=-Math.sin(p.yaw),fz0=-Math.cos(p.yaw),tx0=p.x+fx0*.55,tz0=p.z+fz0*.55; tracer26(v(tx0,gy+1.24,tz0),v(tx0+fx0*26,gy+1.0,tz0+fz0*26)) }catch(e){}
   const dd=Math.hypot(p.x-P.x,p.z-P.z)
   if(dd<70)enemyFire(dd,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))))
-  { const fx1=-Math.sin(p.yaw),fz1=-Math.cos(p.yaw),rxx=P.x-p.x,rzz=P.z-p.z,t0=rxx*fx1+rzz*fz1; if(t0>1&&t0<32){ const lat0=Math.abs(rxx*fz1-rzz*fx1); if(lat0<1.4&&Math.abs((P.y+1.2)-(gy+1.24))<1.7)whiz(Math.max(-1,Math.min(1,(rxx*Math.cos(nt.yaw)-rzz*Math.sin(nt.yaw))/Math.max(2,Math.hypot(rxx,rzz))))) } }
+  { const fx1=-Math.sin(p.yaw),fz1=-Math.cos(p.yaw),rxx=P.x-p.x,rzz=P.z-p.z,t0=rxx*fx1+rzz*fz1; if(t0>1&&t0<32){ const lat0=Math.abs(rxx*fz1-rzz*fx1); if(lat0<1.4&&Math.abs((P.y+1.2)-(gy+1.24))<1.7){whiz(Math.max(-1,Math.min(1,(rxx*Math.cos(nt.yaw)-rzz*Math.sin(nt.yaw))/Math.max(2,Math.hypot(rxx,rzz)))));pinned26=Math.min(1,pinned26+.5)} } }
  }
  p.shots=sh
  const rl=d.rl?1:0
@@ -17542,7 +17543,7 @@ function onRunOver(nw,ng){
  if(ng)allyDown27(pos.x,pos.z,rmsg);else message(rmsg,1.05)
 }
 // 压制射击：子弹从追捕保安身边 1.25 米内呼啸而过时，他会被迫躲避片刻——降低命中率、拖慢开火并更倾向找掩体
-let supMsgAt=-9,rldMsgAt=-9,hb26=-9
+let supMsgAt=-9,rldMsgAt=-9,hb26=-9,pinMsgAt=-9
 // 濒危反馈：盾量 ≤32 时红色边缘脉动 + 双重心跳（越低越快越强），单机与联机共用
 function lowHp26(){
  const low=armed&&recovery<=0&&shield>0&&shield<=32, k=low?1-shield/32:0
@@ -17601,6 +17602,8 @@ function update(dt){
  if(paused){release();cam.zoom=1;cam.updateProjectionMatrix();return}
  time+=dt;quiet+=dt;cool-=dt;damage-=dt;hit-=dt;kick-=dt;info-=dt;headHit-=dt;killMark-=dt
  if(bloom26>0)bloom26=Math.max(0,bloom26*Math.exp(-dt*4.2))
+ if(pinned26>0)pinned26=Math.max(0,pinned26-dt*1.35)
+ if(pinned26>.5&&time>pinMsgAt){pinMsgAt=time+5;message('被火力压制！准星扩散加剧，先找掩体',.9);tone(140,.12,0,.05)}
  if(streak&&time-streakT>4.5)streak=0
  for(const d of dirAnchors){if(!d.on)continue;d.t-=dt;if(d.t<=0){d.on=false;d.el.style.opacity=0;continue}
   const fx=-Math.sin(nt.yaw),fz=-Math.cos(nt.yaw),rx=Math.cos(nt.yaw),rz=-Math.sin(nt.yaw)
@@ -17909,7 +17912,7 @@ function update(dt){
  pad.children[7].textContent='雷×'+nades;pad.children[7].classList.toggle('off',nades<=0)
  pad.children[8].textContent='烟×'+smokes;pad.children[8].classList.toggle('off',smokes<=0)
  note.hidden=info<=0
- { const k=lowHp26(); hud.style.boxShadow=[damage>0?'inset 0 0 90px #ff422999':'',k>=0?'inset 0 0 '+(56+42*(.5+.5*Math.sin(time*(5.4+k*3.2)))*(.65+k*.7)).toFixed(1)+'px rgba(255,46,42,'+(.12+.3*(.5+.5*Math.sin(time*(5.4+k*3.2)))*(.45+k*.7)).toFixed(3)+')':''].filter(Boolean).join(',')||'none' }
+ { const k=lowHp26(),pu=.5+.5*Math.sin(time*(5.4+k*3.2)); hud.style.boxShadow=[damage>0?'inset 0 0 90px #ff422999':'',k>=0?'inset 0 0 '+(56+42*pu*(.65+k*.7)).toFixed(1)+'px rgba(255,46,42,'+(.12+.3*pu*(.45+k*.7)).toFixed(3)+')':'',pinned26>.04?'inset 0 0 '+(90+30*pinned26).toFixed(0)+'px rgba(8,10,14,'+(.42*pinned26).toFixed(3)+')':''].filter(Boolean).join(',')||'none' }
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
 return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,profileToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,bloom:+bloom26.toFixed(4),spread:+spreadNow26().toFixed(4),fall25:+falloff26(25).toFixed(3),hitStop:+hitStop26.toFixed(3),mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,profileOpen:profOpen,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
@@ -21252,6 +21255,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           对追捕保安持续压制射击（子弹从他身旁掠过）会让他躲闪、打不准；近处跑动会被听到脚步；近距离的保安会打 2–3 发短点射；被击中时准星也会短暂扩散。
           保安打空弹匣会进掩体换弹并喊话，是压上的好时机；H9 栓动步枪躯干一枪即可击倒保安；弹匣剩最后五分之一时每发会有一声轻提示音。
           盾量低于三成时屏幕边缘泛起红色脉动并伴随心跳声，越低越快越强——该找掩体了（单机与联机同样生效）。
+          敌方子弹从你身旁呼啸掠过会累积「被压制」：准星扩散加剧、屏幕边缘发暗，脱离火力约一秒后恢复。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
