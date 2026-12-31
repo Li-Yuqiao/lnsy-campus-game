@@ -13134,7 +13134,7 @@ function banner26(title,sub,cls){
   try{ bn26El.style.animation='none'; void bn26El.offsetWidth; bn26El.style.animation='' }catch(e){}
  }catch(e){}
 }
-let bloom26=0,pinned26=0,lastSp26=0,spHot26=-1
+let bloom26=0,pinned26=0,lastSp26=0,spHot26=-1,landG26=true,landV26=0
 function spreadNow26(){
  const e=!!energy,base=guns[gun][5]||.01
  const hip=e?1.4:hipK26[gun],ak=e?.55:adsK26[gun],mk=e?.5:moveK26[gun]
@@ -17603,6 +17603,7 @@ function update(dt){
  const paused=B.paused||B.photoOpen||Zn?.active
  hud.hidden=!!paused;hand.visible=false
  if(paused){release();cam.zoom=1;cam.updateProjectionMatrix();return}
+ { const gN=!!nt.onGround,vN=nt.velocity?.y||0; if(armed&&gN&&!landG26&&landV26<-3.2&&!ride){ const f=Math.min(1,(-landV26-3.2)/6); footstep(Math.min(1,.45+f*.55)); tone(84,.09,0,.045+f*.06); stepNoise26(P.x,P.z,.35+f*.55); shake=Math.min(.25,shake+.02+.08*f) } landG26=gN;landV26=vN }
  time+=dt;quiet+=dt;cool-=dt;damage-=dt;hit-=dt;kick-=dt;info-=dt;headHit-=dt;killMark-=dt
  if(bloom26>0)bloom26=Math.max(0,bloom26*Math.exp(-dt*4.2))
  if(pinned26>0)pinned26=Math.max(0,pinned26-dt*1.35)
@@ -21259,6 +21260,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           保安打空弹匣会进掩体换弹并喊话，是压上的好时机；H9 栓动步枪躯干一枪即可击倒保安；弹匣剩最后五分之一时每发会有一声轻提示音。
           盾量低于三成时屏幕边缘泛起红色脉动并伴随心跳声，越低越快越强——该找掩体了（单机与联机同样生效）。
           敌方子弹从你身旁呼啸掠过会累积「被压制」：准星扩散加剧、屏幕边缘发暗，脱离火力约一秒后恢复。
+          从高处跳下着地会有一声沉闷落地响和轻微震屏，也会惊动附近保安——持枪时尽量走楼梯或矮台。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
