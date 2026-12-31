@@ -14001,8 +14001,18 @@ function dropAmmo(x,z,amt,nade=0){
  let d=drops.find(o=>!o.on)
  if(!d){
   const g=group(scene)
-  box(g,0x44552c,0,0,0,.36,.2,.24);box(g,0xd9b45a,0,.06,0,.37,.05,.25);box(g,0x1c2420,0,.105,0,.18,.04,.08)
-  box(g,0x3d4d2f,-.115,.135,0,.062,.085,.052);box(g,0x23282c,-.115,.19,0,.036,.024,.036)
+  // 弹药箱：橄榄绿箱体 + 顶盖缝 + 四角包铁 + 侧提手 + 黄色标识带 + 露出的弹头
+  box(g,0x44552c,0,0,0,.36,.2,.24)
+  box(g,0x37431f,0,-.093,0,.365,.022,.245)
+  box(g,0x55693a,0,.078,0,.368,.03,.248)
+  box(g,0x2c3524,-.168,0,-.055,.026,.17,.1);box(g,0x2c3524,-.168,0,.055,.026,.17,.1)
+  box(g,0x2c3524,.168,0,-.055,.026,.17,.1);box(g,0x2c3524,.168,0,.055,.026,.17,.1)
+  box(g,0x9aa3a8,.19,.015,0,.022,.075,.09)
+  box(g,0xd9b45a,0,.055,0,.37,.04,.25)
+  box(g,0x1c2420,0,.1,0,.12,.03,.07)
+  box(g,0xb9c0c6,0,.092,.1,.05,.024,.03)
+  box(g,0x3d4d2f,-.115,.132,0,.062,.085,.052);box(g,0x23282c,-.115,.187,0,.036,.024,.036)
+  box(g,0xd8b25a,-.06,.128,.02,.024,.05,.024);box(g,0xcf9a4a,-.03,.128,-.02,.022,.05,.022)
   d={g,on:false};drops.push(d)
  }
  d.on=true;d.x=x;d.z=z;d.y=Oe.floorAt(x,z)||0;d.t=42;d.amt=amt;d.nade=nade;d.g.visible=true;d.g.position.set(x,d.y+.17,z)
@@ -14410,10 +14420,15 @@ function getSmokeCan26(){
  let n=smokeCans26.find(o=>!o.on)
  if(!n){
   const g=group(scene)
-  const b=new M(new ot(.046,.046,.13,12),new se({color:0x6a7783}));g.add(b)
-  const bd=new M(new ot(.0475,.0475,.05,12),new se({color:0x3f7bd9}));g.add(bd)
-  const cap=new M(new ot(.02,.02,.04,10),new se({color:0x272b30}));cap.position.y=.085;g.add(cap)
+  // 烟雾罐：罐体 + 底圈/顶盖 + 蓝色识别带 + 拉环 + 压柄 + 标签
+  const b=new M(new ot(.046,.046,.13,16),new se({color:0x6a7783}));g.add(b)
+  const bd=new M(new ot(.0475,.0475,.05,16),new se({color:0x3f7bd9}));g.add(bd)
+  const rim=new M(new ot(.0485,.0485,.012,16),new se({color:0x2d3238}));rim.position.y=-.064;g.add(rim)
+  const top=new M(new ot(.044,.044,.016,16),new se({color:0x565f68}));top.position.y=.066;g.add(top)
+  const cap=new M(new ot(.02,.02,.04,12),new se({color:0x272b30}));cap.position.y=.088;g.add(cap)
+  const ring=new M(new ot(.026,.026,.005,14),new se({color:0xb9c0c6}));ring.rotation.x=Math.PI/2;ring.position.set(.024,.102,0);g.add(ring)
   box(g,0x9aa3ab,.028,.05,0,.011,.07,.02)
+  box(g,0xd7e2ee,0,.012,-.0472,.03,.05,.004)
   g.visible=false
   n={g,on:false,kind:'smoke'};smokeCans26.push(n)
  }
@@ -16208,9 +16223,16 @@ function pvBuildDom(){
 }
 function pvBuildSup(){
  const g=group(scene)
- box(g,0x3d6b52,0,.35,0,1.1,.7,.8)
- box(g,0xe0a33a,0,.36,0,1.14,.16,.84)
- box(g,0x2a4a3a,0,.74,0,1.16,.08,.86)
+ // 军用空投箱：木箱主体 + 板条 + 四角包铁 + 黄色警示带 + 前后提手 + 绑带 + 顶部光标
+ box(g,0x466a4e,0,.34,0,1.1,.68,.8)
+ box(g,0x385840,0,.2,0,1.115,.05,.815)
+ box(g,0x385840,0,.48,0,1.115,.05,.815)
+ box(g,0x2c4636,0,.66,0,1.09,.1,.79)
+ for(const sx of [-1,1])for(const sz of [-1,1])box(g,0x263a2c,sx*.53,.34,sz*.385,.06,.68,.06)
+ box(g,0xe0a33a,0,.34,0,1.105,.1,.805)
+ box(g,0x22322a,0,.725,0,.96,.03,.66)
+ box(g,0x9aa3a8,0,.44,.405,.26,.045,.025);box(g,0x9aa3a8,0,.44,-.405,.26,.045,.025)
+ box(g,0x1f2b23,-.32,.4,.402,.085,.5,.015);box(g,0x1f2b23,.32,.4,.402,.085,.5,.015)
  box(g,0xffe08b,0,2.2,0,.06,2.6,.06)
  g.visible=false
  pv.supM=g
