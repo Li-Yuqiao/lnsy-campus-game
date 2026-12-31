@@ -18195,7 +18195,10 @@ function update(dt){
   if(!d.on)continue
   d.t-=dt
   if(d.t<=0){d.on=false;d.g.visible=false;continue}
-  d.g.rotation.y+=dt*1.4;d.g.position.y=d.y+.17+.045*Math.sin(time*2.8+d.x)
+  const ddx=P.x-d.x,ddz=P.z-d.z,dd0=Math.hypot(ddx,ddz)
+  // 靠近时弹药箱被"吸"向玩家，避免捡不到
+  if(Math.abs(P.y-d.y)<2.6&&dd0<3.2&&dd0>.05){ const k=Math.min(1,dt*(6.5-dd0*1.6)); d.x+=ddx*k; d.z+=ddz*k }
+  d.g.rotation.y+=dt*1.4;d.g.position.set(d.x,d.y+.17+.045*Math.sin(time*2.8+d.x),d.z)
   if(Math.abs(P.y-d.y)<2.6&&Math.hypot(P.x-d.x,P.z-d.z)<1.75){
    d.on=false;d.g.visible=false
    for(let i=0;i<guns.length;i++)reserve[i]=Math.min(resMax26[+energy][i],reserve[i]+d.amt)
@@ -22271,7 +22274,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           被击中时镜头会按来袭方向"甩头"（前方来弹后仰、侧面来弹偏转）；手雷爆炸的冲击波会把镜头向外掀开并短暂拉宽视野。击倒敌人回复少量护盾（单机/合作 +6，PVP/大平台 +8）。
           接入手柄（Xbox 布局）后开火、受击、爆炸、换弹、击杀均有双马达震动；受击与爆炸的震动会偏向来袭一侧的握把。
           子弹擦身而过时会有呼啸声，镜头朝反侧轻甩、手柄对应握把轻颤，这是"差点被打中"的提示。
-          换弹时镜头随上匣节奏微微下压侧倾再回正；近处手雷爆炸会有短暂的耳鸣。
+          换弹时镜头随上匣节奏微微下压侧倾再回正；近处手雷爆炸会有短暂的耳鸣。走近掉落的弹药箱（3 米内）会被自动吸向玩家，不再需要踩点拾取。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
