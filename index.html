@@ -7499,7 +7499,7 @@ function poseCat(cat,dt,time,travel){
   const {group,head,tail,trunk,eyes,legs,pet}=cat;
   const range=(Ke.position.x-cat.x)**2+(Ke.position.z-cat.z)**2;
   group.visible=range<(relief23?14:32)**2;
-  const detailed=activeQuality==="high"&&range<9;
+  const detailed=(activeQuality==="high"||activeQuality==="cine")&&range<9;
   cat.coatBuilt=false;
   for(const item of cat.coat){
     if(detailed&&!item[2]&&!cat.coatBuilt){item[2]=guardHairs(item[0],item[1]);cat.coatBuilt=true;}
@@ -8243,10 +8243,11 @@ function Mx(o){
  }
  return root
 }
-function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={style:{...Fs},weather:"clear",season:"夏",quality:autoQuality23(),badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1,newyear:!1,newyearSign:""};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,newyear:t.newyear===!0,newyearSign:typeof t.newyearSign=="string"?t.newyearSign.slice(0,24):"",study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
+function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high","cine"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={style:{...Fs},weather:"clear",season:"夏",quality:autoQuality23(),badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1,newyear:!1,newyearSign:""};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,newyear:t.newyear===!0,newyearSign:typeof t.newyearSign=="string"?t.newyearSign.slice(0,24):"",study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
   low:    { mobileRatio: 1.0,  mobilePixels: 520000,  desktopRatio: 1.0,  desktopPixels: 1050000 },
   medium: { mobileRatio: 1.35, mobilePixels: 900000,  desktopRatio: 1.15, desktopPixels: 1500000 },
-  high:   { mobileRatio: 1.85, mobilePixels: 1700000, desktopRatio: 1.45, desktopPixels: 2850000 }
+  high:   { mobileRatio: 1.85, mobilePixels: 1700000, desktopRatio: 1.45, desktopPixels: 2850000 },
+  cine:   { mobileRatio: 1.5,  mobilePixels: 1900000, desktopRatio: 1.6,  desktopPixels: 4200000 }
 };
 // Pick a starting preset from the GPU actually serving WebGL instead of assuming every desktop is discrete.
 function gpuTier23(name){
@@ -8254,8 +8255,9 @@ function gpuTier23(name){
   if(!s)return "medium";
   if(/swiftshader|llvmpipe|softpipe|software rasterizer|basic render driver/.test(s))return "low";
   if(/geforce\s*mx|gtx\s*m\b/.test(s))return "medium";
-  if(/nvidia|geforce|rtx|gtx|quadro|tesla/.test(s))return "high";
-  if(/apple\s*m\d/.test(s))return "high";
+  if(/nvidia|geforce|rtx|gtx|quadro|tesla/.test(s))return /rtx/.test(s)?"cine":"high";
+  if(/apple\s*m\d/.test(s))return /apple\s*m1\b/.test(s)?"high":"cine";
+  if(/radeon.*\brx\s*(6[6-9]\d\d|7\d{3}|8\d{3}|9\d{3})/.test(s))return "cine";
   if(/radeon\s*(rx|pro|vii)\b|firepro|\brx\s*\d/.test(s))return "high";
   if(/intel[^,]*\barc\b/.test(s))return "high";
   if(/mali|adreno|powervr|videocore|tegra|apple\s*gpu/.test(s))return "low";
@@ -8279,7 +8281,7 @@ function autoQuality23(){
   if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua))return "low";
   return detectGpu23();
 }
-const qualityOrder23=["low","medium","high"],qualityLabel23={low:"流畅",medium:"均衡",high:"精细"};
+const qualityOrder23=["low","medium","high","cine"],qualityLabel23={low:"流畅",medium:"均衡",high:"精细",cine:"电影"};
 // Shared shader detail gate: 1 = full high effects, 0.7 = medium, 0.3 = low.
 const fxDetail23={value:1};
 function photoCap23(name){
@@ -8390,7 +8392,7 @@ async function loadPhotographs(){
       const tex=new ge(shrinkPhoto23(name,im));
       if(!name.endsWith("_n"))tex.colorSpace=ne;
       if(name!=="foliage")tex.wrapS=tex.wrapT=Le;
-      tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:8);
+      tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:activeQuality==="cine"?16:8);
       tex.needsUpdate=true;
       photographs.set(name,tex);
     }catch{
@@ -8933,7 +8935,7 @@ function refreshCampusView(now){
   if(software23||activeQuality==="low")return;
   const turning=previousView&&Math.abs(cam.quaternion.dot(previousView))<.99998;
   if(!previousView)previousView=cam.quaternion.clone();else previousView.copy(cam.quaternion);
-  const moving19=!!nt&&(!nt.onGround||nt.velocity.lengthSq()>.16);const wait=(turning||moving19?500:activeQuality==="high"?182:236)*(1+.48*load25);
+  const moving19=!!nt&&(!nt.onGround||nt.velocity.lengthSq()>.16);const wait=(turning||moving19?360:activeQuality==="cine"?110:activeQuality==="high"?182:236)*(1+.48*load25);
   an.shadowMap.autoUpdate=false;
   shadowFrames++;
   if($e&&!B?.paused&&!B?.photoOpen&&!(we?.active?.flying&&we.active.position.y>35)&&shadowFrames>=(turning||moving19?6:3)&&now-lastLightTime>=wait){
@@ -9010,9 +9012,9 @@ function reflect16(){
   const e=Ke.matrixWorld.elements;
   if(relief23||activeQuality==="low"||dist>39||pos.y<.18||-e[8]*offX-e[10]*offZ< -15){u.mirrorWeight.value=0;return}
   const now=performance.now();
-  if(an.shadowMap.needsUpdate||now-(u.last??-1e5)<((nt?.velocity.lengthSq()>1?164:activeQuality==="high"?88:240)*(1+load25*.55)))return;
+  if(an.shadowMap.needsUpdate||now-(u.last??-1e5)<((nt?.velocity.lengthSq()>1?(activeQuality==="cine"?110:164):activeQuality==="cine"?60:activeQuality==="high"?88:240)*(1+load25*.55)))return;
   u.last=now;
-  const rw=activeQuality==="high"?512:320,rh=activeQuality==="high"?320:200;
+  const rw=activeQuality==="cine"?1024:activeQuality==="high"?512:320,rh=activeQuality==="cine"?640:activeQuality==="high"?320:200;
   const cam=u.cam??=Ke.clone(),rt=u.rt??=new qs(rw,rh);
   if(rt.width!==rw||rt.height!==rh)rt.setSize(rw,rh);
   cam.fov=Ke.fov+15;cam.aspect=Ke.aspect;cam.updateProjectionMatrix();
@@ -12005,7 +12007,7 @@ function sight20(world){
     lastPreset=activeQuality;lastCover=cover;lastFov=fov;lastAspect=aspect;eye.copy(pos);last.copy(cam.quaternion);
     frustum.setFromProjectionMatrix(pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     const nearPond=!relief23&&Math.hypot(pos.x+57,pos.z+37)<40;
-    const cutoff=(relief23===2?6:low?14:activeQuality==="high"?30-3*load25:23-2*load25)**2;
+    const cutoff=(relief23===2?6:low?14:activeQuality==="cine"?34-3*load25:activeQuality==="high"?30-3*load25:23-2*load25)**2;
     for(const {m,sites,source,level,prev} of world.furniture20){
       let n=0,changed=false;
       for(let j=0;j<sites.length;j++){
@@ -12098,7 +12100,7 @@ function autumnDrift38(world){
       refresh=time+.72;
     }
     let count=0;
-    const limit=activeQuality==="high"?32:16;
+    const limit=activeQuality==="high"||activeQuality==="cine"?32:16;
     for(let i=0;i<limit;i++){
       const leaf=pool[i];
       if(time>=leaf.end){
@@ -12300,11 +12302,11 @@ function Hr(preset) {
   const wasShadows = an.shadowMap.enabled;
   const wasType = an.shadowMap.type;
   an.shadowMap.enabled = $t.sun.castShadow = shadows;
-  // Soft shadows only on high; medium uses the cheaper PCF filter.
-  an.shadowMap.type = activeQuality === "high" ? 2 : 1;
+  // Soft shadows on high and cine; medium uses the cheaper PCF filter.
+  an.shadowMap.type = activeQuality === "high" || activeQuality === "cine" ? 2 : 1;
   an.shadowMap.needsUpdate = shadows;
-  fxDetail23.value = activeQuality === "high" ? 1 : activeQuality === "medium" ? .7 : .3;
-  const resolution = Math.min(an.capabilities.maxTextureSize, activeQuality === "high" && !Cn ? 2048 : 1024);
+  fxDetail23.value = activeQuality === "high" || activeQuality === "cine" ? 1 : activeQuality === "medium" ? .7 : .3;
+  const resolution = Math.min(an.capabilities.maxTextureSize, activeQuality === "cine" && !Cn ? 4096 : activeQuality === "high" && !Cn ? 2048 : 1024);
   const shadow = $t.sun.shadow;
   const span = 56;
   Object.assign(shadow.camera,{left:-span,right:span,top:span,bottom:-span});
@@ -12323,6 +12325,7 @@ function Hr(preset) {
       for (const material of materials) material.needsUpdate = true;
     });
   }
+  setCineEnv23(activeQuality === "cine");
   B?.setQualityState(activeQuality);
 }
 function adaptCampusGraphics(fps) {
@@ -12333,7 +12336,7 @@ function adaptCampusGraphics(fps) {
     if(++slowSamples<3)return
     slowSamples=0
     if(load25<2){load25++;return}
-    const floor=activeQuality==="high"?.62:activeQuality==="medium"?.55:.5
+    const floor=activeQuality==="cine"?.66:activeQuality==="high"?.62:activeQuality==="medium"?.55:.5
     if(fps<42&&ps>floor+.001){ps=Math.max(floor,ps-.06);Gr();return}
     const idx=qualityOrder23.indexOf(activeQuality)
     if(fps<38&&idx>0){
@@ -12472,10 +12475,194 @@ function newLens33(){
    an.render(pass,camera)
  }
 }
+let cine33=null,cineEnv23=null
+function setCineEnv23(on){
+ if(!on){
+   if(hn.environment){hn.environment=null;hn.environmentIntensity=1}
+   if(cine33?.dispose){cine33.dispose();cine33=null}
+ }
+}
+// Sky photo as an image-based light for the film tier: metals, glass and wet paint pick up real sky reflections.
+function cineEnvSync23(){
+ const sky=skyMap.value
+ if(!sky?.image||!sky.image.width||!sky.image.height)return
+ if(!cineEnv23){
+   const c=document.createElement("canvas");c.width=1024;c.height=512
+   try{c.getContext("2d").drawImage(sky.image,0,0,1024,512)}catch{return}
+   cineEnv23=new ge(c);cineEnv23.colorSpace=ne;cineEnv23.mapping=sc;cineEnv23.needsUpdate=true
+ }
+ if(hn.environment!==cineEnv23)hn.environment=cineEnv23
+ const cloud=Math.min(1,Math.max(0,$t.cloud||0)),wet=Math.min(1,Math.max(0,($t.wet?.rain||0)+($t.wet?.snow||0)))
+ hn.environmentIntensity=Math.max(.05,.42*(1-$t.night*.9)*(1-cloud*.3)*(1-wet*.25)*(1-Math.min(1,$t.snowCover||0)*.2))
+}
+// Film tier: 4x MSAA HDR capture, half-res SSAO, mip-chain bloom and a filmic composite.
+function newCine23(){
+ const size=new bt(),camera=new Cu(-1,1,1,-1,0,1)
+ const fullVS=`varying vec2 c33;void main(){c33=uv;gl_Position=vec4(position.xy,0.,1.);}`
+ const pass=mat=>{const g=new B2(),q=new M(new Pt(2,2),mat);q.frustumCulled=false;g.add(q);return g}
+ const maxSamples=an.capabilities.maxSamples||0
+ const depth=new Pu(1,1)
+ const sceneRT=new qs(1,1,{type:Ra,depthTexture:depth,generateMipmaps:false,stencilBuffer:false,samples:maxSamples>=4?4:maxSamples>=2?2:0})
+ const aoRT=new qs(1,1,{type:ts,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const aoBlurRT=new qs(1,1,{type:ts,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const bloomRTs=[0,1,2,3,4].map(()=>new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false}))
+ const aoU={tDepth:{value:depth},uProj:{value:new ae()},uProjInv:{value:new ae()},uPix:{value:new bt()},uNear:{value:.1},uFar:{value:2600},uRadius:{value:1.35},uStrength:{value:1.2}}
+ const aoMat=new es({depthTest:false,depthWrite:false,uniforms:aoU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;
+ uniform sampler2D tDepth;uniform mat4 uProj,uProjInv;uniform vec2 uPix;uniform float uNear,uFar,uRadius,uStrength;
+ vec3 viewPos(vec2 uv,float d){vec4 p=uProjInv*vec4(uv*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
+ void main(){
+   vec2 uv=c33;float d=texture2D(tDepth,uv).x;
+   if(d>=.99999){gl_FragColor=vec4(1.,1.,1.,1.);return;}
+   vec3 P=viewPos(uv,d);float z=-P.z;
+   float fade=1.-smoothstep(26.,86.,z);
+   if(fade<=.001){gl_FragColor=vec4(1.,1.,1.,1.);return;}
+   float dR=texture2D(tDepth,uv+vec2(uPix.x,0.)).x,dU=texture2D(tDepth,uv+vec2(0.,uPix.y)).x;
+   vec3 PR=dR>=.99999?P+vec3(.1,0.,0.):viewPos(uv+vec2(uPix.x,0.),dR);
+   vec3 PU=dU>=.99999?P+vec3(0.,.1,0.):viewPos(uv+vec2(0.,uPix.y),dU);
+   vec3 N=normalize(cross(PR-P,PU-P));if(N.z<0.)N=-N;
+   vec3 T=normalize(cross(N,abs(N.z)<.92?vec3(0.,0.,1.):vec3(1.,0.,0.)));
+   vec3 B=cross(N,T);
+   float noise=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+   float occ=0.;
+   for(int i=0;i<14;i++){
+     float fi=float(i),a=fi*2.39996323+noise*6.2831853,rr=sqrt((fi+.4)/14.);
+     vec3 h=vec3(cos(a)*rr,sin(a)*rr,sqrt(max(0.,1.-rr*rr)));
+     float sc=mix(.16,1.,(fi+.5)/14.);
+     vec3 Q=P+(T*h.x+B*h.y+N*h.z)*uRadius*sc;
+     if(Q.z>-.05)continue;
+     vec4 c=uProj*vec4(Q,1.);vec2 suv=c.xy/c.w*.5+.5;
+     if(suv.x<0.||suv.x>1.||suv.y<0.||suv.y>1.)continue;
+     float sd=texture2D(tDepth,suv).x;
+     float sZ=sd>=.99999?1e4:uNear*uFar/(uFar-sd*(uFar-uNear));
+     float range=smoothstep(0.,1.,uRadius/max(abs(sZ-z),.02));
+     occ+=step(sZ,-Q.z-.028)*range;
+   }
+   float ao=clamp(1.-occ/14.*uStrength,0.,1.);
+   gl_FragColor=vec4(mix(1.,ao,fade),mix(1.,ao,fade),mix(1.,ao,fade),1.);
+ }`})
+ const blurU={tAO:{value:aoRT.texture},tDepth:{value:depth},uPix:{value:new bt()},uNear:{value:.1},uFar:{value:2600}}
+ const blurMat=new es({depthTest:false,depthWrite:false,uniforms:blurU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;uniform sampler2D tAO,tDepth;uniform vec2 uPix;uniform float uNear,uFar;
+ float lin(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
+ void main(){
+   float z=lin(texture2D(tDepth,c33).x),sum=0.,wsum=0.;
+   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+     vec2 o=vec2(float(x),float(y))*uPix;
+     float w=(x==0&&y==0?4.:(x==0||y==0?2.:1.))/(1.+abs(lin(texture2D(tDepth,c33+o).x)-z)*3.);
+     sum+=texture2D(tAO,c33+o).r*w;wsum+=w;
+   }
+   float ao=sum/wsum;gl_FragColor=vec4(ao,ao,ao,1.);
+ }`})
+ const preU={tSrc:{value:sceneRT.texture},uTexel:{value:new bt()},uThresh:{value:.86},uKnee:{value:.34}}
+ const preMat=new es({depthTest:false,depthWrite:false,uniforms:preU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;uniform sampler2D tSrc;uniform vec2 uTexel;uniform float uThresh,uKnee;
+ vec3 pre(vec3 c){float br=max(c.r,max(c.g,c.b));float soft=clamp(br-uThresh+uKnee,0.,2.*uKnee);soft=soft*soft/(4.*uKnee+.0001);return c*max(soft,br-uThresh)/max(br,.0001);}
+ void main(){vec2 t=uTexel*.5;
+   vec3 c=pre(texture2D(tSrc,c33+vec2(-t.x,-t.y)).rgb)+pre(texture2D(tSrc,c33+vec2(t.x,-t.y)).rgb)+pre(texture2D(tSrc,c33+vec2(-t.x,t.y)).rgb)+pre(texture2D(tSrc,c33+vec2(t.x,t.y)).rgb);
+   gl_FragColor=vec4(c*.25,1.);}`})
+ const downU={tSrc:{value:null},uTexel:{value:new bt()}}
+ const downMat=new es({depthTest:false,depthWrite:false,uniforms:downU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;uniform sampler2D tSrc;uniform vec2 uTexel;
+ void main(){vec2 p=uTexel;
+   vec3 A=texture2D(tSrc,c33+p*vec2(-2.,2.)).rgb,B=texture2D(tSrc,c33+p*vec2(0.,2.)).rgb,C=texture2D(tSrc,c33+p*vec2(2.,2.)).rgb,
+        D=texture2D(tSrc,c33+p*vec2(-2.,0.)).rgb,E=texture2D(tSrc,c33).rgb,F=texture2D(tSrc,c33+p*vec2(2.,0.)).rgb,
+        G=texture2D(tSrc,c33+p*vec2(-2.,-2.)).rgb,H=texture2D(tSrc,c33+p*vec2(0.,-2.)).rgb,I=texture2D(tSrc,c33+p*vec2(2.,-2.)).rgb,
+        J=texture2D(tSrc,c33+p*vec2(-1.,1.)).rgb,K=texture2D(tSrc,c33+p*vec2(1.,1.)).rgb,L=texture2D(tSrc,c33+p*vec2(-1.,-1.)).rgb,M=texture2D(tSrc,c33+p*vec2(1.,-1.)).rgb;
+   gl_FragColor=vec4(E*.125+(A+C+G+I)*.03125+(B+D+F+H)*.0625+(J+K+L+M)*.125,1.);}`})
+ const upU={tLow:{value:null},uTexel:{value:new bt()},uWeight:{value:1}}
+ const upMat=new es({depthTest:false,depthWrite:false,transparent:true,blending:2,uniforms:upU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;uniform sampler2D tLow;uniform vec2 uTexel;uniform float uWeight;
+ void main(){vec2 t=uTexel;
+   vec3 A=texture2D(tLow,c33+t*vec2(-1.,1.)).rgb,B=texture2D(tLow,c33+t*vec2(0.,1.)).rgb,C=texture2D(tLow,c33+t*vec2(1.,1.)).rgb,
+        D=texture2D(tLow,c33+t*vec2(-1.,0.)).rgb,E=texture2D(tLow,c33).rgb,F=texture2D(tLow,c33+t*vec2(1.,0.)).rgb,
+        G=texture2D(tLow,c33+t*vec2(-1.,-1.)).rgb,H=texture2D(tLow,c33+t*vec2(0.,-1.)).rgb,I=texture2D(tLow,c33+t*vec2(1.,-1.)).rgb;
+   gl_FragColor=vec4((E*.25+(B+D+F+H)*.125+(A+C+G+I)*.0625)*uWeight,1.);}`})
+ const compU={tScene:{value:sceneRT.texture},tAO:{value:aoBlurRT.texture},tBloom:{value:bloomRTs[0].texture},uPix:{value:new bt()},uExposure:{value:1},uBloom:{value:.055},uAO:{value:.68},uVig:{value:.17},uSat:{value:1.04},uGrain:{value:.022},uCA:{value:.00045},uTime:{value:0}}
+ const compMat=new es({depthTest:false,depthWrite:false,toneMapped:false,uniforms:compU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;
+ uniform sampler2D tScene,tAO,tBloom;
+ uniform vec2 uPix;
+ uniform float uExposure,uBloom,uAO,uVig,uSat,uGrain,uCA,uTime;
+ vec3 rrt(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
+ vec3 aces(vec3 color){
+   const mat3 IN=mat3(vec3(.59719,.076,.0284),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));
+   const mat3 OUT=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));
+   color*=uExposure/.6;color=IN*color;color=rrt(color);color=OUT*color;
+   return clamp(color,0.,1.);
+ }
+ vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
+ void main(){
+   vec2 uv=c33;vec2 r=uv*2.-1.;float r2=dot(r,r);
+   vec2 ca=(uv-.5)*r2*smoothstep(.4,1.9,r2)*uCA;
+   vec3 col=vec3(texture2D(tScene,uv+ca).r,texture2D(tScene,uv).g,texture2D(tScene,uv-ca).b);
+   vec3 nb=(texture2D(tScene,uv+vec2(uPix.x,0.)).rgb+texture2D(tScene,uv-vec2(uPix.x,0.)).rgb+texture2D(tScene,uv+vec2(0.,uPix.y)).rgb+texture2D(tScene,uv-vec2(0.,uPix.y)).rgb)*.25;
+   col+=clamp((col-nb)*.36,-.12*abs(col)-.006,.12*abs(col)+.006);
+   float ao=texture2D(tAO,uv).r;
+   vec3 bloom=texture2D(tBloom,uv).rgb;
+   float lum=dot(col,vec3(.2126,.7152,.0722));
+   float leaf=smoothstep(0.,.36,(col.g-max(col.b,col.r))/(.05+col.g));
+   col=mix(col,vec3(lum),leaf*.11);
+   col*=mix(vec3(1.),vec3(1.035,.98,1.015),leaf);
+   col*=mix(vec3(.985,1.,1.012),vec3(1.02,1.,.98),smoothstep(.015,.55,lum));
+   col*=mix(1.,ao,uAO);
+   col+=bloom*uBloom;
+   col=aces(col);
+   col=srgb(col);
+   col=mix(col,col*col*(3.-2.*col),.085);
+   float l=dot(col,vec3(.2126,.7152,.0722));
+   col=mix(vec3(l),col,uSat);
+   col*=1.-uVig*smoothstep(.35,1.75,r2);
+   float g=fract(sin(dot(gl_FragCoord.xy+uTime*vec2(37.17,17.31),vec2(12.9898,78.233)))*43758.5453);
+   col+=(g-.5)*uGrain*(1.-.55*l);
+   gl_FragColor=vec4(clamp(col,0.,1.),1.);
+ }`})
+ const passes=[pass(aoMat),pass(blurMat),pass(preMat),pass(downMat),pass(upMat),pass(compMat)]
+ function run(){
+   an.getDrawingBufferSize(size)
+   const w=Math.max(4,size.x|0),h=Math.max(4,size.y|0)
+   if(sceneRT.width!==w||sceneRT.height!==h){
+     sceneRT.setSize(w,h);preU.uTexel.value.set(1/w,1/h);compU.uPix.value.set(1/w,1/h)
+     const aw=Math.max(1,w>>1),ah=Math.max(1,h>>1)
+     aoRT.setSize(aw,ah);aoBlurRT.setSize(aw,ah);aoU.uPix.value.set(1/aw,1/ah);blurU.uPix.value.set(1/aw,1/ah)
+     let bw=aw,bh=ah
+     bloomRTs.forEach(rt=>{rt.setSize(bw,bh);bw=Math.max(1,bw>>1);bh=Math.max(1,bh>>1)})
+   }
+   aoU.uProj.value.copy(Ke.projectionMatrix);aoU.uProjInv.value.copy(Ke.projectionMatrixInverse)
+   aoU.uNear.value=blurU.uNear.value=Ke.near;aoU.uFar.value=blurU.uFar.value=Ke.far
+   preU.uThresh.value=1.12-.3*$t.night;preU.uKnee.value=.26
+   compU.uExposure.value=an.toneMappingExposure*1.05;compU.uTime.value=performance.now()*.001
+   cineEnvSync23()
+   const auto=an.autoClear
+   an.setRenderTarget(sceneRT)
+   try{an.render(hn,Ke)}finally{an.setRenderTarget(null)}
+   an.autoClear=false
+   try{
+     an.setRenderTarget(aoRT);an.render(passes[0],camera)
+     an.setRenderTarget(aoBlurRT);an.render(passes[1],camera)
+     an.setRenderTarget(bloomRTs[0]);an.render(passes[2],camera)
+     for(let i=1;i<5;i++){downU.tSrc.value=bloomRTs[i-1].texture;downU.uTexel.value.set(1/bloomRTs[i-1].width,1/bloomRTs[i-1].height);an.setRenderTarget(bloomRTs[i]);an.render(passes[3],camera)}
+     const wUp=[.9,.85,.8,.75]
+     for(let i=3;i>=0;i--){upU.tLow.value=bloomRTs[i+1].texture;upU.uTexel.value.set(1/bloomRTs[i+1].width,1/bloomRTs[i+1].height);upU.uWeight.value=wUp[i];an.setRenderTarget(bloomRTs[i]);an.render(passes[4],camera)}
+     an.setRenderTarget(null);an.render(passes[5],camera)
+   }finally{an.setRenderTarget(null);an.autoClear=auto}
+ }
+ run.dispose=()=>{
+   for(const rt of [sceneRT,aoRT,aoBlurRT,...bloomRTs])rt.dispose()
+   for(const m of [aoMat,blurMat,preMat,downMat,upMat,compMat])m.dispose()
+   if(hn.environment===cineEnv23){hn.environment=null;hn.environmentIntensity=1}
+ }
+ return run
+}
 function optics33(){
- if(!va||activeQuality!=="high"||software23||recoveryMode||!an.extensions.has("EXT_color_buffer_float")||an.getRenderTarget()){
+ if(!va||software23||recoveryMode||!an.extensions.has("EXT_color_buffer_float")||an.getRenderTarget()){
    an.render(hn,Ke);return
  }
+ if(activeQuality==="cine"){
+   if(!cine33)cine33=newCine23()
+   cine33();return
+ }
+ if(activeQuality!=="high"){an.render(hn,Ke);return}
  if(!lens33)lens33=newLens33()
  lens33()
 }
@@ -17518,8 +17705,9 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           <button data-quality="low">流畅</button>
           <button data-quality="medium">均衡</button>
           <button data-quality="high">精细</button>
+          <button data-quality="cine">电影</button>
         </div>
-        <p class="help-p dim">画质会按设备显卡自动选择，帧率持续偏低时还会自动降低分辨率与画质档位，也可以随时在这里手动切换。「精细」保留软阴影与开镜后处理，适合独立显卡；「均衡」使用普通阴影与较低渲染分辨率；「流畅」关闭实时阴影、草丛与池塘倒影，适合核显、手机或发热时使用。</p>
+        <p class="help-p dim">画质会按设备显卡自动选择，帧率持续偏低时还会自动降低分辨率与画质档位，也可以随时在这里手动切换。「电影」面向 RTX 30 系及以上的独立显卡：4× 抗锯齿、环境光遮蔽、泛光、天空环境光照、4096 软阴影与 4K 级渲染分辨率，画面更接近照片；「精细」保留软阴影与开镜后处理，适合独显与近年的核显；「均衡」使用普通阴影与较低渲染分辨率；「流畅」关闭实时阴影、草丛与池塘倒影，适合低端核显、手机或发热时使用。</p>
         <h3>数据与版权</h3>
         <p class="help-p">
           校园建筑、道路、球场等几何数据 © OpenStreetMap contributors，遵循 ODbL 1.0 许可。
