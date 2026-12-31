@@ -8396,6 +8396,18 @@ function loadHD23(){
       })());
     }
     await Promise.all(jobs);
+    // 4K diffuse for the three ground materials on GPUs with big texture limits; normals stay 2K.
+    if(an.capabilities.maxTextureSize>=8192){
+      await Promise.all(["leafy_grass","concrete_pavement_02","asphalt_02"].map(async id=>{
+        const im=new Image();im.decoding="async";im.src="./art/hd/"+id+"_4k.webp";
+        try{
+          const ready=await Promise.race([im.decode().then(()=>true),la(14000).then(()=>false)]);
+          if(!ready||!im.naturalWidth)return;
+          const tex=new ge(im);tex.colorSpace=ne;tex.wrapS=tex.wrapT=Le;tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:16);tex.needsUpdate=true;
+          const old=hdPhotos23.get(id);hdPhotos23.set(id,tex);old?.dispose();
+        }catch{}
+      }));
+    }
   })();
   return hdTask23;
 }
@@ -8489,9 +8501,9 @@ function bindScan23(m,rec){
   }
   const arm=activeQuality==="cine"?hdPhotos23.get(rec.id+"_arm"):null;
   if(arm&&rec.rough!=null){
-    const rt=arm.clone();rt.repeat.set(rec.x,rec.y);m.roughnessMap=rt;m.roughness=Math.min(1,rec.rough/(hdMean23.get(rec.id)||.78));rec.owned.push(rt);
+    const rt=arm.clone();rt.repeat.set(rec.x,rec.y);m.roughnessMap=rt;m.roughness=Math.min(1,rec.rough/(hdMean23.get(rec.id)||.78));m.aoMap=rt;m.aoMapIntensity=.6;rec.owned.push(rt);
   }else{
-    m.roughnessMap=null;
+    m.roughnessMap=null;m.aoMap=null;m.aoMapIntensity=1;
     if(rec.rough!=null)m.roughness=rec.rough;
   }
   m.needsUpdate=true;
@@ -12545,13 +12557,64 @@ function newLens33(){
  }
 }
 let cine33=null,cineEnv23=null
+// Contact-hardening PCSS shadows for cine only: the sun shadow chunk gets a blocker-search branch
+// that is compiled solely for materials carrying the USE_PCSS23 define.
+try{
+  const pcssOrig=Me.shadowmap_pars_fragment,k0=pcssOrig.indexOf("if ( frustumTest ) {"),k1=pcssOrig.indexOf("#if defined( SHADOWMAP_TYPE_PCF )",k0);
+  if(k0>0&&k1>k0){
+    const pcssBlock=`
+		#if defined( USE_PCSS23 )
+			vec2 pT3=vec2(1.0)/shadowMapSize;
+			float pA3=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.2831853;
+			float pS3=sin(pA3),pC3=cos(pA3);
+			float pOcc3=0.0,pCnt3=0.0;
+			for(int i=0;i<16;i++){
+				float fi=float(i),a3=fi*2.39996323+0.7,rr3=sqrt((fi+0.5)/16.0);
+				vec2 v3=vec2(cos(a3),sin(a3))*rr3*26.0;
+				v3=vec2(v3.x*pC3-v3.y*pS3,v3.x*pS3+v3.y*pC3)*pT3;
+				float d3=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+v3));
+				if(d3<shadowCoord.z-0.0004){pOcc3+=d3;pCnt3+=1.0;}
+			}
+			if(pCnt3<0.5){shadow=1.0;}
+			else{
+				float pBlk3=pOcc3/pCnt3;
+				float pPen3=clamp((shadowCoord.z-pBlk3)*420.0,1.0,18.0);
+				float pSum3=0.0;
+				for(int i=0;i<20;i++){
+					float fi=float(i),a3=fi*2.39996323+1.3,rr3=sqrt((fi+0.5)/20.0);
+					vec2 v3=vec2(cos(a3),sin(a3))*rr3*pPen3;
+					v3=vec2(v3.x*pC3-v3.y*pS3,v3.x*pS3+v3.y*pC3)*pT3;
+					pSum3+=texture2DCompare(shadowMap,shadowCoord.xy+v3,shadowCoord.z);
+				}
+				shadow=pSum3/20.0;
+			}
+		#elif defined( SHADOWMAP_TYPE_PCF )`
+    Me.shadowmap_pars_fragment=pcssOrig.slice(0,k1)+pcssBlock+pcssOrig.slice(k1+"#if defined( SHADOWMAP_TYPE_PCF )".length);
+  }
+}catch{}
+function setPcss23(on){
+  hn.traverse(o=>{
+    const m=o.material;if(!m)return;
+    const list=Array.isArray(m)?m:[m];
+    for(const t of list){
+      if(!(t.isMeshStandardMaterial||t.isMeshLambertMaterial||t.isMeshPhongMaterial||t.isMeshToonMaterial))continue;
+      const has=!!(t.defines&&"USE_PCSS23" in t.defines);
+      if(on===has)continue;
+      if(on)t.defines=Object.assign({},t.defines,{USE_PCSS23:""});
+      else{const d=Object.assign({},t.defines);delete d.USE_PCSS23;t.defines=d;}
+      t.needsUpdate=true;
+    }
+  });
+}
 function setCineEnv23(on){
  if(!on){
    if(hn.environment){hn.environment=null;hn.environmentIntensity=1}
    if(cine33?.dispose){cine33.dispose();cine33=null}
+   setPcss23(!1)
    if(hdApplied23)applyHD23();
    return
  }
+ setPcss23(!0)
  if(hdPhotos23.size>0)applyHD23();
  else loadHD23().then(()=>{if(activeQuality==="cine"&&hdPhotos23.size>0)applyHD23()});
 }
