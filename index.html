@@ -14825,6 +14825,7 @@ function explode26(n){
  scarePeople(cx,cz,R+8,2.1)
  const sh=Math.max(0,1-dP/(R+10))
  if(sh>0){shake=Math.min(.28,shake+.24*sh);roll24+=(Math.random()-.5)*.1*sh;camKick26(cx-P.x,cz-P.z,1+.7*sh);fovP26=Math.min(.05,fovP26+.035*sh)}
+ if(sh>.22){ tone(3400+Math.random()*300,.55,0,.028*sh,.04); tone(4600,.4,0,.016*sh,.06) }
  if(n.owner==='player'){
   // 玩家手雷：击杀/连击/掉落全部沿用 applyHit26；不伤自己时为半径衰减，贴脸时按 28% 反噬
   const tags0=tags;let hitN=0
@@ -18031,6 +18032,8 @@ function update(dt){
   const dk=Math.exp(-dt*11);hcP26*=dk;hcY26*=dk
   if(Math.abs(hcP26)<.0005)hcP26=0;if(Math.abs(hcY26)<.0005)hcY26=0
  }
+ // 换弹动作：镜头随拔匣/上匣的节奏微微下压侧倾，装填完成回正
+ if(reload>0&&!ride){ const rq=Math.sin(Math.PI*(1-reload/guns[gun][4])); cam.rotateX(-.036*rq); cam.rotateZ(.028*rq); cam.position.y-=.014*rq }
  // 骑行路面颠簸：轻微上下起伏与侧倾
  if(ride){ cam.position.y+=Math.sin(time*11)*.008; cam.position.x+=Math.sin(time*7.1+1.2)*.004; cam.rotateZ(Math.sin(time*5.3)*.007) }
  nt.peekHeld=!ride&&!!zoom
@@ -22268,6 +22271,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           被击中时镜头会按来袭方向"甩头"（前方来弹后仰、侧面来弹偏转）；手雷爆炸的冲击波会把镜头向外掀开并短暂拉宽视野。击倒敌人回复少量护盾（单机/合作 +6，PVP/大平台 +8）。
           接入手柄（Xbox 布局）后开火、受击、爆炸、换弹、击杀均有双马达震动；受击与爆炸的震动会偏向来袭一侧的握把。
           子弹擦身而过时会有呼啸声，镜头朝反侧轻甩、手柄对应握把轻颤，这是"差点被打中"的提示。
+          换弹时镜头随上匣节奏微微下压侧倾再回正；近处手雷爆炸会有短暂的耳鸣。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
