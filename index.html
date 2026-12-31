@@ -16147,15 +16147,15 @@ function stateVel26(p,d){
  if(!d.alive){ p.vx=0; p.vz=0 }
 }
 function peerExtrap26(p,dt,k){
- const age=Math.max(0,Math.min(.3,time-(p.stT||0)))
+ const age=Math.max(0,Math.min(.25,time-(p.stT||0)))
  const tx=p.sx+(p.vx||0)*age, tz=p.sz+(p.vz||0)*age
- if(Math.hypot(tx-p.x,tz-p.z)>8){ p.x=tx; p.y=p.sy; p.z=tz; p.yaw=p.syaw; return }
+ if(Math.hypot(tx-p.x,tz-p.z)>4){ p.x=tx; p.y=p.sy; p.z=tz; p.yaw=p.syaw; return }
  p.x+=(tx-p.x)*k; p.y+=(p.sy-p.y)*k; p.z+=(tz-p.z)*k
 }
 function pvOnState(from,d){
  const p=pv.peers.find(q=>q.id===from); if(!p||p.left)return
- p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
  stateVel26(p,d)
+ p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
  p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.sflag=d.flag|0; p.scrouch=d.crouch|0
  if(!p.salive&&p.wasA26)p.deadAt=time
  p.wasA26=p.salive
@@ -16528,7 +16528,7 @@ function pvTick(dt){
  }
  pv.sendT-=dt
  if(!pv.netDown&&pv.sendT<=0){
-  pv.sendT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.12:.066
+  pv.sendT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.1:.06
   MP.relay({t:'st',x:+P.x.toFixed(2),y:+nt.position.y.toFixed(2),z:+P.z.toFixed(2),yaw:+nt.yaw.toFixed(3),gun:gun,hp:Math.max(0,Math.ceil(shield)),alive:!pv.dead,flag:pvCarry()?1:0,crouch:nt.crouchAmt>.5?1:0,shots:pv.shotSeq,rl:reload>0?1:0})
  }
  if(!pv.dead&&shield<=0)pvDie('',false)
@@ -16619,7 +16619,7 @@ function pvTick(dt){
  pvVisual(dt)
 }
 function pvVisual(dt){
- const k=1-Math.exp(-dt*17), kw=Math.min(1,dt*14)
+ const k=1-Math.exp(-dt*20), kw=Math.min(1,dt*16)
  let anyLabel=false
  if(pv.supM){
   if(pv.sup&&pv.phase==='play'){ const s=pv.sup; pv.supM.visible=true; pv.supM.position.set(s.x,Math.max(Oe.floorAt(s.x,s.z),.06),s.z); pv.supM.rotation.y+=dt*1.2 }
@@ -16866,8 +16866,7 @@ const CP_OUT=[['#3d546f','#2c3d52','#e9e4d6','#a0332c'],['#d8d2c3','#b6ae9d','#f
 function cpAvatarHex(idx){ return '#'+CP33_COL[Math.abs(idx|0)%CP33_COL.length].toString(16).padStart(6,'0') }
 function cpStyleCode(){ const s=(typeof X!=='undefined'&&X&&X.style)||{}; return [Math.max(0,['navy','white','red','green','graphite','gown'].indexOf(s.outfit)),Math.max(0,['short','long','buzz'].indexOf(s.hair)),Math.max(0,['none','cap','beanie'].indexOf(s.hat)),s.glasses?1:0,s.pack?1:0] }
 function cpNet(d){ if(!cp33)return false; if(cp33.global)return MP.campusNet(d); return MP.relay(d) }
-function cpAvatarGroup(st,idx){
- // 按玩家设置的外观（校服配色/发型/帽子/眼镜/背包）拼装一个低模化身；st 为空时退回按序号配色的旧样式
+function cpAvatarBox(st,idx){
  const g=group(scene)
  const oi=st?Math.max(0,Math.min(5,st[0]|0)):-1
  const col=oi>=0?CP_OUT[oi]:null
@@ -16889,6 +16888,20 @@ function cpAvatarGroup(st,idx){
  } else box(g,0x222831,0,1.64,0,.27,.08,.27)
  box(g,0x23272d,.12,1.08,-.34,.08,.1,.62); box(g,0x3a3f47,-.06,1.05,-.3,.07,.1,.4)
  g.visible=false
+ return g
+}
+// 远端同学用与校园学生一致的真实学生模型（真实头型/上衣/裤装/鞋手与行走姿态），按校服配色、帽子、眼镜、背包映射外观
+function cpAvatarGroup(st,idx){
+ const g=group(scene)
+ let root=null
+ try{
+  const v=Math.min(5,(st?st[0]:0)|0)
+  const id=['hoop','club','library','lake','gate','canteen'][v]
+  root=Mx({id:id,color:CP_OUT[v][0],glasses:st?!!st[3]:false,hat:(st&&st[2]===1)?'cap':undefined})
+  if(st&&st[4]){ box(root,CP_OUT[v][1],0,1.06,.22,.26,.38,.13); box(root,CP_OUT[v][3],0,1.01,.295,.14,.06,.02) }
+ }catch(e){ root=null }
+ if(!root)root=cpAvatarBox(st,idx)
+ g.add(root); g.visible=false
  return g
 }
 function cpNewPeer(id,name,st){
@@ -17003,6 +17016,7 @@ function cpAimHit(o,dx,dy,dz,maxT){
  let best=null,tBest=Math.min(maxT-.02,60)
  for(const p of cp33.peers){
   if(!p.vis||!p.salive||p.left)continue
+  if(Math.hypot(p.x-o.x,p.z-o.z)>120)continue
   const ax=p.x-o.x,az=p.z-o.z,t=(ax*dx+az*dz)/h2
   if(t<=.3||t>tBest)continue
   if(Math.hypot(ax-dx*t,az-dz*t)>.42)continue
@@ -17050,8 +17064,8 @@ function cpOnState(from,d){
  if(!p){ if(!cp33.global)return; p=cpNewPeer(from,'同学',null) }
  if(!p||p.left)return
  p.lastSeen=time
- p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
  stateVel26(p,d)
+ p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
  p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.scrouch=d.crouch|0
  if(!p.salive&&p.wasA26)p.deadAt=time
  p.wasA26=p.salive
@@ -17181,16 +17195,18 @@ function cpAlertCol(){
  return '#9fffea'
 }
 function cpVisual(dt){
- const k=1-Math.exp(-dt*17), kw=Math.min(1,dt*14)
+ const k=1-Math.exp(-dt*22), kw=Math.min(1,dt*16)
  let anyLabel=false
  for(const p of cp33.peers){
   if(!p.vis||p.left)continue
   peerExtrap26(p,dt,k)
+  const dd=Math.hypot(p.x-P.x,p.z-P.z)
   let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
   p.cr=(p.cr||0)+((p.scrouch?1:0)-(p.cr||0))*Math.min(1,dt*12);p.root.scale.y=1-.3*p.cr
   const fall=p.salive?0:(p.deadAt?Math.min(1,(time-p.deadAt)/.3):1)
   p.root.rotation.x=(p.deadAt&&!p.salive?-1.32*fall*fall:0)
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
+  if(p.root.userData.pose){ p.walkW=(p.walkW||0)+Math.hypot(p.vx||0,p.vz||0)*dt*1.4; try{ p.root.userData.pose(p.walkW,Math.min(90,dd)) }catch(e){} }
   if(p.salive){
    const sp2=Math.hypot(p.vx||0,p.vz||0)
    if(sp2>.6){
@@ -17198,15 +17214,16 @@ function cpVisual(dt){
     if(p.stepPh>=1){ p.stepPh=0; const ddS=Math.hypot(p.x-P.x,p.z-P.z); if(ddS<15)peerStep(ddS,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,ddS)))) }
    }else p.stepPh=0
   }
-  p.root.visible=!!(p.vis&&(p.salive||(p.deadAt&&time-p.deadAt<1.5)))
+  p.root.visible=!!(p.vis&&dd<=120&&(p.salive||(p.deadAt&&time-p.deadAt<1.5)))
   try{ p.el.classList.toggle('spotted',(p.spotted||0)>time) }catch(e){}
-  if(p.salive){ p.span.textContent=p.name+(p.w?' ★'+p.w:'')+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
+  if(p.salive&&dd<=120){ p.span.textContent=p.name+(p.w?' ★'+p.w:'')+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
  }
  if(anyLabel){
   cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
   for(const p of cp33.peers){
    if(!p.vis||p.left||!p.salive)continue
-   const q=v(p.x,p.y+(p.scrouch?1.2:1.98),p.z); q.project(cam)
+   if(Math.hypot(p.x-P.x,p.z-P.z)>120){p.el.style.display='none';continue}
+   const q=v(p.x,p.y+(p.scrouch?1.15:1.86),p.z); q.project(cam)
    const sx=(q.x*.5+.5)*innerWidth, sy=(-q.y*.5+.5)*innerHeight
    if(q.z<1&&q.z>-1&&sx>-80&&sx<innerWidth+80&&sy>-40&&sy<innerHeight+40){
     p.el.style.display='flex'; p.el.style.transform='translate('+Math.round(sx)+'px,'+Math.round(sy)+'px) translate(-50%,-100%)'
@@ -17270,7 +17287,7 @@ function cpTick(dt){
   if(changed&&cp33.idle&&cp33.sendT>.06){ cp33.idle=false; cp33.sendT=.05 }
   if(cp33.sendT<=0){
    const npeer=cp33.peers.length
-   const base=(typeof MP!=='undefined'&&MP&&MP.cloud)?(npeer>9?.3:.24):(npeer>9?.1:.07)
+   const base=(typeof MP!=='undefined'&&MP&&MP.cloud)?(npeer>9?.17:.13):(npeer>9?.08:.06)
    cp33.idle=!changed&&!g
    cp33.lastSig=sig
    cp33.sendT=cp33.idle?(1.2+Math.random()*.3):base*(.88+Math.random()*.28)
@@ -18459,10 +18476,10 @@ const MP={
   const now=Date.now();
   // 后台标签页会被浏览器节流（定时器可能降到每分钟一次），放宽心跳/假死阈值，避免后台反复掉线重连
   const hidden=typeof document!=='undefined'&&document.hidden;
-  const stalled=now-(cl.lastTick||now)>(hidden?95000:15000); cl.lastTick=now;
-  if(stalled||(cl.lastRecv&&now-cl.lastRecv>(hidden?150000:13000))){ this.cloudLost(); return }
+  const stalled=now-(cl.lastTick||now)>(hidden?120000:26000); cl.lastTick=now;
+  if(stalled||(cl.lastRecv&&now-cl.lastRecv>(hidden?180000:13000))){ this.cloudLost(); return }
   cl.tickN++;
-  if(now-(cl.pingAt||0)>4500){ cl.pingAt=now; cl.pingAsked=now; try{ if(cl.sock&&cl.sock.readyState===1)cl.sock.send(mqPacket(12,0,[])) }catch(e){} }
+  if(now-(cl.pingAt||0)>3500){ cl.pingAt=now; cl.pingAsked=now; try{ if(cl.sock&&cl.sock.readyState===1)cl.sock.send(mqPacket(12,0,[])) }catch(e){} }
   if(cl.code&&(this.room||cl.joinCode)&&(cl.tickN%2===0))this.cloudPubRoom({t:'hb', from:this.id, host:!!this.host});
   if(this.host&&this.room&&cl.code){
    const started=!!(this.room.started||this.inGame);
