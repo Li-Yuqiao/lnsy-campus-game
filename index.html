@@ -17944,7 +17944,7 @@ function onRunOver(nw,ng){
  if(ng)allyDown27(pos.x,pos.z,rmsg);else message(rmsg,1.05)
 }
 // 压制射击：子弹从追捕保安身边 1.25 米内呼啸而过时，他会被迫躲避片刻——降低命中率、拖慢开火并更倾向找掩体
-let supMsgAt=-9,rldMsgAt=-9,hb26=-9,pinMsgAt=-9,radio26At=-9,lastNetT=-9
+let supMsgAt=-9,rldMsgAt=-9,hb26=-9,pinMsgAt=-9,radio26At=-9,lastNetT=-9,lastYaw26=0,gunLag26=0
 // 濒危反馈：盾量 ≤32 时红色边缘脉动 + 双重心跳（越低越快越强），单机与联机共用
 function lowHp26(){
  const low=armed&&recovery<=0&&shield>0&&shield<=32, k=low?1-shield/32:0
@@ -18025,7 +18025,7 @@ function update(dt){
   if(reload<=0){reload=0;finishReload()}
  }
  armed=can()&&active&&(ride?we.viewMode===1:!nt.viewMode)
- if(!armed){release();scopeEl.classList.remove('on','flash');aim.classList.remove('scope')}if(Cn)document.body.classList.toggle('aiming24',armed)
+ if(!armed){release();scopeEl.classList.remove('on','flash');aim.classList.remove('scope');lastYaw26=nt.yaw;gunLag26=0}if(Cn)document.body.classList.toggle('aiming24',armed)
  ads+=((zoom&&reload<=0?1:0)-ads)*Math.min(1,dt*(adsSpd26[gun]||14))
  cam.zoom=1+ads*(energy?.44:adsZoom26[gun])-fovP26;cam.updateProjectionMatrix()
  nt.lookScale=armed?Math.max(.44,1/cam.zoom):1
@@ -18075,6 +18075,10 @@ function update(dt){
  scopeEl.classList.toggle('on',scoped)
  held26.pivot.visible=true
  const prop=held26,short=gun===3||(!energy&&gun===5)
+ // 枪模转向惯性：快速转身时枪身滞后一拍再跟上，带出重量感
+ const yr26=Math.max(-6,Math.min(6,(nt.yaw-lastYaw26)/Math.max(dt,.001)));lastYaw26=nt.yaw
+ gunLag26+=(yr26-gunLag26)*Math.min(1,dt*9)
+ const gl26=Math.max(-.075,Math.min(.075,gunLag26*.012))
  const phase=reload>0?1-reload/guns[gun][4]:1
  const swap=Math.sin(Math.PI*phase),pull=swap*swap
  const recoil=Math.max(0,kick/.12),speed=Math.min(1,Math.hypot(nt.velocity.x,nt.velocity.z)/6)
@@ -18090,7 +18094,7 @@ function update(dt){
  hand.position.set((.186+.014*Math.sin(pace*.5)*run)*narrow*(1-ads)+.026*pull,
    restY*(1-ads)-sight*ads*Math.max(.76,narrow)-.074*swap+.008*Math.sin(pace)*run+.002*Math.cos(time*3),
    -.337+.83*shake+.058*swap)
- hand.rotation.set(shake-.18*pull+.011*run*Math.cos(pace),.087*(1-ads)+.22*pull,
+ hand.rotation.set(shake-.18*pull+.011*run*Math.cos(pace),.087*(1-ads)+.22*pull-gl26*(1-ads*.6),
    -.053*(1-ads)-.76*swap+roll24+.026*Math.sin(pace*.5)*run)
  prop.top.position.z=(energy?.025:.056)*recoil
  if(energy){
@@ -22301,6 +22305,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           子弹擦身而过时会有呼啸声，镜头朝反侧轻甩、手柄对应握把轻颤，这是"差点被打中"的提示。
           换弹时镜头随上匣节奏微微下压侧倾再回正；近处手雷爆炸会有短暂的耳鸣。走近掉落的弹药箱（3 米内）会被自动吸向玩家，不再需要踩点拾取。
           H9/D2 开镜屏息时能听到自己的心跳，镜头随脉搏微微起伏；屏息耗尽力竭后准镜晃动会明显加剧。
+          快速转身时枪模会滞后一拍再跟上（转向惯性），开镜时惯性减弱，手感更"有重量"。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
