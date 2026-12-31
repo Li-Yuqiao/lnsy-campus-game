@@ -15542,6 +15542,67 @@ function radarDraw(){
   radarN++
  }catch(e){}
 }
+// —— 阵亡回顾卡（战地式战斗报告）：击杀者/距离/爆头/助攻/伤害来源/本回合输出伤害 ——
+let kr31=null,krOpen=false,krShowT=-9,krSig='',krT=-9,krData=null,lifeDmg=0
+const KR31CSS=[
+ '#kr31{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:112;width:min(390px,92vw);background:linear-gradient(170deg,#1b1012f2,#120a0cf5);border:1px solid #ff8f7840;border-left:3px solid #ff8f78;border-radius:8px;box-shadow:0 14px 34px #000a;color:#f6e9e6;font:12.5px/1.5 system-ui;padding:9px 12px;box-sizing:border-box;pointer-events:none}',
+ '#kr31.hidden{display:none}',
+ '#kr31 b.who{color:#ffd0c4;font-size:13.5px}',
+ '#kr31 .kr-sub{color:#d8b8b0;font-size:11.5px;margin-top:2px}',
+ '#kr31 .kr-src{margin-top:4px;color:#f0c9a8;font-size:11.5px}',
+ '#kr31 .kr-tip{margin-top:3px;color:#8fc6ba;font-size:10.5px}',
+ '@media(max-width:1080px){#kr31{top:76px}}'
+].join('')
+function krBuild(){
+ if(kr31)return
+ try{ if(!document.getElementById('kr31-css')){ const st=document.createElement('style'); st.id='kr31-css'; st.textContent=KR31CSS; document.head.appendChild(st) } }catch(e){}
+ try{ kr31=document.createElement('div'); kr31.id='kr31'; kr31.className='hidden'; document.body.appendChild(kr31) }catch(e){}
+}
+function krShow(d){ if(!d)return; krData=d; krShowT=time; krSig=''; try{ krPaint() }catch(e){} }
+function deathRecap(byId,byName,head,w,assistsArr){
+ const src=[]
+ const map=(typeof pv!=='undefined'&&pv)?pv.dmgBy:((typeof cp33!=='undefined'&&cp33)?cp33.dmgBy:null)
+ for(const k in (map||{})){
+  const r=map[k]; if(!r||!(r.d>0))continue
+  let nm='玩家'
+  try{ nm=(typeof pv!=='undefined'&&pv)?pvSbNameOf(k):(typeof cp33!=='undefined'&&cp33?cpSbNameOf(k):'玩家') }catch(e){}
+  src.push({id:k,name:nm||'玩家',dmg:Math.round(r.d)})
+ }
+ src.sort((a,b)=>b.dmg-a.dmg)
+ let dist=0
+ try{
+  if(typeof pv!=='undefined'&&pv){ const pos=byId?pvPos(byId):null; if(pos)dist=Math.round(Math.hypot(pos.x-P.x,pos.z-P.z)) }
+  else if(typeof cp33!=='undefined'&&cp33&&byId){ const p=cp33.peers.find(q=>q.id===byId); if(p)dist=Math.round(Math.hypot(p.x-P.x,p.z-P.z)) }
+ }catch(e){}
+ const assists=[]
+ for(const a of (assistsArr||[])){ let nm='玩家'; try{ nm=(typeof pv!=='undefined'&&pv)?pvSbNameOf(a):(typeof cp33!=='undefined'&&cp33?cpSbNameOf(a):'玩家') }catch(e){} assists.push(nm||'玩家') }
+ return {by:byId||'',name:byName||'',head:!!head,w:+w||0,dist:dist,assists:assists,sources:src.slice(0,4),dmgOut:Math.max(0,Math.round(lifeDmg)),t:time}
+}
+function krPaint(){
+ const active=(typeof pv!=='undefined'&&pv)||(typeof cp33!=='undefined'&&cp33)
+ const dead=active&&(((typeof pv!=='undefined'&&pv)&&pv.dead)||((typeof cp33!=='undefined'&&cp33)&&cp33.dead))
+ const show=!!(active&&dead&&krData&&time-krShowT<5.6)
+ if(!show){
+  if(krOpen&&kr31){ krOpen=false; try{ kr31.classList.add('hidden') }catch(e){} }
+  return
+ }
+ krBuild()
+ if(!kr31)return
+ const d=krData
+ const sig=d.t+'|'+d.by+'|'+d.name+'|'+d.head+'|'+d.w+'|'+d.dist+'|'+d.sources.map(s=>s.name+s.dmg).join(',')+'|'+d.assists.join(',')+'|'+d.dmgOut
+ if(krOpen&&sig===krSig)return
+ krSig=sig; krOpen=true
+ try{
+  const ttl=d.name
+   ?('被 <b class="who">'+sbEsc(d.name)+'</b> 击倒'+(d.head?' · <span style="color:#ff8f78">爆头</span>':'')+(d.w?' · ★'+d.w+' 通缉犯':'')+(d.dist?(' · '+d.dist+' m'):''))
+   :'<b class="who">你倒下了</b>'
+  const sub=(d.assists&&d.assists.length)?('<div class="kr-sub">助攻：'+d.assists.map(a=>sbEsc(a)).join('、')+'</div>'):''
+  const src=(d.sources&&d.sources.length)?('<div class="kr-src">伤害来源：'+d.sources.map(s=>sbEsc(s.name)+' '+s.dmg).join(' · ')+'</div>'):''
+  const tip='<div class="kr-tip">本回合你造成伤害 '+d.dmgOut+' · 选择部署点立即重返战场</div>'
+  kr31.innerHTML='<div>'+ttl+'</div>'+sub+src+tip
+  kr31.classList.remove('hidden')
+ }catch(e){}
+}
 const PV_SPAWNS26=[[-92,-1],[-50,2],[-24,0],[2,-2],[16,-2],[34,30],[-10,4],[-41,14]]
 const PV_OFF26=[[-2,-.6],[-1.6,-2.2],[-.8,-2.6],[-2.4,.8],[.4,-2.4],[-3,-1.2],[-2.2,-2.8],[-1,-3.4]]
 let pv=null
@@ -15617,6 +15678,7 @@ function initPvp26(){
  try{ sbBuild() }catch(err){}
  try{ radBuild() }catch(err){}
  try{ radarBuild() }catch(err){}
+ try{ krBuild() }catch(err){}
  pv.envSig='';pv.envT=0;pv.envAt=0
  if(pv.isHost){mpEnvGuest=!1;mpEnvSkew=0;mpEnvGlobal=!1}
  else if(G.env){try{mpEnvApply(G.env)}catch(err){}}
@@ -15663,7 +15725,7 @@ function pvSpawnLocal(initial){
  const sp=pvSpawn(pv.me.team,pv.me.idx)
  nt.place(sp.x,sp.z,sp.yaw); nt.pitch=0; nt.viewMode=0; nt.enabled=true; nt.velocity.set(0,0,0)
  shield=100; recovery=2; heat=0; quiet=0; backupAt=0; pv.dead=false; pv.respawnT=0
- pv.dmgBy={}; pv.mk={n:0,t:-9}
+ pv.dmgBy={}; pv.mk={n:0,t:-9}; lifeDmg=0
  release(); nt.resetInput()
  for(let i=0;i<guns.length;i++){ammo26[+energy][i]=packages26[+energy][i][3];reserve26[+energy][i]=packages26[+energy][i][3]*3}
  nades=nadeMax26; nadeCool=0; smokes=smokeMax26; smokeCool=0
@@ -15678,8 +15740,11 @@ function pvDie(killerId,head){
  rkAdd(0,'d')
  const as=[]
  for(const k in (pv.dmgBy||{})){ const r=pv.dmgBy[k]; if(k!==killerId&&k!==pv.id&&r&&r.d>=20&&time-r.t<12)as.push(k) }
- pv.dmgBy={}; pv.mk={n:0,t:-9}
  const kn=killerId?pvRName(killerId):''
+ const kr=deathRecap(killerId,kn,!!head,0,as)
+ pv.lastDeath=kr
+ pv.dmgBy={}; pv.mk={n:0,t:-9}
+ krShow(kr)
  kfPush(killerId?'<b>'+sbEsc(kn)+'</b> 击倒 <b>'+sbEsc(pv.me.name)+'</b>'+(head?'<span class="hs">爆头</span>':''):'<b>'+sbEsc(pv.me.name)+'</b> 倒下了',false)
  release(); nt.resetInput(); nt.enabled=false
  message(kn?'你被 '+kn+' 击倒 · '+Math.ceil(pv.respawnT)+' 秒后自动部署（可选重生点）':'你倒下了 · '+Math.ceil(pv.respawnT)+' 秒后自动部署',2.2)
@@ -15688,7 +15753,7 @@ function pvDie(killerId,head){
 }
 function pvRespawn(sel){
  pv.dead=false; pv.respawnT=0
- pv.dmgBy={}; pv.mk={n:0,t:-9}
+ pv.dmgBy={}; pv.mk={n:0,t:-9}; lifeDmg=0
  let sp
  if(pv.mode==='gun'&&sel>=0&&sel<PV_SPAWNS26.length){ const s=PV_SPAWNS26[sel],b=pvBase(pv.me.team); const cx=pv.mode==='gun'?-41:b.x,cz=pv.mode==='gun'?6:b.z; sp={x:s[0],z:s[1],yaw:Math.atan2(-(cx-s[0]),-(cz-s[1]))} }
  else if(pv.mode==='ctf'&&sel>=0&&sel<3)sp=pvSpawn(pv.me.team,pv.me.idx+sel)
@@ -15725,6 +15790,7 @@ function pvSendHit(r,dmg,head){
  if(!pv||!r)return
  dmg=Math.round(dmg*10)/10
  MP.relay({t:'hit',to:r.id,dmg:dmg,head:!!head})
+ lifeDmg+=dmg
  hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
  if(head)headHit=.3
 }
@@ -16267,7 +16333,7 @@ function cpSpawnLocal(initial){
  const sp=cpSpawnPoint(cp33.me.idx)
  nt.place(sp.x,sp.z,sp.yaw); nt.pitch=0; nt.viewMode=0; nt.enabled=true; nt.velocity.set(0,0,0)
  shield=100; recovery=2.5; heat=0; quiet=0; backupAt=0; cp33.dead=false; cp33.respawnT=0
- cp33.dmgBy={}; cp33.mk={n:0,t:-9}
+ cp33.dmgBy={}; cp33.mk={n:0,t:-9}; lifeDmg=0
  release(); nt.resetInput()
  if(!initial)message('已重生 · 2 秒保护',1.1)
 }
@@ -16286,6 +16352,7 @@ function initCoop33(){
  try{ sbBuild() }catch(e){}
  try{ radBuild() }catch(e){}
  try{ radarBuild() }catch(e){}
+ try{ krBuild() }catch(e){}
  cp33.envSig='';cp33.envT=0;cp33.envAt=0
  if(cp33.global){mpEnvGlobalEnter()}
  else if(cp33.isHost){mpEnvGuest=!1;mpEnvGlobal=!1;mpEnvSkew=0}
@@ -16310,6 +16377,7 @@ function cpSendHit(r,dmg,head){
  if(!cp33||!r)return
  dmg=Math.round(dmg*10)/10
  cpNet({t:'hit',to:r.id,dmg:dmg,head:!!head})
+ lifeDmg+=dmg
  hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
  if(head)headHit=.3
 }
@@ -16336,8 +16404,11 @@ function cpDie(killerId,head){
  rkAdd(0,'d')
  const as=[]
  for(const k in (cp33.dmgBy||{})){ const r=cp33.dmgBy[k]; if(k!==killerId&&k!==cp33.id&&r&&r.d>=20&&time-r.t<12)as.push(k) }
- cp33.dmgBy={}; cp33.mk={n:0,t:-9}
  const kn=killerId?cpRName(killerId):''
+ const kr=deathRecap(killerId,kn,!!head,wv,as)
+ cp33.lastDeath=kr
+ cp33.dmgBy={}; cp33.mk={n:0,t:-9}
+ krShow(kr)
  kfPush(killerId?'<b>'+sbEsc(kn)+'</b> 击倒 <b>'+sbEsc(cp33.me.name)+'</b>'+(head?'<span class="hs">爆头</span>':''):'<b>'+sbEsc(cp33.me.name)+'</b> 倒下了',false)
  cp33.dead=true; cp33.respawnT=6; shield=0; heat=0; quiet=0; backupAt=0; cp33.sendT=0; cp33.idle=false
  release(); nt.resetInput(); nt.enabled=false
@@ -16347,7 +16418,7 @@ function cpDie(killerId,head){
 function cpRespawn(){
  if(!cp33)return
  cp33.dead=false; cp33.respawnT=0; cp33.sendT=0; cp33.idle=false
- cp33.dmgBy={}; cp33.mk={n:0,t:-9}
+ cp33.dmgBy={}; cp33.mk={n:0,t:-9}; lifeDmg=0
  const sp=cpSpawnAt(cp33.depSel)
  nt.place(sp.x,sp.z,sp.yaw); nt.pitch=0; nt.viewMode=0; nt.enabled=true; nt.velocity.set(0,0,0)
  shield=100; recovery=2.5; heat=0; quiet=0; active=false; release(); nt.resetInput()
@@ -17130,6 +17201,7 @@ function update(dt){
  if((sbHold||sbPin)&&(pv||cp33)&&time-sbLast>.3){ sbLast=time; try{ sbPaintNow() }catch(e){} }
  if(pv||cp33){ if(time-depT>.1){ depT=time; try{ depPaint() }catch(e){} } } else if(depOpen){ try{ depPaint() }catch(e){} }
  if(pv||cp33){ if(time-radarLast>.12){ radarLast=time; try{ radarDraw() }catch(e){} } } else if(radarCv){ try{ radarDraw() }catch(e){} }
+ if(pv||cp33){ if(time-krT>.1){ krT=time; try{ krPaint() }catch(e){} } } else if(krOpen){ try{ krPaint() }catch(e){} }
  const gunTxt=armed?guns[gun][0]+'  '+(reload>0?((energy?'充能中 ':'换弹 ')+Math.round(Math.min(1,1-reload/guns[gun][4])*100)+'%'):mag[gun]+' / '+reserve[gun])+(ads>.5?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):'')+(scoped26?'　屏息 '+Math.round(breath*100)+'%'+(breathHold?'·屏息中':breathLock?'·力竭':''):''):((ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')
  text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+'　手雷 ×'+nades+'　烟雾 ×'+smokes+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　F 手雷　9 烟雾弹　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
  aim.hidden=!armed;aim.classList.toggle('hit26',hit>0);aim.classList.toggle('head26',headHit>0);aim.classList.toggle('kill26',killMark>0)
@@ -17142,7 +17214,7 @@ function update(dt){
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn},rkInfo(rank31.xp)),missions:msnList(),radarDrawn:radarN,board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
+return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn},rkInfo(rank31.xp)),missions:msnList(),radarDrawn:radarN,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
 
