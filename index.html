@@ -17059,7 +17059,7 @@ function cpOnState(from,d){
   try{ const fx0=-Math.sin(p.yaw),fz0=-Math.cos(p.yaw),tx0=p.x+fx0*.55,tz0=p.z+fz0*.55; tracer26(v(tx0,gy+1.24,tz0),v(tx0+fx0*26,gy+1.0,tz0+fz0*26)) }catch(e){}
   const dd=Math.hypot(p.x-P.x,p.z-P.z)
   if(dd<70)enemyFire(dd,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))))
-  { const fx1=-Math.sin(p.yaw),fz1=-Math.cos(p.yaw),rxx=P.x-p.x,rzz=P.z-p.z,t0=rxx*fx1+rzz*fz1; if(t0>1&&t0<32){ const lat0=Math.abs(rxx*fz1-rzz*fx1); if(lat0<1.4&&Math.abs((P.y+1.2)-(gy+1.24))<1.7){whiz(Math.max(-1,Math.min(1,(rxx*Math.cos(nt.yaw)-rzz*Math.sin(nt.yaw))/Math.max(2,Math.hypot(rxx,rzz)))));pinned26=Math.min(1,pinned26+.5)} } }
+  { const fx1=-Math.sin(p.yaw),fz1=-Math.cos(p.yaw),rxx=P.x-p.x,rzz=P.z-p.z,t0=rxx*fx1+rzz*fz1; if(t0>1&&t0<32){ const lat0=Math.abs(rxx*fz1-rzz*fx1); if(lat0<1.4&&Math.abs((P.y+1.2)-(gy+1.24))<1.7){whiz(Math.max(-1,Math.min(1,(rxx*Math.cos(nt.yaw)-rzz*Math.sin(nt.yaw))/Math.max(2,Math.hypot(rxx,rzz)))))} } }
  }
  p.shots=sh
  const rl=d.rl?1:0
