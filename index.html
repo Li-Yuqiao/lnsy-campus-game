@@ -15307,8 +15307,10 @@ function depSpec(){
  if(typeof pv!=='undefined'&&pv&&pv.dead&&pv.phase==='play'){
   const opts=[]
   if(pv.mode==='gun'){ for(let i=0;i<PV_SPAWNS26.length;i++){ const sp=PV_SPAWNS26[i]; opts.push({name:'重生点 '+(i+1),sub:Math.round(Math.hypot(sp[0]-P.x,sp[1]-P.z))+' m'}) } }
-  else { for(let k=0;k<3;k++){ const sp=pvSpawn(pv.me.team,pv.me.idx+k); opts.push({name:['己方基地','基地侧翼','基地前场'][k],sub:Math.round(Math.hypot(sp.x-P.x,sp.z-P.z))+' m'}) } }
-  return {title:'选择重生点',tip:pv.mode==='gun'?'军备竞赛 · 点击立即部署，超时自动重生':pv.mode==='tdm'?'团队死斗 · 点击立即部署，与队友并肩作战':'校徽争夺 · 点击立即部署，守住己方校徽',timer:Math.max(0,pv.respawnT),opts:opts,sel:pv.depSel==null?-1:pv.depSel}
+  else { for(let k=0;k<3;k++){ const sp=pvSpawn(pv.me.team,pv.me.idx+k); opts.push({name:['己方基地','基地侧翼','基地前场'][k],sub:Math.round(Math.hypot(sp.x-P.x,sp.z-P.z))+' m'}) }
+   for(const m of pvMateSpawns())opts.push({name:'队友 · '+m.name,sub:Math.round(Math.hypot(m.x-P.x,m.z-P.z))+' m'})
+  }
+  return {title:'选择重生点',tip:pv.mode==='gun'?'军备竞赛 · 点击立即部署，超时自动重生':pv.mode==='tdm'?'团队死斗 · 点击立即部署，也可部署到存活队友附近':'校徽争夺 · 点击立即部署，可部署到存活队友附近',timer:Math.max(0,pv.respawnT),opts:opts,sel:pv.depSel==null?-1:pv.depSel}
  }
  if(typeof cp33!=='undefined'&&cp33&&cp33.dead){
   const pts=cpDepPoints()
@@ -15692,6 +15694,24 @@ function pvSpawn(team,idx){
  return {x:b.x+sx,z:b.z+o[1],yaw:Math.atan2(-(t.x-b.x),-(t.z-b.z))}
 }
 function pvCarry(){ if(!pv||pv.mode!=='ctf')return ''; const ef=pv.me.team==='red'?'blue':'red',f=pv.flags[ef]; return f.s==='carried'&&f.by===pv.id?ef:'' }
+function pvMateSpawns(){
+ const out=[]; if(!pv||pv.mode==='gun')return out
+ const offs=[[2.2,0],[-2.2,0],[0,2.2],[0,-2.2],[1.6,1.6],[-1.6,1.6],[1.6,-1.6],[-1.6,-1.6]]
+ const eb=pvBase(pv.me.team==='red'?'blue':'red')
+ for(const r of pv.roster){
+  if(r.id===pv.id||r.team!==pv.me.team)continue
+  const p=pv.peers.find(q=>q.id===r.id); if(!p||p.left)continue
+  const pos=pvPos(r.id); if(!pos||!pos.alive)continue
+  let sx=0,sz=0,ok=false
+  for(const o of offs){
+   const x=pos.x+o[0],z=pos.z+o[1]
+   if(!Oe.isWater(x,z)&&clear23(x,z)&&Math.abs(Oe.floorAt(x,z)||0)<1.6){ sx=x;sz=z;ok=true;break }
+  }
+  if(!ok)continue
+  out.push({id:r.id,name:r.name,x:+sx.toFixed(2),z:+sz.toFixed(2),yaw:Math.atan2(-(eb.x-sx),-(eb.z-sz))})
+ }
+ return out
+}
 function pvPos(id){
  if(id===pv.id)return pv.dead?{x:P.x,z:P.z,alive:false}:{x:P.x,z:P.z,alive:true}
  const s=pv.st[id]; if(s)return s
@@ -15881,6 +15901,7 @@ function pvRespawn(sel){
  let sp
  if(pv.mode==='gun'&&sel>=0&&sel<PV_SPAWNS26.length){ const s=PV_SPAWNS26[sel],b=pvBase(pv.me.team); const cx=pv.mode==='gun'?-41:b.x,cz=pv.mode==='gun'?6:b.z; sp={x:s[0],z:s[1],yaw:Math.atan2(-(cx-s[0]),-(cz-s[1]))} }
  else if(pv.mode!=='gun'&&sel>=0&&sel<3)sp=pvSpawn(pv.me.team,pv.me.idx+sel)
+ else if(pv.mode!=='gun'&&sel>=3){ const m=pvMateSpawns()[sel-3]; sp=m?{x:m.x,z:m.z,yaw:m.yaw}:pvSpawn(pv.me.team,pv.me.idx) }
  else sp=pvSpawn(pv.me.team,pv.me.idx)
  nt.place(sp.x,sp.z,sp.yaw); nt.pitch=0; nt.viewMode=0; nt.enabled=true; nt.velocity.set(0,0,0)
  shield=100; recovery=2.5; active=false; release(); nt.resetInput()
@@ -15893,7 +15914,7 @@ function pvRespawn(sel){
 }
 function pvDepDeploy(i){
  if(!pv||!pv.dead||pv.phase!=='play')return
- if(pv.mode==='gun'){ if(!(i>=0&&i<PV_SPAWNS26.length))return } else if(!(i>=0&&i<3))return
+ if(pv.mode==='gun'){ if(!(i>=0&&i<PV_SPAWNS26.length))return } else if(!(i>=0&&i<3+pvMateSpawns().length))return
  pv.depSel=i
  pvRespawn(i)
 }
