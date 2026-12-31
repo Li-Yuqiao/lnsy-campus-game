@@ -13778,9 +13778,14 @@ function hitDir26(ex,ez){
  if(!d){const el=document.createElement('i');dirsEl.append(el);d={el,on:false,ex:0,ez:0,t:0};dirAnchors.push(d)}
  d.on=true;d.ex=ex;d.ez=ez;d.t=1.05;d.el.style.opacity=1
  d.el.style.transform='rotate('+ang+'rad)'
- // 方向性受击镜头冲量：正前方来弹→镜头后仰上抬；侧面来弹→镜头朝反侧甩一下，随后快速回正
- hcP26=Math.max(-.09,Math.min(.09,hcP26+(ex*fx+ez*fz)*.05))
- hcY26=Math.max(-.1,Math.min(.1,hcY26+(ex*rx+ez*rz)*.06))
+ camKick26(ex,ez,1)
+}
+function camKick26(ex,ez,k){
+ const l=Math.hypot(ex,ez)||1;ex/=l;ez/=l
+ const fx=-Math.sin(nt.yaw),fz=-Math.cos(nt.yaw),rx=Math.cos(nt.yaw),rz=-Math.sin(nt.yaw),m=k||1
+ // 方向性镜头冲量：正前方来弹/爆炸→镜头后仰上抬；侧面→镜头朝反侧甩一下，随后快速回正
+ hcP26=Math.max(-.16,Math.min(.16,hcP26+(ex*fx+ez*fz)*.05*m))
+ hcY26=Math.max(-.16,Math.min(.16,hcY26+(ex*rx+ez*rz)*.06*m))
 }
 function responder(a){
  let m=emitters.find(o=>!o.visible)
@@ -14812,7 +14817,7 @@ function explode26(n){
  particles(v(cx,Math.max(cy,.3)+.25,cz),true)
  scarePeople(cx,cz,R+8,2.1)
  const sh=Math.max(0,1-dP/(R+10))
- if(sh>0){shake=Math.min(.28,shake+.24*sh);roll24+=(Math.random()-.5)*.1*sh}
+ if(sh>0){shake=Math.min(.28,shake+.24*sh);roll24+=(Math.random()-.5)*.1*sh;camKick26(cx-P.x,cz-P.z,1+.7*sh);fovP26=Math.min(.05,fovP26+.035*sh)}
  if(n.owner==='player'){
   // 玩家手雷：击杀/连击/掉落全部沿用 applyHit26；不伤自己时为半径衰减，贴脸时按 28% 反噬
   const tags0=tags;let hitN=0
@@ -16247,7 +16252,7 @@ function pvAwardKill(killerId,killerName,pts,head){
  const e=pvSb(killerId,killerName); e.k++; e.st++; if(e.st>(e.ms||0))e.ms=e.st; e.s+=pts; if(head)e.hs++
  if(killerId===pv.id){
   rkAdd(pts,'k'); msnAdd('k'); if(head){ msnAdd('hs'); rkAdd(0,'hs') }
-  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1));killFreeze26=Math.max(killFreeze26,(head?.1:.075)*Math.min(1.5,guns[gun]?guns[gun][6]:1));killFlash26=.13
+  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1));killFreeze26=Math.max(killFreeze26,(head?.1:.075)*Math.min(1.5,guns[gun]?guns[gun][6]:1));killFlash26=.13;shield=Math.min(100,shield+8)
   const mk=pv.mk||(pv.mk={n:0,t:-9})
   if(time-mk.t<3.2)mk.n++; else mk.n=1
   mk.t=time
@@ -17112,7 +17117,7 @@ function cpAwardKill(killerId,killerName,pts,head){
  const e=cpSb(killerId,killerName); e.k++; e.st++; if(e.st>(e.ms||0))e.ms=e.st; e.s+=pts; if(head)e.hs++
  if(killerId===cp33.id){
   rkAdd(pts,'k'); msnAdd('k'); if(head){ msnAdd('hs'); rkAdd(0,'hs') }
-  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1));killFreeze26=Math.max(killFreeze26,(head?.1:.075)*Math.min(1.5,guns[gun]?guns[gun][6]:1));killFlash26=.13
+  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1));killFreeze26=Math.max(killFreeze26,(head?.1:.075)*Math.min(1.5,guns[gun]?guns[gun][6]:1));killFlash26=.13;shield=Math.min(100,shield+8)
   const mk=cp33.mk||(cp33.mk={n:0,t:-9})
   if(time-mk.t<3.2)mk.n++; else mk.n=1
   mk.t=time
@@ -17786,7 +17791,7 @@ function applyHit26(a,dmg,head){
  a.hp=(a.hp??150)-dmg
  if(a.hp<=0){
   tags++;if(head)heads++;streak++;streakT=time;if(streak>maxStreak)maxStreak=streak
-  killMark=.36;hitStop26=Math.max(hitStop26,(head?.085:.055)*Math.min(1.7,guns[gun][6]));killFreeze26=Math.max(killFreeze26,(head?.11:.085)*Math.min(1.5,guns[gun][6]));killFlash26=.13;killSfx(streak);a.angry=0;a.hp=a.guard?120:150
+  killMark=.36;hitStop26=Math.max(hitStop26,(head?.085:.055)*Math.min(1.7,guns[gun][6]));killFreeze26=Math.max(killFreeze26,(head?.11:.085)*Math.min(1.5,guns[gun][6]));killFlash26=.13;shield=Math.min(100,shield+6);killSfx(streak);a.angry=0;a.hp=a.guard?120:150
   if(streak>=2){ const nm=['','','双杀！','三杀！','四杀！','五杀！','六杀！']; banner26(streak<7?nm[streak]:streak+' 连杀！',head?'爆头击杀':'',head?'hs':'') }
   if(a.guard){glW(glRole(a)||'fire',-.06);glSave(true);if(cp33){const gi=guards.indexOf(a);if(gi>=0)cpNet({t:'gd',k:cp33.id,head:!!head,i:gi,x:+a.x.toFixed(1),z:+a.z.toFixed(1)});a.remote26=null;cpAwardGuard(cp33.id,cp33.me.name,!!head)}releaseGuard(a);a.stun=0}else{a.out=0}
   a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.aim26=0
@@ -22253,6 +22258,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           每发命中都有极短的顿挫（爆头更明显），命中音爆头带高频脆响、躯干带低频闷响；开火瞬间镜头有一记轻微推力（威力越大越明显）；M8 霰弹枪击发后会自动传来泵动上膛声；H9 栓动步枪每发后自动拉栓退壳，V6 转轮带弹巢转动声，其余经典枪械击发后有轻微枪机复进声。
           子弹打在水面会溅起水花并伴随水声；打在草地/地面是低沉的着弹声；打在墙面/掩体有跳弹声，弹壳落地也有零星金属响。多名保安接敌时会分工：最近的一人压制、其余绕侧翼包抄（伴随电台吱声），星级上涨时远处保安会喊话增援。
           命中威力越大的枪屏幕冲击越强（H9/霰弹枪命中时镜头抖动明显），枪模后坐幅度也按威力放大。
+          被击中时镜头会按来袭方向"甩头"（前方来弹后仰、侧面来弹偏转）；手雷爆炸的冲击波会把镜头向外掀开并短暂拉宽视野。击倒敌人回复少量护盾（单机/合作 +6，PVP/大平台 +8）。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
