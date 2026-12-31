@@ -13985,6 +13985,11 @@ function killSfx(n){
  buzz(n>=2?[18,30,42]:[16,26,36])
 }
 function whiz(pan){
+ const pn=Math.max(-1,Math.min(1,pan||0))
+ // 近失弹掠过耳边：镜头朝子弹反侧轻甩一下、对应握把轻颤（无声模式也有体感）
+ hcY26=Math.max(-.16,Math.min(.16,hcY26+pn*.024))
+ kickSide26=pn;kickAt26=performance.now()
+ try{ if(typeof xgpRumble==='function'&&typeof xgp!=='undefined'&&xgp&&xgp.on)xgpRumble(.08,.12+.22*Math.abs(pn),70) }catch(e){}
  if(!audio||!X.sound)return
  ensureNoise()
  const t=audio.currentTime,src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),st=audio.createStereoPanner()
@@ -22262,6 +22267,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           命中威力越大的枪屏幕冲击越强（H9/霰弹枪命中时镜头抖动明显），枪模后坐幅度也按威力放大。
           被击中时镜头会按来袭方向"甩头"（前方来弹后仰、侧面来弹偏转）；手雷爆炸的冲击波会把镜头向外掀开并短暂拉宽视野。击倒敌人回复少量护盾（单机/合作 +6，PVP/大平台 +8）。
           接入手柄（Xbox 布局）后开火、受击、爆炸、换弹、击杀均有双马达震动；受击与爆炸的震动会偏向来袭一侧的握把。
+          子弹擦身而过时会有呼啸声，镜头朝反侧轻甩、手柄对应握把轻颤，这是"差点被打中"的提示。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
