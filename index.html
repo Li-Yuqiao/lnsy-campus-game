@@ -8243,7 +8243,7 @@ function Mx(o){
  }
  return root
 }
-function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high","cine"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={nick:"",style:{...Fs},weather:"clear",season:"夏",quality:autoQuality23(),badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1,newyear:!1,newyearSign:"",festsSeen:[],festSigns:{}};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{nick:typeof t.nick=="string"?t.nick.replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,10):"",style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,newyear:t.newyear===!0,newyearSign:typeof t.newyearSign=="string"?t.newyearSign.slice(0,24):"",festsSeen:Array.isArray(t.festsSeen)?t.festsSeen.filter(e=>typeof e=="string").slice(0,40):[],festSigns:t.festSigns&&typeof t.festSigns=="object"?t.festSigns:{},study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
+function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high","cine"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={nick:"",cidDone:!1,style:{...Fs},weather:"clear",season:"夏",quality:autoQuality23(),badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1,newyear:!1,newyearSign:"",festsSeen:[],festSigns:{}};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{nick:typeof t.nick=="string"?t.nick.replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,10):"",cidDone:t.cidDone===!0,style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,newyear:t.newyear===!0,newyearSign:typeof t.newyearSign=="string"?t.newyearSign.slice(0,24):"",festsSeen:Array.isArray(t.festsSeen)?t.festsSeen.filter(e=>typeof e=="string").slice(0,40):[],festSigns:t.festSigns&&typeof t.festSigns=="object"?t.festSigns:{},study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
   low:    { mobileRatio: 1.0,  mobilePixels: 520000,  desktopRatio: 1.0,  desktopPixels: 1050000 },
   medium: { mobileRatio: 1.35, mobilePixels: 900000,  desktopRatio: 1.15, desktopPixels: 1500000 },
   high:   { mobileRatio: 1.85, mobilePixels: 1700000, desktopRatio: 1.45, desktopPixels: 2850000 },
@@ -17358,8 +17358,8 @@ function cidBuild(){
  const root=document.createElement('div'); root.id='cid31'; root.hidden=true
  root.innerHTML='<div class="sheet-card" role="dialog" aria-modal="true" aria-label="进入实验园">'
   +'<span class="eyebrow">实验园 · 校园漫游</span>'
-  +'<h2>先认识一下你</h2>'
-  +'<p class="sheet-lead">起个名字、挑一身装扮，加入常开的校园大平台，和在线同学一起在实验园里逛。</p>'
+  +'<h2 id="cid-title">先认识一下你</h2>'
+  +'<p id="cid-lede" class="sheet-lead">起个名字、挑一身装扮，加入常开的校园大平台，和在线同学一起在实验园里逛。</p>'
   +'<h3>你的名字</h3>'
   +'<input id="cid-name" class="cid-name" type="text" maxlength="10" placeholder="输入昵称（最多 10 个字）" autocomplete="off" spellcheck="false">'
   +'<h3>校服配色</h3><div class="swatches" id="cid-outfit">'+Ex.map(o=>'<button type="button" data-outfit="'+o+'" title="'+o+'"></button>').join('')+'</div>'
@@ -17398,12 +17398,47 @@ function cidPaint(){
  if(g)g.checked=!!cidSel.glasses
  if(p)p.checked=!!cidSel.pack
 }
-function campusIdGate(){
+function cidSyncUI(){
+ try{ const b=document.getElementById('btn-cid'); if(b){ const nm=cidClean(X.nick||''); b.textContent=(X.cidDone&&nm)?('身份：'+nm+' · 修改'):'设定名字与外观' } }catch(e){}
+ try{ const ni=document.getElementById('opt-nick'); if(ni&&document.activeElement!==ni)ni.value=cidClean(X.nick||'') }catch(e){}
+}
+function campusEnter(act,nm,style){
+ nm=cidClean(nm)||('同学'+Math.floor(100+Math.random()*900))
+ style={outfit:style&&Ex.includes(style.outfit)?style.outfit:'navy',hair:style&&Ax.includes(style.hair)?style.hair:'short',hat:style&&Cx.includes(style.hat)?style.hat:'none',glasses:!!(style&&style.glasses),pack:!!(style&&style.pack)}
+ if(style.outfit==='gown'&&!(X.study&&X.study.graduated))style.outfit='navy'
+ X.nick=nm; Object.assign(X.style,style)
+ try{ nt&&nt.setStyle(style); if(B&&B.setStyleState)B.setStyleState(nt?nt.avatarStyle:style) }catch(e){}
+ if(typeof MP!=='undefined'&&MP)MP.name=nm
+ try{ localStorage.setItem('mp32name',nm) }catch(e){}
+ if(act==='join'){
+  X.cidDone=true
+  try{
+   if(MP.room&&!MP.inGame){ MP.send({t:'leave'}); MP.room=null }
+   MP.campusOn=true; MP.name=nm
+   tag21=startTag21(false,'coop'); nt.viewMode=0
+   try{ MP.startCampus(nm) }catch(e){ console.error(e) }
+  }catch(e){ console.error(e) }
+ }
+ try{ Fe() }catch(e){}
+ cidSyncUI()
+ try{ B&&B.onEnter&&B.onEnter() }catch(e){}
+}
+function campusAutoJoin(){
+ const s=(typeof nt!=='undefined'&&nt&&nt.avatarStyle)||X.style||Fs
+ campusEnter('join',X.nick,s)
+}
+function campusIdGate(force){
  if(typeof B==='undefined'||!B||typeof va==='undefined'||!va||(typeof $e!=='undefined'&&$e)||(typeof Kd!=='undefined'&&Kd))return false
+ // 已经存好名字和外观：再次进入直接加入大平台，不再弹设置框；只有点「修改身份」传 force=true 才打开
+ if(!force&&X.cidDone&&cidClean(X.nick)){ try{ campusAutoJoin(); return true }catch(e){ console.error(e) } }
  try{ cidBuild() }catch(e){ return false }
  const s=(typeof nt!=='undefined'&&nt&&nt.avatarStyle)||X.style||Fs
  cidSel={outfit:Ex.includes(s.outfit)?s.outfit:'navy',hair:Ax.includes(s.hair)?s.hair:'short',hat:Cx.includes(s.hat)?s.hat:'none',glasses:!!s.glasses,pack:!!s.pack}
  cid31.root.querySelector('#cid-outfit button[data-outfit="gown"]')?.classList.toggle('hidden',!!(X.study&&!X.study.graduated))
+ const tt=cid31.root.querySelector('#cid-title'),ld=cid31.root.querySelector('#cid-lede'),jb=cid31.root.querySelector('[data-cid="join"]')
+ if(tt)tt.textContent=force?'修改你的身份':'先认识一下你'
+ if(ld)ld.textContent=force?'改完点「保存并加入大平台」即可生效，在线同学会看到新的名字和外观。':'起个名字、挑一身装扮，加入常开的校园大平台，和在线同学一起在实验园里逛。'
+ if(jb)jb.textContent=force?'保存并加入大平台':'加入大平台'
  cid31.name.value=cidClean(X.nick||'')
  cidPaint()
  cid31.root.hidden=false
@@ -17412,25 +17447,33 @@ function campusIdGate(){
 }
 function campusIdGo(act){
  if(!cidSel||!cid31)return
- let nm=cidClean(cid31.name&&cid31.name.value)
- if(!nm)nm='同学'+Math.floor(100+Math.random()*900)
- const style={outfit:cidSel.outfit==='gown'&&!(X.study&&X.study.graduated)?'navy':cidSel.outfit,hair:cidSel.hair,hat:cidSel.hat,glasses:!!cidSel.glasses,pack:!!cidSel.pack}
- X.nick=nm; Object.assign(X.style,style)
- try{ nt&&nt.setStyle(style); if(B&&B.setStyleState)B.setStyleState(nt?nt.avatarStyle:style) }catch(e){}
- try{ Fe() }catch(e){}
+ const nm=cidClean(cid31.name&&cid31.name.value)||('同学'+Math.floor(100+Math.random()*900))
+ const style={outfit:cidSel.outfit,hair:cidSel.hair,hat:cidSel.hat,glasses:!!cidSel.glasses,pack:!!cidSel.pack}
  cid31.root.hidden=true
- if(typeof MP!=='undefined'&&MP)MP.name=nm
- try{ localStorage.setItem('mp32name',nm) }catch(e){}
- if(act==='join'){
-  try{
-   if(MP.room&&!MP.inGame){ MP.send({t:'leave'}); MP.room=null }
-   MP.campusOn=true; MP.name=nm
-   tag21=startTag21(false,'coop'); nt.viewMode=0
-   try{ MP.startCampus(nm) }catch(e){ console.error(e) }
-  }catch(e){ console.error(e) }
- }
- try{ B&&B.onEnter&&B.onEnter() }catch(e){}
+ campusEnter(act,nm,style)
 }
+try{
+ const stN=document.createElement('style'); stN.id='nick32-css'; stN.textContent='#avatar-sheet .nick-in{width:100%;box-sizing:border-box;margin:2px 0 4px;padding:10px 12px;background:#0b100b;border:1px solid rgba(243,237,223,.22);color:#f3eddf;font-family:inherit;font-size:14px;letter-spacing:.06em;border-radius:3px;outline:none}#avatar-sheet .nick-in:focus{border-color:#c0a46c}'; document.head.appendChild(stN)
+ const bcid=document.getElementById('btn-cid')
+ if(bcid)bcid.addEventListener('click',()=>{ try{ campusIdGate(true) }catch(e){ console.error(e) } })
+ const nin=document.getElementById('opt-nick')
+ if(nin){
+  nin.value=cidClean(X.nick||'')
+  nin.addEventListener('change',()=>{
+   const nm=cidClean(nin.value)||('同学'+Math.floor(100+Math.random()*900)); nin.value=nm
+   if(nm===X.nick){ cidSyncUI(); return }
+   X.nick=nm
+   try{ Fe() }catch(e){}
+   if(typeof MP!=='undefined'&&MP)MP.name=nm
+   try{ localStorage.setItem('mp32name',nm) }catch(e){}
+   try{ if(typeof MP!=='undefined'&&MP&&MP.campusOn&&typeof tag21!=='undefined'&&tag21&&tag21.mpSys)tag21.mpSys('profile') }catch(e){}
+   cidSyncUI()
+  })
+  // 在昵称框里打字时不要触发游戏快捷键（H/M/T/V 等）
+  document.addEventListener('keydown',e=>{ const tg=e.target; if(!tg||tg.id!=='opt-nick')return; e.stopPropagation(); if(e.key==='Escape'||e.key==='Enter'){ e.preventDefault(); tg.blur() } },true)
+ }
+ cidSyncUI()
+}catch(e){}
 
 function eu(){if(!(!va||$e||Kd||!B||!nt)){if(Kd=!0,Je.unlock(),Je.setEnabled(X.sound),Je.setScene(X.weather,$t.night>.5),!Cn)try{Di.requestPointerLock()?.catch?.(()=>{})}catch{}B.hideStart(),B.fadeToBlack(()=>{!B||!nt||($e=!0,B.setActive(!0),nt.enabled=!0,nt.resetInput(),nt.update(.016),B.showHud(),B.setTouch(Cn),B.toggleMap(!0),_i(),B.fadeFromBlack(),Je.sfx("enter"),B.toast("实验园",Cn?"左侧摇杆移动 · 右侧滑动看四周":"W A S D 移动 · E 互动 · V 视角 · O 天气",3400),ns())})}}function Ox(){if(!$e||!B||!nt)return;const o=!B.helpOpen;B.toggleHelp(o),o&&(nt.unlock(),nt.resetInput(),we?.resetInput())}
 let mpEnvGuest=false,mpEnvSkew=0,mpEnvSeason=null,mpEnvGlobal=false,mpEnvEnvBusy=false,mpEnvGlobalT=0;
@@ -18915,6 +18958,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           <button id="arena" class="armory26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 0v7m0 10v7M0 12h7m10 0h7"/></svg>经典枪战</button>
           <button id="photon26" class="armory26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>激光枪战</button>
           <button id="btn-about" class="ghost">关于本作品</button>
+          <button id="btn-cid" class="ghost" type="button">设定名字与外观</button>
         </div>
         <div class="start-actions trials26" style="flex-wrap:wrap">
           <span class="trials-label">挑战模式</span>
@@ -18979,6 +19023,8 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
         <span class="eyebrow">人物 · 装扮</span>
         <h2>今天穿什么</h2>
         <p class="sheet-lead">按 V 或点「视」切到第三人称，才能看见自己。所有选择会保存在本机。</p>
+        <h3>联机昵称</h3>
+        <input id="opt-nick" class="nick-in" type="text" maxlength="10" placeholder="输入昵称（最多 10 个字）" autocomplete="off" spellcheck="false" />
         <h3>校服配色</h3>
         <div class="swatches" id="outfit-opts">
           <button data-outfit="navy" title="省实验运动校服"></button>
