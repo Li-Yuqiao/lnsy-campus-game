@@ -13134,7 +13134,7 @@ function banner26(title,sub,cls){
   try{ bn26El.style.animation='none'; void bn26El.offsetWidth; bn26El.style.animation='' }catch(e){}
  }catch(e){}
 }
-let bloom26=0,lastSp26=0
+let bloom26=0,lastSp26=0,spHot26=-1
 function spreadNow26(){
  const e=!!energy,base=guns[gun][5]||.01
  const hip=e?1.4:hipK26[gun],ak=e?.55:adsK26[gun],mk=e?.5:moveK26[gun]
@@ -17481,7 +17481,7 @@ function shoot(){
  const list=targets26(),hits=new Map(),pvHits=new Map();let wallEnd=null
  if(!energy&&gun===4){
   // M8 霰弹枪：一次击发 7 颗弹丸，各自独立散布、独立判定
-  const R=spread*.62,per=power/7,hx=Math.hypot(d.x,d.z)||1,rx=-d.z/hx,rz=d.x/hx
+  const R=spread*.62*(1-.25*ads),per=power/7,hx=Math.hypot(d.x,d.z)||1,rx=-d.z/hx,rz=d.x/hx
   const ux=-rz*d.y,uy=rz*d.x-rx*d.z,uz=rx*d.y
   for(let i=0;i<7;i++){
    const rad=R*Math.sqrt(Math.random()),ang=Math.random()*6.283,ca=Math.cos(ang)*rad,sa=Math.sin(ang)*rad
@@ -17890,6 +17890,8 @@ function update(dt){
   if(armed&&!scoped26){
    const dm=Math.round(Math.tan(spreadNow26())*(innerHeight/Math.tan(cam.fov*Math.PI/360))*cam.zoom*2),dd=Math.max(8,Math.min(220,dm))
    if(Math.abs(dd-lastSp26)>=1||!lastSp26){lastSp26=dd;aim.style.setProperty('--sp26',dd+'px');aim.style.setProperty('--sp26o','1')}
+   const hot=bloom26>(energy?.008:(bloomG26[gun]||.004)*2.4)?1:0
+   if(hot!==spHot26){spHot26=hot;aim.style.setProperty('--sp26c',hot?'#ff9d6b':'#ffffffb0')}
   }else if(lastSp26){lastSp26=0;aim.style.setProperty('--sp26o','0')}
  }catch(e){}
  aim.classList.toggle('reddot26',armed&&ads>.5&&!energy&&(gun===0||gun===1))
@@ -20640,7 +20642,7 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 #laser21>div#aim21.hit26.head26::before,#laser21>div#aim21.reddot26.hit26.head26::before,#laser21>div#aim21.scope.hit26.head26::before{left:-13px;top:-13px;width:26px;height:26px;margin:0;border-radius:0;background:linear-gradient(45deg,transparent 40%,#ff5636 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#ff5636 40% 60%,transparent 60%);box-shadow:none;filter:drop-shadow(0 0 4px #ff2a00)}
 #laser21>div#aim21.scope.hit26.head26::before{left:50%;top:50%;margin:-13px 0 0 -13px}
 #laser21>div#aim21.kill26.hit26::before{filter:drop-shadow(0 0 5px #ff5a3c)}
-#laser21>div#aim21:not(.kill26):not(.scope)::after{content:"";position:absolute;left:50%;top:50%;width:var(--sp26,0px);height:var(--sp26,0px);margin:calc(var(--sp26,0px) * -0.5) 0 0 calc(var(--sp26,0px) * -0.5);border-radius:50%;border:1.5px solid #ffffffb0;box-shadow:0 0 0 1px #00000055;pointer-events:none;opacity:var(--sp26o,0);box-sizing:border-box}
+#laser21>div#aim21:not(.kill26):not(.scope)::after{content:"";position:absolute;left:50%;top:50%;width:var(--sp26,0px);height:var(--sp26,0px);margin:calc(var(--sp26,0px) * -0.5) 0 0 calc(var(--sp26,0px) * -0.5);border-radius:50%;border:1.5px solid var(--sp26c,#ffffffb0);box-shadow:0 0 0 1px #00000055;pointer-events:none;opacity:var(--sp26o,0);box-sizing:border-box}
 @keyframes hitPop26{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 #laser21>div#aim21.hit26::before{animation:hitPop26 .13s ease-out}
 @keyframes killPop26{0%{transform:scale(.5)}100%{transform:scale(1.12)}}
