@@ -17542,7 +17542,13 @@ function onRunOver(nw,ng){
  if(ng)allyDown27(pos.x,pos.z,rmsg);else message(rmsg,1.05)
 }
 // 压制射击：子弹从追捕保安身边 1.25 米内呼啸而过时，他会被迫躲避片刻——降低命中率、拖慢开火并更倾向找掩体
-let supMsgAt=-9,rldMsgAt=-9
+let supMsgAt=-9,rldMsgAt=-9,hb26=-9
+// 濒危反馈：盾量 ≤32 时红色边缘脉动 + 双重心跳（越低越快越强），单机与联机共用
+function lowHp26(){
+ const low=armed&&recovery<=0&&shield>0&&shield<=32, k=low?1-shield/32:0
+ if(low&&time-hb26>.56+.4*(shield/32)){ hb26=time; tone(64,.1,0,.075); tone(50,.085,0,.06,.13) }
+ return low?k:-1
+}
 function suppress26(o,d,maxT){
  const lim=Math.min(maxT,42)
  for(const g of guards){
@@ -17903,7 +17909,7 @@ function update(dt){
  pad.children[7].textContent='雷×'+nades;pad.children[7].classList.toggle('off',nades<=0)
  pad.children[8].textContent='烟×'+smokes;pad.children[8].classList.toggle('off',smokes<=0)
  note.hidden=info<=0
- hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
+ { const k=lowHp26(); hud.style.boxShadow=[damage>0?'inset 0 0 90px #ff422999':'',k>=0?'inset 0 0 '+(56+42*(.5+.5*Math.sin(time*(5.4+k*3.2)))*(.65+k*.7)).toFixed(1)+'px rgba(255,46,42,'+(.12+.3*(.5+.5*Math.sin(time*(5.4+k*3.2)))*(.45+k*.7)).toFixed(3)+')':''].filter(Boolean).join(',')||'none' }
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
 return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,profileToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,bloom:+bloom26.toFixed(4),spread:+spreadNow26().toFixed(4),fall25:+falloff26(25).toFixed(3),hitStop:+hitStop26.toFixed(3),mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,profileOpen:profOpen,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
@@ -21245,6 +21251,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           准星出现命中 × / 爆头红 × / 击杀红环；击杀有短暂顿挫与镜头冲击；枪声按枪械区分（冲锋枪短促、栓动步枪低沉长尾），枪口到弹着点有曳光。
           对追捕保安持续压制射击（子弹从他身旁掠过）会让他躲闪、打不准；近处跑动会被听到脚步；近距离的保安会打 2–3 发短点射；被击中时准星也会短暂扩散。
           保安打空弹匣会进掩体换弹并喊话，是压上的好时机；H9 栓动步枪躯干一枪即可击倒保安；弹匣剩最后五分之一时每发会有一声轻提示音。
+          盾量低于三成时屏幕边缘泛起红色脉动并伴随心跳声，越低越快越强——该找掩体了（单机与联机同样生效）。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
