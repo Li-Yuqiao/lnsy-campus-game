@@ -15564,11 +15564,12 @@ function radarDraw(){
      const p=proj(pt.x,pt.z); ctx.fillStyle=pt.own==='red'?'#ff6a52':pt.own==='blue'?'#5aa2ff':'#dfe7ee'; ctx.fillRect(p.x-5,p.y-5,10,10)
     }
    }
+   const btyId=(pv.bty&&pv.timeLeft>pv.bty.until)?pv.bty.id:''
    for(const p of pv.peers){
     if(p.left||!p.vis||!p.salive)continue
     const mate=pv.mode!=='gun'&&p.team===pv.me.team, spot=(p.spotted||0)>time
-    const col=spot?'#ffb44d':mate?'#63f4cd':(p.team==='blue'?'#7fb6ff':'#ff8f78')
-    dot(p.x,p.z,col,mate?7:8,spot?'rgba(255,180,77,0.55)':null)
+    const col=(btyId===p.id?'#ffd94d':spot?'#ffb44d':mate?'#63f4cd':(p.team==='blue'?'#7fb6ff':'#ff8f78'))
+    dot(p.x,p.z,col,mate?7:8,(btyId===p.id)?'rgba(255,217,77,0.9)':spot?'rgba(255,180,77,0.55)':null)
    }
   } else if(typeof cp33!=='undefined'&&cp33){
    for(const p of cp33.peers){
@@ -15714,7 +15715,7 @@ function initPvp26(){
   peers:[],st:{},dead:false,respawnT:0,kills:{},sb:{},dmgBy:{},mk:{n:0,t:-9},depSel:-1,
   flags:{red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}},
   sc:{red:0,blue:0},timeLeft:PV_ROUND26,phase:'play',winner:'',ev:{n:0,s:''},evN:0,
-  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false,pts:null,dom:null}
+  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false,pts:null,dom:null,bty:null,btyT:12,lastBty:''}
  if(pv.mode==='dom'){ pv.pts=PV_DOM26.map(q=>({id:q.id,name:q.name,x:q.x,z:q.z,own:'',by:'',p:0})); pv.sc={red:PV_DOMTK26,blue:PV_DOMTK26} }
  pvBuildPeers(); if(pv.mode==='ctf')pvBuildFlags(); if(pv.mode==='dom')pvBuildDom(); pvSpawnLocal(true)
  try{ sbBuild() }catch(err){}
@@ -16024,12 +16025,13 @@ function pvHostEnd(){
  pvCheckWin()
  pvHostBroadcast(); pvShowEnd()
 }
-function pvHostBroadcast(){ if(pv&&pv.isHost)MP.relay({t:'fl',f:pv.flags,sc:pv.sc,tl:+pv.timeLeft.toFixed(1),ph:pv.phase,w:pv.winner||'',k:pv.kills,ev:pv.ev,pts:pv.mode==='dom'?pv.pts:undefined}) }
+function pvHostBroadcast(){ if(pv&&pv.isHost)MP.relay({t:'fl',f:pv.flags,sc:pv.sc,tl:+pv.timeLeft.toFixed(1),ph:pv.phase,w:pv.winner||'',k:pv.kills,ev:pv.ev,pts:pv.mode==='dom'?pv.pts:undefined,bty:pv.bty||null}) }
 function pvApplyFl(d){
  if(!pv||pv.isHost||!d)return
  if(d.f)pv.flags=d.f
  if(d.sc)pv.sc=d.sc
  if(d.pts&&pv.mode==='dom')pv.pts=d.pts
+ if('bty' in d)pv.bty=d.bty||null
  if(typeof d.tl==='number')pv.timeLeft=d.tl
  if(d.ph)pv.phase=d.ph
  if('w' in d)pv.winner=d.w||''
@@ -16052,19 +16054,22 @@ function pvApplyFl(d){
 function pvFeed(victim,d){
  if(!pv)return
  const k=d.k||'', head=!!d.head
+ const btyOk=!!(pv.bty&&pv.bty.id===victim&&pv.timeLeft>pv.bty.until)
+ const btyHit=!!(btyOk&&k&&k!==victim)
  const vname=pvSbNameOf(victim)||'玩家'
  const vic=pvSb(victim,vname); vic.d++; vic.st=0
  if(k&&k!==victim){
   const kname=pvSbNameOf(k)
-  const pts=100+(head?25:0)
+  const pts=100+(head?25:0)+(btyHit?150:0)
   pvAwardKill(k,kname,pts,head)
   if(Array.isArray(d.a))for(const aid of d.a){ if(!aid||aid===k||aid===victim)continue; const ae=pvSb(aid,pvSbNameOf(aid)); ae.a++; ae.s+=40; if(aid===pv.id){ message('助攻 '+kname+' 击倒 '+vname+' +40',1.3); rkAdd(40,'a'); msnAdd('a') } }
-  kfPush('<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':''),k===pv.id)
-  if(k===pv.id)message('击倒 '+vname+' +'+pts+(head?' · 爆头':''),1.6)
-  else if(victim!==pv.id)message(kname+' 击倒了 '+vname+(head?' · 爆头':''),1.4)
+  kfPush('<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(btyHit?' · ★悬赏 +150':''),k===pv.id)
+  if(k===pv.id)message('击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀 +150':''),1.6)
+  else if(victim!==pv.id)message(kname+' 击倒了 '+vname+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀':''),1.4)
  } else {
   kfPush('<b>'+sbEsc(vname)+'</b> 倒下了',false)
  }
+ if(pv.bty&&pv.bty.id===victim){ pv.bty=null; if(pv.isHost){ pv.btyT=4; pv.hostT=0 } }
 }
 function pvShowEnd(){
  if(!pv||pv.phase!=='end'||document.getElementById('pv-end31'))return
@@ -16086,7 +16091,7 @@ function pvReset(){
  const el=document.getElementById('pv-end31'); if(el)el.remove()
  resetRound26(true)
  pv.dead=false; pv.respawnT=0; pv.kills={}; pv.sc={red:0,blue:0}; pv.timeLeft=PV_ROUND26; pv.phase='play'; pv.winner=''
- pv.sb={}; pv.dmgBy={}; pv.mk={n:0,t:-9}; pv.depSel=-1; pv.winRec=false
+ pv.sb={}; pv.dmgBy={}; pv.mk={n:0,t:-9}; pv.depSel=-1; pv.winRec=false; pv.bty=null; pv.btyT=12; pv.lastBty=''
  pv.ev={n:0,s:''}; pv.evN=0; pv.hostT=0; pv.flagTryT=0
  pv.flags={red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}}
  if(pv.mode==='dom'){ pv.sc={red:PV_DOMTK26,blue:PV_DOMTK26}; pv.pts=PV_DOM26.map(q=>({id:q.id,name:q.name,x:q.x,z:q.z,own:'',by:'',p:0})) }
@@ -16128,6 +16133,7 @@ function pvSys(kind,arg){
      else {f.s='home';f.by=null}
     }
    }
+   if(pv.bty&&pv.bty.id===arg){ pv.bty=null; pv.btyT=1 }
    pv.hostT=0
   }
  } else if(kind==='roster'){
@@ -16171,6 +16177,24 @@ function pvTick(dt){
    if(pv.mode==='ctf')pvHostCtf(dt)
    else if(pv.mode==='dom')pvHostDom(dt)
    if(pv.timeLeft<=0&&pv.phase==='play')pvHostEnd()
+   if(pv.phase==='play'){
+    if(pv.bty&&pv.timeLeft<=pv.bty.until){ pv.bty=null; pv.btyT=2; pv.hostT=0 }
+    if(!pv.bty){
+     pv.btyT-=dt
+     if(pv.btyT<=0){
+      const arr=pv.roster.map(r=>({id:r.id,s:(pv.sb[r.id]&&pv.sb[r.id].s)||0})).sort((a,b)=>b.s-a.s)
+      if(!arr.length||arr[0].s<=0)pv.btyT=3
+      else{
+       let pick=arr[0].id
+       if(pick===pv.lastBty&&arr[1]&&arr[1].s>0)pick=arr[1].id
+       pv.bty={id:pick,until:+(pv.timeLeft-45).toFixed(1)}
+       pv.lastBty=pick
+       pvEv(pvRName(pick)+' 成为悬赏目标！击倒可得 +150','score')
+       pv.hostT=0
+      }
+     }
+    }
+   }
   }
   pv.hostT-=dt
   if(pv.hostT<=0){ pv.hostT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.85:.22; pvHostBroadcast() }
@@ -16181,6 +16205,7 @@ function pvTick(dt){
 function pvVisual(dt){
  const k=1-Math.exp(-dt*13), kw=Math.min(1,dt*14)
  let anyLabel=false
+ const btyId=(pv.bty&&pv.timeLeft>pv.bty.until)?pv.bty.id:''
  for(const p of pv.peers){
   if(!p.vis||p.left)continue
   if(Math.hypot(p.sx-p.x,p.sz-p.z)>8){p.x=p.sx;p.y=p.sy;p.z=p.sz;p.yaw=p.syaw}
@@ -16190,7 +16215,7 @@ function pvVisual(dt){
   p.hid=smokeBlocked(cam.position.x,cam.position.z,p.x,p.z)
   p.root.visible=!!(p.vis&&p.salive&&!p.hid)
   try{ p.el.classList.toggle('spotted',(p.spotted||0)>time) }catch(e){}
-  if(p.salive&&!p.hid){ p.span.textContent=p.name+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
+  if(p.salive&&!p.hid){ p.span.textContent=(btyId===p.id?'★悬赏 ':'')+p.name+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
  }
  if(anyLabel){
   cam.updateMatrixWorld(); cam.matrixWorldInverse.copy(cam.matrixWorld).invert()
@@ -16230,20 +16255,21 @@ function pvAlertTxt(){
  if(!pv)return '联机对战'
  if(pv.netDown)return (typeof MP!=='undefined'&&MP&&MP.cloud&&MP.cloud.welcomed)?'网络波动 · 正在自动重连…':'联机已断开 · 点上方「退出对战」返回主界面'
  const sec=Math.max(0,Math.ceil(pv.timeLeft)), mm=Math.floor(sec/60), ss=('0'+(sec%60)).slice(-2)
+ const btySfx=(pv.bty&&pv.timeLeft>pv.bty.until&&pv.phase==='play')?' · ★悬赏 '+pvRName(pv.bty.id)+' '+Math.ceil(pv.timeLeft-pv.bty.until)+'s':''
  if(pv.mode==='gun'){
   const my=pv.kills[pv.id]||0
-  return '军备竞赛 · 先取 7 杀获胜 · 你 '+my+'/7 · 当前第 '+Math.min(7,my+1)+' 把枪'+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')
+  return '军备竞赛 · 先取 7 杀获胜 · 你 '+my+'/7 · 当前第 '+Math.min(7,my+1)+' 把枪'+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')+btySfx
  }
  if(pv.mode==='dom'){
   const nm={red:'红队',blue:'蓝队'}
   if(pv.phase==='end')return '对局结束 · '+nm.red+' '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' '+nm.blue
   const ptx=(pv.pts||[]).map(q=>q.id+(q.own==='red'?'红':q.own==='blue'?'蓝':'中')).join(' ')
-  return '占点征服 · '+nm.red+' '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' '+nm.blue+' · '+ptx+' · '+mm+':'+ss+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')
+  return '占点征服 · '+nm.red+' '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' '+nm.blue+' · '+ptx+' · '+mm+':'+ss+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')+btySfx
  }
  if(pv.mode==='tdm'){
   const nm={red:'红队',blue:'蓝队'}
   if(pv.phase==='end')return '对局结束 · '+nm.red+' '+pv.sc.red+' : '+pv.sc.blue+' '+nm.blue
-  return '团队死斗 · '+nm.red+' '+pv.sc.red+' : '+pv.sc.blue+' '+nm.blue+' · '+mm+':'+ss+' · 先取 '+PV_TDMWIN26+' 杀'+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')
+  return '团队死斗 · '+nm.red+' '+pv.sc.red+' : '+pv.sc.blue+' '+nm.blue+' · '+mm+':'+ss+' · 先取 '+PV_TDMWIN26+' 杀'+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')+btySfx
  }
  const nm={red:'红队',blue:'蓝队'}, f=pv.flags
  const ft=(w)=>{ const q=f[w]; return q.s==='home'?'在基地':q.s==='carried'?(q.by===pv.id?'你正携带':(pvRName(q.by)+'携带中')):'掉落' }
@@ -16252,7 +16278,7 @@ function pvAlertTxt(){
  let s='校徽争夺 · '+nm.red+' '+pv.sc.red+' : '+pv.sc.blue+' '+nm.blue+' · '+mm+':'+ss+' · 我方校徽'+ft(pv.me.team)+' · 敌方校徽'+ft(ef)
  if(pv.dead)s+=' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s'
  else if(pvCarry())s+=' · ⚑ 快送回己方旗座！'
- return s
+ return s+btySfx
 }
 function pvAlertCol(){
  if(!pv)return '#9fffea'
@@ -16271,11 +16297,12 @@ function pvBoardSpec(){
  const net=(pv.netDown?'重连中':((MP&&MP.cloud&&MP.cloud.rtt)?('延迟 '+MP.cloud.rtt+' ms'):((MP.ws&&MP.ws.readyState===1)?'直连':'—')))
  const title=pv.mode==='gun'?'军备竞赛 · 战绩':pv.mode==='dom'?'占点征服 · 战绩':pv.mode==='tdm'?'团队死斗 · 战绩':'校徽争夺 · 战绩'
  const info=pv.mode==='gun'?('先取 '+PV_GUNWIN26+' 杀获胜 · 剩余 '+mm+':'+ss+' · '+net):pv.mode==='dom'?('红 '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' 蓝 · '+(pv.pts||[]).map(q=>q.id+(q.own==='red'?'红':q.own==='blue'?'蓝':'中')).join(' ')+' · 剩余 '+mm+':'+ss+' · '+net):pv.mode==='tdm'?('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 先取 '+PV_TDMWIN26+' 杀 · 剩余 '+mm+':'+ss+' · '+net):('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 剩余 '+mm+':'+ss+' · '+net)
+ const btyTxt=(pv.bty&&pv.timeLeft>pv.bty.until&&pv.phase==='play')?(' · ★悬赏：'+pvSbNameOf(pv.bty.id)+' '+Math.ceil(pv.timeLeft-pv.bty.until)+'s'):''
  return {title:title,
-  sub:'<span>'+sbEsc(info)+'</span><span>你的战绩：击倒 '+me.k+' · 阵亡 '+me.d+' · 助攻 '+me.a+' · 得分 '+me.s+'</span>',
+  sub:'<span>'+sbEsc(info+btyTxt)+'</span><span>你的战绩：击倒 '+me.k+' · 阵亡 '+me.d+' · 助攻 '+me.a+' · 得分 '+me.s+'</span>',
   cols:['击倒','阵亡','助攻','连杀','得分'],
   rows:rowsO.map(o=>({me:o.r.id===pv.id,tm:o.r.team==='red'?'r':o.r.team==='blue'?'b':'f',tmLbl:pv.mode==='gun'?'混':(o.r.team==='red'?'红':'蓝'),name:o.r.name,cells:[o.e.k,o.e.d,o.e.a,o.e.st,o.e.s]})),
-  foot:'击倒 +100 · 爆头 +25 · 助攻 +40 · 夺旗 +300<br>'+sbEsc(rkLine())+'<br>今日任务：'+msnFoot()}
+  foot:'击倒 +100 · 爆头 +25 · 助攻 +40 · 夺旗 +300 · 悬赏击杀 +150<br>'+sbEsc(rkLine())+'<br>今日任务：'+msnFoot()}
 }
 function pvStats(){
  if(!pv)return null
@@ -16283,7 +16310,7 @@ function pvStats(){
   dead:pv.dead,respawnT:+Math.max(0,pv.respawnT).toFixed(2),carry:pvCarry(),netDown:pv.netDown,sb:pv.sb,sbOpen:sbHold||sbPin,lastRadio:pv.lastRadio||null,radioOpen:radOpen,
   flags:{red:{s:pv.flags.red.s,by:pv.flags.red.by||'',x:+pv.flags.red.x.toFixed(1),z:+pv.flags.red.z.toFixed(1)},blue:{s:pv.flags.blue.s,by:pv.flags.blue.by||'',x:+pv.flags.blue.x.toFixed(1),z:+pv.flags.blue.z.toFixed(1)}},
   smoke:{n:smokes,live:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),hidden:pv.peers.filter(p=>p.hid).map(p=>p.id)},
-  kills:pv.kills,ev:pv.ev,evN:pv.evN,pts:pv.pts?pv.pts.map(q=>({id:q.id,own:q.own||'',by:q.by||'',p:+q.p.toFixed(2)})):null,endShown:!!document.getElementById('pv-end31'),
+  kills:pv.kills,ev:pv.ev,evN:pv.evN,pts:pv.pts?pv.pts.map(q=>({id:q.id,own:q.own||'',by:q.by||'',p:+q.p.toFixed(2)})):null,bty:pv.bty?{id:pv.bty.id,rem:Math.max(0,+(pv.timeLeft-pv.bty.until).toFixed(1))}:null,endShown:!!document.getElementById('pv-end31'),
   peers:pv.peers.map(p=>({id:p.id,name:p.name,team:p.team,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,left:p.left,spotted:(p.spotted||0)>time}))}
 }
 
