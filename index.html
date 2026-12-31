@@ -16285,7 +16285,7 @@ function pvAwardKill(killerId,killerName,pts,head){
  const e=pvSb(killerId,killerName); e.k++; e.st++; if(e.st>(e.ms||0))e.ms=e.st; e.s+=pts; if(head)e.hs++
  if(killerId===pv.id){
   rkAdd(pts,'k'); msnAdd('k'); if(head){ msnAdd('hs'); rkAdd(0,'hs') }
-  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1));killFreeze26=Math.max(killFreeze26,(head?.1:.075)*Math.min(1.5,guns[gun]?guns[gun][6]:1));killFlash26=.13;shield=Math.min(100,shield+8)
+  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1));killFreeze26=Math.max(killFreeze26,(head?.1:.075)*Math.min(1.5,guns[gun]?guns[gun][6]:1));killFlash26=.13;shield=Math.min(100,shield+8);lastKill26=time
   const mk=pv.mk||(pv.mk={n:0,t:-9})
   if(time-mk.t<3.2)mk.n++; else mk.n=1
   mk.t=time
@@ -17150,7 +17150,7 @@ function cpAwardKill(killerId,killerName,pts,head){
  const e=cpSb(killerId,killerName); e.k++; e.st++; if(e.st>(e.ms||0))e.ms=e.st; e.s+=pts; if(head)e.hs++
  if(killerId===cp33.id){
   rkAdd(pts,'k'); msnAdd('k'); if(head){ msnAdd('hs'); rkAdd(0,'hs') }
-  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1));killFreeze26=Math.max(killFreeze26,(head?.1:.075)*Math.min(1.5,guns[gun]?guns[gun][6]:1));killFlash26=.13;shield=Math.min(100,shield+8)
+  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1));killFreeze26=Math.max(killFreeze26,(head?.1:.075)*Math.min(1.5,guns[gun]?guns[gun][6]:1));killFlash26=.13;shield=Math.min(100,shield+8);lastKill26=time
   const mk=cp33.mk||(cp33.mk={n:0,t:-9})
   if(time-mk.t<3.2)mk.n++; else mk.n=1
   mk.t=time
@@ -17824,7 +17824,7 @@ function applyHit26(a,dmg,head){
  a.hp=(a.hp??150)-dmg
  if(a.hp<=0){
   tags++;if(head)heads++;streak++;streakT=time;if(streak>maxStreak)maxStreak=streak
-  killMark=.36;hitStop26=Math.max(hitStop26,(head?.085:.055)*Math.min(1.7,guns[gun][6]));killFreeze26=Math.max(killFreeze26,(head?.11:.085)*Math.min(1.5,guns[gun][6]));killFlash26=.13;shield=Math.min(100,shield+6);killSfx(streak);a.angry=0;a.hp=a.guard?120:150
+  killMark=.36;hitStop26=Math.max(hitStop26,(head?.085:.055)*Math.min(1.7,guns[gun][6]));killFreeze26=Math.max(killFreeze26,(head?.11:.085)*Math.min(1.5,guns[gun][6]));killFlash26=.13;shield=Math.min(100,shield+6);lastKill26=time;killSfx(streak);a.angry=0;a.hp=a.guard?120:150
   if(streak>=2){ const nm=['','','双杀！','三杀！','四杀！','五杀！','六杀！']; banner26(streak<7?nm[streak]:streak+' 连杀！',head?'爆头击杀':'',head?'hs':'') }
   if(a.guard){glW(glRole(a)||'fire',-.06);glSave(true);if(cp33){const gi=guards.indexOf(a);if(gi>=0)cpNet({t:'gd',k:cp33.id,head:!!head,i:gi,x:+a.x.toFixed(1),z:+a.z.toFixed(1)});a.remote26=null;cpAwardGuard(cp33.id,cp33.me.name,!!head)}releaseGuard(a);a.stun=0}else{a.out=0}
   a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.aim26=0
@@ -17944,7 +17944,7 @@ function onRunOver(nw,ng){
  if(ng)allyDown27(pos.x,pos.z,rmsg);else message(rmsg,1.05)
 }
 // 压制射击：子弹从追捕保安身边 1.25 米内呼啸而过时，他会被迫躲避片刻——降低命中率、拖慢开火并更倾向找掩体
-let supMsgAt=-9,rldMsgAt=-9,hb26=-9,pinMsgAt=-9,radio26At=-9,lastNetT=-9,lastYaw26=0,gunLag26=0
+let supMsgAt=-9,rldMsgAt=-9,hb26=-9,pinMsgAt=-9,radio26At=-9,lastNetT=-9,lastYaw26=0,gunLag26=0,lastKill26=-99
 // 濒危反馈：盾量 ≤32 时红色边缘脉动 + 双重心跳（越低越快越强），单机与联机共用
 function lowHp26(){
  const low=armed&&recovery<=0&&shield>0&&shield<=32, k=low?1-shield/32:0
@@ -18020,7 +18020,7 @@ function update(dt){
  nt.yaw+=recY;returnYaw-=recY
  shake*=Math.exp(-17*dt);roll24*=Math.exp(-16*dt)
  if(reload>0){
-  reload-=dt
+  reload-=dt*(time-lastKill26<2.5?1.35:1)
   if(!relHalf&&reload<=guns[gun][4]*.55){relHalf=true;tone(1150,.035,0,.055);tone(700,.04,0,.05,.05);buzz(12)}
   if(reload<=0){reload=0;finishReload()}
  }
@@ -22306,6 +22306,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           换弹时镜头随上匣节奏微微下压侧倾再回正；近处手雷爆炸会有短暂的耳鸣。走近掉落的弹药箱（3 米内）会被自动吸向玩家，不再需要踩点拾取。
           H9/D2 开镜屏息时能听到自己的心跳，镜头随脉搏微微起伏；屏息耗尽力竭后准镜晃动会明显加剧。
           快速转身时枪模会滞后一拍再跟上（转向惯性），开镜时惯性减弱，手感更"有重量"。
+          击杀后 2.5 秒内换弹速度提升 35%，鼓励连续作战的节奏。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
