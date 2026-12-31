@@ -8241,11 +8241,61 @@ function Mx(o){
  }
  return root
 }
-function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={style:{...Fs},weather:"clear",season:"夏",quality:Cn?"medium":"high",badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
-  low:    { mobileRatio: 1.0,  mobilePixels: 720000,  desktopRatio: 1.0,  desktopPixels: 2000000 },
-  medium: { mobileRatio: 1.5, mobilePixels: 1100000, desktopRatio: 1.2, desktopPixels: 1950000 },
+function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={style:{...Fs},weather:"clear",season:"夏",quality:autoQuality23(),badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
+  low:    { mobileRatio: 1.0,  mobilePixels: 520000,  desktopRatio: 1.0,  desktopPixels: 1050000 },
+  medium: { mobileRatio: 1.35, mobilePixels: 900000,  desktopRatio: 1.15, desktopPixels: 1500000 },
   high:   { mobileRatio: 1.85, mobilePixels: 1700000, desktopRatio: 1.45, desktopPixels: 2850000 }
 };
+// Pick a starting preset from the GPU actually serving WebGL instead of assuming every desktop is discrete.
+function gpuTier23(name){
+  const s=String(name||"").toLowerCase();
+  if(!s)return "medium";
+  if(/swiftshader|llvmpipe|softpipe|software rasterizer|basic render driver/.test(s))return "low";
+  if(/geforce\s*mx|gtx\s*m\b/.test(s))return "medium";
+  if(/nvidia|geforce|rtx|gtx|quadro|tesla/.test(s))return "high";
+  if(/apple\s*m\d/.test(s))return "high";
+  if(/radeon\s*(rx|pro|vii)\b|firepro|\brx\s*\d/.test(s))return "high";
+  if(/intel[^,]*\barc\b/.test(s))return "high";
+  if(/mali|adreno|powervr|videocore|tegra|apple\s*gpu/.test(s))return "low";
+  if(/intel/.test(s))return /iris/.test(s)?"medium":"low";
+  if(/amd|radeon/.test(s))return "medium";
+  return "medium";
+}
+function detectGpu23(){
+  try{
+    const probe=document.createElement("canvas");
+    const gl=probe.getContext("webgl2",{powerPreference:"high-performance",antialias:false})||probe.getContext("webgl",{powerPreference:"high-performance",antialias:false});
+    if(!gl)return "low";
+    const ext=gl.getExtension("WEBGL_debug_renderer_info");
+    const name=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER);
+    try{gl.getExtension("WEBGL_lose_context")?.loseContext()}catch{}
+    return gpuTier23(name);
+  }catch(error){return "medium"}
+}
+function autoQuality23(){
+  const ua=navigator.userAgent||"";
+  if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua))return "low";
+  return detectGpu23();
+}
+const qualityOrder23=["low","medium","high"],qualityLabel23={low:"流畅",medium:"均衡",high:"精细"};
+// Shared shader detail gate: 1 = full high effects, 0.7 = medium, 0.3 = low.
+const fxDetail23={value:1};
+function photoCap23(name){
+  if(recoveryMode)return 512;
+  if(activeQuality==="low")return name==="sky"?1024:512;
+  if(activeQuality==="medium")return name==="sky"?2048:1024;
+  return 0;
+}
+function shrinkPhoto23(name,im){
+  const cap=photoCap23(name);
+  if(!cap)return im;
+  const w=im.naturalWidth||im.width||0,h=im.naturalHeight||im.height||0,m=Math.max(w,h);
+  if(!m||m<=cap)return im;
+  const s=cap/m,c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+  const ctx=c.getContext("2d");ctx.imageSmoothingQuality="high";ctx.drawImage(im,0,0,c.width,c.height);
+  return c;
+}
 function cameraAimHeight34(pitch,sitting){
  const f=Math.max(0,Math.min(1,(pitch+.40)/.30))
  return -.35+f*f*(3-2*f)*(sitting?.37:.53)
@@ -8335,7 +8385,7 @@ async function loadPhotographs(){
       const ready=im.decode();
       await Promise.race([ready,la(8500)]);
       if(!im.naturalWidth||!im.complete)throw Error(name);
-      const tex=new ge(im);
+      const tex=new ge(shrinkPhoto23(name,im));
       if(!name.endsWith("_n"))tex.colorSpace=ne;
       if(name!=="foliage")tex.wrapS=tex.wrapT=Le;
       tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:8);
@@ -8656,11 +8706,11 @@ function gardenFloor(world){
         #endif`);
 
       if(road||facade)shareSky(shader);
-      shader.uniforms.campusWet=world.surfaceWet;shader.uniforms.rainTime34=air38.time;shader.uniforms.drops38=air38.rain;
+      shader.uniforms.campusWet=world.surfaceWet;shader.uniforms.rainTime34=air38.time;shader.uniforms.drops38=air38.rain;shader.uniforms.fxDetail=fxDetail23;
       shader.uniforms.campusSky=$t.skyMat.uniforms.bottomColor;
       shader.vertexShader="varying vec3 sitePt;\n"+shader.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\n sitePt=(modelMatrix*vec4(position,1.)).xyz;");
-      shader.fragmentShader="varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38;uniform vec3 campusSky;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+      shader.fragmentShader="varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38,fxDetail;uniform vec3 campusSky;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
         float occ=texture2D(campusAO,(sitePt.xz*2.5+vec2(512.,570.))/1024.).r;
         outgoingLight*=mix(vec3(.08,.12,.17),vec3(1.),mix(occ,1.,smoothstep(0.,4.,sitePt.y)));
         ${lawn?`vec2 plot17=sitePt.xz;
@@ -8691,7 +8741,7 @@ function gardenFloor(world){
               rd33.xz+=delta34*wave34*.74;
               outgoingLight+=puddle*occ*wave34*(vec3(.014,.021,.028)+campusSky*.14);
             }
-            outgoingLight+=cameraSky(rd33)*sunlight*sheen*puddle*.27*occ;
+            if(fxDetail>.45)outgoingLight+=cameraSky(rd33)*sunlight*sheen*puddle*.27*occ;
           }
           outgoingLight+=campusSky*campusWet*(.015+sheen*(.12+ripple*.3))*occ;`:""}
         ${facade?`float pane=(1.-smoothstep(.07,.195,diffuseColor.r))*smoothstep(.002,.037,diffuseColor.b-diffuseColor.r);
@@ -8700,7 +8750,7 @@ function gardenFloor(world){
           float fresnel33=pow(1.-clamp(abs(dot(view33,normal)),.0,1.),3.);
           float level33=floor(sitePt.y*.292);
           float offset33=fract(91.64*fract(.089*floor((sitePt.x+sitePt.z)*.41)+.718*level33));
-          vec3 sky33=cameraSky(reflection33);
+          vec3 sky33=fxDetail>.45?cameraSky(reflection33):campusSky;
           outgoingLight+=sky33*pane*sunlight*(.119+.28*fresnel33)*(.52+.48*offset33)*smoothstep(-.12,.215,reflection33.y);
           outgoingLight*=1.-pane*.16*offset33;
           outgoingLight+=pane*campusSky*(.035+.16*smoothstep(2.,17.,sitePt.y))*vec3(.52,.79,1.);`:""}
@@ -8958,9 +9008,11 @@ function reflect16(){
   const e=Ke.matrixWorld.elements;
   if(relief23||activeQuality==="low"||dist>39||pos.y<.18||-e[8]*offX-e[10]*offZ< -15){u.mirrorWeight.value=0;return}
   const now=performance.now();
-  if(an.shadowMap.needsUpdate||now-(u.last??-1e5)<((nt?.velocity.lengthSq()>1?164:activeQuality==="high"?88:122)*(1+load25*.55)))return;
+  if(an.shadowMap.needsUpdate||now-(u.last??-1e5)<((nt?.velocity.lengthSq()>1?164:activeQuality==="high"?88:240)*(1+load25*.55)))return;
   u.last=now;
-  const cam=u.cam??=Ke.clone(),rt=u.rt??=new qs(512,320);
+  const rw=activeQuality==="high"?512:320,rh=activeQuality==="high"?320:200;
+  const cam=u.cam??=Ke.clone(),rt=u.rt??=new qs(rw,rh);
+  if(rt.width!==rw||rt.height!==rh)rt.setSize(rw,rh);
   cam.fov=Ke.fov+15;cam.aspect=Ke.aspect;cam.updateProjectionMatrix();
   cam.position.set(pos.x,.2-pos.y,pos.z);
   cam.up.set(e[4],-e[5],e[6]);cam.lookAt(pos.x-e[8],.2-pos.y+e[9],pos.z-e[10]);cam.updateMatrixWorld();
@@ -12095,10 +12147,10 @@ function campusDetail(world){
   for(const m of panes){
     m.customProgramCacheKey=()=>"campus-glass";
     m.onBeforeCompile=shader=>{
-      if(skyMap.value)shareSky(shader);shader.uniforms.dusk38=air38.dusk;shader.uniforms.horizonTint=$t.skyMat.uniforms.bottomColor;
+      if(skyMap.value)shareSky(shader);shader.uniforms.dusk38=air38.dusk;shader.uniforms.fxDetail=fxDetail23;shader.uniforms.horizonTint=$t.skyMat.uniforms.bottomColor;
       shader.uniforms.zenithTint=$t.skyMat.uniforms.topColor;
       shader.vertexShader="varying vec2 pane34;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n pane34=uv;");
-      shader.fragmentShader="varying vec2 pane34;uniform float dusk38;uniform vec3 horizonTint,zenithTint;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+      shader.fragmentShader="varying vec2 pane34;uniform float dusk38,fxDetail;uniform vec3 horizonTint,zenithTint;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
         vec3 gaze=normalize(vViewPosition);
         vec3 ray=inverseTransformDirection(reflect(-gaze,normal),viewMatrix);
         vec3 pt=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
@@ -12118,12 +12170,14 @@ function campusDetail(world){
          float lit=fract(dot(label34,vec3(.3467,.7143,.1357))+dot(label34.xz,label34.zx)*.00317);
          float draw34=fract(lit*7.1+lit*lit*9.8);
          float day34=smoothstep(.025,.35,horizonTint.b);
-        ${skyMap.value?`vec3 reflected=cameraSky(vec3(ray.x,max(.005,ray.y),ray.z));
-         sky=mix(sky,reflected*vec3(.91,.99,1.06),sunlight*.89);`:""}
+        ${skyMap.value?`if(fxDetail>.45){vec3 reflected=cameraSky(vec3(ray.x,max(.005,ray.y),ray.z)); sky=mix(sky,reflected*vec3(.91,.99,1.06),sunlight*.89);}`:""}
+         float lod34=fxDetail>.99?1.:(fxDetail>.5?step(length(vViewPosition),46.):0.);
+         vec2 entry34=clamp(pane34,.001,.999);
+         vec3 inside34=vec3(.02,.028,.034)+vec3(1.,.79,.52)*smoothstep(.43,.49,lit)*smoothstep(.41,.59,dusk38)*(.25+.5*(1.-day34))*(.6+.4*draw34);
+         if(lod34>.5){
          vec3 origin16=(vec4(-gaze,0.)*viewMatrix).xyz;
          vec3 face34=inverseTransformDirection(normal,viewMatrix);
          vec2 slope34=vec2(dot(origin16,cross(vec3(0.,1.,0.),face34)),origin16.y)/max(.19,abs(dot(gaze,normal)));
-         vec2 entry34=clamp(pane34,.001,.999);
          vec2 t34=(step(vec2(0.),slope34)-entry34)/(slope34+vec2(.00001));
          float depth34=max(0.,min(min(t34.x,t34.y),1.65));
          vec2 wall34=entry34+depth34*slope34;
@@ -12140,8 +12194,9 @@ function campusDetail(world){
          float slat34=1.-smoothstep(.009,.033,fwidth(cloth34.y));
          float cover34=smoothstep(3.1,4.2,mid34.y)*max(blind34*(.66+.17*sin(cloth34.y*158.)*slat34),drape34);
          room34=mix(room34,vec3(.15,.145,.132),cover34);
-         vec3 inside34=room34*(.06+.94*day34)+mix(vec3(1.,.68,.37),vec3(1.,.91,.76),draw34)*light34*(.38+.62*(1.-day34))*(.17+room34*1.23+ceiling34*.21);
+         inside34=room34*(.06+.94*day34)+mix(vec3(1.,.68,.37),vec3(1.,.91,.76),draw34)*light34*(.38+.62*(1.-day34))*(.17+room34*1.23+ceiling34*.21);
          inside34+=vec3(.57,.51,.39)*lamp34*light34*(1.-cover34);
+         }
          vec2 rim34=min(entry34,1.-entry34);
          float edge34=smoothstep(.0,.037,min(rim34.x,rim34.y));
          float lintel34=smoothstep(.0,.18,rim34.y);
@@ -12163,11 +12218,11 @@ function gardenLight(world,cover){
   const light=cover?1:(1-$t.night*.875-$t.skyMat.uniforms.uOvercast.value*.29*(1-$t.night))*(1-.35*lowSun33*(1-$t.night));
   for(const tree of Object.values(world.treeMeshes)){
     tree.material.emissiveIntensity=.46*light;
-    // The low preset uses solid crowns. Other presets cast shadows from the leaf cutouts.
-    tree.material.visible=!relief23&&activeQuality==="low";
+    // Leaf-cutout sprays are lighter than the solid crowns at every preset, so keep the solid canopy hidden.
+    tree.material.visible=false;
   }
   for(const sprig of world.sprays){
-    sprig.visible=relief23>0||activeQuality!=="low";if(sprig.userData.nearby)sprig.userData.nearby.visible=!relief23;
+    sprig.visible=true;if(sprig.userData.nearby)sprig.userData.nearby.visible=!relief23;
     const gain=photographs.has("foliage")?5.35:1;
     sprig.material.color.setRGB(light*gain*1.23,light*gain*.825,light*gain*(cover?1.08:1.19+$t.night*.83));
     if(!cover)sprig.material.color.lerp(new dt("#d2e0ec").multiplyScalar(gain*light),$t.snowCover*.52);
@@ -12175,7 +12230,7 @@ function gardenLight(world,cover){
   world.drift38(air38.time.value,Ke.position,!cover&&world.season==="秋"&&!relief23&&activeQuality!=="low"&&$t.snowCover<.2&&load25<2);
   if(world.scatter)world.scatter.visible=!relief23&&activeQuality!=="low"&&world.season!=="冬"&&(cover||$t.snowCover<.2);
   if(world.scatter)world.scatter.geometry.setDrawRange(0,world.season==="秋"?Infinity:world.season==="春"?12000:5808);
-  world.turfTime.value=cover?coverTime:air38.time.value;world.blades.visible=cover||relief23<2&&$t.snowCover<.3;
+  world.turfTime.value=cover?coverTime:air38.time.value;world.blades.visible=cover||relief23<2&&activeQuality!=="low"&&$t.snowCover<.3;
   world.blades.material.color.setRGB(.91*light,.95*light,.99*light)
   if(!cover)world.blades.material.color.multiplyScalar(1.-.42*lowSun33*(1-$t.night))
   for(let j=0;j<2;j++){
@@ -12241,11 +12296,15 @@ function Hr(preset) {
   slowSamples = fastSamples = 0;
   const shadows = !software23 && activeQuality !== "low";
   const wasShadows = an.shadowMap.enabled;
+  const wasType = an.shadowMap.type;
   an.shadowMap.enabled = $t.sun.castShadow = shadows;
+  // Soft shadows only on high; medium uses the cheaper PCF filter.
+  an.shadowMap.type = activeQuality === "high" ? 2 : 1;
   an.shadowMap.needsUpdate = shadows;
+  fxDetail23.value = activeQuality === "high" ? 1 : activeQuality === "medium" ? .7 : .3;
   const resolution = Math.min(an.capabilities.maxTextureSize, activeQuality === "high" && !Cn ? 2048 : 1024);
   const shadow = $t.sun.shadow;
-  const span = activeQuality==="high"?56:74;
+  const span = 56;
   Object.assign(shadow.camera,{left:-span,right:span,top:span,bottom:-span});
   shadow.camera.updateProjectionMatrix();
   if (shadows && shadow.mapSize.x !== resolution) {
@@ -12255,7 +12314,7 @@ function Hr(preset) {
   }
   Gr();
   Oe?.setLite(!shadows);
-  if (wasShadows !== shadows) {
+  if (wasShadows !== shadows || wasType !== an.shadowMap.type) {
     hn.traverse(object => {
       if (!object.material) return;
       const materials = Array.isArray(object.material) ? object.material : [object.material];
@@ -12265,19 +12324,25 @@ function Hr(preset) {
   B?.setQualityState(activeQuality);
 }
 function adaptCampusGraphics(fps) {
-  if (!$e||B?.paused||B?.photoOpen||document.hidden||!Number.isFinite(fps))return
-  // Never trade the selected material set or native high preset for a slow frame.
+  if (!$e||B?.paused||B?.photoOpen||document.hidden||!Number.isFinite(fps)||recoveryMode)return
+  // Slow frames shed optional detail first, then internal resolution, then step the preset down.
   if(fps<46){
     fastSamples=0
     if(++slowSamples<3)return
     slowSamples=0
     if(load25<2){load25++;return}
-    const floor=activeQuality==="high"?1:activeQuality==="medium"?.91:.83
-    if(fps<36&&ps>floor){ps=Math.max(floor,ps-.045);Gr()}
+    const floor=activeQuality==="high"?.62:activeQuality==="medium"?.55:.5
+    if(fps<42&&ps>floor+.001){ps=Math.max(floor,ps-.06);Gr();return}
+    const idx=qualityOrder23.indexOf(activeQuality)
+    if(fps<38&&idx>0){
+      const next=qualityOrder23[idx-1]
+      Hr(next)
+      B?.toast?.(`已自动切换到「${qualityLabel23[next]}」画质`,"检测到帧率偏低，已为你降低画质；可在设置中手动调整。",3600)
+    }
   }else{
     slowSamples=0
     if(fps<54){fastSamples=0;return}
-    if(++fastSamples<6)return
+    if(++fastSamples<8)return
     fastSamples=0
     if(ps<1){ps=Math.min(1,ps+.045);Gr()}
     else if(load25>0&&!software23)load25--
@@ -12406,7 +12471,7 @@ function newLens33(){
  }
 }
 function optics33(){
- if(!va||activeQuality==="low"||software23||recoveryMode||!an.extensions.has("EXT_color_buffer_float")||an.getRenderTarget()){
+ if(!va||activeQuality!=="high"||software23||recoveryMode||!an.extensions.has("EXT_color_buffer_float")||an.getRenderTarget()){
    an.render(hn,Ke);return
  }
  if(!lens33)lens33=newLens33()
