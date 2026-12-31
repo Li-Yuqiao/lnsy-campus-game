@@ -16129,6 +16129,9 @@ function pvOnState(from,d){
   if(dd<70)enemyFire(dd,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))))
  }
  p.shots=sh
+ const rl=d.rl?1:0
+ if(rl&&!p.prl&&p.vis&&!p.hid){ const ddR=Math.hypot(p.x-P.x,p.z-P.z); if(ddR<20){ const pn=Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,ddR))); tone(620,.04,pn,.055); tone(900,.035,pn,.045,.07) } }
+ p.prl=rl
  if(!p.vis&&p.salive){ p.vis=true; p.x=p.sx; p.y=p.sy; p.z=p.sz; p.yaw=p.syaw }
  p.root.visible=!!(p.salive&&p.vis&&!p.hid)
  p.el.style.display=(p.salive&&p.vis&&!p.hid)?'':'none'
@@ -16484,7 +16487,7 @@ function pvTick(dt){
  pv.sendT-=dt
  if(!pv.netDown&&pv.sendT<=0){
   pv.sendT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.12:.066
-  MP.relay({t:'st',x:+P.x.toFixed(2),y:+nt.position.y.toFixed(2),z:+P.z.toFixed(2),yaw:+nt.yaw.toFixed(3),gun:gun,hp:Math.max(0,Math.ceil(shield)),alive:!pv.dead,flag:pvCarry()?1:0,crouch:nt.crouchAmt>.5?1:0,shots:pv.shotSeq})
+  MP.relay({t:'st',x:+P.x.toFixed(2),y:+nt.position.y.toFixed(2),z:+P.z.toFixed(2),yaw:+nt.yaw.toFixed(3),gun:gun,hp:Math.max(0,Math.ceil(shield)),alive:!pv.dead,flag:pvCarry()?1:0,crouch:nt.crouchAmt>.5?1:0,shots:pv.shotSeq,rl:reload>0?1:0})
  }
  if(!pv.dead&&shield<=0)pvDie('',false)
  if(!pv.dead&&pv.phase==='play'&&shield>0){
@@ -17018,6 +17021,9 @@ function cpOnState(from,d){
   if(dd<70)enemyFire(dd,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dd))))
  }
  p.shots=sh
+ const rl=d.rl?1:0
+ if(rl&&!p.prl&&p.vis){ const ddR=Math.hypot(p.x-P.x,p.z-P.z); if(ddR<20){ const pn=Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,ddR))); tone(620,.04,pn,.055); tone(900,.035,pn,.045,.07) } }
+ p.prl=rl
  if(!p.vis&&p.salive){p.vis=true;p.x=p.sx;p.y=p.sy;p.z=p.sz;p.yaw=p.syaw}
  p.root.visible=!!(p.salive&&p.vis)
  p.el.style.display=(p.salive&&p.vis)?'':'none'
@@ -17214,7 +17220,7 @@ function cpTick(dt){
    cp33.idle=!changed&&!g
    cp33.lastSig=sig
    cp33.sendT=cp33.idle?(1.2+Math.random()*.3):base*(.88+Math.random()*.28)
-   cpNet({t:'st',x:stx,y:sty,z:stz,yaw:styaw,gun:gun,hp:sthp,alive:stalive,flag:0,crouch:stcr,shots:cp33.shotSeq,w:stw,g:g})
+   cpNet({t:'st',x:stx,y:sty,z:stz,yaw:styaw,gun:gun,hp:sthp,alive:stalive,flag:0,crouch:stcr,shots:cp33.shotSeq,rl:reload>0?1:0,w:stw,g:g})
   }
   if(time-cp33.npT>6){ cp33.npT=time; cpNet({t:'np',n:cp33.me.name,s:cpStyleCode()}) }
  }
