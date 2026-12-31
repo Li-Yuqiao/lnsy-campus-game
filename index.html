@@ -15788,7 +15788,7 @@ function initPvp26(){
   peers:[],st:{},dead:false,respawnT:0,kills:{},sb:{},dmgBy:{},mk:{n:0,t:-9},depSel:-1,
   flags:{red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}},
   sc:{red:0,blue:0},timeLeft:PV_ROUND26,phase:'play',winner:'',ev:{n:0,s:''},evN:0,
-  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false,pts:null,dom:null,bty:null,btyT:12,lastBty:'',sup:null,supT:30,supN:0,supM:null,longKill:{d:0,by:'',hs:false}}
+  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false,pts:null,dom:null,bty:null,btyT:12,lastBty:'',sup:null,supT:30,supN:0,supM:null,longKill:{d:0,by:'',hs:false},fbDone:false}
  if(pv.mode==='dom'){ pv.pts=PV_DOM26.map(q=>({id:q.id,name:q.name,x:q.x,z:q.z,own:'',by:'',p:0})); pv.sc={red:PV_DOMTK26,blue:PV_DOMTK26} }
  pvBuildPeers(); if(pv.mode==='ctf')pvBuildFlags(); if(pv.mode==='dom')pvBuildDom(); pvBuildSup(); pvSpawnLocal(true)
  try{ sbBuild() }catch(err){}
@@ -16147,6 +16147,23 @@ function pvApplyFl(d){
  }
  if(pv.phase==='end'){ pvCheckWin(); pvShowEnd() }
 }
+function pvScanPulse(k){
+ if(!pv||!k)return
+ let team=''
+ if(pv.mode!=='gun'){
+  team=pvTeamOf(k)
+  if(team!=='red'&&team!=='blue')return
+  if(pv.me.team!==team)return
+ }
+ for(const p of pv.peers){
+  if(p.left)continue
+  if(pv.mode==='gun'){ if(p.id===k)continue; p.spotted=time+8 }
+  else { if(p.team===team)continue; p.spotted=time+8 }
+ }
+ message('侦察扫描 · 5 连杀奖励：敌方全员暴露 8 秒',2.0)
+ kfPush('<span style="color:#ffb44d">[扫描]</span> <b>'+sbEsc(pvRName(k))+'</b> 达成 5 连杀 · 敌方全员暴露 8 秒',k===pv.id)
+ tone(980,.1,0,.1); tone(1300,.12,0,.1,.1); tone(1700,.16,0,.1,.22)
+}
 function pvFeed(victim,d){
  if(!pv)return
  const k=d.k||'', head=!!d.head
@@ -16160,12 +16177,15 @@ function pvFeed(victim,d){
   const pts=100+(head?25:0)+(btyHit?150:0)+(objHit?50:0)
   const ke=pvAwardKill(k,kname,pts,head)
   if(btyHit&&k===pv.id)mdUnlock('bty')
+  let fb=false
+  if(!pv.fbDone){ pv.fbDone=true; fb=true }
   if(Array.isArray(d.a))for(const aid of d.a){ if(!aid||aid===k||aid===victim)continue; const ae=pvSb(aid,pvSbNameOf(aid)); ae.a++; ae.s+=40; if(aid===pv.id){ message('助攻 '+kname+' 击倒 '+vname+' +40',1.3); rkAdd(40,'a'); msnAdd('a') } }
   const kp=pvPos(k), vq=pvPos(victim)
   if(kp&&vq){ const dd=Math.hypot(kp.x-vq.x,kp.z-vq.z); if(dd>(pv.longKill?pv.longKill.d:0))pv.longKill={d:+dd.toFixed(1),by:k,hs:head} }
-  kfPush('<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(btyHit?' · ★悬赏 +150':'')+(objHit?' · 据点 +50':'')+(ke&&ke.st>=3?' · 连杀 ×'+ke.st:''),k===pv.id)
-  if(k===pv.id)message('击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀 +150':'')+(objHit?' · 据点击杀 +50':''),1.6)
-  else if(victim!==pv.id)message(kname+' 击倒了 '+vname+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀':'')+(objHit?' · 据点击杀':''),1.4)
+  kfPush((fb?'<span style="color:#ffd98c">[首杀]</span> ':'')+'<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(btyHit?' · ★悬赏 +150':'')+(objHit?' · 据点 +50':'')+(ke&&ke.st>=3?' · 连杀 ×'+ke.st:''),k===pv.id)
+  if(k===pv.id)message((fb?'首杀！ ':'')+'击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀 +150':'')+(objHit?' · 据点击杀 +50':''),1.6)
+  else if(victim!==pv.id)message((fb?'首杀！ ':'')+kname+' 击倒了 '+vname+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀':'')+(objHit?' · 据点击杀':''),1.4)
+  if(ke&&ke.st===5)try{ pvScanPulse(k) }catch(e){}
  } else {
   kfPush('<b>'+sbEsc(vname)+'</b> 倒下了',false)
  }
@@ -16193,7 +16213,7 @@ function pvReset(){
  const el=document.getElementById('pv-end31'); if(el)el.remove()
  resetRound26(true)
  pv.dead=false; pv.respawnT=0; pv.kills={}; pv.sc={red:0,blue:0}; pv.timeLeft=PV_ROUND26; pv.phase='play'; pv.winner=''
- pv.sb={}; pv.dmgBy={}; pv.mk={n:0,t:-9}; pv.depSel=-1; pv.winRec=false; pv.bty=null; pv.btyT=12; pv.lastBty=''; pv.sup=null; pv.supT=30; pv.supN=0; pv.longKill={d:0,by:'',hs:false}
+ pv.sb={}; pv.dmgBy={}; pv.mk={n:0,t:-9}; pv.depSel=-1; pv.winRec=false; pv.bty=null; pv.btyT=12; pv.lastBty=''; pv.sup=null; pv.supT=30; pv.supN=0; pv.longKill={d:0,by:'',hs:false}; pv.fbDone=false
  if(pv.supM)pv.supM.visible=false
  pv.ev={n:0,s:''}; pv.evN=0; pv.hostT=0; pv.flagTryT=0
  pv.flags={red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}}
@@ -16780,6 +16800,7 @@ function cpFeed(from,d){
   const w=Math.max(0,Math.min(5,+d.w||0))
   const pts=100+(head?25:0)+w*40
   const ke=cpAwardKill(k,kname,pts,head)
+  if(ke&&ke.st===5){ for(const p of cp33.peers){ if(!p.left)p.spotted=time+8 } message('侦察扫描 · 5 连杀奖励：全场位置暴露 8 秒',2.0); kfPush('<span style="color:#ffb44d">[扫描]</span> <b>'+sbEsc(kname)+'</b> 达成 5 连杀 · 全场位置暴露 8 秒',k===cp33.id); tone(980,.1,0,.1); tone(1300,.12,0,.1,.1); tone(1700,.16,0,.1,.22) }
   if(Array.isArray(d.a))for(const aid of d.a){ if(!aid||aid===k||aid===from)continue; const ae=cpSb(aid,cpSbNameOf(aid)); ae.a++; ae.s+=40; if(aid===cp33.id){ message('助攻 '+kname+' 击倒 '+vname+' +40',1.3); rkAdd(40,'a'); msnAdd('a') } }
   kfPush('<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(w?' · ★'+w:'')+(ke&&ke.st>=3?' · 连杀 ×'+ke.st:''),k===cp33.id)
   if(k===cp33.id)message('击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(w?' · 通缉犯 ★'+w+' 奖励':'')+(ke&&ke.st>1?' · '+ke.st+' 连杀':''),1.7)
