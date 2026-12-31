@@ -8363,6 +8363,42 @@ let activeQuality = recoveryMode ? "low" : X.quality;
 
 // Local texture set. Each map can fail independently on a slow connection.
 const photographs=new Map();
+// Film-tier texture pack: 2K diffuse/normal + 1K roughness from Poly Haven (CC0), loaded only for cine.
+const hdIds23=["asphalt_02","concrete_pavement_02","concrete_wall_004","grey_plaster","leafy_grass","tree_bark_03"];
+const hdPhotos23=new Map(),hdMean23=new Map(),scanList23=new Map(),masonryList23=[];
+let hdTask23=null,hdApplied23=!1;
+function photoTex23(name){return hdPhotos23.has(name)&&activeQuality==="cine"?hdPhotos23.get(name):photographs.get(name)}
+function loadHD23(){
+  if(hdTask23)return hdTask23;
+  hdTask23=(async()=>{
+    const jobs=[];
+    for(const id of hdIds23)for(const kind of ["","_n","_arm"]){
+      const name=id+kind;
+      jobs.push((async()=>{
+        const im=new Image();im.decoding="async";im.src="./art/hd/"+name+".webp";
+        try{
+          const ready=await Promise.race([im.decode().then(()=>true),la(9000).then(()=>false)]);
+          if(!ready||!im.naturalWidth)return;
+          const tex=new ge(im);
+          if(kind==="")tex.colorSpace=ne;
+          tex.wrapS=tex.wrapT=Le;tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:16);tex.needsUpdate=true;
+          hdPhotos23.set(name,tex);
+          if(kind==="_arm"){
+            try{
+              const c=document.createElement("canvas");c.width=c.height=16;
+              const cx=c.getContext("2d");cx.drawImage(im,0,0,16,16);
+              const d=cx.getImageData(0,0,16,16).data;let sum=0;
+              for(let i=1;i<d.length;i+=4)sum+=d[i];
+              hdMean23.set(id,Math.max(.1,sum/(d.length/4*255)));
+            }catch{}
+          }
+        }catch{}
+      })());
+    }
+    await Promise.all(jobs);
+  })();
+  return hdTask23;
+}
 const skyMap={value:null}, solar={value:1}, skySpin={value:0};
 const panoramaGLSL=`
   uniform sampler2D panorama;
@@ -8380,6 +8416,7 @@ function shareSky(shader){
 async function loadPhotographs(){
   const ids=["concrete_pavement_02","asphalt_02","tree_bark_03","leafy_grass","concrete_wall_004","grey_plaster"];
   const tasks=["sky","foliage","campus-cats","campus-birds","campus-quarry","campus-sakura","portraits26","tailor27","drape29",...ids,...(recoveryMode?[]:ids.map(n=>n+"_n"))];
+  const hdJob=activeQuality==="cine"&&!recoveryMode?loadHD23():null;
   await Promise.all(tasks.map(async name=>{
     const im=new Image();
     const critical=name==="campus-quarry"||name==="campus-sakura";
@@ -8425,6 +8462,7 @@ async function loadPhotographs(){
       })();
     }
   }));
+  if(hdJob)await hdJob;
   skyMap.value=photographs.get("sky");
   if(!skyMap.value)return;
   const sky=$t.skyMat;
@@ -8439,15 +8477,41 @@ async function loadPhotographs(){
   `);
   sky.needsUpdate=true;
 }
-function scanMaterial(m,id,x,y,strength=1){
-  const tex=photographs.get(id);
+function bindScan23(m,rec){
+  const tex=photoTex23(rec.id);
   if(!tex||!m)return;
-  m.map=tex.clone();m.map.repeat.set(x,y);m.bumpMap=null;
-  const n=photographs.get(id+"_n");
+  for(const t of rec.owned)t.dispose();
+  rec.owned.length=0;
+  const map=tex.clone();map.repeat.set(rec.x,rec.y);m.map=map;m.bumpMap=null;rec.owned.push(map);
+  const n=photoTex23(rec.id+"_n");
   if(n){
-    m.normalMap=n.clone();m.normalMap.repeat.set(x,y);m.normalScale.set(strength,strength);
+    const nm=n.clone();nm.repeat.set(rec.x,rec.y);m.normalMap=nm;m.normalScale.set(rec.strength,rec.strength);rec.owned.push(nm);
+  }
+  const arm=activeQuality==="cine"?hdPhotos23.get(rec.id+"_arm"):null;
+  if(arm&&rec.rough!=null){
+    const rt=arm.clone();rt.repeat.set(rec.x,rec.y);m.roughnessMap=rt;m.roughness=Math.min(1,rec.rough/(hdMean23.get(rec.id)||.78));rec.owned.push(rt);
+  }else{
+    m.roughnessMap=null;
+    if(rec.rough!=null)m.roughness=rec.rough;
   }
   m.needsUpdate=true;
+}
+function scanMaterial(m,id,x,y,strength=1){
+  if(!m||!photographs.get(id))return;
+  let rec=scanList23.get(m);
+  if(!rec){rec={id,x,y,strength,rough:m.roughness??null,owned:[]};scanList23.set(m,rec)}
+  rec.id=id;rec.x=x;rec.y=y;rec.strength=strength;
+  bindScan23(m,rec);
+}
+function applyHD23(){
+  const on=activeQuality==="cine"&&hdPhotos23.size>0;
+  for(const [m,rec] of scanList23)if(m.map)bindScan23(m,rec);
+  for(const u of masonryList23){
+    if(u.stone)u.stone.value=photoTex23("concrete_wall_004");
+    if(u.plaster)u.plaster.value=photoTex23("grey_plaster");
+  }
+  if(on)hdApplied23=!0;
+  else if(hdApplied23){hdApplied23=!1;for(const t of hdPhotos23.values())t.dispose()}
 }
 function masonry(world){
   const seen=new Set();
@@ -8462,7 +8526,8 @@ function masonry(world){
     seen.add(m);
     m.customProgramCacheKey=()=>"stonework-v2";
     m.onBeforeCompile=shader=>{
-      shader.uniforms.stoneMap={value:stone};shader.uniforms.plasterMap={value:plaster};
+      shader.uniforms.stoneMap={value:photoTex23("concrete_wall_004")};shader.uniforms.plasterMap={value:photoTex23("grey_plaster")};
+      masonryList23.push({stone:shader.uniforms.stoneMap,plaster:shader.uniforms.plasterMap});
       shader.vertexShader="varying vec3 masonryPoint;\n"+shader.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\nmasonryPoint=(modelMatrix*vec4(position,1.)).xyz;");
       shader.fragmentShader="varying vec3 masonryPoint;uniform sampler2D plasterMap,stoneMap;\n"+shader.fragmentShader.replace("#include <color_fragment>",`
@@ -12480,7 +12545,11 @@ function setCineEnv23(on){
  if(!on){
    if(hn.environment){hn.environment=null;hn.environmentIntensity=1}
    if(cine33?.dispose){cine33.dispose();cine33=null}
+   if(hdApplied23)applyHD23();
+   return
  }
+ if(hdPhotos23.size>0)applyHD23();
+ else loadHD23().then(()=>{if(activeQuality==="cine"&&hdPhotos23.size>0)applyHD23()});
 }
 // Sky photo as an image-based light for the film tier: metals, glass and wet paint pick up real sky reflections.
 function cineEnvSync23(){
