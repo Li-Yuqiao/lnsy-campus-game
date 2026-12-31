@@ -14845,7 +14845,7 @@ function updateShots(dt){
    // 玩家近似为半径 .42、高 1.84 的竖直圆柱（蹲下时矮到 1.22）：弹道真的穿过它才算命中
    if(s.y>P.y+.05&&s.y<P.y+1.84-.62*nt.crouchAmt&&Math.hypot(s.x-P.x,s.z-P.z)<.42){
      done=true
-     if(recovery<=0){shield=Math.max(0,shield-s.dmg);damage=.38;hitDir26(-s.vx,-s.vz);shake=Math.min(.1,shake+.05);roll24+=(Math.random()-.5)*.06;buzz(38);message(s.guard?'保安追捕中':'路人反击',.65);if(s.guard)glHit(s.role)}
+     if(recovery<=0){shield=Math.max(0,shield-s.dmg);bloom26=Math.min(.06,bloom26+.014);damage=.38;hitDir26(-s.vx,-s.vz);shake=Math.min(.1,shake+.05);roll24+=(Math.random()-.5)*.06;buzz(38);message(s.guard?'保安追捕中':'路人反击',.65);if(s.guard)glHit(s.role)}
      break
    }
    if(!s.whiz&&Math.hypot(s.x-P.x,s.z-P.z)<1.25&&Math.abs(s.y-(P.y+1.15))<1.15){s.whiz=true;whiz(((s.x-P.x)*Math.cos(nt.yaw)-(s.z-P.z)*Math.sin(nt.yaw))/1.6)}
@@ -16064,7 +16064,7 @@ function pvTakeHit(fromId,dmg,head){
  dmg=Math.max(1,Math.min(200,+dmg||0))
  const p=pv.peers.find(q=>q.id===fromId)
  const fx=p?p.x:P.x+.01,fz=p?p.z:P.z
- shield=Math.max(0,shield-dmg)
+ shield=Math.max(0,shield-dmg);bloom26=Math.min(.06,bloom26+.014)
  if(fromId){ const q=pv.dmgBy||(pv.dmgBy={}); const e=q[fromId]; q[fromId]=e?{d:e.d+dmg,t:time}:{d:dmg,t:time} }
  lastHit={dmg:Math.round(dmg*10)/10,head:!!head,guard:false,mp:true,t:time}
  damage=.42; hitDir26(fx-P.x,fz-P.z); shake=Math.min(.16,shake+.08); roll24+=(Math.random()-.5)*.06; buzz(30)
@@ -16930,7 +16930,7 @@ function cpTakeHit(fromId,dmg,head){
  dmg=Math.max(1,Math.min(200,+dmg||0))
  const p=cp33.peers.find(q=>q.id===fromId)
  const fx=p?p.x:P.x+.01,fz=p?p.z:P.z
- shield=Math.max(0,shield-dmg)
+ shield=Math.max(0,shield-dmg);bloom26=Math.min(.06,bloom26+.014)
  if(fromId){ const q=cp33.dmgBy||(cp33.dmgBy={}); const e=q[fromId]; q[fromId]=e?{d:e.d+dmg,t:time}:{d:dmg,t:time} }
  cp33.sendT=Math.min(cp33.sendT,.06)
  lastHit={dmg:Math.round(dmg*10)/10,head:!!head,guard:false,mp:true,t:time}
@@ -21020,6 +21020,12 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           靠近墙、花坛、树、长椅等掩体会自动贴靠隐蔽，保安和路人打不到你，
           按住右键从掩体一侧探身开镜射击，松开右键缩回；往掩体外走或松开 Z 即离开掩体。
           体力被打空会倒地重来。
+        </p>
+        <p class="help-p">
+          枪感与战术：腰射、跑动、腾空时弹道散布变大，开镜、下蹲更稳，准星外圈随实际散布实时伸缩；每把枪有独立的垂直上跳与左右摆动后坐力，
+          连发越久越难压，停火后只自动回正一部分，需要自己压枪；冲锋枪、手枪、霰弹枪远距离伤害衰减。命中弹出伤害数字（爆头橙色、击杀红色），
+          准星出现命中 × / 爆头红 × / 击杀红环；击杀有短暂顿挫与镜头冲击；枪声按枪械区分（冲锋枪短促、栓动步枪低沉长尾），枪口到弹着点有曳光。
+          对追捕保安持续压制射击（子弹从他身旁掠过）会让他躲闪、打不准；近处跑动会被听到脚步；近距离的保安会打 2–3 发短点射；被击中时准星也会短暂扩散。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
