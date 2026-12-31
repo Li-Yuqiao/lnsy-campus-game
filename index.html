@@ -18034,7 +18034,7 @@ function update(dt){
  const spd26=Math.min(1,Math.hypot(nt.velocity.x,nt.velocity.z)/5)
  breathHold=scoped26&&breath>0&&!breathLock&&(Cn?aimHeld:((nt.keys.has('ShiftLeft')||nt.keys.has('ShiftRight'))&&spd26<.3))
  if(scoped26){
-  if(breathHold){breath=Math.max(0,breath-dt/8);if(breath<=0)breathLock=true}
+  if(breathHold){breath=Math.max(0,breath-dt/8);if(breath<=0)breathLock=true;if(time-hb26>.52){hb26=time;tone(58,.085,0,.05);tone(45,.075,0,.04,.13);shake=Math.min(.25,shake+.011)}}
   else breath=Math.min(1,breath+dt/4.2)
   if(breathLock&&breath>=.3)breathLock=false
  }else{breath=Math.min(1,breath+dt/3.6);breathLock=false}
@@ -22300,6 +22300,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           接入手柄（Xbox 布局）后开火、受击、爆炸、换弹、击杀均有双马达震动；受击与爆炸的震动会偏向来袭一侧的握把。
           子弹擦身而过时会有呼啸声，镜头朝反侧轻甩、手柄对应握把轻颤，这是"差点被打中"的提示。
           换弹时镜头随上匣节奏微微下压侧倾再回正；近处手雷爆炸会有短暂的耳鸣。走近掉落的弹药箱（3 米内）会被自动吸向玩家，不再需要踩点拾取。
+          H9/D2 开镜屏息时能听到自己的心跳，镜头随脉搏微微起伏；屏息耗尽力竭后准镜晃动会明显加剧。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
