@@ -5404,7 +5404,7 @@ Ye.position.set(0,1.76,-fe/2-.095),Ye.rotation.y=Math.PI,me.add(Ye);const Ae=new
       round: new L(foliage),
       pine: new L({...foliage, bumpScale:.14, roughness:.96, flatShading:true}),
       poplar: new L(foliage)
-    };this.enableCanopyWind(w.round,.085),this.enableCanopyWind(w.pine,.045),this.enableCanopyWind(w.poplar,.065);const g={round:new Se(d.round,w.round,Math.max(1,f.round)),pine:new Se(d.pine,w.pine,Math.max(1,f.pine)),poplar:new Se(d.poplar,w.poplar,Math.max(1,f.poplar))},m={round:new Se(d.round,this.makeSnowCap(),Math.max(1,f.round)),pine:new Se(d.pine,this.makeSnowCap(),Math.max(1,f.pine)),poplar:new Se(d.poplar,this.makeSnowCap(),Math.max(1,f.poplar))};for(const S of["round","pine","poplar"])g[S].castShadow=!0,g[S].receiveShadow=!0,this.treeMeshes[S]=g[S],m[S].castShadow=!1,m[S].receiveShadow=!1,m[S].visible=!1,this.snowCanopies.push({mesh:m[S],mat:m[S].material});const v={round:["#3f6a37","#4c7a40","#5b8749","#6b8f4c","#43703c"],pine:["#3d5c3c","#46684a","#375539"],poplar:["#5a7d3f","#69894a","#4f7238"]},y={round:0,pine:0,poplar:0},x=new ae,T=new ae,_=new An,E=new k,P=new dt;t.forEach((S,b)=>{const trunk = S.s;
+    };this.enableCanopyWind(w.round,.085),this.enableCanopyWind(w.pine,.045),this.enableCanopyWind(w.poplar,.065);const g={round:new Se(d.round,w.round,Math.max(1,f.round)),pine:new Se(d.pine,w.pine,Math.max(1,f.pine)),poplar:new Se(d.poplar,w.poplar,Math.max(1,f.poplar))},m={round:new Se(d.round,this.makeSnowCap(),Math.max(1,f.round)),pine:new Se(d.pine,this.makeSnowCap(),Math.max(1,f.pine)),poplar:new Se(d.poplar,this.makeSnowCap(),Math.max(1,f.poplar))};for(const S of["round","pine","poplar"])g[S].castShadow=!0,g[S].receiveShadow=!0,this.treeMeshes[S]=g[S],m[S].castShadow=!1,m[S].receiveShadow=!1,m[S].visible=!1,this.snowCanopies.push({mesh:m[S],mat:m[S].material,legacy:!0});const v={round:["#3f6a37","#4c7a40","#5b8749","#6b8f4c","#43703c"],pine:["#3d5c3c","#46684a","#375539"],poplar:["#5a7d3f","#69894a","#4f7238"]},y={round:0,pine:0,poplar:0},x=new ae,T=new ae,_=new An,E=new k,P=new dt;t.forEach((S,b)=>{const trunk = S.s;
       const baseHeight = trunk * (.92 + b * 13 % 10 / 60);
       const height = baseHeight * (S.height ?? 1);
       const crown = trunk * (S.spread ?? 1);
@@ -8604,6 +8604,29 @@ function photosInWorld(world){
   masonry(world);masonry16(world);campusLitter(world);
 }
 
+function photoSnowCapMat23(world,atlas,amp){
+  const mat=new L({map:atlas,alphaTest:.49,color:"#f4f7fb",roughness:.88,metalness:0,transparent:!0,opacity:0,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-2,polygonOffsetUnits:-2,side:qt});
+  world.enableCanopyWind(mat,amp);
+  const wind=mat.onBeforeCompile;
+  mat.onBeforeCompile=shader=>{
+    wind(shader);
+    shader.vertexShader=`varying float vSnowUp;
+varying float vSnowH;
+`+shader.vertexShader.replace("#include <defaultnormal_vertex>",`#include <defaultnormal_vertex>
+      vSnowUp=normalize(mat3(modelMatrix)*mat3(instanceMatrix)*objectNormal).y;
+      vSnowH=position.y;`);
+    shader.fragmentShader=`varying float vSnowUp;
+varying float vSnowH;
+`+shader.fragmentShader
+      .replace("#include <map_fragment>",`#include <map_fragment>
+      diffuseColor.rgb=vec3(.87,.91,.96)*(.7+.3*clamp(.5+.8*vSnowUp,.2,1.));`)
+      .replace("#include <dithering_fragment>",`#include <dithering_fragment>
+      gl_FragColor.a*=smoothstep(3.15,5.25,vSnowH)*clamp(.42+.85*vSnowUp,.1,1.);`);
+  };
+  mat.customProgramCacheKey=()=>"photo-snowcap-"+amp;
+  return mat;
+}
+
 // Different parts of the transparent atlas are distributed around each trunk.
 // A shared instance matrix keeps the visible leaves, wind and snow in register.
 function photoCrown(world,type,tree,atlas){
@@ -8713,6 +8736,15 @@ function photoCrown(world,type,tree,atlas){
   layer.userData.nearby=nearby;
   layer.castShadow=true;layer.instanceMatrix=tree.instanceMatrix;
   layer.instanceColor=tree.instanceColor;world.group.add(layer);
+  // Snow settles on upward-facing leaf cards (same atlas cutout and wind as the canopy) instead of solid blobs.
+  const snowGeo=branchGeo.clone();snowGeo.setDrawRange(0,idx.length);snowGeo.computeVertexNormals();
+  const snowMat=photoSnowCapMat23(world,atlas,pine?.038:.068);
+  const snowLayer=new Se(snowGeo,snowMat,tree.count);
+  snowLayer.instanceMatrix=layer.instanceMatrix;snowLayer.count=0;snowLayer.visible=!1;snowLayer.frustumCulled=!1;
+  snowLayer.castShadow=!1;snowLayer.receiveShadow=!1;
+  layer.userData.snow23=snowLayer;
+  world.snowCanopies.push({mesh:snowLayer,mat:snowMat});
+  world.group.add(snowLayer);
   return layer;
 }
 
@@ -12177,6 +12209,8 @@ function sight20(world){
       }
       m.count=n
       if(changed){send(m.instanceMatrix,n);if(tint)send(m.instanceColor,n)}
+      const sn=m.userData.snow23
+      if(sn){if(sn.instanceMatrix!==m.instanceMatrix)sn.instanceMatrix=m.instanceMatrix;sn.count=n}
     }
     season22=world.season
     // Retain a margin around the camera for sunlight shadows and reflections.
@@ -12272,6 +12306,7 @@ function campusDetail(world){
   world.drift38=autumnDrift38(world);
   world.surfaceWet={value:0};
   world.sprays=Object.entries(world.treeMeshes).map(([type,tree])=>gardenSprays(world,type,tree));
+  if(photographs.has("foliage"))world.snowCanopies=world.snowCanopies.filter(cap=>{if(!cap.legacy)return!0;cap.mesh.removeFromParent();cap.mat.dispose?.();return!1});
   // The depth pass must deform the cutouts by the same amount as the visible canopy.
   for(const crown of world.sprays){
     const material=crown.material;
