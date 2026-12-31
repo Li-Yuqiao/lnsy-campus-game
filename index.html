@@ -13077,7 +13077,7 @@ function overlay(){
 const classic26=[
  ['R7 突击步枪',26,.119,30,.92,.018,1],
  ['S3 冲锋枪',17,.075,36,.86,.032,.62],
- ['H9 栓动步枪',110,.93,6,1.24,.008,2.25],
+ ['H9 栓动步枪',126,.93,6,1.24,.008,2.25],
  ['P4 手枪',36,.239,15,.66,.015,1.12],
  ['M8 霰弹枪',84,.63,8,1.03,.087,2.05],
  ['V6 左轮',64,.41,6,.94,.021,1.76],
@@ -15897,7 +15897,7 @@ function pvAwardKill(killerId,killerName,pts,head){
  const e=pvSb(killerId,killerName); e.k++; e.st++; if(e.st>(e.ms||0))e.ms=e.st; e.s+=pts; if(head)e.hs++
  if(killerId===pv.id){
   rkAdd(pts,'k'); msnAdd('k'); if(head){ msnAdd('hs'); rkAdd(0,'hs') }
-  killMark=.36;hitStop26=Math.max(hitStop26,head?.08:.05)
+  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1))
   const mk=pv.mk||(pv.mk={n:0,t:-9})
   if(time-mk.t<3.2)mk.n++; else mk.n=1
   mk.t=time
@@ -16753,7 +16753,7 @@ function cpAwardKill(killerId,killerName,pts,head){
  const e=cpSb(killerId,killerName); e.k++; e.st++; if(e.st>(e.ms||0))e.ms=e.st; e.s+=pts; if(head)e.hs++
  if(killerId===cp33.id){
   rkAdd(pts,'k'); msnAdd('k'); if(head){ msnAdd('hs'); rkAdd(0,'hs') }
-  killMark=.36;hitStop26=Math.max(hitStop26,head?.08:.05)
+  killMark=.36;hitStop26=Math.max(hitStop26,(head?.08:.05)*Math.min(1.7,guns[gun]?guns[gun][6]:1))
   const mk=cp33.mk||(cp33.mk={n:0,t:-9})
   if(time-mk.t<3.2)mk.n++; else mk.n=1
   mk.t=time
@@ -17406,7 +17406,7 @@ function applyHit26(a,dmg,head){
  a.hp=(a.hp??150)-dmg
  if(a.hp<=0){
   tags++;if(head)heads++;streak++;streakT=time;if(streak>maxStreak)maxStreak=streak
-  killMark=.36;hitStop26=Math.max(hitStop26,head?.085:.055);killSfx(streak);a.angry=0;a.hp=a.guard?120:150
+  killMark=.36;hitStop26=Math.max(hitStop26,(head?.085:.055)*Math.min(1.7,guns[gun][6]));killSfx(streak);a.angry=0;a.hp=a.guard?120:150
   if(a.guard){glW(glRole(a)||'fire',-.06);glSave(true);if(cp33){const gi=guards.indexOf(a);if(gi>=0)cpNet({t:'gd',k:cp33.id,head:!!head,i:gi,x:+a.x.toFixed(1),z:+a.z.toFixed(1)});a.remote26=null;cpAwardGuard(cp33.id,cp33.me.name,!!head)}releaseGuard(a);a.stun=0}else{a.out=0}
   a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.aim26=0
   if(!a.guard&&!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z}
