@@ -14144,8 +14144,8 @@ function explode26(n){
   if(recovery<=0&&dP<=R&&Math.abs(P.y-cy)<3.2&&block({x:cx,z:cz},P)>=.95){
    const dmg=Math.round((10+38*Math.pow(1-dP/R,1.1))*(mode26==='pvp'?.42:1))
    shield=Math.max(0,shield-dmg);damage=.42;hitDir26(cx-P.x,cz-P.z);shake=Math.min(.2,shake+.1);roll24+=(Math.random()-.5)*.09;buzz(60)
-   message('被保安的手雷炸到！',1.0)
-  }
+   message('被保安的手雷炸到！',1.0);glNade(true)
+  }else if(recovery<=0)glNade(false)
  }
  quiet=0;report23=time
 }
@@ -14291,7 +14291,7 @@ function guardNade26(a,d,open){
  }else return
  a.nadeLeft--;nadeGlobalAt=time+2.4
  const stars=Math.min(5,Math.ceil(heat))
- a.nadeAt=time+(Math.max(7,16-stars*1.7)+Math.random()*4)*(mode26==='pvp'?2.2:1)
+ a.nadeAt=time+(Math.max(6,16-stars*1.7-gl.w.nade*3-Math.min(7,gl.lv-1)*.3)+Math.random()*4)*(mode26==='pvp'?2.2:1)
  const T=Math.max(.95,Math.min(1.55,.82+dist*.028))
  const lead=open?Math.min(1,T*.55):0,err=2.4-stars*.22
  const px=tx+(nt.velocity?.x||0)*lead+(Math.random()-.5)*err,pz=tz+(nt.velocity?.z||0)*lead+(Math.random()-.5)*err
@@ -14430,6 +14430,20 @@ function block(a,b){
  }}
  return f
 }
+// —— 保安实战学习：真实对战的结果会更新战术权重并积累经验升级，进度保存在 localStorage ——
+const GL_KEY='campus.guardAI.v1',GL_RANK=['实习保安','巡逻保安','执勤保安','保安班长','特勤队员','战术教官','金牌教官','王牌教官']
+const gl={lv:1,xp:0,fights:0,wins:0,w:{fire:0,dodge:0,cover:0,nade:0}}
+try{const o=JSON.parse(localStorage.getItem(GL_KEY)||'null');if(o&&typeof o==='object'){gl.lv=Math.max(1,Math.min(8,o.lv|0||1));gl.xp=Math.max(0,+o.xp||0);gl.fights=o.fights|0;gl.wins=o.wins|0;if(o.w)for(const k in gl.w)if(Number.isFinite(+o.w[k]))gl.w[k]=Math.max(-.4,Math.min(.4,+o.w[k]))}}catch{}
+let glSaveT=-9,glFight=null
+const glNeed=()=>20+(gl.lv-1)*30
+function glSave(force){if(!force&&time-glSaveT<1.2)return;glSaveT=time;try{localStorage.setItem(GL_KEY,JSON.stringify({lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:gl.w}))}catch{}}
+function glGain(n){gl.xp+=n;while(gl.lv<8&&gl.xp>=glNeed()){gl.xp-=glNeed();gl.lv++;message('保安队升级 · Lv.'+gl.lv+' '+GL_RANK[gl.lv-1]+'：实战让他们的战术更老练了',2.4);tone(520,.09,0,.06);tone(780,.14,0,.07,.09);glSave(true)}glSave()}
+function glW(k,d){gl.w[k]=Math.max(-.4,Math.min(.4,gl.w[k]+d))}
+function glRole(a){const ai=a&&a.ai26;if(!ai)return null;if(ai.cov)return ai.cov.phase==='in'||ai.cov.phase==='peek'?'cover':'fire';return ai.role==='dodge'?'dodge':'fire'}
+function glHit(role){if(role&&role in gl.w)glW(role,.03);glGain(1)}
+function glHurt(a){const r=glRole(a);if(r)glW(r,-.045)}
+function glNade(hit){glW('nade',hit?.05:-.025);if(hit)glGain(2)}
+function glEnd(win){if(!glFight)return;const T=glFight.t;let sum=0;for(const k in T)sum+=T[k];if(sum>0)for(const k in T)glW(k,(win?.07:-.035)*T[k]/sum);gl.fights++;if(win){gl.wins++;glGain(16)}else glGain(4);glFight=null;glSave(true)}
 function releaseGuard(a){
  a.assigned=false;a.angry=0;a.cd=.9;a.aim26=0;a.warned27=0
  a.ai26=null;a.face26=undefined;a.lkp=null;a.crouch26=0;a.heat26=0
@@ -14437,7 +14451,7 @@ function releaseGuard(a){
 }
 // —— 保安/路人的子弹：不再掷骰子判定，而是按瞄准误差射出真实飞行的曳光弹，弹道擦中玩家才算命中 ——
 const npcShots=[],shotPool=[],shotGeo=new ot(.016,.016,1,5),shotDir=new k(0,0,-1),UP26=new k(0,1,0)
-function spawnShot(start,end,guard){
+function spawnShot(start,end,guard,role){
  let s=shotPool.pop()
  if(!s){
   const m=new M(shotGeo,new se({color:0xffd27a,transparent:true,opacity:.92,blending:2,depthWrite:false,toneMapped:false}))
@@ -14450,7 +14464,7 @@ function spawnShot(start,end,guard){
  const sp=guard?46:40
  s.x=start.x;s.y=start.y;s.z=start.z
  s.vx=shotDir.x*sp;s.vy=shotDir.y*sp;s.vz=shotDir.z*sp
- s.dmg=(guard?12:9)*(mode26==='pvp'?.32:1);s.guard=!!guard;s.life=1.6;s.whiz=false
+ s.dmg=(guard?12:9)*(mode26==='pvp'?.32:1);s.guard=!!guard;s.role=role||'';s.life=1.6;s.whiz=false
  s.mesh.visible=true
  s.mesh.quaternion.setFromUnitVectors(UP26,shotDir)
  s.mesh.position.set(s.x,s.y,s.z)
@@ -14470,7 +14484,7 @@ function updateShots(dt){
    // 玩家近似为半径 .42、高 1.84 的竖直圆柱（蹲下时矮到 1.22）：弹道真的穿过它才算命中
    if(s.y>P.y+.05&&s.y<P.y+1.84-.62*nt.crouchAmt&&Math.hypot(s.x-P.x,s.z-P.z)<.42){
      done=true
-     if(recovery<=0){shield=Math.max(0,shield-s.dmg);damage=.38;hitDir26(-s.vx,-s.vz);shake=Math.min(.1,shake+.05);roll24+=(Math.random()-.5)*.06;buzz(38);message(s.guard?'保安追捕中':'路人反击',.65)}
+     if(recovery<=0){shield=Math.max(0,shield-s.dmg);damage=.38;hitDir26(-s.vx,-s.vz);shake=Math.min(.1,shake+.05);roll24+=(Math.random()-.5)*.06;buzz(38);message(s.guard?'保安追捕中':'路人反击',.65);if(s.guard)glHit(s.role)}
      break
    }
    if(!s.whiz&&Math.hypot(s.x-P.x,s.z-P.z)<1.25&&Math.abs(s.y-(P.y+1.15))<1.15){s.whiz=true;whiz(((s.x-P.x)*Math.cos(nt.yaw)-(s.z-P.z)*Math.sin(nt.yaw))/1.6)}
@@ -14491,19 +14505,19 @@ function updateShots(dt){
 function respond(a){
  // 必须先亮出枪并持续瞄准一小段时间才会开火；子弹沿真实弹道飞行，是否命中由弹道决定；星级越高瞄准越快越准
  if(!a.emitter||!a.emitter.visible)return
- const stars=Math.min(5,Math.ceil(heat)),gd=!!a.guard,pvp=mode26==='pvp'
- const aimT=gd?Math.max(.2,.6-stars*.065):Math.max(.32,.7-stars*.045)
+ const stars=Math.min(5,Math.ceil(heat)),gd=!!a.guard,pvp=mode26==='pvp',lvb=Math.min(7,gl.lv-1)
+ const aimT=gd?Math.max(.16,.6-stars*.065-lvb*.018):Math.max(.32,.7-stars*.045)
  if((a.aim26||0)<aimT){a.cd=.05;return}
  a.aim26=0
- a.cd=gd?Math.max(.42,1.14-stars*.1)+Math.random()*Math.max(.26,.58-stars*.05):Math.max(.42,1.38-stars*.09)+Math.random()*Math.max(.3,.84-stars*.045)
+ a.cd=gd?Math.max(.34,1.14-stars*.1-lvb*.04)+Math.random()*Math.max(.26,.58-stars*.05-lvb*.02):Math.max(.42,1.38-stars*.09)+Math.random()*Math.max(.3,.84-stars*.045)
  if(pvp)a.cd*=1.55
  const dP=dist(a,P),start=a.emitter.position.clone()
- // 预判走位：按子弹飞行时间向玩家速度方向取提前量（星级越高预判越准），急停变向才能甩开弹道
- const tf=Math.min(.55,dP/46),leadK=gd?Math.min(1,.5+stars*.12)*(pvp?.5:1):.25
+ // 预判走位：按子弹飞行时间向玩家速度方向取提前量（星级与保安等级越高预判越准），急停变向才能甩开弹道
+ const tf=Math.min(.55,dP/46),leadK=gd?Math.min(1,.5+stars*.12+lvb*.035)*(pvp?.5:1):.25
  const end=v(P.x+(nt.velocity?.x||0)*tf*leadK,P.y+1.26-.56*nt.crouchAmt,P.z+(nt.velocity?.z||0)*tf*leadK)
  if(Math.abs(end.y-start.y)>5||block(a,P)<1||smokeBlocked(a.x,a.z,P.x,P.z)){a.cd=Math.max(a.cd,.12);return}
  // 瞄准误差：沿弹道法线方向取近似正态的横向偏移（σ 使静止目标命中率≈want），子弹真的会从身旁飞过，不再直接掷骰子扣血
- const want=gd?Math.min(.82,Math.max(.1,.56-dP*.0135+stars*.055))*(pvp?.55:1):Math.max(.07,(.36-dP*.011+stars*.035))*(pvp?.72:1)
+ const want=gd?Math.min(.88,Math.max(.1,.56-dP*.0135+stars*.055+lvb*.012))*(pvp?.55:1):Math.max(.07,(.36-dP*.011+stars*.035))*(pvp?.72:1)
  let ax=end.x-start.x,az=end.z-start.z
  const al=Math.hypot(ax,az)||1;ax/=al;az/=al
  const sig=Math.min(3,.42/(1.25*want))
@@ -14511,7 +14525,7 @@ function respond(a){
  end.x+=-az*lat;end.z+=ax*lat;end.y+=(Math.random()*2-1)*(gd?.25-stars*.02:.25)
  particles(start,false,true)
  enemyFire(dP,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dP))
- spawnShot(start,end,a.guard)
+ spawnShot(start,end,a.guard,a.guard?glRole(a)||'fire':'')
  if(a.guard)scarePeople(a.x,a.z,12,1.4)
 }
 // —— 路人掩体战斗：被惊动的路人在障碍物后蹲伏，探头还击，再缩回掩体。 ——
@@ -14768,6 +14782,8 @@ function guardPlan26(a,ai,d,stars,allowCov){
  if(covN>=Math.max(1,Math.ceil(duty/2)))cov-=1.4
  if(hp>.78&&recent>6)cov-=.55
  if(!allowCov)cov=-9
+ // 实战学到的战术偏好：某种打法近期常命中就加权，常挨打就降权
+ fire+=gl.w.fire*.8;dodge+=gl.w.dodge*.8;cov+=gl.w.cover*.8
  const j=()=>(Math.random()-.5)*.18
  fire+=j();dodge+=j();cov+=j()
  // 当前战术有短暂惯性避免来回摇摆；刚中弹时不讲惯性立即重选
@@ -14779,6 +14795,7 @@ function guardAI26(a,ai,d,open,dt,stars){
  const dg=nadeDodge26(a)
  if(dg){ai.cov=null;a.crouch26=0;ai.strafe=0;ai.g=null;a.last=dg;ai.faceLock=true;a.face26=Math.atan2(a.x-dg.x,a.z-dg.z);return}
  a.face26=Math.atan2(a.x-px,a.z-pz)
+ if(open){glFight=glFight||{t:{}};const r=ai.cov?'cover':ai.role==='dodge'?'dodge':'fire';glFight.t[r]=(glFight.t[r]||0)+dt}
  const cov=ai.cov
  ai.faceLock=!!(cov&&(cov.phase==='in'||cov.phase==='peek'))
  const drop=()=>{if(cov&&cov.poly)(a.bad27||(a.bad27=new Set())).add(cov.poly);ai.cov=null;ai.nextTry=time+.15;ai.role=null;ai.thinkAt=0;a.crouch26=0;ai.strafe=0;ai.g=null}
@@ -15363,6 +15380,7 @@ function endStats(){
  return '\n用时 '+secs.toFixed(1)+' 秒 · 击倒 '+tags+' · 爆头 '+heads+' · 最高连击 ×'+maxStreak+' · 命中率 '+acc+'%'
 }
 function finishRound26(win,title,text){
+ glEnd(false)
  if(!end26){
   end26={win,title,text:text+endStats(),btn:'再次挑战'}
   if(win){const b=660;tone(b,.1,0,.09);tone(b*1.25,.1,0,.09,.09);tone(b*1.5,.12,0,.09,.18);tone(b*2,.22,0,.1,.28);buzz([18,30,24,30,60])}
@@ -15421,6 +15439,7 @@ function resetRound26(endFlag){
  clearNadeFx26()
  nades=2;nadeCool=0;smokes=smokeMax26;smokeCool=0;nadeWarn26=0;enemyNadeLive=0;nadeGlobalAt=0
  for(const a of guards)releaseGuard(a)
+ glFight=null
  if(beacon)beacon.visible=false
  if(endFlag&&mode26!=='free'&&!we.active){
   const st=Oe.data.start
@@ -15463,7 +15482,8 @@ function applyHit26(a,dmg,head){
   const near=people.filter(b=>b!==a&&!b.down&&!b.guard&&!(b.angry>0)&&Math.hypot(b.x-a.x,b.z-a.z)<9.5).sort((b,c)=>Math.hypot(b.x-a.x,b.z-a.z)-Math.hypot(c.x-a.x,c.z-a.z)).slice(0,2)
   for(const b of near){b.angry=9;b.cd=.8+Math.random()*1.1;b.bad27=null;b.nav27=null;b.pause=0;startFight27(b)}
  }else if(a.ai26){
-  // 中弹未倒：立刻打断当前战术（弃用掩体与走位点），由评分器按伤势决定换位侧闪还是进掩体
+  // 中弹未倒：记下这种战术挨打了（降低该战术权重），立刻打断当前战术，由评分器按伤势决定换位侧闪还是进掩体
+  glHurt(a)
   a.ai26.nextTry=0;a.ai26.g=null;a.ai26.strafeT=0;a.ai26.hurtT=time;a.ai26.role=null;a.ai26.thinkAt=0
   const cv=a.ai26.cov
   if(cv&&cv.poly)(a.bad27||(a.bad27=new Set())).add(cv.poly)
@@ -15473,7 +15493,7 @@ function applyHit26(a,dmg,head){
  if(a.hp<=0){
   tags++;if(head)heads++;streak++;streakT=time;if(streak>maxStreak)maxStreak=streak
   killMark=.36;killSfx(streak);a.angry=0;a.hp=a.guard?120:150
-  if(a.guard){releaseGuard(a);a.stun=0}else{a.out=0}
+  if(a.guard){glW(glRole(a)||'fire',-.06);glSave(true);releaseGuard(a);a.stun=0}else{a.out=0}
   a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.aim26=0
   if(!a.guard&&!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z}
   if(a.emitter){a.emitter.visible=false;a.emitter=null}
@@ -15761,7 +15781,7 @@ function update(dt){
    a.cd-=dt;a.heat26=stars
    if(!a.ai26)a.ai26={flank:0,nextFlank:time+2.2,mode:'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null,lkV:null,strafe:0,strafeT:0,strafeDir:1,g:null,hurtT:-9,role:null,roleT:-9,roleMin:0,thinkAt:0}
    a.angry=open&&d<22?1:0
-   if(open&&d<18+stars&&!a.warned27){a.warned27=1;a.aim26=0;a.cd=Math.max(a.cd,.75);message('保安：站住！再动就开枪了！',1.25)}
+   if(open&&d<18+stars&&!a.warned27){a.warned27=1;a.aim26=0;a.cd=Math.max(a.cd,.75);message('保安：站住！再动就开枪了！'+(gl.lv>1?'（保安队 Lv.'+gl.lv+' '+GL_RANK[gl.lv-1]+'）':''),1.25)}
    guardAI26(a,a.ai26,d,open,dt,stars)
    guardNade26(a,d,open)
    if(a.assigned&&recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*(mode26==='pvp'?10:24))
@@ -15788,11 +15808,11 @@ function update(dt){
  else if(heat>0&&closest>26&&guards.some(a=>a.assigned&&dist(a.last,P)<10&&dist(a,a.last)>12)&&quiet>5&&time-report23<26)quiet=5
  if(heat&&quiet>6){
  heat=Math.max(0,heat-dt*.42)
- if(!heat){backupAt=0;lkAt=null;message('已解除追捕 · 保安回到岗位')}
+ if(!heat){const had=!!glFight;backupAt=0;lkAt=null;glEnd(false);message('已解除追捕 · 保安回到岗位'+(had?' · 保安队吸取了这次实战经验':''))}
  }
  if(recovery>0)recovery=Math.max(0,recovery-dt)
  if(!end26&&missionUpdate26(dt)){if(!end26)end26={win:false,title:'任务失败',text:'体力耗尽，挑战失败。',btn:'再次挑战'}}
- if(mode26!=='pvp'&&shield<=0&&!end26)end26={win:false,title:mode26==='free'?'本轮结束':'任务失败',text:mode26==='free'?'体力已耗尽。重新开始后你将在原地恢复，之前倒地的路人、保安也会重新起身。':'体力耗尽，挑战失败。',btn:mode26==='free'?'重新开始':'再次挑战'}
+ if(mode26!=='pvp'&&shield<=0&&!end26){glEnd(true);end26={win:false,title:mode26==='free'?'本轮结束':'任务失败',text:(mode26==='free'?'体力已耗尽。重新开始后你将在原地恢复，之前倒地的路人、保安也会重新起身。':'体力耗尽，挑战失败。')+(gl.lv>1?'（保安队 Lv.'+gl.lv+' '+GL_RANK[gl.lv-1]+'：他们从实战中学到了东西）':''),btn:mode26==='free'?'重新开始':'再次挑战'}}
  if(end26||(shield<=0&&mode26!=='pvp')){
    release();nt.resetInput();we?.resetInput();nt.unlock()
    hud.hidden=true;hand.visible=false
@@ -15878,7 +15898,7 @@ function update(dt){
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,mpMsg:pvMsg,mpSys:pvSys,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
+return {update,overlay,hand,release,mounted26,onRunOver,mpMsg:pvMsg,mpSys:pvSys,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
 
