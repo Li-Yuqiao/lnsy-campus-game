@@ -16385,10 +16385,11 @@ function pvFeed(victim,d){
   if(!pv.fbDone){ pv.fbDone=true; fb=true }
   if(Array.isArray(d.a))for(const aid of d.a){ if(!aid||aid===k||aid===victim)continue; const ae=pvSb(aid,pvSbNameOf(aid)); ae.a++; ae.s+=40; if(aid===pv.id){ message('助攻 '+kname+' 击倒 '+vname+' +40',1.3); rkAdd(40,'a'); msnAdd('a') } }
   const kp=pvPos(k), vq=pvPos(victim)
-  if(kp&&vq){ const dd=Math.hypot(kp.x-vq.x,kp.z-vq.z); if(dd>(pv.longKill?pv.longKill.d:0))pv.longKill={d:+dd.toFixed(1),by:k,hs:head} }
+  let ddK=0
+  if(kp&&vq){ const dd=Math.hypot(kp.x-vq.x,kp.z-vq.z); ddK=dd; if(dd>(pv.longKill?pv.longKill.d:0))pv.longKill={d:+dd.toFixed(1),by:k,hs:head} }
   const wname=(d.g!=null&&guns[d.g|0])?String(guns[d.g|0][0]||'').slice(0,12):''
-  kfPush((fb?'<span style="color:#ffd98c">[首杀]</span> ':'')+'<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(btyHit?' · ★悬赏 +150':'')+(objHit?' · 据点 +50':'')+(dblOk?' · ×2 双倍':'')+(ke&&ke.st>=3?' · 连杀 ×'+ke.st:'')+(wname?' <span style="opacity:.72">['+sbEsc(wname)+']</span>':''),k===pv.id)
-  if(k===pv.id)message((fb?'首杀！ ':'')+'击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀 +150':'')+(objHit?' · 据点击杀 +50':'')+(dblOk?' · 双倍 ×2':''),1.6)
+  kfPush((fb?'<span style="color:#ffd98c">[首杀]</span> ':'')+'<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(btyHit?' · ★悬赏 +150':'')+(objHit?' · 据点 +50':'')+(dblOk?' · ×2 双倍':'')+(ke&&ke.st>=3?' · 连杀 ×'+ke.st:'')+(wname?' <span style="opacity:.72">['+sbEsc(wname)+']</span>':'')+(ddK?' <span style="opacity:.6">'+Math.round(ddK)+'m</span>':''),k===pv.id)
+  if(k===pv.id)message((fb?'首杀！ ':'')+'击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀 +150':'')+(objHit?' · 据点击杀 +50':'')+(dblOk?' · 双倍 ×2':'')+(ddK?' · '+Math.round(ddK)+'m':''),1.6)
   else if(victim!==pv.id)message((fb?'首杀！ ':'')+kname+' 击倒了 '+vname+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀':'')+(objHit?' · 据点击杀':'')+(dblOk?' · 双倍得分':''),1.4)
   if(ke&&ke.st===5)try{ pvScanPulse(k) }catch(e){}
   if(ke&&ke.st===8){ kfPush('<span style="color:#ff8f78">[战场播报]</span> <b>'+sbEsc(kname)+'</b> 达成 8 连杀 · 无人能挡！',false); tone(1080,.14,0,.11) }
@@ -17066,8 +17067,10 @@ function cpFeed(from,d){
   if(ke&&ke.st===5){ for(const p of cp33.peers){ if(!p.left)p.spotted=time+8 } message('侦察扫描 · 5 连杀奖励：全场位置暴露 8 秒',2.0); kfPush('<span style="color:#ffb44d">[扫描]</span> <b>'+sbEsc(kname)+'</b> 达成 5 连杀 · 全场位置暴露 8 秒',k===cp33.id); tone(980,.1,0,.1); tone(1300,.12,0,.1,.1); tone(1700,.16,0,.1,.22) }
   if(Array.isArray(d.a))for(const aid of d.a){ if(!aid||aid===k||aid===from)continue; const ae=cpSb(aid,cpSbNameOf(aid)); ae.a++; ae.s+=40; if(aid===cp33.id){ message('助攻 '+kname+' 击倒 '+vname+' +40',1.3); rkAdd(40,'a'); msnAdd('a') } }
   const wname=(d.g!=null&&guns[d.g|0])?String(guns[d.g|0][0]||'').slice(0,12):''
-  kfPush('<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(w?' · ★'+w:'')+(ke&&ke.st>=3?' · 连杀 ×'+ke.st:'')+(wname?' <span style="opacity:.72">['+sbEsc(wname)+']</span>':''),k===cp33.id)
-  if(k===cp33.id)message('击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(w?' · 通缉犯 ★'+w+' 奖励':'')+(ke&&ke.st>1?' · '+ke.st+' 连杀':''),1.7)
+  const posOf=(id)=>{ if(id===cp33.id)return {x:P.x,z:P.z}; const q=cp33.peers.find(r=>r.id===id); return q&&q.vis?{x:q.sx,z:q.sz}:null }
+  const kp2=posOf(k), vq2=posOf(from), ddK=(kp2&&vq2)?Math.hypot(kp2.x-vq2.x,kp2.z-vq2.z):0
+  kfPush('<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(w?' · ★'+w:'')+(ke&&ke.st>=3?' · 连杀 ×'+ke.st:'')+(wname?' <span style="opacity:.72">['+sbEsc(wname)+']</span>':'')+(ddK?' <span style="opacity:.6">'+Math.round(ddK)+'m</span>':''),k===cp33.id)
+  if(k===cp33.id)message('击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(w?' · 通缉犯 ★'+w+' 奖励':'')+(ke&&ke.st>1?' · '+ke.st+' 连杀':'')+(ddK?' · '+Math.round(ddK)+'m':''),1.7)
   else if(kname&&k)message(kname+' 击倒了 '+vname+(head?' · 爆头':'')+(w?' · 通缉犯 ★'+w:''),1.6)
  } else {
   kfPush('<b>'+sbEsc(vname)+'</b> 倒下了',false)
