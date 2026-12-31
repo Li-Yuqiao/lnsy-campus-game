@@ -10313,7 +10313,7 @@ function swift17(b){
   const feathers17=new Image();
   feathers17.src="./art/campus-plumage.png";
   feathers17.decode().then(()=>{
-    const tex=new ge(feathers17);tex.colorSpace=ne;tex.anisotropy=4;
+    const tex=new ge(shrinkPhoto23("campus-plumage",feathers17));tex.colorSpace=ne;tex.anisotropy=4;
     plumage.map=tex;plumage.color.setRGB(12,13.2,14.5);plumage.needsUpdate=true;
     plumage.customProgramCacheKey=()=>"swift17";
     plumage.onBeforeCompile=s=>{
