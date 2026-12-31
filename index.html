@@ -8815,6 +8815,89 @@ function gardenSprays(world,type,tree){
   return layer;
 }
 
+// Street-level ground furniture: worn zebra crossing in front of the gate, cast-iron manhole covers and kerb drain grates.
+function streetGroundDetails(world){
+  const rng=ka(58211),inBox=(x,z)=>x>-180&&x<60&&z>-110&&z<140;
+  try{
+    const zc=.6,stripes=[];
+    for(const r of world.data.roads){
+      if(r.type!=="trunk")continue;
+      const P=r.poly;
+      for(let i=0;i<P.length-1;i++){
+        const x1=P[i][0],z1=P[i][1],x2=P[i+1][0],z2=P[i+1][1];
+        if(!((z1<=zc&&z2>=zc)||(z2<=zc&&z1>=zc)))continue;
+        const t=(zc-z1)/((z2-z1)||1e-6),cx=x1+(x2-x1)*t;
+        if(cx>-100||cx<-160)continue;
+        const L=Math.hypot(x2-x1,z2-z1)||1,dx=(x2-x1)/L,dz=(z2-z1)/L;
+        const half=Math.min(10.1,world.roadWidth(r)/2-.9),ang=Math.atan2(dx,dz);
+        const sn=Math.floor((2*half+.35)/1.05);for(let k=0;k<sn;k++){const o=(k-(sn-1)/2)*1.05;stripes.push([cx+dz*o,zc-dx*o,ang]);}
+      }
+    }
+    if(stripes.length){
+      const cv=Ys(96),ct=cv[1];
+      ct.fillStyle="rgba(228,226,216,.92)";ct.fillRect(0,0,96,96);
+      for(let i=0;i<900;i++){const g=196+Math.floor(rng()*44);ct.fillStyle="rgba("+g+","+g+","+(g-6)+","+(.2+rng()*.35).toFixed(2)+")";ct.fillRect(rng()*96,rng()*96,1+rng()*2.6,1+rng()*2.6)}
+      ct.globalCompositeOperation="destination-out";
+      for(let i=0;i<130;i++){ct.fillStyle="rgba(0,0,0,"+(.3+rng()*.6).toFixed(2)+")";ct.fillRect(rng()*96,rng()*96,2+rng()*8,.6+rng()*1.8)}
+      ct.globalCompositeOperation="source-over";
+      const tex=new ge(cv[0]);tex.colorSpace=ne;tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),8);
+      const mat=new L({map:tex,transparent:!0,opacity:.9,roughness:.8,metalness:0,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
+      const m=new Se(new Pt(.46,4.2).rotateX(-Math.PI/2),mat,stripes.length),mat4=new ae();
+      stripes.forEach((q,i)=>{mat4.makeRotationY(q[2]);mat4.setPosition(q[0],world.surfaceAt(q[0],q[1])+.0065,q[1]);m.setMatrixAt(i,mat4)});
+      m.instanceMatrix.needsUpdate=!0;m.renderOrder=2;m.receiveShadow=!0;m.frustumCulled=!1;world.group.add(m);
+    }
+  }catch(e){}
+  try{
+    const covers=[],grates=[];
+    for(const r of world.data.roads){
+      const w=world.roadWidth(r);if(w<7)continue;
+      const P=r.poly;
+      for(let i=0;i<P.length-1;i++){
+        const x1=P[i][0],z1=P[i][1],x2=P[i+1][0],z2=P[i+1][1],L=Math.hypot(x2-x1,z2-z1);
+        if(L<2)continue;
+        const dx=(x2-x1)/L,dz=(z2-z1)/L,nx=dz,nz=-dx;
+        for(let d=6+rng()*14;d<L&&covers.length<46&&grates.length<52;d+=17+rng()*15){
+          const ro=rng(),so=rng();
+          if(ro<.6&&covers.length<46){
+            const o=(rng()-.5)*Math.max(1.2,w-3.6),x=x1+dx*d+nx*o,z=z1+dz*d+nz*o,s=world.surfaceAt(x,z);
+            if(inBox(x,z)&&Math.abs(s-.06)<.004&&!world.isWater(x,z))covers.push([x,z,s+.011,rng()*6.283]);
+          }
+          if(so<.62&&grates.length<52){
+            const o=(rng()<.5?-1:1)*(w/2-.52),x=x1+dx*d+nx*o,z=z1+dz*d+nz*o,s=world.surfaceAt(x,z);
+            if(inBox(x,z)&&Math.abs(s-.06)<.004&&!world.isWater(x,z))grates.push([x,z,s+.007,Math.atan2(dx,dz)]);
+          }
+        }
+      }
+    }
+    if(covers.length){
+      const cv=Ys(128),ct=cv[1];
+      ct.fillStyle="#444443";ct.beginPath();ct.arc(64,64,63,0,6.283);ct.fill();
+      ct.strokeStyle="#2a2a2a";ct.lineWidth=5;ct.stroke();
+      ct.strokeStyle="#57574f";ct.lineWidth=5;ct.beginPath();ct.arc(64,64,55,0,6.283);ct.stroke();
+      for(let r=12;r<52;r+=9){ct.strokeStyle=r%18===3?"#2e2e2d":"#5a5a53";ct.lineWidth=2.4;ct.beginPath();ct.arc(64,64,r,0,6.283);ct.stroke()}
+      ct.save();ct.beginPath();ct.arc(64,64,50,0,6.283);ct.clip();
+      ct.strokeStyle="#292928";ct.lineWidth=2;
+      for(let i=-8;i<=8;i++){ct.beginPath();ct.moveTo(64+i*13-56,8);ct.lineTo(64+i*13+56,120);ct.stroke();ct.beginPath();ct.moveTo(64+i*13+56,8);ct.lineTo(64+i*13-56,120);ct.stroke()}
+      ct.restore();
+      const tex=new ge(cv[0]);tex.colorSpace=ne;tex.anisotropy=8;
+      const mat=new L({map:tex,roughness:.56,metalness:.5});
+      const m=new Se(new ot(.34,.355,.02,22),mat,covers.length),mat4=new ae();
+      covers.forEach((q,i)=>{mat4.makeRotationY(q[3]);mat4.setPosition(q[0],q[2],q[1]);m.setMatrixAt(i,mat4)});
+      m.instanceMatrix.needsUpdate=!0;m.receiveShadow=!0;m.frustumCulled=!1;world.group.add(m);
+    }
+    if(grates.length){
+      const cv=Ys(64),ct=cv[1];
+      ct.fillStyle="#3a3a39";ct.fillRect(0,0,64,64);
+      ct.fillStyle="#151514";for(let i=0;i<6;i++)ct.fillRect(7,5+i*10,50,5);
+      ct.strokeStyle="#50504d";ct.lineWidth=3;ct.strokeRect(1.5,1.5,61,61);
+      const tex=new ge(cv[0]);tex.colorSpace=ne;tex.anisotropy=8;
+      const mat=new L({map:tex,roughness:.62,metalness:.42});
+      const m=new Se(new N(.42,.016,.62),mat,grates.length),mat4=new ae();
+      grates.forEach((q,i)=>{mat4.makeRotationY(q[3]);mat4.setPosition(q[0],q[2],q[1]);m.setMatrixAt(i,mat4)});
+      m.instanceMatrix.needsUpdate=!0;m.receiveShadow=!0;m.frustumCulled=!1;world.group.add(m);
+    }
+  }catch(e){}
+}
 // Packed ground occlusion and grass cover in campus coordinates.
 function gardenFloor(world){
   world.wetRefl23={pv:{value:new ae()},tex:{value:null},weight:{value:0}};
@@ -8853,11 +8936,11 @@ function gardenFloor(world){
 
       if(road||facade)shareSky(shader);
       shader.uniforms.campusWet=world.surfaceWet;shader.uniforms.seasonDry=world.seasonDry23??(world.seasonDry23={value:0});shader.uniforms.rainTime34=air38.time;shader.uniforms.drops38=air38.rain;shader.uniforms.fxDetail=fxDetail23;
-      if(road){shader.uniforms.groundPV=world.wetRefl23.pv;shader.uniforms.groundTex=world.wetRefl23.tex;shader.uniforms.groundWeight=world.wetRefl23.weight;}
+      if(road){shader.uniforms.groundPV=world.wetRefl23.pv;shader.uniforms.groundTex=world.wetRefl23.tex;shader.uniforms.groundWeight=world.wetRefl23.weight;shader.uniforms.groundKind={value:mat===world.roadMat?0:1};}
       shader.uniforms.campusSky=$t.skyMat.uniforms.bottomColor;
       shader.vertexShader="varying vec3 sitePt;\n"+shader.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\n sitePt=(modelMatrix*vec4(position,1.)).xyz;");
-      shader.fragmentShader="varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38,fxDetail,seasonDry;uniform vec3 campusSky;uniform sampler2D groundTex;uniform mat4 groundPV;uniform float groundWeight;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+      shader.fragmentShader=("varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38,fxDetail,seasonDry;uniform vec3 campusSky;uniform sampler2D groundTex;uniform mat4 groundPV;uniform float groundWeight;uniform float groundKind;\nfloat gH(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+47.13);return fract(p.x*p.y);}\nfloat gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1.,0.)),f.x),mix(gH(i+vec2(0.,1.)),gH(i+vec2(1.,1.)),f.x),f.y);}\nfloat gTone=1.,gDust=0.,gDamp=0.,gFn=.5,gJT=0.,gPatch=0.,gSeam=0.;vec2 gId=vec2(0.),gTf=vec2(0.),gNuv=vec2(0.);\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
         float occ=texture2D(campusAO,(sitePt.xz*2.5+vec2(512.,570.))/1024.).r;
         outgoingLight*=mix(vec3(.08,.12,.17),vec3(1.),mix(occ,1.,smoothstep(0.,4.,sitePt.y)));
         ${lawn?`vec2 plot17=sitePt.xz;
@@ -8901,7 +8984,75 @@ function gardenFloor(world){
           outgoingLight+=sky33*pane*sunlight*(.119+.28*fresnel33)*(.52+.48*offset33)*smoothstep(-.12,.215,reflection33.y);
           outgoingLight*=1.-pane*.16*offset33;
           outgoingLight+=pane*campusSky*(.035+.16*smoothstep(2.,17.,sitePt.y))*vec3(.52,.79,1.);`:""}
-        #include <opaque_fragment>`);
+        #include <opaque_fragment>`)).replace("#include <map_fragment>",road?`#ifdef USE_MAP
+  vec2 gq=sitePt.xz;
+  vec2 gT=vMapUv*6.;
+  gId=floor(gT);gTf=fract(gT);
+  vec2 gPick=floor(vec2(gH(gId+.19),gH(gId+.53))*5.999);
+  #ifdef USE_NORMALMAP_TANGENTSPACE
+    gNuv=groundKind>.5?(gPick+gTf)/6.:vNormalMapUv;
+  #endif
+  diffuseColor*=groundKind>.5?textureGrad(map,(gPick+gTf)/6.,dFdx(vMapUv),dFdy(vMapUv)):texture2D(map,vMapUv);
+  vec3 gA=texture2D(map,mat2(.799,.602,-.602,.799)*gq*.047+.371).rgb;
+  vec3 gB=texture2D(map,mat2(.407,.914,-.914,.407)*gq*.131+.719).rgb;
+  float gDiff=clamp(.5+dot(gA-gB,vec3(.36))*1.9,0.,1.);
+  float gM=gN(gq*.043+.7)*.62+gN(gq*.117+3.1)*.38;
+  float gD=gN(gq*.57+1.3)*.55+gN(gq*1.71+7.7)*.45;
+  gFn=gH(floor(gq*23.))*.55+gH(floor(gq*43.))*.45;
+  gTone=mix(.85,1.15,smoothstep(.16,.84,gM))*mix(.93,1.07,gDiff);
+  gDust=smoothstep(.58,.9,gD)*(1.-smoothstep(.55,.92,gM))*(1.-.45*groundKind);
+  gDamp=smoothstep(.6,.86,gN(gq*.151+9.2))*smoothstep(.48,.82,gN(gq*.47+2.2))*(1.-.3*groundKind);
+  if(groundKind>.5){
+    float th=gH(gId+.37),th2=gH(gId+.91);
+    diffuseColor.rgb*=.925+.15*th;
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.07,1.005,.89),th2*.75);
+    float ed=min(min(gTf.x,1.-gTf.x),min(gTf.y,1.-gTf.y));
+    gJT=1.-smoothstep(.014,.09,ed);
+    float jm=gJT*smoothstep(.34,.7,gN(gq*.83+5.5))*smoothstep(.3,.75,gN(gq*2.9+1.1));
+    float jm2=gJT*smoothstep(.5,.8,gN(gq*.21+2.7));
+    float jc=1.-smoothstep(.0,.16,ed);
+    diffuseColor.rgb*=1.-clamp(jm*.4+jm2*.24+jc*.14,0.,.55);
+    diffuseColor.rgb*=1.-.15*step(.93,gH(gId+.77));
+  }else{
+    vec2 pc=gq/23.+vec2(3.7,1.9);
+    vec2 pid=floor(pc),pf=fract(pc);
+    vec2 rlo=.12+.34*vec2(gH(pid+3.1),gH(pid+8.7));
+    vec2 rhi=.66+.28*vec2(gH(pid+5.9),gH(pid+1.3));
+    float inP=step(rlo.x,pf.x)*step(pf.x,rhi.x)*step(rlo.y,pf.y)*step(pf.y,rhi.y);
+    gPatch=inP*step(gH(pid+17.3),.42);
+    float pe=min(min(pf.x-rlo.x,rhi.x-pf.x),min(pf.y-rlo.y,rhi.y-pf.y))*23.;
+    gSeam=gPatch*(1.-smoothstep(.0,.13,pe));
+    diffuseColor.rgb*=1.+gPatch*(-.095+.16*gH(pid+11.7));
+    diffuseColor.rgb*=1.-.32*gSeam;
+  }
+  vec3 gGray=vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11)));
+  diffuseColor.rgb=mix(diffuseColor.rgb,gGray*vec3(1.26,1.2,1.1)+.008,gDust*.42);
+  diffuseColor.rgb*=1.-.30*gDamp;
+  diffuseColor.rgb*=gTone*(.955+.09*gFn);
+#endif`:"#include <map_fragment>").replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+${road?`#ifdef USE_MAP
+  roughnessFactor=clamp(roughnessFactor*(1.05-.26*gDamp+.14*gDust+.10*(gFn-.5)-.12*gPatch+.08*gSeam),.1,1.);
+  if(groundKind>.5)roughnessFactor=clamp(roughnessFactor*(1.+(gH(gId+.61)-.5)*.24+.1*gJT),.1,1.);
+#endif`:""}`).replace("#include <normal_fragment_maps>",road?`#if defined( USE_NORMALMAP_TANGENTSPACE )
+  vec3 mapN = textureGrad( normalMap, gNuv, dFdx( vNormalMapUv ), dFdy( vNormalMapUv ) ).xyz * 2.0 - 1.0;
+  mapN.xy *= normalScale;
+  normal = normalize( tbn * mapN );
+#else
+  #include <normal_fragment_maps>
+#endif
+#ifdef USE_MAP
+  if(fxDetail>.45){
+    float ge=.22;
+    float n0=gN(gq*7.3+4.1),nx=gN((gq+vec2(ge,0.))*7.3+4.1),nz=gN((gq+vec2(0.,ge))*7.3+4.1);
+    float m0=gN(gq*19.+8.3),mx=gN((gq+vec2(ge*.4,0.))*19.+8.3),mz=gN((gq+vec2(0.,ge*.4))*19.+8.3);
+    vec2 gGrad=vec2((nx-n0)/ge+(mx-m0)/(ge*.4)*.35,(nz-n0)/ge+(mz-m0)/(ge*.4)*.35);
+    vec3 gWn=inverseTransformDirection(normal,viewMatrix);
+    gWn.xz+=gGrad*(groundKind>.5?.034:.028);
+    if(groundKind>.5)gWn.xz+=vec2(gH(gId+.53)-.5,gH(gId+.17)-.5)*.075;
+    normal=normalize((viewMatrix*vec4(gWn,0.)).xyz);
+  }
+#endif`:"#include <normal_fragment_maps>");
+    if(road&&shader.fragmentShader.indexOf("gNuv, dFdx")<0)console.warn("ground-normal-uv-miss");
     };
   }
   const grass=turf17(world,ao);
@@ -8914,7 +9065,7 @@ function gardenFloor(world){
     transform.setPosition(x,world.surfaceAt(x,z)+.007,z);
     contact.setMatrixAt(i,transform);
   });
-  world.group.add(contact);return grass;
+  world.group.add(contact);streetGroundDetails(world);return grass;
 }
 
 // Cull only small details. Buildings, paths, the canopy silhouette and collision data stay intact.
