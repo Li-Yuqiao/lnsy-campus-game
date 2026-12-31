@@ -15179,6 +15179,9 @@ const SB31CSS=[
  '#kf31{position:fixed;right:14px;top:118px;z-index:110;display:flex;flex-direction:column;gap:4px;align-items:flex-end;pointer-events:none;max-width:46vw}',
  '#kf31 .kf{background:#081a20cf;border:1px solid #ffffff17;border-radius:6px;padding:3px 9px;color:#e9f5f2;font:600 12px/1.45 system-ui;white-space:nowrap;text-shadow:0 1px 2px #000;animation:kfIn .18s ease-out}',
  '#kf31 .kf b{color:#ffe08b}#kf31 .kf .hs{color:#ff8f78;margin-left:3px}#kf31 .kf.mine{border-color:#36ffe980;background:#0d2c2cf2;box-shadow:0 0 12px #36ffe92e}',
+ '.pv-tag.spotted span{color:#ffd34d!important;text-shadow:0 0 8px #ff9d2e,0 1px 2px #000}',
+ '.pv-tag.spotted span::before{content:"◎ ";color:#ffb44d}',
+ '.pv-tag.spotted i{background:#ff9d2e!important;box-shadow:0 0 10px #ff9d2e}',
  '@keyframes kfIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}',
  '#sb31btn{position:fixed;right:18px;top:232px;z-index:112;height:30px;padding:0 12px;border-radius:8px;border:1px solid #9fffea4d;background:#0c2027e6;color:#c9f7ee;font:700 12px system-ui;letter-spacing:.06em;cursor:pointer;pointer-events:auto}',
  '#sb31btn.on{background:#145d55f0;color:#fff;border-color:#36ffe9b0}',
@@ -15353,29 +15356,65 @@ function radioShow(name,txt,mine){
 function radioSendIdx(i){
  if(!(i>=0&&i<RADIO31.length))return false
  if(time-radCool<1.0)return false
- const txt=RADIO31[i].txt
- if(typeof pv!=='undefined'&&pv){ if(pv.phase==='end'||pv.dead)return false; radCool=time; radioShow(pv.me.name,txt,true); try{MP.relay({t:'radio',i:i})}catch(e){}; return true }
- if(typeof cp33!=='undefined'&&cp33){ if(cp33.dead)return false; radCool=time; radioShow(cp33.me.name,txt,true); try{cpNet({t:'radio',i:i})}catch(e){}; return true }
- return false
+ const isPv=typeof pv!=='undefined'&&pv, isCp=!isPv&&typeof cp33!=='undefined'&&cp33
+ if(!isPv&&!isCp)return false
+ if(isPv&&(pv.phase==='end'||pv.dead))return false
+ if(isCp&&cp33.dead)return false
+ let txt=RADIO31[i].txt, extra=null
+ if(i===2){
+  const tg=spotTarget()
+  if(tg&&tg.id){
+   extra={s:tg.id}
+   const tn=isPv?pvSbNameOf(tg.id):cpSbNameOf(tg.id)
+   txt='发现敌人：'+(tn||'敌人')+' +20'
+   const p=isPv?pv.peers.find(q=>q.id===tg.id):cp33.peers.find(q=>q.id===tg.id)
+   if(p)p.spotted=time+8
+   const me=isPv?pvSb(pv.id,pv.me.name):cpSb(cp33.id,cp33.me.name)
+   me.s+=20; rkAdd(20,'spot')
+  }
+ }
+ radCool=time
+ if(isPv){ radioShow(pv.me.name,txt,true); try{MP.relay(Object.assign({t:'radio',i:i},extra||{}))}catch(e){}; return true }
+ radioShow(cp33.me.name,txt,true); try{cpNet(Object.assign({t:'radio',i:i},extra||{}))}catch(e){}; return true
+}
+function spotTarget(){
+ try{
+  const fx=-Math.sin(nt.yaw),fz=-Math.cos(nt.yaw),ox=P.x,oz=P.z
+  let best=null,bestScore=1e9
+  const test=(id,x,z)=>{ const dx=x-ox,dz=z-oz,d=Math.hypot(dx,dz); if(d<.5||d>65)return; const dot=(dx*fx+dz*fz)/d; if(dot<0.92)return; const sc=d*(2-dot); if(sc<bestScore){bestScore=sc;best={id:id}} }
+  if(typeof pv!=='undefined'&&pv){ for(const p of pv.peers){ if(!p.vis||!p.salive||p.left)continue; if(pv.mode==='ctf'&&p.team===pv.me.team)continue; test(p.id,p.x,p.z) } }
+  else if(typeof cp33!=='undefined'&&cp33){ for(const p of cp33.peers){ if(!p.vis||!p.salive||p.left)continue; test(p.id,p.x,p.z) } }
+  return best
+ }catch(e){ return null }
 }
 function cpOnRadio(from,d){
  if(!cp33)return
  const i=+d.i|0; if(!(i>=0&&i<RADIO31.length))return
  const nm=cpSbNameOf(from)||'同学'
- cp33.lastRadio={from:from,name:nm,txt:RADIO31[i].txt,t:time}
- radioShow(nm,RADIO31[i].txt,false)
+ let txt=RADIO31[i].txt
+ if(i===2&&d.s&&d.s!==cp33.id){
+  const p=cp33.peers.find(q=>q.id===d.s)
+  if(p){ p.spotted=time+8; const tn=cpSbNameOf(d.s)||'敌人'; txt='发现敌人：'+tn; kfPush('<span style="color:#ffb44d">[标记]</span> <b>'+sbEsc(nm)+'</b> 标记了 <b>'+sbEsc(tn)+'</b>',false) }
+ }
+ cp33.lastRadio={from:from,name:nm,txt:txt,t:time}
+ radioShow(nm,txt,false)
 }
 function pvOnRadio(from,d){
  if(!pv)return
  const i=+d.i|0; if(!(i>=0&&i<RADIO31.length))return
  const nm=pvSbNameOf(from)||'玩家'
- pv.lastRadio={from:from,name:nm,txt:RADIO31[i].txt,t:time}
- radioShow(nm,RADIO31[i].txt,false)
+ let txt=RADIO31[i].txt
+ if(i===2&&d.s&&d.s!==pv.id){
+  const ok=!(pv.mode==='ctf'&&pvTeamOf(from)!==pv.me.team)
+  if(ok){ const p=pv.peers.find(q=>q.id===d.s); if(p){ p.spotted=time+8; const tn=pvSbNameOf(d.s)||'敌人'; txt='发现敌人：'+tn; kfPush('<span style="color:#ffb44d">[标记]</span> <b>'+sbEsc(nm)+'</b> 标记了 <b>'+sbEsc(tn)+'</b>',false) } }
+ }
+ pv.lastRadio={from:from,name:nm,txt:txt,t:time}
+ radioShow(nm,txt,false)
 }
 // —— 军衔与生涯战绩：多人对战得分累计到本地生涯存档，晋升军衔 ——
 const RK31=[[0,'列兵'],[300,'一等兵'],[800,'下士'],[1600,'中士'],[2800,'上士'],[4500,'少尉'],[7000,'中尉'],[10000,'上尉'],[14000,'少校'],[20000,'中校'],[28000,'上校'],[40000,'少将']]
-let rank31={xp:0,k:0,d:0,a:0,cap:0,gd:0}
-try{ const r=JSON.parse(localStorage.getItem('lnsyzx.campus.rank.v1')||'null'); if(r&&typeof r==='object'){ rank31.xp=Math.max(0,+r.xp||0); rank31.k=Math.max(0,+r.k||0); rank31.d=Math.max(0,+r.d||0); rank31.a=Math.max(0,+r.a||0); rank31.cap=Math.max(0,+r.cap||0); rank31.gd=Math.max(0,+r.gd||0) } }catch(e){}
+let rank31={xp:0,k:0,d:0,a:0,cap:0,gd:0,spot:0}
+try{ const r=JSON.parse(localStorage.getItem('lnsyzx.campus.rank.v1')||'null'); if(r&&typeof r==='object'){ rank31.xp=Math.max(0,+r.xp||0); rank31.k=Math.max(0,+r.k||0); rank31.d=Math.max(0,+r.d||0); rank31.a=Math.max(0,+r.a||0); rank31.cap=Math.max(0,+r.cap||0); rank31.gd=Math.max(0,+r.gd||0); rank31.spot=Math.max(0,+r.spot||0) } }catch(e){}
 function rkInfo(xp){ let lv=0; for(let i=0;i<RK31.length;i++)if(xp>=RK31[i][0])lv=i; const cur=RK31[lv], next=RK31[lv+1]; return {lv:lv+1,name:cur[1],cur:cur[0],next:next?next[0]:0,nextName:next?next[1]:'',prog:next?Math.max(0,Math.min(1,(xp-cur[0])/(next[0]-cur[0]))):1} }
 function rkSave(){ try{ localStorage.setItem('lnsyzx.campus.rank.v1',JSON.stringify(rank31)) }catch(e){} }
 function rkAdd(xp,kind){
@@ -15490,7 +15529,7 @@ function pvBuildPeers(){
   el.querySelector('span').textContent=r.name
   wrap.appendChild(el)
   pv.peers.push({id:r.id,name:r.name,team:r.team,root:g,el:el,span:el.querySelector('span'),
-   x:0,y:0,z:0,yaw:0,vis:false,sx:0,sy:0,sz:0,syaw:0,salive:true,shp:100,sgun:0,shots:0,sflag:0,scrouch:0,left:false,hid:false})
+   x:0,y:0,z:0,yaw:0,vis:false,sx:0,sy:0,sz:0,syaw:0,salive:true,shp:100,sgun:0,shots:0,sflag:0,scrouch:0,left:false,hid:false,spotted:0})
  }
 }
 function pvBuildFlags(){
@@ -15595,6 +15634,7 @@ function pvOnState(from,d){
  const p=pv.peers.find(q=>q.id===from); if(!p||p.left)return
  p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
  p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.sflag=d.flag|0; p.scrouch=d.crouch|0
+ if(!p.salive)p.spotted=0
  const sh=d.shots|0
  if(sh>p.shots&&p.vis&&!p.hid){
   const gy=Math.max(Oe.floorAt(p.x,p.z),.06)
@@ -15840,6 +15880,7 @@ function pvVisual(dt){
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
   p.hid=smokeBlocked(cam.position.x,cam.position.z,p.x,p.z)
   p.root.visible=!!(p.vis&&p.salive&&!p.hid)
+  try{ p.el.classList.toggle('spotted',(p.spotted||0)>time) }catch(e){}
   if(p.salive&&!p.hid){ p.span.textContent=p.name+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
  }
  if(anyLabel){
@@ -15914,7 +15955,7 @@ function pvStats(){
   flags:{red:{s:pv.flags.red.s,by:pv.flags.red.by||'',x:+pv.flags.red.x.toFixed(1),z:+pv.flags.red.z.toFixed(1)},blue:{s:pv.flags.blue.s,by:pv.flags.blue.by||'',x:+pv.flags.blue.x.toFixed(1),z:+pv.flags.blue.z.toFixed(1)}},
   smoke:{n:smokes,live:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),hidden:pv.peers.filter(p=>p.hid).map(p=>p.id)},
   kills:pv.kills,ev:pv.ev,evN:pv.evN,endShown:!!document.getElementById('pv-end31'),
-  peers:pv.peers.map(p=>({id:p.id,name:p.name,team:p.team,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,left:p.left}))}
+  peers:pv.peers.map(p=>({id:p.id,name:p.name,team:p.team,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,left:p.left,spotted:(p.spotted||0)>time}))}
 }
 
 // ===== COOP33: 全校园自由联机（多人同校漫游 + 玩家互射 + 保安事件同步） =====
@@ -16052,7 +16093,7 @@ function cpAvatarGroup(st,idx){
 function cpNewPeer(id,name,st){
  if(!cp33||cp33.peers.length>=32)return null
  name=String(name||'同学').slice(0,10)
- const p={id,name,idx:cp33.peers.length,style:null,root:null,el:null,span:null,x:0,y:0,z:0,yaw:0,vis:false,sx:0,sy:0,sz:0,syaw:0,salive:true,shp:100,sgun:0,shots:0,scrouch:0,left:false,w:0,g:null,gt:-9,lastSeen:time}
+ const p={id,name,idx:cp33.peers.length,style:null,root:null,el:null,span:null,x:0,y:0,z:0,yaw:0,vis:false,sx:0,sy:0,sz:0,syaw:0,salive:true,shp:100,sgun:0,shots:0,scrouch:0,left:false,w:0,g:null,gt:-9,lastSeen:time,spotted:0}
  cp33.peers.push(p)
  cpApplyStyle(p,st)
  return p
@@ -16200,6 +16241,7 @@ function cpOnState(from,d){
  p.lastSeen=time
  p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
  p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.scrouch=d.crouch|0
+ if(!p.salive)p.spotted=0
  const nw=Math.max(0,Math.min(5,+d.w||0))
  if(nw>0&&!p.w&&p.salive)message('⚠ '+p.name+' 惊动了保安（★'+nw+' 通缉）',1.8)
  p.w=nw
@@ -16325,6 +16367,7 @@ function cpVisual(dt){
   let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
   p.root.visible=!!(p.vis&&p.salive)
+  try{ p.el.classList.toggle('spotted',(p.spotted||0)>time) }catch(e){}
   if(p.salive){ p.span.textContent=p.name+(p.w?' ★'+p.w:'')+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
  }
  if(anyLabel){
@@ -16975,7 +17018,7 @@ function update(dt){
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,depDeploy,radioToggle,radioKey,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd},rkInfo(rank31.xp)),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
+return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,depDeploy,radioToggle,radioKey,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot},rkInfo(rank31.xp)),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
 
