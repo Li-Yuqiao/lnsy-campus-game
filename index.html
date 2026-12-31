@@ -14849,7 +14849,7 @@ function explode26(n){
  particles(v(cx,Math.max(cy,.3)+.25,cz),true)
  scarePeople(cx,cz,R+8,2.1)
  const sh=Math.max(0,1-dP/(R+10))
- if(sh>0){shake=Math.min(.28,shake+.24*sh);roll24+=(Math.random()-.5)*.1*sh;camKick26(cx-P.x,cz-P.z,1+.7*sh);fovP26=Math.min(.05,fovP26+.035*sh)}
+ if(sh>0){shake=Math.min(.28,shake+.24*sh);roll24+=(Math.random()-.5)*.1*sh;camKick26(cx-P.x,cz-P.z,1+.7*sh);fovP26=Math.min(.05,fovP26+.035*sh);buzz(34+50*sh)}
  if(sh>.22){ tone(3400+Math.random()*300,.55,0,.028*sh,.04); tone(4600,.4,0,.016*sh,.06) }
  if(n.owner==='player'){
   // 玩家手雷：击杀/连击/掉落全部沿用 applyHit26；不伤自己时为半径衰减，贴脸时按 28% 反噬
