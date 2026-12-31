@@ -17486,7 +17486,7 @@ function shoot(){
     h.dmg+=per*(res.head?2.2:1)*falloff26(res.limit);h.head=h.head||res.head;hits.set(res.target,h)
    }else if(res.limit<59.98&&!wallEnd)wallEnd=res
   }
-  discharge();scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
+  suppress26(o,d,34);discharge();scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
   if(wallEnd){bulletMark(wallEnd);particles(v(wallEnd.x,wallEnd.y,wallEnd.z),false)}
   for(const a of hits.keys())particles(v(a.x,a.ground+1.18*a.scale,a.z),true)
   if(!mag[gun])charge()
@@ -17512,6 +17512,7 @@ function shoot(){
  if(res.limit<59.98){
   particles(end,false)
   if(!energy)bulletMark(res)
+  if(!energy&&res.limit>1.5&&Math.random()<.35){ const pn=Math.max(-1,Math.min(1,((res.x-P.x)*Math.cos(nt.yaw)-(res.z-P.z)*Math.sin(nt.yaw))/Math.max(4,res.limit))); tone(1700+Math.random()*1100,.04,pn,.032) }
   if(res.limit<45)message('子弹被掩体挡住',.4)
  }
 }
