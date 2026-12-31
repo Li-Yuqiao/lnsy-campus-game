@@ -15793,7 +15793,7 @@ function initPvp26(){
   peers:[],st:{},dead:false,respawnT:0,kills:{},sb:{},dmgBy:{},mk:{n:0,t:-9},depSel:-1,
   flags:{red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}},
   sc:{red:0,blue:0},timeLeft:PV_ROUND26,phase:'play',winner:'',ev:{n:0,s:''},evN:0,
-  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false,pts:null,dom:null,bty:null,btyT:12,lastBty:'',sup:null,supT:30,supN:0,supM:null,longKill:{d:0,by:'',hs:false},fbDone:false,series:{red:0,blue:0},s0:{fired:shotsFired,hit:shotsHit,heads:heads},dbl:null,dblT:60,newMedals:[]}
+  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false,pts:null,dom:null,bty:null,btyT:12,lastBty:'',sup:null,supT:30,supN:0,supM:null,longKill:{d:0,by:'',hs:false},fbDone:false,series:{red:0,blue:0},s0:{fired:shotsFired,hit:shotsHit,heads:heads},dbl:null,dblT:60,newMedals:[],ev60:0,ev10:0,evR:0,evB:0}
  if(pv.mode==='dom'){ pv.pts=PV_DOM26.map(q=>({id:q.id,name:q.name,x:q.x,z:q.z,own:'',by:'',p:0})); pv.sc={red:PV_DOMTK26,blue:PV_DOMTK26} }
  pvBuildPeers(); if(pv.mode==='ctf')pvBuildFlags(); if(pv.mode==='dom')pvBuildDom(); pvBuildSup(); pvSpawnLocal(true)
  try{ sbBuild() }catch(err){}
@@ -16231,7 +16231,7 @@ function pvReset(){
  const el=document.getElementById('pv-end31'); if(el)el.remove()
  resetRound26(true)
  pv.dead=false; pv.respawnT=0; pv.kills={}; pv.sc={red:0,blue:0}; pv.timeLeft=PV_ROUND26; pv.phase='play'; pv.winner=''
- pv.sb={}; pv.dmgBy={}; pv.mk={n:0,t:-9}; pv.depSel=-1; pv.winRec=false; pv.bty=null; pv.btyT=12; pv.lastBty=''; pv.sup=null; pv.supT=30; pv.supN=0; pv.longKill={d:0,by:'',hs:false}; pv.fbDone=false; pv.dbl=null; pv.dblT=60; pv.newMedals=[]
+ pv.sb={}; pv.dmgBy={}; pv.mk={n:0,t:-9}; pv.depSel=-1; pv.winRec=false; pv.bty=null; pv.btyT=12; pv.lastBty=''; pv.sup=null; pv.supT=30; pv.supN=0; pv.longKill={d:0,by:'',hs:false}; pv.fbDone=false; pv.dbl=null; pv.dblT=60; pv.newMedals=[]; pv.ev60=0; pv.ev10=0; pv.evR=0; pv.evB=0
  pv.s0={fired:shotsFired,hit:shotsHit,heads:heads}
  if(pv.supM)pv.supM.visible=false
  pv.ev={n:0,s:''}; pv.evN=0; pv.hostT=0; pv.flagTryT=0
@@ -16363,6 +16363,18 @@ function pvTick(dt){
       pvEv('双倍得分时间！25 秒内击倒得分翻倍','score')
       pv.hostT=0
      }
+    }
+    if(!pv.ev60&&pv.timeLeft<=60){ pv.ev60=1; pvEv('最后 60 秒！','score') }
+    if(!pv.ev10&&pv.timeLeft<=10){ pv.ev10=1; pvEv('最后 10 秒！','score') }
+    if(pv.mode==='tdm'){
+     if(!pv.evR&&pv.sc.red>=PV_TDMWIN26-5&&pv.sc.red<PV_TDMWIN26){ pv.evR=1; pvEv('红队赛点！还差 '+(PV_TDMWIN26-pv.sc.red)+' 次击倒','score') }
+     if(!pv.evB&&pv.sc.blue>=PV_TDMWIN26-5&&pv.sc.blue<PV_TDMWIN26){ pv.evB=1; pvEv('蓝队赛点！还差 '+(PV_TDMWIN26-pv.sc.blue)+' 次击倒','score') }
+    } else if(pv.mode==='dom'){
+     if(!pv.evR&&pv.sc.red<=40){ pv.evR=1; pvEv('红队兵力告急！仅剩 '+Math.ceil(pv.sc.red)+' 兵力','score') }
+     if(!pv.evB&&pv.sc.blue<=40){ pv.evB=1; pvEv('蓝队兵力告急！仅剩 '+Math.ceil(pv.sc.blue)+' 兵力','score') }
+    } else if(pv.mode==='ctf'){
+     if(!pv.evR&&pv.sc.red>=2&&pv.sc.red<3){ pv.evR=1; pvEv('红队赛点！再得 1 分获胜','score') }
+     if(!pv.evB&&pv.sc.blue>=2&&pv.sc.blue<3){ pv.evB=1; pvEv('蓝队赛点！再得 1 分获胜','score') }
     }
    }
   }
