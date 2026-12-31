@@ -13134,7 +13134,7 @@ function banner26(title,sub,cls){
   try{ bn26El.style.animation='none'; void bn26El.offsetWidth; bn26El.style.animation='' }catch(e){}
  }catch(e){}
 }
-let bloom26=0,pinned26=0,lastSp26=0,spHot26=-1,landG26=true,landV26=0
+let bloom26=0,pinned26=0,lastSp26=0,spHot26=-1,landG26=true,landV26=0,fovP26=0
 function spreadNow26(){
  const e=!!energy,base=guns[gun][5]||.01
  const hip=e?1.4:hipK26[gun],ak=e?.55:adsK26[gun],mk=e?.5:moveK26[gun]
@@ -13760,6 +13760,7 @@ function discharge(){
  const vv=energy?.0072*strength:recV26[gun],hh=energy?.003*strength:recH26[gun],bk=energy?.66:recB26[gun]
  const n=time-recT26<.34?recIdx26+1:1
  recIdx26=n;recT26=time
+ fovP26=Math.min(.032,fovP26+vv*.85)
  const ramp=1+Math.min(.55,.06*(n-1))
  if(!riding26()){
    const lift=vv*ramp*(nt.lowSway?.36:1)*(1-.42*ads)*(nt.crouchAmt>.5?.82:1)
@@ -16110,7 +16111,8 @@ function pvSendHit(r,dmg,head){
  lifeDmg+=dmg
  hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
  shake=Math.min(.12,shake+(head?.02:.011))
- if(head){headHit=.3;tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055)}
+ hitStop26=Math.max(hitStop26,(head?.02:.011)*Math.min(1.5,guns[gun]?guns[gun][6]:1))
+ if(head){headHit=.3;tone(3200,.028,0,.05,.012);tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);tone(108,.06,0,.06)}
 }
 function pvAimHit(o,dx,dy,dz,maxT){
  if(!pv||pv.phase==='end')return null
@@ -16987,7 +16989,8 @@ function cpSendHit(r,dmg,head){
  lifeDmg+=dmg
  hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
  shake=Math.min(.12,shake+(head?.02:.011))
- if(head){headHit=.3;tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055)}
+ hitStop26=Math.max(hitStop26,(head?.02:.011)*Math.min(1.5,guns[gun]?guns[gun][6]:1))
+ if(head){headHit=.3;tone(3200,.028,0,.05,.012);tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);tone(108,.06,0,.06)}
 }
 function cpAimHit(o,dx,dy,dz,maxT){
  if(!cp33||cp33.dead)return null
@@ -17413,9 +17416,10 @@ function applyHit26(a,dmg,head){
  a.impact24=.39;a.side24=Math.random()<.5?-1:1
  hit=.16;quiet=0;report23=time;lkAt={x:P.x,z:P.z};for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0
  shake=Math.min(.12,shake+(head?.02:.011))
+ hitStop26=Math.max(hitStop26,(head?.02:.011)*Math.min(1.5,guns[gun]?guns[gun][6]:1))
  heat=Math.min(5,heat+(a.guard?.85:.45))
  lastHit={dmg:Math.round(dmg*10)/10,head,guard:!!a.guard,t:time}
- if(head){headHit=.3;tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07);buzz(16)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);buzz(9)}
+ if(head){headHit=.3;tone(3200,.028,0,.05,.012);tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07);buzz(16)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);tone(108,.06,0,.06);buzz(9)}
  if(!a.guard){
   a.angry=12;a.pause=.25;a.cd=Math.min(a.cd??0,.55);startFight27(a)
   // 枪声惊动附近最近的两名路人，他们也会一起找掩体还击
@@ -17505,6 +17509,7 @@ function shoot(){
    }else if(res.limit<59.98&&!wallEnd)wallEnd=res
   }
   suppress26(o,d,34);discharge();scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
+ { const pw=.2+Math.random()*.05; tone(520,.035,0,.05,pw); tone(350,.05,0,.06,pw+.09); tone(690,.03,0,.045,pw+.165) }
   if(wallEnd){bulletMark(wallEnd);particles(v(wallEnd.x,wallEnd.y,wallEnd.z),false)}
   for(const a of hits.keys())particles(v(a.x,a.ground+1.18*a.scale,a.z),true)
   if(!mag[gun])charge()
@@ -17607,6 +17612,7 @@ function update(dt){
  time+=dt;quiet+=dt;cool-=dt;damage-=dt;hit-=dt;kick-=dt;info-=dt;headHit-=dt;killMark-=dt
  if(bloom26>0)bloom26=Math.max(0,bloom26*Math.exp(-dt*4.2))
  if(pinned26>0)pinned26=Math.max(0,pinned26-dt*1.35)
+ if(fovP26>0)fovP26=Math.max(0,fovP26*Math.exp(-dt*13))
  if(pinned26>.5&&time>pinMsgAt){pinMsgAt=time+5;message('被火力压制！准星扩散加剧，先找掩体',.9);tone(140,.12,0,.05)}
  if(streak&&time-streakT>4.5)streak=0
  for(const d of dirAnchors){if(!d.on)continue;d.t-=dt;if(d.t<=0){d.on=false;d.el.style.opacity=0;continue}
@@ -17627,7 +17633,7 @@ function update(dt){
  armed=can()&&active&&(ride?we.viewMode===1:!nt.viewMode)
  if(!armed){release();scopeEl.classList.remove('on','flash');aim.classList.remove('scope')}if(Cn)document.body.classList.toggle('aiming24',armed)
  ads+=((zoom&&reload<=0?1:0)-ads)*Math.min(1,dt*(adsSpd26[gun]||14))
- cam.zoom=1+ads*(energy?.44:adsZoom26[gun]);cam.updateProjectionMatrix()
+ cam.zoom=1+ads*(energy?.44:adsZoom26[gun])-fovP26;cam.updateProjectionMatrix()
  nt.lookScale=armed?Math.max(.44,1/cam.zoom):1
  // 呼吸晃动与屏息：H9/D2 开镜后镜头轻微起伏，屏息可稳住（桌面 Shift，手机按住开镜键）
  scoped26=armed&&(gun===2||gun===6)&&ads>.55
@@ -21261,6 +21267,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           盾量低于三成时屏幕边缘泛起红色脉动并伴随心跳声，越低越快越强——该找掩体了（单机与联机同样生效）。
           敌方子弹从你身旁呼啸掠过会累积「被压制」：准星扩散加剧、屏幕边缘发暗，脱离火力约一秒后恢复。
           从高处跳下着地会有一声沉闷落地响和轻微震屏，也会惊动附近保安——持枪时尽量走楼梯或矮台。
+          每发命中都有极短的顿挫（爆头更明显），命中音爆头带高频脆响、躯干带低频闷响；开火瞬间镜头有一记轻微推力（威力越大越明显）；M8 霰弹枪击发后会自动传来泵动上膛声。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
