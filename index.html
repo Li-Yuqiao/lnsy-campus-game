@@ -13134,7 +13134,7 @@ function banner26(title,sub,cls){
   try{ bn26El.style.animation='none'; void bn26El.offsetWidth; bn26El.style.animation='' }catch(e){}
  }catch(e){}
 }
-let bloom26=0,pinned26=0,lastSp26=0,spHot26=-1,landG26=true,landV26=0,fovP26=0
+let bloom26=0,pinned26=0,landG26=true,landV26=0,fovP26=0
 function spreadNow26(){
  const e=!!energy,base=guns[gun][5]||.01
  const hip=e?1.4:hipK26[gun],ak=e?.55:adsK26[gun],mk=e?.5:moveK26[gun]
@@ -17913,14 +17913,6 @@ function update(dt){
  const gunTxt=armed?guns[gun][0]+'  '+(reload>0?((energy?'充能中 ':'换弹 ')+Math.round(Math.min(1,1-reload/guns[gun][4])*100)+'%'):mag[gun]+' / '+reserve[gun])+(ads>.5?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):'')+(scoped26?'　屏息 '+Math.round(breath*100)+'%'+(breathHold?'·屏息中':breathLock?'·力竭':''):''):((ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')
  text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+'　手雷 ×'+nades+'　烟雾 ×'+smokes+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　F 手雷　9 烟雾弹　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
  aim.hidden=!armed;aim.classList.toggle('hit26',hit>0);aim.classList.toggle('head26',headHit>0);aim.classList.toggle('kill26',killMark>0)
- try{
-  if(armed&&!scoped26){
-   const dm=Math.round(Math.tan(spreadNow26())*(innerHeight/Math.tan(cam.fov*Math.PI/360))*cam.zoom*2),dd=Math.max(8,Math.min(220,dm))
-   if(Math.abs(dd-lastSp26)>=1||!lastSp26){lastSp26=dd;aim.style.setProperty('--sp26',dd+'px');aim.style.setProperty('--sp26o','1')}
-   const hot=bloom26>(energy?.008:(bloomG26[gun]||.004)*2.4)?1:0
-   if(hot!==spHot26){spHot26=hot;aim.style.setProperty('--sp26c',hot?'#ff9d6b':'#ffffffb0')}
-  }else if(lastSp26){lastSp26=0;aim.style.setProperty('--sp26o','0')}
- }catch(e){}
  aim.classList.toggle('reddot26',armed&&ads>.5&&!energy&&(gun===0||gun===1))
  breathEl.hidden=!scoped26;breathEl.classList.toggle('low',breathLock);breathFill.style.transform='scaleX('+Math.max(0,Math.min(1,breath)).toFixed(3)+')'
  pad.children[4].classList.toggle('on',!!zoom);pad.children[5].classList.toggle('on',!!nt.touchCrouch);pad.children[2].classList.toggle('on',!active)
@@ -20826,7 +20818,6 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 #laser21>div#aim21.hit26.head26::before,#laser21>div#aim21.reddot26.hit26.head26::before,#laser21>div#aim21.scope.hit26.head26::before{left:-13px;top:-13px;width:26px;height:26px;margin:0;border-radius:0;background:linear-gradient(45deg,transparent 40%,#ff5636 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#ff5636 40% 60%,transparent 60%);box-shadow:none;filter:drop-shadow(0 0 4px #ff2a00)}
 #laser21>div#aim21.scope.hit26.head26::before{left:50%;top:50%;margin:-13px 0 0 -13px}
 #laser21>div#aim21.kill26.hit26::before{filter:drop-shadow(0 0 5px #ff5a3c)}
-#laser21>div#aim21:not(.kill26):not(.scope)::after{content:"";position:absolute;left:50%;top:50%;width:var(--sp26,0px);height:var(--sp26,0px);margin:calc(var(--sp26,0px) * -0.5) 0 0 calc(var(--sp26,0px) * -0.5);border-radius:50%;border:1.5px solid var(--sp26c,#ffffffb0);box-shadow:0 0 0 1px #00000055;pointer-events:none;opacity:var(--sp26o,0);box-sizing:border-box}
 @keyframes hitPop26{0%{transform:scale(1.5)}100%{transform:scale(1)}}
 #laser21>div#aim21.hit26::before{animation:hitPop26 .13s ease-out}
 @keyframes killPop26{0%{transform:scale(.5)}100%{transform:scale(1.12)}}
@@ -21264,7 +21255,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           体力被打空会倒地重来。
         </p>
         <p class="help-p">
-          枪感与战术：腰射、跑动、腾空时弹道散布变大，开镜、下蹲更稳，准星外圈随实际散布实时伸缩；每把枪有独立的垂直上跳与左右摆动后坐力，
+          枪感与战术：腰射、跑动、腾空时弹道散布变大，开镜、下蹲更稳；每把枪有独立的垂直上跳与左右摆动后坐力，
           连发越久越难压，停火后只自动回正一部分，需要自己压枪；冲锋枪、手枪、霰弹枪远距离伤害衰减。命中弹出伤害数字（爆头橙色、击杀红色），
           准星出现命中 × / 爆头红 × / 击杀红环；击杀有短暂顿挫与镜头冲击；枪声按枪械区分（冲锋枪短促、栓动步枪低沉长尾），枪口到弹着点有曳光。
           对追捕保安持续压制射击（子弹从他身旁掠过）会让他躲闪、打不准；近处跑动、换弹与切枪声都会被保安听到；近距离的保安会打 2–3 发短点射；被击中时准星也会短暂扩散。
