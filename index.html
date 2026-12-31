@@ -13745,6 +13745,27 @@ function hitSpark26(pos,head,kill){
    p.material.color.setHex(head||kill?0xff8a52:0xffe3a6)
  }
 }
+// 枪口余烟：复用烟雾粒子槽，缓慢上飘淡出
+function smoke26(pos){
+ const p=events[6+(smokeIndex++%30)]
+ p.position.copy(pos);p.visible=true;p.life=p.maxLife=.45+Math.random()*.3
+ p.bright=false;p.radius=.05+Math.random()*.035
+ p.speed.set((Math.random()-.5)*.16,.22+Math.random()*.2,(Math.random()-.5)*.16)
+ p.material.color.setHex(0x8f9499)
+}
+// 水面命中：蓝白色水花与水声，不留下弹孔
+function waterSplash26(pos){
+ for(let j=0;j<6;j++){
+  const p=events[6+(smokeIndex++%30)]
+  p.position.copy(pos);p.position.y+=.04;p.visible=true;p.life=p.maxLife=.28+Math.random()*.24
+  p.bright=false;p.radius=.02+Math.random()*.03
+  p.speed.set((Math.random()-.5)*.7,.9+Math.random()*1.1,(Math.random()-.5)*.7)
+  p.material.color.setHex(j<2?0xdff3f8:0x9ec8d8)
+ }
+ const pn=Math.max(-1,Math.min(1,((pos.x-P.x)*Math.cos(nt.yaw)-(pos.z-P.z)*Math.sin(nt.yaw))/Math.max(5,Math.hypot(pos.x-P.x,pos.z-P.z))))
+ tone(560,.06,pn,.045);tone(320,.09,pn,.04,.05);tone(180,.1,pn,.03,.12)
+}
+let groundSnd26=-9
 // Reuse the beam meshes. Endpoints are world-space and the core fades before its halo.
 const rays26=Array.from({length:6},()=>{
  const rail=group(scene)
@@ -13903,6 +13924,7 @@ function discharge(){
    const p=brass[counter++%brass.length]
    p.visible=true;p.position.set(hand.position.x+.044,hand.position.y+.047,-.456)
    p.speed.set(.7+Math.random()*.42,.73+Math.random()*.34,.31)
+   const tl=.5+Math.random()*.35; tone(2100+Math.random()*900,.018,0,.02+Math.random()*.025,tl); tone(1400+Math.random()*700,.014,0,.015,tl+.07)
  }
  if(!energy&&gun===5)spin26-=Math.PI/3
  if(energy){
@@ -15340,6 +15362,15 @@ function guardPlan26(a,ai,d,stars,allowCov){
  if(covN>=Math.max(1,Math.ceil(duty/2)))cov-=1.4
  if(hp>.78&&recent>6)cov-=.55
  if(!allowCov)cov=-9
+ // 侧翼压制分工：已有队友在开火时，最近的那名继续压制（打分加码），更远的自动转侧翼包抄并用电台吱一声
+ const allyFire=guards.some(g=>g!==a&&g.assigned&&!g.down&&g.ai26&&(g.ai26.role==='fire'||(g.cd??9)<.06))
+ let pinRole=false
+ if(allyFire){
+  let minD=1e9
+  for(const g of guards)if(g!==a&&g.assigned&&!g.down){const gd=dist(g,P);if(gd<minD)minD=gd}
+  if(d<=minD+1.5){ fire+=.5; pinRole=true } else dodge+=.45
+  if(!pinRole&&time>radio26At){ radio26At=time+7; const pn=Math.max(-1,Math.min(1,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/Math.max(6,d))); tone(1150,.05,pn,.045); tone(870,.06,pn,.04,.07); tone(620,.07,pn,.035,.15) }
+ }
  // 实战学到的战术偏好：某种打法近期常命中就加权，常挨打就降权
  fire+=gl.w.fire*.8;dodge+=gl.w.dodge*.8;cov+=gl.w.cover*.8
  const j=()=>(Math.random()-.5)*.18
@@ -17683,9 +17714,9 @@ function shoot(){
     h.dmg+=per*(res.head?2.2:1)*falloff26(res.limit);h.head=h.head||res.head;hits.set(res.target,h)
    }else if(res.limit<59.98&&!wallEnd)wallEnd=res
   }
-  suppress26(o,d,34);discharge();scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
+  suppress26(o,d,34);discharge();smoke26(v(o.x+d.x*.7,o.y+d.y*.7,o.z+d.z*.7));scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
  { const pw=.2+Math.random()*.05; tone(520,.035,0,.05,pw); tone(350,.05,0,.06,pw+.09); tone(690,.03,0,.045,pw+.165) }
-  if(wallEnd){bulletMark(wallEnd);particles(v(wallEnd.x,wallEnd.y,wallEnd.z),false)}
+  if(wallEnd){ if(Oe.isWater(wallEnd.x,wallEnd.z))waterSplash26(v(wallEnd.x,wallEnd.y,wallEnd.z)); else{ bulletMark(wallEnd); particles(v(wallEnd.x,wallEnd.y,wallEnd.z),false) } }
   for(const a of hits.keys())particles(v(a.x,a.ground+1.18*a.scale,a.z),true)
   if(!mag[gun])charge()
   if(pvHits.size){shotsHit++;for(const h of pvHits.values()){dmgPop26(h.dmg,h.head,false);if(cp33)cpSendHit(h,h.dmg,h.head);else pvSendHit({id:h.id,head:h.head},h.dmg,h.head)}}
@@ -17700,7 +17731,8 @@ function shoot(){
  suppress26(o,d,res.limit)
  if(!energy){
   const rt=v(1,0,0).applyQuaternion(cam.quaternion),u2=v(0,1,0).applyQuaternion(cam.quaternion),ox=ads?.028:.1,oy=ads?-.045:-.085
-  tracer26(v(o.x+rt.x*ox+u2.x*oy+d.x*.6,o.y+rt.y*ox+u2.y*oy+d.y*.6,o.z+rt.z*ox+u2.z*oy+d.z*.6),end)
+  const mz26=v(o.x+rt.x*ox+u2.x*oy+d.x*.6,o.y+rt.y*ox+u2.y*oy+d.y*.6,o.z+rt.z*ox+u2.z*oy+d.z*.6)
+  tracer26(mz26,end); smoke26(mz26)
  }
  discharge();if(energy)beam26(end)
  scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
@@ -17708,10 +17740,15 @@ function shoot(){
  if(ph){particles(end,true);hitSpark26(end,ph.head,false);shotsHit++;const pd=power*(ph.head?2.2:1)*falloff26(ph.t);dmgPop26(pd,ph.head,false);if(cp33)cpSendHit(ph,pd,ph.head);else pvSendHit(ph,pd,ph.head);return}
  if(res.target){particles(end,true);shotsHit++;const dm=power*(res.head?(energy?1.8:2.2):1)*falloff26(res.limit),kh=(res.target.hp??150);applyHit26(res.target,dm,res.head);hitSpark26(end,res.head,kh-dm<=0);dmgPop26(dm,res.head,kh-dm<=0);return}
  if(res.limit<59.98){
-  particles(end,false)
-  if(!energy)bulletMark(res)
-  if(!energy&&res.limit>1.5&&Math.random()<.35){ const pn=Math.max(-1,Math.min(1,((res.x-P.x)*Math.cos(nt.yaw)-(res.z-P.z)*Math.sin(nt.yaw))/Math.max(4,res.limit))); tone(1700+Math.random()*1100,.04,pn,.032) }
-  if(res.limit<45)message('子弹被掩体挡住',.4)
+  if(Oe.isWater(res.x,res.z))waterSplash26(end)
+  else{
+   particles(end,false)
+   if(!energy)bulletMark(res)
+   const gy0=Oe.floorAt(res.x,res.z)
+   if(!energy&&res.y>gy0+.35&&res.limit>1.5&&Math.random()<.35){ const pn=Math.max(-1,Math.min(1,((res.x-P.x)*Math.cos(nt.yaw)-(res.z-P.z)*Math.sin(nt.yaw))/Math.max(4,res.limit))); tone(1700+Math.random()*1100,.04,pn,.032) }
+   else if(!energy&&res.y<=gy0+.35&&time>groundSnd26){ groundSnd26=time+.09; const pn2=Math.max(-1,Math.min(1,((res.x-P.x)*Math.cos(nt.yaw)-(res.z-P.z)*Math.sin(nt.yaw))/Math.max(4,res.limit))); tone(160,.05,pn2,.04); tone(100,.06,pn2,.032) }
+  }
+  if(res.limit<45&&!Oe.isWater(res.x,res.z))message('子弹被掩体挡住',.4)
  }
 }
  // 车辆撞倒路人/保安时由 runOver27 调用：按撞倒人数增加通缉（路人 +0.45，保安 +0.85），并上报当前位置
@@ -17950,7 +17987,10 @@ function update(dt){
  // 追捕按星级逐级增援：第一位立刻出动，之后每隔几秒再补一位，不会一次全来；星级越高增援越快、越准、跑得越快
  if(onDuty<requested&&time>=backupAt){
    const next=roster.find(a=>!a.assigned&&!a.down&&a.stun<=0)
-   if(next){next.assigned=true;next.cd=.95;onDuty++;initGuardAI(next,onDuty,lkAt);backupAt=time+Math.max(1.15,(onDuty>1?3.4:2.4)-stars*.28)}
+   if(next){next.assigned=true;next.cd=.95;onDuty++;initGuardAI(next,onDuty,lkAt);backupAt=time+Math.max(1.15,(onDuty>1?3.4:2.4)-stars*.28)
+    const dn=dist(next,P)
+    if(dn>26&&time>radio26At){ radio26At=time+6; message(dn>52?'远处有保安增援正在赶来！':'有保安从附近赶来增援！',1.3); const pn2=Math.max(-1,Math.min(1,((next.x-P.x)*Math.cos(nt.yaw)-(next.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dn))); tone(1180,.05,pn2,.05); tone(870,.06,pn2,.04,.08); tone(620,.07,pn2,.035,.16) }
+   }
  }
  let spot=false
  for(const a of roster){
@@ -21821,6 +21861,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           敌方子弹从你身旁呼啸掠过会累积「被压制」：准星扩散加剧、屏幕边缘发暗，脱离火力约一秒后恢复。
           从高处跳下着地会有一声沉闷落地响和轻微震屏，也会惊动附近保安——持枪时尽量走楼梯或矮台。
           每发命中都有极短的顿挫（爆头更明显），命中音爆头带高频脆响、躯干带低频闷响；开火瞬间镜头有一记轻微推力（威力越大越明显）；M8 霰弹枪击发后会自动传来泵动上膛声；H9 栓动步枪每发后自动拉栓退壳，V6 转轮带弹巢转动声，其余经典枪械击发后有轻微枪机复进声。
+          子弹打在水面会溅起水花并伴随水声；打在草地/地面是低沉的着弹声；打在墙面/掩体有跳弹声，弹壳落地也有零星金属响。多名保安接敌时会分工：最近的一人压制、其余绕侧翼包抄（伴随电台吱声），星级上涨时远处保安会喊话增援。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
