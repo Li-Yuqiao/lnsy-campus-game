@@ -8371,48 +8371,37 @@ function photoTex23(name){return hdPhotos23.has(name)&&activeQuality==="cine"?hd
 function loadHD23(){
   if(hdTask23)return hdTask23;
   hdTask23=(async()=>{
+    const big=an.capabilities.maxTextureSize>=8192;
     const jobs=[];
     for(const id of hdIds23)for(const kind of ["","_n","_arm"]){
       const name=id+kind;
       jobs.push((async()=>{
-        const im=new Image();im.decoding="async";im.src="./art/hd/"+name+".webp";
-        try{
-          const ready=await Promise.race([im.decode().then(()=>true),la(9000).then(()=>false)]);
-          if(!ready||!im.naturalWidth)return;
-          const tex=new ge(im);
-          if(kind==="")tex.colorSpace=ne;
-          tex.wrapS=tex.wrapT=Le;tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:16);tex.needsUpdate=true;
-          hdPhotos23.set(name,tex);
-          if(kind==="_arm"){
-            try{
-              const c=document.createElement("canvas");c.width=c.height=16;
-              const cx=c.getContext("2d");cx.drawImage(im,0,0,16,16);
-              const d=cx.getImageData(0,0,16,16).data;let sum=0;
-              for(let i=1;i<d.length;i+=4)sum+=d[i];
-              hdMean23.set(id,Math.max(.1,sum/(d.length/4*255)));
-            }catch{}
-          }
-        }catch{}
+        // Big texture limits go straight to the 4K diffuse/normal maps; 2K stays as fallback.
+        const files=big&&kind!=="_arm"?[name+"_4k.webp",name+".webp"]:[name+".webp"];
+        for(const file of files){
+          const im=new Image();im.decoding="async";im.src="./art/hd/"+file;
+          try{
+            const ready=await Promise.race([im.decode().then(()=>true),la(big&&files.length>1?14000:9000).then(()=>false)]);
+            if(!ready||!im.naturalWidth)continue;
+            const tex=new ge(im);
+            if(kind==="")tex.colorSpace=ne;
+            tex.wrapS=tex.wrapT=Le;tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:16);tex.needsUpdate=true;
+            hdPhotos23.set(name,tex);
+            if(kind==="_arm"){
+              try{
+                const c=document.createElement("canvas");c.width=c.height=16;
+                const cx=c.getContext("2d");cx.drawImage(im,0,0,16,16);
+                const d=cx.getImageData(0,0,16,16).data;let sum=0;
+                for(let i=1;i<d.length;i+=4)sum+=d[i];
+                hdMean23.set(id,Math.max(.1,sum/(d.length/4*255)));
+              }catch{}
+            }
+            return;
+          }catch{}
+        }
       })());
     }
     await Promise.all(jobs);
-    // 4K diffuse + normal maps for all six scan materials on GPUs with big texture limits (2K stays as fallback).
-    if(an.capabilities.maxTextureSize>=8192){
-      const load4=(src,key,srgb)=>(async()=>{
-        const im=new Image();im.decoding="async";im.src="./art/hd/"+src;
-        try{
-          const ready=await Promise.race([im.decode().then(()=>true),la(14000).then(()=>false)]);
-          if(!ready||!im.naturalWidth)return;
-          const tex=new ge(im);
-          if(srgb)tex.colorSpace=ne;
-          tex.wrapS=tex.wrapT=Le;tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:16);tex.needsUpdate=true;
-          const old=hdPhotos23.get(key);hdPhotos23.set(key,tex);old?.dispose();
-        }catch{}
-      })();
-      const jobs4=[];
-      for(const id of hdIds23)jobs4.push(load4(id+"_4k.webp",id,!0),load4(id+"_n_4k.webp",id+"_n",!1));
-      await Promise.all(jobs4);
-    }
   })();
   return hdTask23;
 }
@@ -12445,7 +12434,7 @@ function holdCompile23(){
   if(software23||recoveryMode||!va)return;
   const token=++compileToken23;
   compiling23=!0;
-  Promise.race([an.compileAsync(hn,Ke).catch(()=>{}),la(4500)]).then(()=>{if(token===compileToken23){compiling23=!1;settle23=performance.now()+900}});
+  Promise.race([an.compileAsync(hn,Ke).catch(()=>{}),la(4500)]).then(()=>{if(token===compileToken23){compiling23=!1;settle23=Math.max(settle23,performance.now()+900)}});
 }
 function Hr(preset) {
   relief23=software23&&preset==="low"?2:0;stable23=0;load25=software23?2:0;
@@ -12691,7 +12680,7 @@ function setCineEnv23(on){
  }
  setPcss23(!0)
  if(hdPhotos23.size>0)applyHD23();
- else loadHD23().then(()=>{if(activeQuality==="cine"&&hdPhotos23.size>0){applyHD23();holdCompile23()}});
+ else{settle23=Math.max(settle23,performance.now()+20000);loadHD23().then(()=>{if(activeQuality==="cine"&&hdPhotos23.size>0){applyHD23();settle23=Math.max(settle23,performance.now()+4000);holdCompile23()}})}
 }
 // Sky photo as an image-based light for the film tier: metals, glass and wet paint pick up real sky reflections.
 function cineEnvSync23(){
