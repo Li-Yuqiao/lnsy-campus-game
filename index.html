@@ -9283,7 +9283,7 @@ function patrolStep23(a,dt){
    const goal={x:target.x,z:target.z}
    if(sight23(a,goal))a.path=[goal]
    else a.plan=plan23(a,goal)
-   a.cool=a.assigned?.38:3
+   a.cool=a.assigned?.3:3
  }
  if(a.plan){
    const result=a.plan.next()
@@ -9291,12 +9291,12 @@ function patrolStep23(a,dt){
  }
  while(a.path.length&&near(a.path[0])<.32)a.path.shift()
  const dst=a.path[0],d=near(target)
- const arrive=a.assigned?(a.ai26&&a.ai26.cov?.42:2.05):.58
+ const arrive=a.assigned?(a.ai26&&a.ai26.cov?.42:a.ai26&&a.ai26.strafe?.55:2.05):.58
  if((d<arrive||!a.path.length&&!a.plan&&a.cool>0&&d<2.3)&&!a.assigned){a.index=1-a.index;a.cool=0;a.pause=.72}
  a.pause=Math.max(0,a.pause-dt)
  const angle=dst&&d>arrive?Math.atan2(a.x-dst.x,a.z-dst.z):Math.atan2(a.x-target.x,a.z-target.z)
  const front=a.ai26&&a.ai26.faceLock?1:Math.max(0,Math.cos(angle-(a.yaw??angle)))
- const speed=a.stun>0||a.pause||!dst||d<arrive?0:Math.min(a.assigned?4.65+(a.heat26||0)*.22:1.16+.05*a.i,Math.sqrt(17*Math.max(0,d-arrive+.04)))*front
+ const speed=a.stun>0||a.pause||!dst||d<arrive?0:Math.min(a.assigned?4.65+(a.heat26||0)*.22:1.16+.05*a.i,Math.sqrt(17*Math.max(0,d-arrive+.04)))*front*(a.ai26&&a.ai26.strafe?.62:1)
  a.v+=Math.max(-10*dt,Math.min(speed-a.v,6.2*dt))
  if(dst&&a.v>.01&&d>arrive){
    let step=Math.min(near(dst),a.v*dt)
@@ -12995,7 +12995,7 @@ let mode26=mission26,ms=null,end26=null,roundStart=0,heads=0,streak=0,streakT=-9
 let breath=1,breathLock=false,aimHeld=false,aimDownAt=-1,relHalf=false,scoped26=false,breathHold=false,swayY=0,swayP=0
 const dirAnchors=[]
 const guards=patrol23.people,people=tf.people,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
-let P=nt.position,armed=false,report23=0,wasCover26=false
+let P=nt.position,armed=false,report23=0,wasCover26=false,lkAt=null
 const emitters=[]
 function hitDir26(ex,ez){
  const l=Math.hypot(ex,ez)||1;ex/=l;ez/=l
@@ -13949,6 +13949,7 @@ function explode26(n){
    const dmg=Math.round((20+105*Math.pow(1-dP/R,1.15))*.28)
    if(dmg>0){shield=Math.max(0,shield-dmg);damage=.42;hitDir26(cx-P.x,cz-P.z);shake=Math.min(.2,shake+.1);buzz(40);message('被自己的手雷波及！',1.0)}
   }
+  gunNoise26(cx,cz,32)
   for(const b of guards)if(b.assigned)b.lkp={x:P.x,z:P.z}
  }else{
   // 保安手雷：只对玩家结算伤害（不误伤同僚与路人），中心约 48、边缘约 10
@@ -14088,20 +14089,31 @@ function nadeDodge26(a){
  return null
 }
 function guardNade26(a,d,open){
- if(!open||a.down||a.stun>0)return
- if(a.nadeLeft===undefined){a.nadeLeft=1;a.nadeAt=time+(mode26==='pvp'?14:4)+Math.random()*3}
- if(!(a.nadeLeft>0)||d<8||d>24||time<a.nadeAt||enemyNadeLive>=2||time<nadeGlobalAt||(mode26==='pvp'&&enemyNadeLive>=1))return
- if(block(a,P)!==1||smokeBlocked(a.x,a.z,P.x,P.z))return
- a.nadeLeft=0;nadeGlobalAt=time+2.6
- a.nadeAt=time+(Math.max(8,17-Math.min(5,Math.ceil(heat))*1.8)+Math.random()*5)*(mode26==='pvp'?2.2:1)
- const T=Math.max(.95,Math.min(1.55,.82+d*.028))
- const lead=Math.min(1,T*.55),px=P.x+(nt.velocity?.x||0)*lead+(Math.random()-.5)*2.6,pz=P.z+(nt.velocity?.z||0)*lead+(Math.random()-.5)*2.6
+ if(a.down||a.stun>0)return
+ if(a.nadeLeft===undefined){a.nadeLeft=mode26==='pvp'?1:2;a.nadeAt=time+(mode26==='pvp'?14:3.4)+Math.random()*(mode26==='pvp'?9:2.6)}
+ if(!(a.nadeLeft>0)||time<a.nadeAt||enemyNadeLive>=2||time<nadeGlobalAt||(mode26==='pvp'&&enemyNadeLive>=1))return
+ // 看得见玩家时直投；玩家钻进掩体躲了一阵没露面时，朝最后目击点甩雷逼位（联机对战不逼位）
+ let tx,tz,dist,tag
+ if(open&&d>=8&&d<=24&&block(a,P)===1&&!smokeBlocked(a.x,a.z,P.x,P.z)){tx=P.x;tz=P.z;dist=d;tag='保安投来手雷！快离开红圈'}
+ else if(!open&&mode26!=='pvp'){
+  const lk=a.lkp,age=a.loseT||0
+  if(!lk||age<1.1||age>5)return
+  dist=Math.hypot(a.x-lk.x,a.z-lk.z)
+  if(dist<7||dist>22)return
+  tx=lk.x;tz=lk.z;tag='保安朝你藏身的方向投来手雷！'
+ }else return
+ a.nadeLeft--;nadeGlobalAt=time+2.4
+ const stars=Math.min(5,Math.ceil(heat))
+ a.nadeAt=time+(Math.max(7,16-stars*1.7)+Math.random()*4)*(mode26==='pvp'?2.2:1)
+ const T=Math.max(.95,Math.min(1.55,.82+dist*.028))
+ const lead=open?Math.min(1,T*.55):0,err=2.4-stars*.22
+ const px=tx+(nt.velocity?.x||0)*lead+(Math.random()-.5)*err,pz=tz+(nt.velocity?.z||0)*lead+(Math.random()-.5)*err
  const ty=Math.max(Oe.floorAt(px,pz),.06),oy=(a.ground||0)+1.5
  const ox=a.x,oz=a.z
  throwNade26(ox,oy,oz,(px-ox)/T,(ty-oy+.5*nadeG*T*T)/T,(pz-oz)/T,T+1.55+Math.random()*.35,'guard')
  const pan=Math.max(-1,Math.min(1,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/Math.max(6,d)))
  tone(2250,.09,pan,.075);tone(2250,.09,pan,.075,.13);buzz(22)
- message('保安投来手雷！快离开红圈',1.5)
+ message(tag,1.5)
 }
 function riding26(){return we.active?.kind==='bike'||we.active?.kind==='scooter'}
 function first26(){
@@ -14292,20 +14304,24 @@ function updateShots(dt){
 function respond(a){
  // 必须先亮出枪并持续瞄准一小段时间才会开火；子弹沿真实弹道飞行，是否命中由弹道决定；星级越高瞄准越快越准
  if(!a.emitter||!a.emitter.visible)return
- const stars=Math.min(5,Math.ceil(heat))
- if((a.aim26||0)<Math.max(.32,(a.guard?.62:.7)-stars*.045)){a.cd=.05;return}
+ const stars=Math.min(5,Math.ceil(heat)),gd=!!a.guard,pvp=mode26==='pvp'
+ const aimT=gd?Math.max(.22,.5-stars*.05):Math.max(.32,.7-stars*.045)
+ if((a.aim26||0)<aimT){a.cd=.05;return}
  a.aim26=0
- a.cd=Math.max(.42,(a.guard?1.22:1.38)-stars*.09)+Math.random()*Math.max(.3,(a.guard?.72:.84)-stars*.045)
- if(mode26==='pvp')a.cd*=1.55
- const start=a.emitter.position.clone(),end=v(P.x,P.y+1.26-.56*nt.crouchAmt,P.z)
- if(Math.abs(end.y-start.y)>5||block(a,P)<1||smokeBlocked(a.x,a.z,P.x,P.z))return
+ a.cd=gd?Math.max(.36,1.02-stars*.1)+Math.random()*Math.max(.24,.56-stars*.045):Math.max(.42,1.38-stars*.09)+Math.random()*Math.max(.3,.84-stars*.045)
+ if(pvp)a.cd*=1.55
+ const dP=dist(a,P),start=a.emitter.position.clone()
+ // 预判走位：按子弹飞行时间向玩家速度方向取提前量（星级越高预判越准），急停变向才能甩开弹道
+ const tf=Math.min(.55,dP/46),leadK=gd?Math.min(1,.5+stars*.12)*(pvp?.5:1):.25
+ const end=v(P.x+(nt.velocity?.x||0)*tf*leadK,P.y+1.26-.56*nt.crouchAmt,P.z+(nt.velocity?.z||0)*tf*leadK)
+ if(Math.abs(end.y-start.y)>5||block(a,P)<1||smokeBlocked(a.x,a.z,P.x,P.z)){a.cd=Math.max(a.cd,.12);return}
  // 瞄准误差：沿弹道法线方向取近似正态的横向偏移（σ 使静止目标命中率≈want），子弹真的会从身旁飞过，不再直接掷骰子扣血
- const dP=dist(a,P),want=Math.max(.07,(a.guard?.42:.36)-dP*.011+stars*.035)*(mode26==='pvp'?.72:1)
+ const want=gd?Math.min(.82,Math.max(.1,.56-dP*.0135+stars*.055))*(pvp?.55:1):Math.max(.07,(.36-dP*.011+stars*.035))*(pvp?.72:1)
  let ax=end.x-start.x,az=end.z-start.z
  const al=Math.hypot(ax,az)||1;ax/=al;az/=al
  const sig=Math.min(3,.42/(1.25*want))
  const lat=(Math.random()+Math.random()+Math.random()-1.5)*2*sig
- end.x+=-az*lat;end.z+=ax*lat;end.y+=(Math.random()*2-1)*.25
+ end.x+=-az*lat;end.z+=ax*lat;end.y+=(Math.random()*2-1)*(gd?.25-stars*.02:.25)
  particles(start,false,true)
  enemyFire(dP,((a.x-P.x)*Math.cos(nt.yaw)-(a.z-P.z)*Math.sin(nt.yaw))/Math.max(6,dP))
  spawnShot(start,end,a.guard)
@@ -14444,7 +14460,7 @@ function aimed27(a){
  const fx=-Math.sin(nt.yaw),fz=-Math.cos(nt.yaw),dx=a.x-P.x,dz=a.z-P.z,dl=Math.hypot(dx,dz)||1
  return (fx*dx+fz*dz)/dl>.78
 }
-// 队友（保安）倒地：附近的保安会一惊、停顿片刻并喊增援
+// 队友（保安）倒地：附近的保安会一惊、停顿片刻并喊增援，增援位立刻补人不再等冷却
 function allyDown27(x,z,base){
  let hurt=false
  for(const g of guards){
@@ -14452,6 +14468,7 @@ function allyDown27(x,z,base){
   if(Math.hypot(g.x-x,g.z-z)<28){g.cd=Math.max(g.cd,1.15+Math.random()*.5);g.aim26=Math.min(g.aim26||0,.12);hurt=true}
  }
  message(base+(hurt?' · 保安：有人倒下了，快叫增援！':''),hurt?1.25:1.05)
+ if(hurt)backupAt=0
 }
 function fight27(a,dP,dt){
  if(!a.roam26)startFight27(a)
@@ -14512,37 +14529,56 @@ function fight27(a,dP,dt){
   return
  }
 }
-// —— 保安战术：包抄绕侧翼、掩体探头开火、丢失目标后搜索最后目击点；星级越高越准越快 ——
-function flankPoint26(a,flank){
- let r=Math.min(Math.max(dist(a,P)+3,9),14)
- const ang=Math.atan2(a.x-P.x,a.z-P.z)+flank
- const tx=P.x+Math.sin(ang)*r,tz=P.z+Math.cos(ang)*r
- return clear23(tx,tz)?{x:tx,z:tz}:{x:P.x,z:P.z}
+// —— 保安战术：走位绕行、掩体循环探头、交替侧翼包抄、共享目击点、循迹搜索；星级越高越准越快越会配合 ——
+function flankPoint26(a,flank,at){
+ const cx=at?at.x:P.x,cz=at?at.z:P.z
+ let r=Math.min(Math.max(Math.hypot(a.x-cx,a.z-cz)+3,9),14)
+ const ang=Math.atan2(a.x-cx,a.z-cz)+flank
+ const tx=cx+Math.sin(ang)*r,tz=cz+Math.cos(ang)*r
+ return clear23(tx,tz)?{x:tx,z:tz}:{x:cx,z:cz}
 }
-function initGuardAI(a,idx){
- const fl=idx>1?(Math.random()<.5?-1:1)*(.55+Math.random()*.3):0
- a.ai26={flank:fl,nextFlank:time+2.4,mode:fl?'flank':'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null}
- a.lkp={x:P.x,z:P.z};a.bad27=null;a.last=fl?flankPoint26(a,fl):{x:P.x,z:P.z}
- a.face26=Math.atan2(a.x-P.x,a.z-P.z);a.crouch26=0
- a.warned27=0;a.aim26=0;a.cd=Math.max(a.cd,.9)
- a.nadeAt=time+(mode26==='pvp'?14:4.2)+Math.random()*(mode26==='pvp'?9:3.6);a.nadeLeft=1
+function initGuardAI(a,idx,at){
+ const fl=idx>1?(idx%2?1:-1)*(.5+Math.random()*.35):0
+ const sx=at?at.x:P.x,sz=at?at.z:P.z
+ a.ai26={flank:fl,nextFlank:time+2.2,mode:fl?'flank':'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null,lkV:null,strafe:0,strafeT:0,strafeDir:(idx%2?1:-1),g:null}
+ a.lkp={x:sx,z:sz};a.bad27=null;a.last=fl?flankPoint26(a,fl,{x:sx,z:sz}):{x:sx,z:sz}
+ a.face26=Math.atan2(a.x-sx,a.z-sz);a.crouch26=0
+ a.warned27=0;a.aim26=0;a.loseT=0;a.cd=Math.max(a.cd,.9)
+ a.nadeAt=time+(mode26==='pvp'?14:3.4)+Math.random()*(mode26==='pvp'?9:2.6);a.nadeLeft=mode26==='pvp'?1:2
+}
+// 无掩体时选择的走位点：太远压上、太近后撤、距离合适就绕玩家侧向滑步
+function strafeGoal26(a,ai,d,stars){
+ const px=P.x,pz=P.z,lo=Math.max(4.8,9.6-stars*.7),hi=lo+3.4,iv=d>1e-3?1/d:0
+ const ux=(a.x-px)*iv,uz=(a.z-pz)*iv
+ if(d>hi+.4||d<lo-.8){
+  const r=d>hi?lo+1.15:lo+1.9,tx=px+ux*r,tz=pz+uz*r
+  if(clear23(tx,tz))return{x:tx,z:tz}
+ }
+ const b=Math.atan2(ux,uz),step=.6+Math.random()*.35,r=Math.min(Math.max(d,lo+.3),hi-.3)
+ for(const s of [ai.strafeDir,-ai.strafeDir]){
+  const ang=b+s*step,tx=px+Math.sin(ang)*r,tz=pz+Math.cos(ang)*r
+  if(clear23(tx,tz))return{x:tx,z:tz}
+ }
+ const tx=px+ux*(lo+1.1),tz=pz+uz*(lo+1.1)
+ return clear23(tx,tz)?{x:tx,z:tz}:null
 }
 function guardAI26(a,ai,d,open,dt,stars){
  const px=P.x,pz=P.z
  const dg=nadeDodge26(a)
- if(dg){ai.cov=null;a.crouch26=0;a.last=dg;ai.faceLock=true;a.face26=Math.atan2(a.x-dg.x,a.z-dg.z);return}
+ if(dg){ai.cov=null;a.crouch26=0;ai.strafe=0;ai.g=null;a.last=dg;ai.faceLock=true;a.face26=Math.atan2(a.x-dg.x,a.z-dg.z);return}
  a.face26=Math.atan2(a.x-px,a.z-pz)
  const cov=ai.cov
  ai.faceLock=!!(cov&&(cov.phase==='in'||cov.phase==='peek'))
- const drop=()=>{if(cov&&cov.poly)(a.bad27||(a.bad27=new Set())).add(cov.poly);ai.cov=null;ai.nextTry=time+.15;a.crouch26=0}
+ const drop=()=>{if(cov&&cov.poly)(a.bad27||(a.bad27=new Set())).add(cov.poly);ai.cov=null;ai.nextTry=time+.15;a.crouch26=0;ai.strafe=0;ai.g=null}
  if(cov){
-  // 被侧翼绕开或贴身：放弃当前掩体，重新寻找
-  if((cov.phase==='in'||cov.phase==='back')&&(open||d<3.6)){drop();a.last={x:px,z:pz};return}
-  if(d<2.6&&cov.phase!=='seek'){drop();a.last={x:px,z:pz};return}
+  ai.strafe=0;ai.g=null
+  // 掩体被侧翼绕开（已被玩家看穿）或贴身：放弃当前掩体，重新寻找
+  const exposed=cov.phase==='in'&&d<28&&block(P,{x:cov.x,z:cov.z})>=.999
+  if(((cov.phase==='in'||cov.phase==='back')&&(d<3.6||exposed))||(d<2.6&&cov.phase!=='seek')){drop();a.last={x:px,z:pz};return}
   if(cov.phase==='seek'||cov.phase==='back'){
    a.last={x:cov.x,z:cov.z};a.crouch26=cov.phase==='back'?1:0
-   if(open&&a.cd<0&&d<24)respond(a)
-   if(Math.hypot(a.x-cov.x,a.z-cov.z)<.5){cov.phase='in';cov.t=.22+Math.random()*.5;a.crouch26=1;cov.lx=a.x;cov.lz=a.z;cov.st=0}
+   if(open&&cov.phase==='seek'&&a.cd<0&&d<24)respond(a)
+   if(Math.hypot(a.x-cov.x,a.z-cov.z)<.5){cov.phase='in';cov.t=.16+Math.random()*.36;a.crouch26=1;cov.lx=a.x;cov.lz=a.z;cov.st=0;cov.lostT=0}
    else{
     if(cov.lx===undefined){cov.lx=a.x;cov.lz=a.z;cov.st=0}
     if(Math.hypot(a.x-cov.lx,a.z-cov.lz)<.02)cov.st+=dt;else{cov.lx=a.x;cov.lz=a.z;cov.st=0}
@@ -14552,10 +14588,8 @@ function guardAI26(a,ai,d,open,dt,stars){
   }
   if(cov.phase==='in'){
    a.crouch26=1;a.last={x:cov.x,z:cov.z}
-   if(!open){
-    cov.lostT=(cov.lostT||0)+dt
-    if(cov.lostT>.9){const lk=a.lkp||{x:px,z:pz};ai.cov=null;a.crouch26=0;a.last={x:lk.x,z:lk.z};return}
-   }else cov.lostT=0
+   cov.lostT=open?0:(cov.lostT||0)+dt
+   if(cov.lostT>2.2){const lk=a.lkp||{x:px,z:pz};ai.cov=null;a.crouch26=0;a.last={x:lk.x,z:lk.z};return}
    cov.t-=dt
    if(cov.t<=0&&a.cd<=0){
     const al=Math.hypot(cov.x-px,cov.z-pz)||1
@@ -14567,29 +14601,39 @@ function guardAI26(a,ai,d,open,dt,stars){
   if(cov.phase==='peek'){
    a.crouch26=0;a.last={x:cov.px,z:cov.pz}
    cov.tt+=dt
-   if(cov.tt>.2&&open&&a.cd<0&&d<30)respond(a)
-   if(cov.tt>1.05){cov.phase='back';cov.lx=a.x;cov.lz=a.z;cov.st=0}
+   cov.lostT=open?0:(cov.lostT||0)+dt
+   if(cov.tt>.16&&open&&a.cd<0&&d<30&&(a.duck24||0)<.08)respond(a)
+   if(cov.lostT>2.2){const lk=a.lkp||{x:px,z:pz};ai.cov=null;a.crouch26=0;a.last={x:lk.x,z:lk.z};return}
+   if(cov.tt>1.05&&(a.cd>.6||cov.tt>1.85)){cov.phase='back';cov.lx=a.x;cov.lz=a.z;cov.st=0}
    return
   }
  }
  if(open){
   ai.mode='direct'
+  a.crouch26=(a.crouch26||0)*(1-Math.min(1,dt*6))
   if(d<=22.5&&d>4.2&&time>=ai.nextTry){
    const pick=findCover27(a)
-   if(pick){ai.cov={x:pick.x,z:pick.z,px:0,pz:0,poly:pick.poly,phase:'seek',t:0,tt:0};a.crouch26=0;a.last={x:pick.x,z:pick.z};return}
-   ai.nextTry=time+1.0
+   if(pick){ai.cov={x:pick.x,z:pick.z,px:0,pz:0,poly:pick.poly,phase:'seek',t:0,tt:0};a.crouch26=0;a.last={x:pick.x,z:pick.z};ai.strafe=0;ai.g=null;return}
+   ai.nextTry=time+.75
   }
-  a.last={x:px,z:pz}
-  a.crouch26=(a.crouch26||0)*(1-Math.min(1,dt*6))
+  // 掩体不可用：保持交火距离并侧向滑步绕行，逼玩家跟着转枪口
+  ai.strafe=1;ai.faceLock=true
+  ai.strafeT-=dt
+  if(ai.strafeT<=0){ai.strafeT=Math.max(.5,1.15+Math.random()*.7-stars*.1);if(Math.random()<.35)ai.strafeDir=-ai.strafeDir;ai.g=null}
+  if(!ai.g||Math.hypot(a.x-ai.g.x,a.z-ai.g.z)<.55||Math.hypot(px-ai.g.px,pz-ai.g.pz)>2.2){
+   const g=strafeGoal26(a,ai,d,stars)
+   if(g){ai.g={x:g.x,z:g.z,px:px,pz:pz};a.last=g}else{ai.g=null;a.last={x:px,z:pz}}
+  }
   if(d<18+stars&&a.cd<0)respond(a)
   return
  }
- // 未看到玩家：包抄组绕向侧翼，其余前往最后目击点搜索
+ // 未看到玩家：包抄组绕向侧翼，其余前往最后目击点循迹搜索
  a.crouch26=(a.crouch26||0)*(1-Math.min(1,dt*6))
+ ai.strafe=0;ai.g=null;ai.faceLock=false
  if(ai.mode==='flank'){
   ai.flankT+=dt
-  if(ai.flankT>6.5||d<8){ai.mode='direct';a.last={x:px,z:pz};return}
-  if(time>=ai.nextFlank){ai.nextFlank=time+2.4;a.last=flankPoint26(a,ai.flank)}
+  if(ai.flankT>7.5||d<8){ai.mode='direct';a.last={x:px,z:pz};return}
+  if(time>=ai.nextFlank){ai.nextFlank=time+2.2;a.last=flankPoint26(a,ai.flank)}
   else if(d<=26.5&&Math.hypot(a.x-a.last.x,a.z-a.last.z)<2.4){ai.mode='direct';a.last={x:px,z:pz}}
   return
  }
@@ -14599,11 +14643,13 @@ function guardAI26(a,ai,d,open,dt,stars){
   else{a.last=ai.searchGoal;return}
  }
  if(Math.hypot(a.x-lk.x,a.z-lk.z)<2.8){
-  ai.search-=dt
+  ai.search-=dt/(1+stars*.16)
   if(ai.search<=0){releaseGuard(a);return}
   if(time>=ai.searchAt){
-   ai.searchAt=time+2.6
-   const ang=Math.random()*6.283,r=2.5+Math.random()*4.5,tx=lk.x+Math.sin(ang)*r,tz=lk.z+Math.cos(ang)*r
+   ai.searchAt=time+2.4
+   let ang=Math.random()*6.283
+   if(ai.lkV&&Math.random()<.62)ang=Math.atan2(ai.lkV.x,ai.lkV.z)+(Math.random()-.5)*2.4
+   const r=2.5+Math.random()*5,tx=lk.x+Math.sin(ang)*r,tz=lk.z+Math.cos(ang)*r
    if(clear23(tx,tz)){ai.searchGoal={x:tx,z:tz};a.last=ai.searchGoal}
   }
  }else a.last={x:lk.x,z:lk.z}
@@ -15182,7 +15228,7 @@ function traceShot(o,dx,dy,dz,list){
 }
 function applyHit26(a,dmg,head){
  a.impact24=.39;a.side24=Math.random()<.5?-1:1
- hit=.16;quiet=0;report23=time;for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0
+ hit=.16;quiet=0;report23=time;lkAt={x:P.x,z:P.z};for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0
  heat=Math.min(5,heat+(a.guard?.85:.45))
  lastHit={dmg:Math.round(dmg*10)/10,head,guard:!!a.guard,t:time}
  if(head){headHit=.3;tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);buzz(16)}else{tone(1740,.1,0,.08);buzz(9)}
@@ -15191,7 +15237,13 @@ function applyHit26(a,dmg,head){
   // 枪声惊动附近最近的两名路人，他们也会一起找掩体还击
   const near=people.filter(b=>b!==a&&!b.down&&!b.guard&&!(b.angry>0)&&Math.hypot(b.x-a.x,b.z-a.z)<9.5).sort((b,c)=>Math.hypot(b.x-a.x,b.z-a.z)-Math.hypot(c.x-a.x,c.z-a.z)).slice(0,2)
   for(const b of near){b.angry=9;b.cd=.8+Math.random()*1.1;b.bad27=null;b.nav27=null;b.pause=0;startFight27(b)}
- }else if(a.ai26)a.ai26.nextTry=0
+ }else if(a.ai26){
+  // 中弹未倒：立刻弃用当前掩体与走位点，换点再打
+  a.ai26.nextTry=0;a.ai26.g=null;a.ai26.strafeT=0
+  const cv=a.ai26.cov
+  if(cv&&cv.poly)(a.bad27||(a.bad27=new Set())).add(cv.poly)
+  a.ai26.cov=null;a.crouch26=0
+ }
  a.hp=(a.hp??150)-dmg
  if(a.hp<=0){
   tags++;if(head)heads++;streak++;streakT=time;if(streak>maxStreak)maxStreak=streak
@@ -15251,7 +15303,7 @@ function shoot(){
     h.dmg+=per*(res.head?2.2:1);h.head=h.head||res.head;hits.set(res.target,h)
    }else if(res.limit<59.98&&!wallEnd)wallEnd=res
   }
-  discharge();scarePeople(o.x,o.z,15,1.6)
+  discharge();scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
   if(wallEnd){bulletMark(wallEnd);particles(v(wallEnd.x,wallEnd.y,wallEnd.z),false)}
   for(const a of hits.keys())particles(v(a.x,a.ground+1.18*a.scale,a.z),true)
   if(!mag[gun])charge()
@@ -15265,7 +15317,7 @@ function shoot(){
  const ph=mode26==='pvp'?pvAimHit(o,d.x,d.y,d.z,res.limit):null
  if(ph)end.set(o.x+d.x*ph.t,o.y+d.y*ph.t,o.z+d.z*ph.t)
  discharge();if(energy)beam26(end)
- scarePeople(o.x,o.z,15,1.6)
+ scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
  if(!mag[gun])charge()
  if(ph){particles(end,true);shotsHit++;pvSendHit(ph,power*(ph.head?2.2:1),ph.head);return}
  if(res.target){particles(end,true);shotsHit++;applyHit26(res.target,power*(res.head?(energy?1.8:2.2):1),res.head);return}
@@ -15275,16 +15327,30 @@ function shoot(){
   if(res.limit<45)message('子弹被掩体挡住',.4)
  }
 }
-// 车辆撞倒路人/保安时由 runOver27 调用：按撞倒人数增加通缉（路人 +0.45，保安 +0.85），并上报当前位置
+ // 车辆撞倒路人/保安时由 runOver27 调用：按撞倒人数增加通缉（路人 +0.45，保安 +0.85），并上报当前位置
 function onRunOver(nw,ng){
  if(!nw&&!ng)return
  const pos=we.active?.position??nt.position,hot0=heat>0
  heat=Math.min(5,heat+(nw||0)*.45+(ng||0)*.85)
- quiet=0;report23=time;for(const b of guards)b.last={x:pos.x,z:pos.z}
+ quiet=0;report23=time;lkAt={x:pos.x,z:pos.z};for(const b of guards)b.last={x:pos.x,z:pos.z}
  hit=.16
  scarePeople(pos.x,pos.z,16,1.8)
  const rmsg=(ng?'撞倒保安':'撞倒路人')+(hot0?' · 保安追捕中':' · 惊动保安追捕')
  if(ng)allyDown27(pos.x,pos.z,rmsg);else message(rmsg,1.05)
+}
+// 枪声/爆炸声：附近未追捕的保安被惊动、循声前来调查；追捕中的保安同步听见的位置
+function gunNoise26(x,z,r){
+ if(mode26==='pvp')return
+ let any=false
+ for(const g of guards){
+  if(g.down||g.stun>0)continue
+  const dd=Math.hypot(g.x-x,g.z-z)
+  if(dd<r){any=true;if(g.ai26){g.lkp={x:x,z:z};g.ai26.search=7}}
+  else if(dd<r+6&&g.assigned)g.lkp={x:x,z:z}
+ }
+ if(!any)return
+ quiet=0;report23=time;lkAt={x:x,z:z}
+ if(!heat)heat=.96
 }
 function update(dt){
  P=we.active?.position??nt.position
@@ -15453,22 +15519,29 @@ function update(dt){
  // 追捕按星级逐级增援：第一位立刻出动，之后每隔几秒再补一位，不会一次全来；星级越高增援越快、越准、跑得越快
  if(onDuty<requested&&time>=backupAt){
    const next=roster.find(a=>!a.assigned&&!a.down&&a.stun<=0)
-   if(next){next.assigned=true;next.cd=.95;onDuty++;initGuardAI(next,onDuty);backupAt=time+Math.max(1.15,(onDuty>1?3.4:2.4)-stars*.28)}
+   if(next){next.assigned=true;next.cd=.95;onDuty++;initGuardAI(next,onDuty,lkAt);backupAt=time+Math.max(1.15,(onDuty>1?3.4:2.4)-stars*.28)}
  }
+ let spot=false
  for(const a of roster){
    if(!a.assigned)continue
    const d=dist(a,P),open=d<26&&block(a,P)===1&&!smokeBlocked(a.x,a.z,P.x,P.z)&&Math.abs(a.ground-P.y)<5
-   if(open){seen=true;a.lkp={x:P.x,z:P.z};a.loseT=0;if(a.ai26)a.ai26.search=7}
+   if(open){
+    seen=true;spot=true;a.lkp={x:P.x,z:P.z};a.loseT=0
+    if(a.ai26){a.ai26.search=7;a.ai26.lkV={x:nt.velocity?.x||0,z:nt.velocity?.z||0}}
+    // 目击共享：只要一名追捕保安看见玩家，其余人立刻同步目击点与最后移动方向，不再各自瞎找
+    for(const b of guards)if(b!==a&&b.assigned&&b.ai26){b.lkp={x:P.x,z:P.z};b.ai26.search=7;b.ai26.lkV=a.ai26.lkV}
+   }
    else a.loseT=(a.loseT||0)+dt
    closest=Math.min(d,closest)
    a.cd-=dt;a.heat26=stars
-   if(!a.ai26)a.ai26={flank:0,nextFlank:time+2.4,mode:'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null}
+   if(!a.ai26)a.ai26={flank:0,nextFlank:time+2.2,mode:'direct',flankT:0,nextTry:0,cov:null,search:7,searchAt:0,searchGoal:null,lkV:null,strafe:0,strafeT:0,strafeDir:1,g:null}
    a.angry=open&&d<22?1:0
    if(open&&d<18+stars&&!a.warned27){a.warned27=1;a.aim26=0;a.cd=Math.max(a.cd,.75);message('保安：站住！再动就开枪了！',1.25)}
    guardAI26(a,a.ai26,d,open,dt,stars)
    guardNade26(a,d,open)
    if(a.assigned&&recovery<=0&&d<2.65&&open&&Math.abs(P.y-a.ground)<2.7)shield=Math.max(0,shield-dt*(mode26==='pvp'?10:24))
  }
+ if(spot)lkAt={x:P.x,z:P.z}
  updateShots(dt)
  updateNades26(dt)
  if(mode26==='pvp')pvTick(dt)
@@ -15490,7 +15563,7 @@ function update(dt){
  else if(heat>0&&closest>26&&guards.some(a=>a.assigned&&dist(a.last,P)<10&&dist(a,a.last)>12)&&quiet>5&&time-report23<26)quiet=5
  if(heat&&quiet>6){
  heat=Math.max(0,heat-dt*.42)
- if(!heat){backupAt=0;message('已解除追捕 · 保安回到岗位')}
+ if(!heat){backupAt=0;lkAt=null;message('已解除追捕 · 保安回到岗位')}
  }
  if(recovery>0)recovery=Math.max(0,recovery-dt)
  if(!end26&&missionUpdate26(dt)){if(!end26)end26={win:false,title:'任务失败',text:'体力耗尽，挑战失败。',btn:'再次挑战'}}
