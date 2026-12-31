@@ -8363,7 +8363,7 @@ let activeQuality = recoveryMode ? "low" : X.quality;
 
 // Local texture set. Each map can fail independently on a slow connection.
 const photographs=new Map();
-// Film-tier texture pack: 2K diffuse/normal + 1K roughness from Poly Haven (CC0), loaded only for cine.
+// Film-tier texture pack: 2K/4K diffuse + normal + 1K roughness from Poly Haven (CC0), loaded only for cine.
 const hdIds23=["asphalt_02","concrete_pavement_02","concrete_wall_004","grey_plaster","leafy_grass","tree_bark_03"];
 const hdPhotos23=new Map(),hdMean23=new Map(),scanList23=new Map(),masonryList23=[];
 let hdTask23=null,hdApplied23=!1;
@@ -8396,17 +8396,22 @@ function loadHD23(){
       })());
     }
     await Promise.all(jobs);
-    // 4K diffuse for the three ground materials on GPUs with big texture limits; normals stay 2K.
+    // 4K diffuse + normal maps for all six scan materials on GPUs with big texture limits (2K stays as fallback).
     if(an.capabilities.maxTextureSize>=8192){
-      await Promise.all(["leafy_grass","concrete_pavement_02","asphalt_02"].map(async id=>{
-        const im=new Image();im.decoding="async";im.src="./art/hd/"+id+"_4k.webp";
+      const load4=(src,key,srgb)=>(async()=>{
+        const im=new Image();im.decoding="async";im.src="./art/hd/"+src;
         try{
           const ready=await Promise.race([im.decode().then(()=>true),la(14000).then(()=>false)]);
           if(!ready||!im.naturalWidth)return;
-          const tex=new ge(im);tex.colorSpace=ne;tex.wrapS=tex.wrapT=Le;tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:16);tex.needsUpdate=true;
-          const old=hdPhotos23.get(id);hdPhotos23.set(id,tex);old?.dispose();
+          const tex=new ge(im);
+          if(srgb)tex.colorSpace=ne;
+          tex.wrapS=tex.wrapT=Le;tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:16);tex.needsUpdate=true;
+          const old=hdPhotos23.get(key);hdPhotos23.set(key,tex);old?.dispose();
         }catch{}
-      }));
+      })();
+      const jobs4=[];
+      for(const id of hdIds23)jobs4.push(load4(id+"_4k.webp",id,!0),load4(id+"_n_4k.webp",id+"_n",!1));
+      await Promise.all(jobs4);
     }
   })();
   return hdTask23;
@@ -8617,7 +8622,7 @@ function photoCrown(world,type,tree,atlas){
   const pos=[],uv=[],tints=[],idx=[];
   const pine=type==="pine", narrow=type==="poplar";
   function bough(tile,w,h,angle,x,y,z,tilt,lean,brightness){
-    const curved=idx.length>=24&&w>1.1;
+    const curved=idx.length>=48&&w>1.1;
     const p=new Pt(w,h,curved?2:1,curved?2:1);
     if(curved){
       const points=p.attributes.position;
@@ -8643,6 +8648,11 @@ function photoCrown(world,type,tree,atlas){
     const a=j*Math.PI/4+.08*random();
     bough(pine?2:j%2,pine?3.1:narrow?2.1:3.98,pine?4.9:narrow?5.25:3.52,a,0,pine?3.96:narrow?4.38:3.55,0,.12*(random()-.5),.13*(random()-.5),.82+.18*random());
   }
+  // Second crossed set fills the gaps of the first four planes so distant crowns read as a full volume.
+  for(let j=0;j<4;j++){
+    const a=j*Math.PI/4+Math.PI/8+.09*random();
+    bough(pine?1:j%2?0:3,pine?2.72:narrow?1.86:3.42,pine?4.42:narrow?4.82:3.16,a,0,pine?3.9:narrow?4.3:3.48,0,.15*(random()-.5),.14*(random()-.5),.7+.16*random());
+  }
   const count=pine?7:narrow?7:9;
   for(let j=0;j<count;j++){
     const a=j*2.3999,level=j/count;
@@ -8658,6 +8668,27 @@ function photoCrown(world,type,tree,atlas){
     bough(pine?2:j%2?3:1,w,w*(narrow?1.43:.92),a,
       radius*Math.sin(a),2.28+t*(pine?3.48:narrow?3.86:2.68),radius*Math.cos(a),
       -.75+t*1.29,(random()-.5)*1.17,.79+t*.39);
+  }
+  const baseIdx=idx.length;
+  // Close-up leaf clusters around the crown shell break up the big crossed planes.
+  const shell=pine?15:narrow?15:17;
+  for(let j=0;j<shell;j++){
+    const a=j*2.39996+random()*.85,t=(j+.5)/shell;
+    const rad=pine?(1.42-t*.98)*(.86+random()*.3):narrow?(.95-t*.3)*(.8+random()*.34):1.86-t*.62+random()*.36;
+    const w=pine?.86+random()*.42:narrow?.82+random()*.4:.88+random()*.52;
+    const y=pine?2.05+t*3.45:narrow?2.35+t*3.72:2.42+t*2.42;
+    bough(pine?2:j%3===0?1:j%2?3:0,w,w*(pine?.82:narrow?1.4:.9),a+.4,Math.sin(a)*rad,y+random()*.24-.12,Math.cos(a)*rad,
+      -.95+t*1.15+random()*.42,(random()-.5)*1.25,.68+t*.4+random()*.1);
+  }
+  // Drooping fringe cards under the canopy edge catch light from below and hide the flat underside.
+  const fringe=pine?7:narrow?7:9;
+  for(let j=0;j<fringe;j++){
+    const a=j*2.39996+random()*.9;
+    const rad=pine?.95+random()*.28:narrow?.62+random()*.25:.95+random()*.5;
+    const w=pine?.9+random()*.34:narrow?.72+random()*.32:.86+random()*.42;
+    bough(pine?2:j%2?3:1,w,w*(pine?.8:narrow?1.35:.85),a,
+      Math.sin(a)*rad,pine?1.95+random()*.45:narrow?2.15+random()*.5:2.16+random()*.42,Math.cos(a)*rad,
+      -1.18+random()*.5,(random()-.5)*1.1,.5+random()*.22);
   }
   const geo=new ze();
   geo.setAttribute("position",new ue(pos,3));geo.setAttribute("color",new ue(tints,3));geo.setAttribute("uv",new ue(uv,2));geo.setIndex(idx);
@@ -8683,12 +8714,13 @@ function photoCrown(world,type,tree,atlas){
     `);
   };
   mat.customProgramCacheKey=()=>"photo-crown-"+type;
-  // The first four crossed planes give the distant canopy its full silhouette.
-  const branchGeo=geo.clone();branchGeo.setDrawRange(24,idx.length-24);
-  geo.setDrawRange(0,24);
+  // The first eight crossed planes give the distant canopy its full silhouette.
+  const branchGeo=geo.clone();branchGeo.setDrawRange(48,idx.length-48);
+  geo.setDrawRange(0,48);
   const layer=new Se(geo,mat,tree.count);
   const nearby=new Se(branchGeo,mat,tree.count);
   nearby.frustumCulled=false;nearby.count=0;layer.add(nearby);
+  nearby.userData.drawHi=[48,idx.length-48];nearby.userData.drawLo=[48,baseIdx-48];
   layer.userData.nearby=nearby;
   layer.castShadow=true;layer.instanceMatrix=tree.instanceMatrix;
   layer.instanceColor=tree.instanceColor;world.group.add(layer);
@@ -9093,7 +9125,7 @@ function reflect16(){
   const now=performance.now();
   if(an.shadowMap.needsUpdate||now-(u.last??-1e5)<((nt?.velocity.lengthSq()>1?(activeQuality==="cine"?110:164):activeQuality==="cine"?60:activeQuality==="high"?88:240)*(1+load25*.55)))return;
   u.last=now;
-  const rw=activeQuality==="cine"?1024:activeQuality==="high"?512:320,rh=activeQuality==="cine"?640:activeQuality==="high"?320:200;
+  const rw=activeQuality==="cine"?1280:activeQuality==="high"?512:320,rh=activeQuality==="cine"?800:activeQuality==="high"?320:200;
   const cam=u.cam??=Ke.clone(),rt=u.rt??=new qs(rw,rh);
   if(rt.width!==rw||rt.height!==rh)rt.setSize(rw,rh);
   cam.fov=Ke.fov+15;cam.aspect=Ke.aspect;cam.updateProjectionMatrix();
@@ -9125,7 +9157,7 @@ function reflectWet23(){
   const now=performance.now();
   if(wetR23.rt&&now-wetR23.last<((nt?.velocity.lengthSq()>1?120:64)*(1+load25*.55)))return;
   wetR23.last=now;
-  const rw=640,rh=400,cam=wetR23.cam??=Ke.clone(),rt=wetR23.rt??=new qs(rw,rh);
+  const rw=800,rh=500,cam=wetR23.cam??=Ke.clone(),rt=wetR23.rt??=new qs(rw,rh);
   if(rt.width!==rw||rt.height!==rh)rt.setSize(rw,rh);
   cam.fov=Ke.fov;cam.aspect=Ke.aspect;cam.near=.1;cam.far=Ke.far;cam.updateProjectionMatrix();
   cam.position.set(pos.x,-pos.y,pos.z);
@@ -12342,7 +12374,7 @@ function gardenLight(world,cover){
     tree.material.visible=false;
   }
   for(const sprig of world.sprays){
-    sprig.visible=true;if(sprig.userData.nearby)sprig.userData.nearby.visible=!relief23;
+    sprig.visible=true;if(sprig.userData.nearby){const nb=sprig.userData.nearby;nb.visible=!relief23;if(nb.visible&&nb.userData.drawHi){const d=activeQuality==="low"?nb.userData.drawLo:nb.userData.drawHi;if(nb.geometry.drawRange.start!==d[0]||nb.geometry.drawRange.count!==d[1])nb.geometry.setDrawRange(d[0],d[1]);}}
     const gain=photographs.has("foliage")?5.35:1;
     sprig.material.color.setRGB(light*gain*1.23,light*gain*.825,light*gain*(cover?1.08:1.19+$t.night*.83));
     if(!cover)sprig.material.color.lerp(new dt("#d2e0ec").multiplyScalar(gain*light),$t.snowCover*.52);
@@ -19151,7 +19183,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           <button data-quality="high">精细</button>
           <button data-quality="cine">电影</button>
         </div>
-        <p class="help-p dim">画质会按设备显卡自动选择，帧率持续偏低时还会自动降低分辨率与画质档位，也可以随时在这里手动切换。「电影」面向 RTX 30 系及以上的独立显卡：4× 抗锯齿、环境光遮蔽、泛光、景深与迎着太阳的光晕、天空环境光照、2K 高清材质、4096 软阴影与 4K 级渲染分辨率，画面更接近照片；「精细」保留软阴影与开镜后处理，适合独显与近年的核显；「均衡」使用普通阴影与较低渲染分辨率；「流畅」关闭实时阴影、草丛与池塘倒影，适合低端核显、手机或发热时使用。</p>
+        <p class="help-p dim">画质会按设备显卡自动选择，帧率持续偏低时还会自动降低分辨率与画质档位，也可以随时在这里手动切换。「电影」面向 RTX 30 系及以上的独立显卡：4× 抗锯齿、环境光遮蔽、泛光、景深与迎着太阳的光晕、天空环境光照、4K 高清贴图（漫反射与法线）、接触硬化软阴影、湿地面与池塘实时倒影、更饱满的树冠与 4K 级渲染分辨率，画面更接近照片；「精细」保留软阴影与开镜后处理，适合独显与近年的核显；「均衡」使用普通阴影与较低渲染分辨率；「流畅」关闭实时阴影、草丛与池塘倒影，适合低端核显、手机或发热时使用。</p>
         <h3>数据与版权</h3>
         <p class="help-p">
           校园建筑、道路、球场等几何数据 © OpenStreetMap contributors，遵循 ODbL 1.0 许可。
