@@ -14593,7 +14593,7 @@ function pvTick(dt){
    else if(pv.flags[of].s==='dropped'&&near(of)){ pv.flagTryT=.4; if(pv.isHost)pvHostTake(pv.id,of); else MP.relay({t:'ftake',w:of}) }
   }
  }
- if(pv.isHost){
+ if(pv.isHost&&!pv.netDown){
   if(pv.phase==='play'){
    pv.timeLeft=Math.max(0,pv.timeLeft-dt)
    if(pv.mode==='ctf')pvHostCtf(dt)
@@ -15430,7 +15430,7 @@ const MP={
   sock.onerror=()=>{ if(MP.cloud!==cl||cl.sock!==sock)return; };
   sock.onclose=()=>{ if(MP.cloud!==cl||cl.sock!==sock)return; clearTimeout(to); cl.connected=false; cl.sock=null; if(cl.welcomed||retry)MP.cloudLost(); else if(!cl.failed)MP.cloudFail('连接失败：云端中继连接已断开（'+url+'）'); };
   sock.onmessage=(ev)=>{ if(MP.cloud!==cl||cl.sock!==sock)return; let u; try{ u=new Uint8Array(ev.data) }catch(e){ return } const pk=mqParse(u); if(!pk)return; cl.lastRecv=Date.now();
-   if(pk.type===2){ clearTimeout(to); if(cl.connected)return; cl.connected=true; cl.retryN=0; const first=!cl.welcomed; if(first){ cl.welcomed=true; MP.id='c'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,5); MP.handle({t:'welcome', id:MP.id}); }
+   if(pk.type===2){ if(u.length<4||u[3]!==0){MP.cloudLost();return} cl.lastTick=Date.now(); clearTimeout(to); if(cl.connected)return; cl.connected=true; cl.retryN=0; const first=!cl.welcomed; if(first){ cl.welcomed=true; MP.id='c'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,5); MP.handle({t:'welcome', id:MP.id}); }
     try{ sock.send(mqPacket(12,0,[])) }catch(e){} if(!cl.tmr)cl.tmr=setInterval(()=>MP.cloudTick(),1600);
     if(conn)conn.readyState=1; MP.ws=conn; MP.status='已连接';
     if(first){ const p=MP.pending; MP.pending=null; if(p){ try{ p() }catch(e){ console.error(e) } } else if(!MP.inGame)MP.render(); }
@@ -15442,7 +15442,7 @@ const MP={
  cloudLost(){
   const cl=this.cloud; if(!cl||MP.cloud!==cl)return;
   if(cl.retryT)return;
-  cl.connected=false; cl.topics={}; cl.hostSeen=Date.now();
+  cl.hitAcc=[]; clearTimeout(cl.resumeT); cl.connected=false; cl.topics={}; cl.hostSeen=Date.now();
   if(cl.conn)cl.conn.readyState=0;
   try{ if(cl.sock){ const s=cl.sock; cl.sock=null; s.onopen=null; s.onmessage=null; s.onerror=null; s.onclose=null; s.close() } }catch(e){}
   MP.ws=cl.conn;
@@ -15453,8 +15453,8 @@ const MP={
  cloudRetry(){
   const cl=this.cloud; if(!cl||MP.cloud!==cl)return;
   cl.retryN=(cl.retryN||0)+1;
-  const max=7; if(cl.retryN>max){ this.cloudReconnectFail(); return }
-  const waits=[400,800,1200,1600,2200,2800,3200]; const d=waits[Math.min(waits.length-1,cl.retryN-1)];
+  if(cl.retryN>7&&!cl.code&&!this.inGame){ this.cloudReconnectFail(); return }
+  const waits=[400,800,1500,2500,4000,6000,8000]; const d=waits[Math.min(waits.length-1,cl.retryN-1)]+Math.random()*350;
   try{ clearTimeout(cl.retryT) }catch(e){}
   cl.retryT=setTimeout(()=>{ cl.retryT=0; if(MP.cloud!==cl||cl.connected)return; MP.cloudOpen(true) },d);
  },
@@ -15475,13 +15475,14 @@ const MP={
   if(cl.quick)subs.push(this.cloudPrefix+'lobby');
   if(subs.length)this.cloudSub(subs);
   if(this.room&&cl.code){
-   if(this.host){
-    this.cloudPubRoom({t:'hb',from:this.id,host:true});
-    cl.resumeT=setTimeout(()=>{ const c=MP.cloud; if(c!==cl||!cl.connected)return; if(this.host&&cl.hostId===this.id){ this.cloudPubRoom(this.cloudSnapshot()); this.cloudAnnounceLobby(); } },900);
-   } else {
-    this.cloudPubRoom({t:'hb',from:this.id,host:false});
-    this.cloudPubRoom({t:'hi',from:this.id,name:cl.joinName||this.name});
-   }
+      // Rejoin as the same player. An earlier host may now be a guest.
+      for(const p of this.room.players)cl.seen[p.id]=Date.now();
+      this.cloudHello();
+      if(this.host)cl.resumeT=setTimeout(()=>{
+        if(MP.cloud===cl&&cl.connected&&this.host&&this.room&&cl.hostId===this.id){
+          this.cloudPubRoom(this.cloudSnapshot());this.cloudAnnounceLobby();
+        }
+      },1800);
   } else if(cl.joinCode){ this.cloudPubRoom({t:'hi',from:this.id,name:cl.joinName||this.name}); }
   if(!MP.inGame)this.render();
  },
@@ -15502,15 +15503,22 @@ const MP={
   for(const t of fresh)cl.topics[t]=1;
   try{ if(cl.sock&&cl.sock.readyState===1)cl.sock.send(mqSubPkt(cl.sid++,fresh)) }catch(e){}
  },
- cloudPub(topic,obj){
+ cloudHello(){
+    const cl=this.cloud;
+    if(cl?.code)this.cloudPubRoom({t:'hi',from:this.id,name:cl.joinName||this.name,seed:this.inGame?this.game?.seed:undefined});
+  },
+  cloudPub(topic,obj){
   const cl=this.cloud; if(!cl||!cl.connected||!cl.sock||cl.sock.readyState!==1)return false;
-  try{ cl.sock.send(mqPubPkt(topic,typeof obj==='string'?obj:JSON.stringify(obj))); return true }catch(e){ return false }
+  // Skip obsolete position samples on a slow socket, never hits or control messages.
+    if(cl.sock.bufferedAmount>524288){this.cloudLost();return false}
+    if(cl.sock.bufferedAmount>32768&&obj?.t==='relay'&&obj.d?.t==='st'&&!obj.d.hits?.length)return false;
+    try{ cl.sock.send(mqPubPkt(topic,typeof obj==='string'?obj:JSON.stringify(obj))); return true }catch(e){ this.cloudLost();return false }
  },
  roomTopic(code){ return this.cloudPrefix+'r/'+(code||''); },
  cloudPubRoom(obj){ const cl=this.cloud; if(!cl||!cl.code)return false; return this.cloudPub(this.roomTopic(cl.code),obj) },
  cloudSnapshot(){
   const cl=this.cloud, room=this.room;
-  const hid=cl?cl.hostId:this.id; return {t:'room', from:hid, code:cl?cl.code:this.code, host:hid, mode:room?room.mode:this.mode, started:!!((room&&room.started)||this.inGame), players:((room&&room.players)||this.players||[]).map(p=>({id:p.id,name:p.name,team:p.team}))};
+  const hid=cl?cl.hostId:this.id; return {t:'room',term:cl?.term||0,seed:this.inGame?this.game?.seed:undefined, from:hid, code:cl?cl.code:this.code, host:hid, mode:room?room.mode:this.mode, started:!!((room&&room.started)||this.inGame), players:((room&&room.players)||this.players||[]).map(p=>({id:p.id,name:p.name,team:p.team}))};
  },
  cloudApplyRoom(m){ this.handle({t:'room', you:this.id, host:m.host, code:m.code, mode:m.mode, started:!!m.started, players:m.players||[]}); },
  cloudClearJoin(){
@@ -15521,7 +15529,7 @@ const MP={
  cloudLeaveRoomLocal(){
   const cl=this.cloud; if(!cl)return;
   this.cloudClearJoin();
-  cl.code=''; cl.hostId=''; cl.seen={}; cl.hitAcc=[]; cl.lastStart=null; cl.evSeen={};
+  cl.term=0;cl.code=''; cl.hostId=''; cl.seen={}; cl.hitAcc=[]; cl.lastStart=null; cl.evSeen={};
   this.room=null; this.host=false; this.code=''; this.players=[];
  },
  cloudAnnounceLobby(){
@@ -15646,48 +15654,54 @@ const MP={
   const room=this.room; if(!this.host||!room)return;
   const i=room.players.findIndex(p=>p.id===id); if(i<0)return;
   const left=room.players[i]; room.players=room.players.filter(p=>p.id!==id);
-  if(room.started||this.inGame)this.cloudPubRoom({t:'relay', from:'sys', d:{t:'peerLeft', id, name:left.name}});
+  if(this.inGame)this.handle({t:"relay",from:"sys",d:{t:"peerLeft",id}});
   this.cloudApplyRoom(this.cloudSnapshot()); this.cloudPubRoom(this.cloudSnapshot());
  },
  cloudPromote(oldHost,rest,started){
   const cl=this.cloud, room=this.room; if(!cl||!room)return;
-  cl.hostId=this.id; cl.hostSeen=Date.now(); cl.seen[this.id]=Date.now();
+  cl.term=(cl.term||0)+1;
+    if(cl.lastStart)cl.lastStart={...cl.lastStart,from:this.id,host:this.id};
+    cl.hostId=this.id; cl.hostSeen=Date.now(); cl.seen[this.id]=Date.now();
   room.players=rest.slice(); this.players=room.players;
   this.cloudApplyRoom(this.cloudSnapshot());
   if(started){
-   const s1={t:'relay', from:'sys', d:{t:'peerLeft', id:oldHost}}, s2={t:'relay', from:'sys', d:{t:'hostchange', host:this.id}};
-   this.cloudPubRoom(s1); this.cloudPubRoom(s2);
-   if(this.game)this.game.host=this.id;
-   this.handle({t:'relay', from:'sys', d:s1.d}); this.handle({t:'relay', from:'sys', d:s2.d});
+    this.handle({t:'relay',from:'sys',d:{t:'peerLeft',id:oldHost}});
   }
   this.cloudPubRoom(this.cloudSnapshot()); this.cloudAnnounceLobby();
  },
  cloudTakeover(oldHost,players){
   const cl=this.cloud; if(!cl||!this.room)return;
   const nh=players[0];
-  cl.hostId=nh.id;
+  cl.term=(cl.term||0)+1;cl.hostSeen=Date.now();cl.hostId=nh.id;
   this.room.players=players.slice(); this.players=this.room.players;
   this.cloudApplyRoom(this.cloudSnapshot());
+  if(this.inGame)this.handle({t:'relay',from:'sys',d:{t:'peerLeft',id:oldHost}});
  },
  cloudTick(){
   const cl=this.cloud; if(!cl||!cl.connected)return;
   const now=Date.now();
-  if(cl.lastRecv&&now-cl.lastRecv>48000){ this.cloudLost(); return }
+    const stalled=now-(cl.lastTick||now)>15000; cl.lastTick=now;
+    if(stalled||(cl.lastRecv&&now-cl.lastRecv>12000)){ this.cloudLost(); return }
   cl.tickN++;
-  if(cl.tickN%5===0){ try{ if(cl.sock&&cl.sock.readyState===1)cl.sock.send(mqPacket(12,0,[])) }catch(e){} }
+  if(cl.tickN%3===0){ try{ if(cl.sock&&cl.sock.readyState===1)cl.sock.send(mqPacket(12,0,[])) }catch(e){} }
   if(cl.code&&(this.room||cl.joinCode)&&(cl.tickN%2===0))this.cloudPubRoom({t:'hb', from:this.id, host:!!this.host});
   if(this.host&&this.room&&cl.code){
    const started=!!(this.room.started||this.inGame);
    if(!started)this.cloudAnnounceLobby();
-   for(const p of this.room.players.slice()){ if(p.id===this.id)continue; if(now-(cl.seen[p.id]||now)>(started?26000:20000))this.cloudHostRemove(p.id) }
+      if(started&&cl.tickN%4===0)this.cloudPubRoom(this.cloudSnapshot());
+      for(const p of this.room.players.slice()){
+        if(p.id===this.id)continue;
+        if(!cl.seen[p.id])cl.seen[p.id]=now;
+        if(now-cl.seen[p.id]>(started?45000:24000))this.cloudHostRemove(p.id);
+      }
   } else if(this.room&&cl.code&&cl.hostId&&cl.hostId!==this.id&&now-(cl.hostSeen||now)>18000){
    const room=this.room, started=!!(room.started||this.inGame);
    const rest=room.players.filter(p=>p.id!==cl.hostId);
    if(!rest.length)return;
-   const alive=rest.filter(p=>p.id===this.id||(now-(cl.seen[p.id]||now)<18000));
+      const alive=rest.filter(p=>p.id===this.id||(cl.seen[p.id]&&now-cl.seen[p.id]<18000));
    const list=alive.length?alive:rest;
    if(list[0].id!==this.id)return;
-   this.cloudPromote(cl.hostId,list,started);
+   this.cloudPromote(cl.hostId,rest,started);
   }
  },
  cloudBus(topic,payload){
@@ -15706,7 +15720,12 @@ const MP={
   if(m.t==='hi'){
    if(this.host&&cl.code&&this.room){
     const room=this.room;
-    if(room.players.some(p=>p.id===m.from)){ cl.seen[m.from]=now; this.cloudPubRoom(this.cloudSnapshot()); if((room.started||this.inGame)&&cl.lastStart)this.cloudPubRoom(cl.lastStart); return }
+    if(this.inGame&&m.seed!=null&&m.seed!==this.game?.seed)return;
+        const original=this.inGame&&this.game?.players.find(p=>p.id===m.from);
+        if(original&&!room.players.some(p=>p.id===m.from)){
+          room.players.push({...original});this.cloudApplyRoom(this.cloudSnapshot());
+        }
+        if(room.players.some(p=>p.id===m.from)){ cl.seen[m.from]=now; this.cloudPubRoom(this.cloudSnapshot()); if((room.started||this.inGame)&&cl.lastStart)this.cloudPubRoom(cl.lastStart); return }
     if(room.started||this.inGame){ this.cloudPubRoom({t:'error', id:m.from, msg:'该房间已开始对战，等这一局结束再进吧'}); return }
     if(!this.cloudHostAdd(m.from,m.name)){ this.cloudPubRoom({t:'error', id:m.from, msg:'房间已满（最多 8 人）'}); return }
     cl.seen[m.from]=now;
@@ -15715,20 +15734,31 @@ const MP={
    return;
   }
   if(m.t==='room'){
-   if(m.from!==m.host)return;
+      if(m.from!==m.host||m.code!==cl.code||!Array.isArray(m.players)||!m.players.some(p=>p?.id===m.host))return;
+      if(this.inGame&&(!m.started||m.seed!=null&&m.seed!==this.game?.seed||!this.game?.players.some(p=>p.id===m.host)))return;
+      const term=Number.isSafeInteger(m.term)?m.term:0;
+      if(term<(cl.term||0)||term===(cl.term||0)&&cl.hostId&&m.host>cl.hostId)return;
+      const included=m.players.some(p=>p.id===this.id);
+      if(!included&&!this.room)return;
+      cl.term=term;
    cl.hostId=m.host; cl.hostSeen=now;
    if(cl.joinCode&&m.players&&m.players.some(p=>p.id===this.id)){ cl.joinCode=''; try{ clearTimeout(cl.joinR1); clearTimeout(cl.joinR2) }catch(e){} cl.joinR1=cl.joinR2=0; }
-   this.cloudApplyRoom(m);
+   const prior=this.players||[];
+      this.cloudApplyRoom(m);
+      if(this.inGame)for(const p of prior)if(p.id!==this.id&&!m.players.some(x=>x.id===p.id))
+        this.handle({t:'relay',from:'sys',d:{t:'peerLeft',id:p.id}});
+      if(!included||m.started&&!this.inGame)this.cloudHello();
    if(this.host)this.cloudAnnounceLobby();
    return;
   }
-  if(m.t==='error'){ if(m.id===this.id){ cl.joinCode=''; cl.code=''; try{ clearTimeout(cl.joinR1); clearTimeout(cl.joinR2) }catch(e){} cl.joinR1=cl.joinR2=0; this.handle({t:'error', msg:m.msg||'加入失败'}); } return }
+  if(m.t==='error'){ if(m.id===this.id&&!this.inGame&&!this.room){ cl.joinCode=''; cl.code=''; try{ clearTimeout(cl.joinR1); clearTimeout(cl.joinR2) }catch(e){} cl.joinR1=cl.joinR2=0; this.handle({t:'error', msg:m.msg||'加入失败'}); } return }
   if(m.t==='team'){ if(this.host)this.cloudHostTeam(m.from,m.team); return }
   if(m.t==='mode'){ if(this.host)this.cloudHostMode(m.mode); return }
   if(m.t==='start'){
    if(this.host){ this.cloudHostStart(); return }
    if(m.from!==m.host||(cl.hostId&&m.from!==cl.hostId))return;
-   if(this.inGame)return;
+   if(this.inGame||!Array.isArray(m.players)||!m.players.some(p=>p.id===this.id))return;
+      cl.lastStart=m; if(this.room)this.room.started=true;
    this.handle({t:'start', from:m.from, mode:m.mode, seed:m.seed, host:m.host, code:m.code, players:m.players});
    return;
   }
@@ -15745,8 +15775,9 @@ const MP={
   }
   if(m.t==='relay'){
    if(m.eid){ if(cl.evSeen[m.eid])return; cl.evSeen[m.eid]=1; const ks=Object.keys(cl.evSeen); if(ks.length>240){ for(let i=0;i<80;i++)delete cl.evSeen[ks[i]] } }
-   if(m.from==='sys'){ this.handle({t:'relay', from:'sys', d:m.d}); return }
-   this.handle({t:'relay', from:m.from, d:m.d});
+   if(m.from==='sys')return; // Membership and host changes come from the accepted room snapshot.
+   if(m.d?.t==='fl'&&m.from!==cl.hostId)return;
+      this.handle({t:'relay', from:m.from, d:m.d});
    return;
   }
  },
@@ -15894,6 +15925,11 @@ const MP={
   try{ document.exitPointerLock&&document.exitPointerLock() }catch(e){}
  }
 };
+window.addEventListener('online',()=>{
+ const cl=MP.cloud;
+ if(!cl?.welcomed||cl.connected||cl.sock)return;
+ clearTimeout(cl.retryT);cl.retryT=0;MP.cloudOpen(true);
+});
 try{
  const pb=document.getElementById('photon26');
  if(pb&&!document.getElementById('btn-mp32')){
