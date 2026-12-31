@@ -8753,6 +8753,7 @@ function gardenSprays(world,type,tree){
 
 // Packed ground occlusion and grass cover in campus coordinates.
 function gardenFloor(world){
+  world.wetRefl23={pv:{value:new ae()},tex:{value:null},weight:{value:0}};
   const [canvas,ctx]=Ys(1024), rng=ka(7923);
   ctx.fillStyle="#fff";ctx.fillRect(0,0,1024,1024);
   ctx.setTransform(2.5,0,0,2.5,512,570);
@@ -8788,10 +8789,11 @@ function gardenFloor(world){
 
       if(road||facade)shareSky(shader);
       shader.uniforms.campusWet=world.surfaceWet;shader.uniforms.rainTime34=air38.time;shader.uniforms.drops38=air38.rain;shader.uniforms.fxDetail=fxDetail23;
+      if(road){shader.uniforms.groundPV=world.wetRefl23.pv;shader.uniforms.groundTex=world.wetRefl23.tex;shader.uniforms.groundWeight=world.wetRefl23.weight;}
       shader.uniforms.campusSky=$t.skyMat.uniforms.bottomColor;
       shader.vertexShader="varying vec3 sitePt;\n"+shader.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\n sitePt=(modelMatrix*vec4(position,1.)).xyz;");
-      shader.fragmentShader="varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38,fxDetail;uniform vec3 campusSky;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+      shader.fragmentShader="varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38,fxDetail;uniform vec3 campusSky;uniform sampler2D groundTex;uniform mat4 groundPV;uniform float groundWeight;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
         float occ=texture2D(campusAO,(sitePt.xz*2.5+vec2(512.,570.))/1024.).r;
         outgoingLight*=mix(vec3(.08,.12,.17),vec3(1.),mix(occ,1.,smoothstep(0.,4.,sitePt.y)));
         ${lawn?`vec2 plot17=sitePt.xz;
@@ -8822,7 +8824,7 @@ function gardenFloor(world){
               rd33.xz+=delta34*wave34*.74;
               outgoingLight+=puddle*occ*wave34*(vec3(.014,.021,.028)+campusSky*.14);
             }
-            if(fxDetail>.45)outgoingLight+=cameraSky(rd33)*sunlight*sheen*puddle*.27*occ;
+            if(fxDetail>.45){vec3 skyR23=cameraSky(rd33),refl23=skyR23;if(groundWeight>.001){vec4 gp23=groundPV*vec4(sitePt,1.);vec2 guv23=.5+.5*gp23.xy/max(.01,gp23.w);float gw23=groundWeight*step(.0,gp23.w)*smoothstep(0.,.04,min(min(guv23.x,1.-guv23.x),min(guv23.y,1.-guv23.y)));refl23=mix(skyR23,texture2D(groundTex,clamp(guv23,.002,.998)).rgb,gw23);}outgoingLight+=refl23*sunlight*sheen*puddle*.27*occ;outgoingLight+=(refl23-skyR23)*campusWet*sheen*(.12+ripple*.3)*occ;}
           }
           outgoingLight+=campusSky*campusWet*(.015+sheen*(.12+ripple*.3))*occ;`:""}
         ${facade?`float pane=(1.-smoothstep(.07,.195,diffuseColor.r))*smoothstep(.002,.037,diffuseColor.b-diffuseColor.r);
@@ -9111,6 +9113,39 @@ function reflect16(){
     an.setRenderTarget(rt);an.render(hn,cam);
   }finally{
     Oe.waterMat.visible=true;an.setRenderTarget(old);an.shadowMap.needsUpdate=pending;an.shadowMap.autoUpdate=auto;
+  }
+}
+// Film tier: rain puddles on roads and paths mirror the campus above the pavement.
+const wetR23={last:0,cam:null,rt:null};
+function reflectWet23(){
+  const u=Oe?.wetRefl23;if(!u)return;
+  const pos=Ke.position,e=Ke.matrixWorld.elements,wet=$t.puddles38||0,fy=-e[9];
+  if(activeQuality!=="cine"||relief23||recoveryMode||software23||wet<.03||pos.y<.2||pos.y>9||fy>-.06){u.weight.value=0;return}
+  u.weight.value=Math.min(1,wet*1.3)*Math.min(1,(-fy-.05)*3.5);
+  const now=performance.now();
+  if(wetR23.rt&&now-wetR23.last<((nt?.velocity.lengthSq()>1?120:64)*(1+load25*.55)))return;
+  wetR23.last=now;
+  const rw=640,rh=400,cam=wetR23.cam??=Ke.clone(),rt=wetR23.rt??=new qs(rw,rh);
+  if(rt.width!==rw||rt.height!==rh)rt.setSize(rw,rh);
+  cam.fov=Ke.fov;cam.aspect=Ke.aspect;cam.near=.1;cam.far=Ke.far;cam.updateProjectionMatrix();
+  cam.position.set(pos.x,-pos.y,pos.z);
+  cam.up.set(e[4],-e[5],e[6]);cam.lookAt(pos.x-e[8],-pos.y+e[9],pos.z-e[10]);cam.updateMatrixWorld();
+  // Oblique near plane drops everything below the pavement surface.
+  const a=cam.matrixWorld.elements,p=cam.projectionMatrix.elements;
+  const x=a[1],y=a[5],z=a[9],w=a[13]-.012;
+  const scale=2/(x*(Math.sign(x)+p[8])/p[0]+y*(Math.sign(y)+p[9])/p[5]-z+w*(1+p[10])/p[14]);
+  p[2]=x*scale;p[6]=y*scale;p[10]=z*scale+1;p[14]=w*scale;
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  u.pv.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+  u.tex.value=rt.texture;
+  const old=an.getRenderTarget(),pending=an.shadowMap.needsUpdate,auto=an.shadowMap.autoUpdate;
+  try{
+    if(Oe.waterMat)Oe.waterMat.visible=false;
+    an.shadowMap.needsUpdate=an.shadowMap.autoUpdate=false;
+    an.setRenderTarget(rt);an.render(hn,cam);
+  }finally{
+    if(Oe.waterMat)Oe.waterMat.visible=true;
+    an.setRenderTarget(old);an.shadowMap.needsUpdate=pending;an.shadowMap.autoUpdate=auto;
   }
 }
 function makeShore16(world,poly){
@@ -18228,7 +18263,7 @@ if(nt?.contact){
     nt.contact.rotation.y=nt.avatarYaw;
   }
 }
-Oe?.drawKoi?.();if(tag21)tag21.hand.visible=false;reflect16();if(tag21&&$e)tag21.update(n);render23();tag21?.overlay();
+Oe?.drawKoi?.();if(tag21)tag21.hand.visible=false;reflect16();reflectWet23();if(tag21&&$e)tag21.update(n);render23();tag21?.overlay();
 renderedAtLeastOnce=true;
 }
 Di.addEventListener("webglcontextlost",event=>{
