@@ -13786,9 +13786,20 @@ function responder(a){
  let m=emitters.find(o=>!o.visible)
  if(!m){
  m=group(scene);emitters.push(m)
- box(m,ink,0,0,0,.068,.063,.275)
- box(m,iron,0,.041,-.014,.064,.036,.287)
- box(m,rubber,0,-.074,.063,.053,.149,.077)
+ // 保安/武装路人配枪：套筒 + 防滑纹 + 枪管与枪口 + 准星照门 + 枪身/扳机护圈/扳机 + 握把与弹匣底
+ box(m,ink,0,0,0,.06,.05,.24)
+ box(m,0x2a2e33,0,.028,-.03,.058,.012,.13)
+ box(m,0x3a3f45,-.031,.006,.01,.006,.03,.08);box(m,0x3a3f45,.031,.006,.01,.006,.03,.08)
+ box(m,iron,0,-.002,-.145,.036,.03,.06)
+ box(m,0x15171a,0,-.002,-.178,.022,.022,.016)
+ box(m,iron,0,.036,-.108,.012,.014,.012)
+ box(m,iron,-.02,.036,.098,.014,.014,.02);box(m,iron,.02,.036,.098,.014,.014,.02)
+ box(m,0x262a2f,0,-.05,.02,.05,.03,.1)
+ box(m,rubber,0,-.078,.072,.05,.13,.07)
+ box(m,0x1d2124,0,-.078,.106,.046,.11,.02)
+ box(m,iron,0,-.048,-.028,.008,.02,.05)
+ box(m,0x0e1012,0,-.052,-.02,.01,.016,.014)
+ box(m,iron,0,-.105,.066,.056,.02,.076)
  }
  a.emitter=m;m.visible=true;m.position.set(a.x,a.ground+1.22*a.scale,a.z)
 }
@@ -18008,6 +18019,8 @@ function update(dt){
   const dk=Math.exp(-dt*11);hcP26*=dk;hcY26*=dk
   if(Math.abs(hcP26)<.0005)hcP26=0;if(Math.abs(hcY26)<.0005)hcY26=0
  }
+ // 骑行路面颠簸：轻微上下起伏与侧倾
+ if(ride){ cam.position.y+=Math.sin(time*11)*.008; cam.position.x+=Math.sin(time*7.1+1.2)*.004; cam.rotateZ(Math.sin(time*5.3)*.007) }
  nt.peekHeld=!ride&&!!zoom
  const covNow=!!nt.cover
  if(covNow&&!wasCover26)message(nt.peek26?'掩体探身 · 松开右键缩回':'已贴靠掩体 · 按住右键探头 · 松开 Z 离开',1.5)
