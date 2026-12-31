@@ -16041,9 +16041,28 @@ function pvAimHit(o,dx,dy,dz,maxT){
  }
  return best
 }
+// —— 远端同步平滑：状态包记录到达时刻并估计水平速度（航位推算），视觉层在快照之间按速度外推，消除低频状态包"一跳一跳"的感觉 ——
+function stateVel26(p,d){
+ const nx=+d.x||0,nz=+d.z||0,dtS=time-(p.stT||0)
+ if(!p.vis){ p.vx=0; p.vz=0 }
+ else if(p.stT&&dtS>.02&&dtS<1.5&&Math.hypot(nx-p.sx,nz-p.sz)<8){
+  const k=.65
+  p.vx=(p.vx||0)*(1-k)+(nx-p.sx)/dtS*k; p.vz=(p.vz||0)*(1-k)+(nz-p.sz)/dtS*k
+  const vm=Math.hypot(p.vx,p.vz); if(vm>11){p.vx*=11/vm;p.vz*=11/vm}
+ }
+ p.stT=time
+ if(!d.alive){ p.vx=0; p.vz=0 }
+}
+function peerExtrap26(p,dt,k){
+ const age=Math.max(0,Math.min(.3,time-(p.stT||0)))
+ const tx=p.sx+(p.vx||0)*age, tz=p.sz+(p.vz||0)*age
+ if(Math.hypot(tx-p.x,tz-p.z)>8){ p.x=tx; p.y=p.sy; p.z=tz; p.yaw=p.syaw; return }
+ p.x+=(tx-p.x)*k; p.y+=(p.sy-p.y)*k; p.z+=(tz-p.z)*k
+}
 function pvOnState(from,d){
  const p=pv.peers.find(q=>q.id===from); if(!p||p.left)return
  p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
+ stateVel26(p,d)
  p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.sflag=d.flag|0; p.scrouch=d.crouch|0
  if(!p.salive)p.spotted=0
  const sh=d.shots|0
@@ -16408,7 +16427,7 @@ function pvTick(dt){
  }
  pv.sendT-=dt
  if(!pv.netDown&&pv.sendT<=0){
-  pv.sendT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.18:.066
+  pv.sendT=(typeof MP!=='undefined'&&MP&&MP.cloud)?.12:.066
   MP.relay({t:'st',x:+P.x.toFixed(2),y:+nt.position.y.toFixed(2),z:+P.z.toFixed(2),yaw:+nt.yaw.toFixed(3),gun:gun,hp:Math.max(0,Math.ceil(shield)),alive:!pv.dead,flag:pvCarry()?1:0,crouch:nt.crouchAmt>.5?1:0,shots:pv.shotSeq})
  }
  if(!pv.dead&&shield<=0)pvDie('',false)
@@ -16499,7 +16518,7 @@ function pvTick(dt){
  pvVisual(dt)
 }
 function pvVisual(dt){
- const k=1-Math.exp(-dt*13), kw=Math.min(1,dt*14)
+ const k=1-Math.exp(-dt*17), kw=Math.min(1,dt*14)
  let anyLabel=false
  if(pv.supM){
   if(pv.sup&&pv.phase==='play'){ const s=pv.sup; pv.supM.visible=true; pv.supM.position.set(s.x,Math.max(Oe.floorAt(s.x,s.z),.06),s.z); pv.supM.rotation.y+=dt*1.2 }
@@ -16512,8 +16531,7 @@ function pvVisual(dt){
  const btyId=(pv.bty&&pv.timeLeft>pv.bty.until)?pv.bty.id:''
  for(const p of pv.peers){
   if(!p.vis||p.left)continue
-  if(Math.hypot(p.sx-p.x,p.sz-p.z)>8){p.x=p.sx;p.y=p.sy;p.z=p.sz;p.yaw=p.syaw}
-  else { p.x+=(p.sx-p.x)*k; p.y+=(p.sy-p.y)*k; p.z+=(p.sz-p.z)*k }
+  peerExtrap26(p,dt,k)
   let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
   p.hid=smokeBlocked(cam.position.x,cam.position.z,p.x,p.z)
@@ -16921,6 +16939,7 @@ function cpOnState(from,d){
  if(!p||p.left)return
  p.lastSeen=time
  p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
+ stateVel26(p,d)
  p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.scrouch=d.crouch|0
  if(!p.salive)p.spotted=0
  const nw=Math.max(0,Math.min(5,+d.w||0))
@@ -17041,12 +17060,11 @@ function cpAlertCol(){
  return '#9fffea'
 }
 function cpVisual(dt){
- const k=1-Math.exp(-dt*13), kw=Math.min(1,dt*14)
+ const k=1-Math.exp(-dt*17), kw=Math.min(1,dt*14)
  let anyLabel=false
  for(const p of cp33.peers){
   if(!p.vis||p.left)continue
-  if(Math.hypot(p.sx-p.x,p.sz-p.z)>8){p.x=p.sx;p.y=p.sy;p.z=p.sz;p.yaw=p.syaw}
-  else { p.x+=(p.sx-p.x)*k; p.y+=(p.sy-p.y)*k; p.z+=(p.sz-p.z)*k }
+  peerExtrap26(p,dt,k)
   let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
   p.root.visible=!!(p.vis&&p.salive)
