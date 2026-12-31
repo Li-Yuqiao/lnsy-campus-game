@@ -16440,7 +16440,7 @@ function pvAlertTxt(){
  if(pv.mode==='dom'){
   const nm={red:'红队',blue:'蓝队'}
   if(pv.phase==='end')return '对局结束 · '+nm.red+' '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' '+nm.blue
-  const ptx=(pv.pts||[]).map(q=>q.id+(q.own==='red'?'红':q.own==='blue'?'蓝':'中')).join(' ')
+  const ptx=(pv.pts||[]).map(q=>q.id+(q.own==='red'?'红':q.own==='blue'?'蓝':(q.p>0.02&&q.by?((q.by==='red'?'红':'蓝')+Math.round(q.p*100)+'%'):'中'))).join(' ')
   return '占点征服 · '+nm.red+' '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' '+nm.blue+' · '+ptx+' · '+mm+':'+ss+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')+sfx
  }
  if(pv.mode==='tdm'){
@@ -16473,7 +16473,7 @@ function pvBoardSpec(){
  const sec=Math.max(0,Math.ceil(pv.timeLeft)), mm=Math.floor(sec/60), ss=('0'+(sec%60)).slice(-2)
  const net=(pv.netDown?'重连中':((MP&&MP.cloud&&MP.cloud.rtt)?('延迟 '+MP.cloud.rtt+' ms'):((MP.ws&&MP.ws.readyState===1)?'直连':'—')))
  const title=pv.mode==='gun'?'军备竞赛 · 战绩':pv.mode==='dom'?'占点征服 · 战绩':pv.mode==='tdm'?'团队死斗 · 战绩':'校徽争夺 · 战绩'
- const info=pv.mode==='gun'?('先取 '+PV_GUNWIN26+' 杀获胜 · 剩余 '+mm+':'+ss+' · '+net):pv.mode==='dom'?('红 '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' 蓝 · '+(pv.pts||[]).map(q=>q.id+(q.own==='red'?'红':q.own==='blue'?'蓝':'中')).join(' ')+' · 剩余 '+mm+':'+ss+' · '+net):pv.mode==='tdm'?('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 先取 '+PV_TDMWIN26+' 杀 · 剩余 '+mm+':'+ss+' · '+net):('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 剩余 '+mm+':'+ss+' · '+net)
+ const info=pv.mode==='gun'?('先取 '+PV_GUNWIN26+' 杀获胜 · 剩余 '+mm+':'+ss+' · '+net):pv.mode==='dom'?('红 '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' 蓝 · '+(pv.pts||[]).map(q=>q.id+(q.own==='red'?'红':q.own==='blue'?'蓝':(q.p>0.02&&q.by?((q.by==='red'?'红':'蓝')+Math.round(q.p*100)+'%'):'中'))).join(' ')+' · 剩余 '+mm+':'+ss+' · '+net):pv.mode==='tdm'?('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 先取 '+PV_TDMWIN26+' 杀 · 剩余 '+mm+':'+ss+' · '+net):('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 剩余 '+mm+':'+ss+' · '+net)
  const btyTxt=(pv.bty&&pv.timeLeft>pv.bty.until&&pv.phase==='play')?(' · ★悬赏：'+pvSbNameOf(pv.bty.id)+' '+Math.ceil(pv.timeLeft-pv.bty.until)+'s'):''
  const dblTxt=(pv.dbl&&pv.timeLeft>pv.dbl.until&&pv.phase==='play')?(' · ×2 双倍得分 '+Math.ceil(pv.timeLeft-pv.dbl.until)+'s'):''
  const serTxt=(pv.mode!=='gun'&&(pv.series.red||pv.series.blue))?(' · 系列赛 '+pv.series.red+':'+pv.series.blue):''
@@ -20328,6 +20328,12 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           就地开打，无需刷新页面。房主可选「校徽争夺 3v3」「团队死斗 红蓝对抗」「占点征服 据点争夺」或「军备竞赛 混战」；房主掉线会自动移交房主，网络波动会自动重连，对局中可点画面左上角「退出对战」（或按 Backspace）返回主界面。
           也可以在「高级 · 中继 / 服务器地址」改填自建服务器（随附的 multiplayer-server/server.js，双击「启动联机服务.bat」，填 ws://…/ws，适合局域网或离线）或其他 MQTT 中继（mqtts://…）。
           经典枪战 / 激光枪战 / 挑战模式等单机枪战模式进行中不能直接建房，可点左上角「退出对战」（或按 Backspace）返回主界面后再建房。
+        </p>
+        <p class="help-p">
+          战场系统（PVP 全模式）：每 12 秒房主把当前得分最高者设为「悬赏目标」45 秒，击倒可得 +150；每 30 秒空投补给箱，靠近拾取回满弹药/投掷物/生命并 +50；
+          每 60 秒开启 25 秒「双倍得分时间」；达成 5 连杀触发「侦察扫描」标记敌方全员 8 秒；占点模式占领据点 +200、据点内击倒 +50；
+          团队模式可在部署界面选择存活队友附近重生；对局胜利 +500、MVP +300 生涯分，BO3 系列赛跨「再来一局」保留；
+          按 Tab 或记分板按钮查看战绩/军衔/每日任务/勋章，Q 发送快捷无线电，阵亡后可查看阵亡回顾与选择部署点。
         </p>
         <h3>载具</h3>
         <p class="help-p">
