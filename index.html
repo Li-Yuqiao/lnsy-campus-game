@@ -13387,7 +13387,7 @@ function banner26(title,sub,cls){
   try{ bn26El.style.animation='none'; void bn26El.offsetWidth; bn26El.style.animation='' }catch(e){}
  }catch(e){}
 }
-let bloom26=0,pinned26=0,landG26=true,landV26=0,fovP26=0,killFreeze26=0,killFlash26=0
+let bloom26=0,pinned26=0,landG26=true,landV26=0,fovP26=0,killFreeze26=0,killFlash26=0,hcP26=0,hcY26=0
 function spreadNow26(){
  const e=!!energy,base=guns[gun][5]||.01
  const hip=e?1.4:hipK26[gun],ak=e?.55:adsK26[gun],mk=e?.5:moveK26[gun]
@@ -13778,6 +13778,9 @@ function hitDir26(ex,ez){
  if(!d){const el=document.createElement('i');dirsEl.append(el);d={el,on:false,ex:0,ez:0,t:0};dirAnchors.push(d)}
  d.on=true;d.ex=ex;d.ez=ez;d.t=1.05;d.el.style.opacity=1
  d.el.style.transform='rotate('+ang+'rad)'
+ // 方向性受击镜头冲量：正前方来弹→镜头后仰上抬；侧面来弹→镜头朝反侧甩一下，随后快速回正
+ hcP26=Math.max(-.09,Math.min(.09,hcP26+(ex*fx+ez*fz)*.05))
+ hcY26=Math.max(-.1,Math.min(.1,hcY26+(ex*rx+ez*rz)*.06))
 }
 function responder(a){
  let m=emitters.find(o=>!o.visible)
@@ -17999,6 +18002,11 @@ function update(dt){
   cam.rotateY(Math.sin(time*211.7+1.3)*cs*.14)
   cam.rotateZ(Math.max(-.05,Math.min(.05,roll24*.4))+Math.sin(time*139.1+2.1)*cs*.2)
   cam.position.x+=Math.sin(time*167.3+.6)*cs*.16;cam.position.y+=Math.sin(time*193.9+2.4)*cs*.13;cam.position.z+=Math.sin(time*151.7+4.2)*cs*.12
+ }
+ if(hcP26||hcY26){
+  cam.rotateX(hcP26);cam.rotateY(hcY26)
+  const dk=Math.exp(-dt*11);hcP26*=dk;hcY26*=dk
+  if(Math.abs(hcP26)<.0005)hcP26=0;if(Math.abs(hcY26)<.0005)hcY26=0
  }
  nt.peekHeld=!ride&&!!zoom
  const covNow=!!nt.cover
