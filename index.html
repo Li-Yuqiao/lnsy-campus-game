@@ -13098,6 +13098,21 @@ const adsZoom26=[.85,.68,2.3,.38,.28,.55,1.15],adsSpd26=[15,17,12.5,16,12,12,13.
 const hipK26=[1.9,1.35,3.2,1.35,1,1.6,1.7],adsK26=[.5,.55,.15,.5,.8,.55,.45],moveK26=[1.1,.7,1.8,.9,.2,1.2,1.2],bloomG26=[.0045,.004,.03,.006,0,.014,.006],bloomM26=[.022,.018,.05,.022,0,.05,.036]
 // —— 后坐力：每把枪的垂直上跳 / 水平摆动 / 自动回正比例（未回正部分留在准星上，需要玩家压枪） ——
 const recV26=[.0115,.0075,.095,.024,.075,.062,.03],recH26=[.0048,.0042,.012,.005,.01,.008,.0055],recB26=[.6,.68,.85,.72,.8,.82,.72]
+// —— 距离伤害衰减：[满伤距离, 衰减终点距离, 终点倍率]（R7 S3 H9 P4 M8 V6 D2；激光枪无衰减） ——
+const rngF26=[[14,40,.72],[10,26,.55],[9999,9999,1],[10,28,.55],[7,18,.4],[16,40,.75],[30,70,.85]]
+function falloff26(t){ if(energy)return 1; const r=rngF26[gun]; if(!r||t<=r[0])return 1; if(t>=r[1])return r[2]; return 1-(1-r[2])*((t-r[0])/(r[1]-r[0])) }
+// 浮动伤害数字：命中在准星下方弹出，爆头橙色、击杀红色，0.2 秒内多次命中自动累加
+let dmg26El=null,dmg26T=-9,dmg26Acc=0,dmg26Head=false,dmg26Kill=false
+function dmgPop26(d,head,kill){
+ try{
+  if(!dmg26El){ dmg26El=document.createElement('div'); dmg26El.id='dmg26'; document.body.appendChild(dmg26El) }
+  if(time-dmg26T<.2){ dmg26Acc+=d; dmg26Head=dmg26Head||head; dmg26Kill=dmg26Kill||kill } else { dmg26Acc=d; dmg26Head=!!head; dmg26Kill=!!kill }
+  dmg26T=time
+  dmg26El.textContent=Math.round(dmg26Acc)+(dmg26Head?' 爆头':'')
+  dmg26El.className='show'+(dmg26Head?' hs':'')+(dmg26Kill?' kill':'')
+  try{ dmg26El.style.animation='none'; void dmg26El.offsetWidth; dmg26El.style.animation='' }catch(e){}
+ }catch(e){}
+}
 let bloom26=0,lastSp26=0
 function spreadNow26(){
  const e=!!energy,base=guns[gun][5]||.01
@@ -17397,20 +17412,20 @@ function shoot(){
    const ph=mode26==='pvp'?pvAimHit(o,dx,dy,dz,res.limit):cpAimHit(o,dx,dy,dz,res.limit)
    if(ph){
     const h=pvHits.get(ph.id)||{dmg:0,head:false,id:ph.id}
-    h.dmg+=per*(ph.head?2.2:1);h.head=h.head||ph.head;pvHits.set(ph.id,h)
+    h.dmg+=per*(ph.head?2.2:1)*falloff26(ph.t);h.head=h.head||ph.head;pvHits.set(ph.id,h)
    }else if(res.target){
     const h=hits.get(res.target)||{dmg:0,head:false}
-    h.dmg+=per*(res.head?2.2:1);h.head=h.head||res.head;hits.set(res.target,h)
+    h.dmg+=per*(res.head?2.2:1)*falloff26(res.limit);h.head=h.head||res.head;hits.set(res.target,h)
    }else if(res.limit<59.98&&!wallEnd)wallEnd=res
   }
   discharge();scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
   if(wallEnd){bulletMark(wallEnd);particles(v(wallEnd.x,wallEnd.y,wallEnd.z),false)}
   for(const a of hits.keys())particles(v(a.x,a.ground+1.18*a.scale,a.z),true)
   if(!mag[gun])charge()
-  if(pvHits.size){shotsHit++;for(const h of pvHits.values()){if(cp33)cpSendHit(h,h.dmg,h.head);else pvSendHit({id:h.id,head:h.head},h.dmg,h.head)}}
+  if(pvHits.size){shotsHit++;for(const h of pvHits.values()){dmgPop26(h.dmg,h.head,false);if(cp33)cpSendHit(h,h.dmg,h.head);else pvSendHit({id:h.id,head:h.head},h.dmg,h.head)}}
   if(!hits.size)return
   shotsHit++
-  for(const [a,h] of hits){applyHit26(a,h.dmg,h.head);hitSpark26(v(a.x,a.ground+1.18*a.scale,a.z),h.head,false)}
+  for(const [a,h] of hits){const kh0=(a.hp??150);applyHit26(a,h.dmg,h.head);hitSpark26(v(a.x,a.ground+1.18*a.scale,a.z),h.head,false);dmgPop26(h.dmg,h.head,kh0-h.dmg<=0)}
   return
  }
  const res=traceShot(o,d.x,d.y,d.z,list),end=v(res.x,res.y,res.z)
@@ -17424,8 +17439,8 @@ function shoot(){
  discharge();if(energy)beam26(end)
  scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
  if(!mag[gun])charge()
- if(ph){particles(end,true);hitSpark26(end,ph.head,false);shotsHit++;if(cp33)cpSendHit(ph,power*(ph.head?2.2:1),ph.head);else pvSendHit(ph,power*(ph.head?2.2:1),ph.head);return}
- if(res.target){particles(end,true);shotsHit++;const dm=power*(res.head?(energy?1.8:2.2):1),kh=(res.target.hp??150);applyHit26(res.target,dm,res.head);hitSpark26(end,res.head,kh-dm<=0);return}
+ if(ph){particles(end,true);hitSpark26(end,ph.head,false);shotsHit++;const pd=power*(ph.head?2.2:1)*falloff26(ph.t);dmgPop26(pd,ph.head,false);if(cp33)cpSendHit(ph,pd,ph.head);else pvSendHit(ph,pd,ph.head);return}
+ if(res.target){particles(end,true);shotsHit++;const dm=power*(res.head?(energy?1.8:2.2):1)*falloff26(res.limit),kh=(res.target.hp??150);applyHit26(res.target,dm,res.head);hitSpark26(end,res.head,kh-dm<=0);dmgPop26(dm,res.head,kh-dm<=0);return}
  if(res.limit<59.98){
   particles(end,false)
   if(!energy)bulletMark(res)
@@ -20550,6 +20565,11 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 #laser21>div#aim21.hit26::before{animation:hitPop26 .13s ease-out}
 @keyframes killPop26{0%{transform:scale(.5)}100%{transform:scale(1.12)}}
 #laser21>div#aim21.kill26::after{animation:killPop26 .22s ease-out}
+#dmg26{position:fixed;left:50%;top:calc(50% + 36px);transform:translateX(-50%);z-index:90;font:800 19px/1 system-ui;color:#ffe8b0;text-shadow:0 1px 3px #000c,0 0 8px #0008;pointer-events:none;opacity:0;white-space:nowrap}
+#dmg26.show{opacity:1;animation:dmgUp26 .55s ease-out both}
+#dmg26.hs{color:#ffb066}
+#dmg26.kill{color:#ff6a4a;font-size:22px}
+@keyframes dmgUp26{0%{opacity:1;transform:translate(-50%,0) scale(1.3)}30%{opacity:1;transform:translate(-50%,-8px) scale(1)}100%{opacity:0;transform:translate(-50%,-26px) scale(.92)}}
 .trials26{margin-top:10px;gap:10px}
 .trials26 .trials-label{font-size:11px;letter-spacing:.24em;color:#f3eddf99;align-self:center;white-space:nowrap}
 #start .trial26{border-color:#e8b96a66;color:#ffe6b8}
