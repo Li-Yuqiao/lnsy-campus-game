@@ -14123,7 +14123,31 @@ function finishReload(){
  tone(1450,.03,0,.06,0);tone(880,.04,0,.07,.05);tone(610,.06,0,.08,.1);buzz(8)
  stepNoise26(P.x,P.z,.5)
 }
-const drops=[],decals=[],decalGeo=new ot(.085,.085,.014,8)
+const drops=[],decals=[],decalGeo=new ot(.085,.085,.014,12)
+let decalTex26=null
+// 程序化弹孔贴图：中心暗孔 + 崩漆缺口 + 放射裂纹（比纯色圆点更像真弹孔）
+function makeDecalTex26(){
+ if(decalTex26)return decalTex26
+ const S=64,[cv,cx]=Ys(S),rd=ka(4217),c=S/2
+ cx.clearRect(0,0,S,S)
+ for(let i=0;i<16;i++){
+  const a=rd()*6.283,r=c*(.2+rd()*.2)
+  cx.fillStyle='rgba(120,116,108,'+(.18+rd()*.3).toFixed(3)+')'
+  cx.beginPath();cx.arc(c+Math.cos(a)*r,c+Math.sin(a)*r,1+rd()*2.6,0,6.283);cx.fill()
+ }
+ let g=cx.createRadialGradient(c,c,1,c,c,c*.42)
+ g.addColorStop(0,'rgba(4,4,6,1)');g.addColorStop(.55,'rgba(10,10,13,.96)');g.addColorStop(.8,'rgba(26,24,22,.72)');g.addColorStop(1,'rgba(40,38,34,0)')
+ cx.fillStyle=g;cx.beginPath();cx.arc(c,c,c*.42,0,6.283);cx.fill()
+ cx.strokeStyle='rgba(16,15,16,.62)';cx.lineCap='round'
+ for(let i=0;i<9;i++){
+  const a=rd()*6.283,r1=c*(.16+rd()*.08),r2=c*(.34+rd()*.26),m1=a+(rd()-.5)*.3
+  cx.lineWidth=.8+rd()*.9
+  cx.beginPath();cx.moveTo(c+Math.cos(a)*r1,c+Math.sin(a)*r1)
+  cx.lineTo(c+Math.cos(m1)*(r1+(r2-r1)*.55),c+Math.sin(m1)*(r1+(r2-r1)*.55))
+  cx.lineTo(c+Math.cos(a)*r2,c+Math.sin(a)*r2);cx.stroke()
+ }
+ const t=new ge(cv);t.colorSpace=ne;t.needsUpdate=true;decalTex26=t;return t
+}
 let decalIdx=0
 function dropAmmo(x,z,amt,nade=0){
  let d=drops.find(o=>!o.on)
@@ -14148,12 +14172,13 @@ function dropAmmo(x,z,amt,nade=0){
 function bulletMark(res){
  let m=decals[decalIdx++%28]
  if(!m){
-  m=new M(decalGeo,new se({color:0x0d0e12,roughness:1,transparent:true,opacity:.86,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))
+  m=new M(decalGeo,new se({map:makeDecalTex26(),transparent:true,roughness:1,opacity:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))
   m.frustumCulled=false;scene.add(m);decals.push(m)
  }
  m.visible=true
  m.position.set(res.x-res.dx*.004,res.y-res.dy*.004,res.z-res.dz*.004)
  shotDir.set(res.dx,res.dy,res.dz);m.quaternion.setFromUnitVectors(UP26,shotDir)
+ m.rotateOnWorldAxis(shotDir,Math.random()*6.283)
  m.scale.setScalar(.7+Math.random()*.7)
 }
 // —— 投掷物系统：破片手雷（蓄力投掷 / 弹跳滚动 / 火球+尘环+焦痕）与烟雾弹（F 手雷、9 烟雾，手机「雷」「烟」键） ——
