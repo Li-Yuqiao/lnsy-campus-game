@@ -13852,7 +13852,10 @@ function ensureNoise(){
  const data=noiseBuffer.getChannelData(0)
  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
 }
-function buzz(p){if(Cn)try{navigator.vibrate&&navigator.vibrate(p)}catch{}}
+function buzz(p){
+ if(Cn)try{navigator.vibrate&&navigator.vibrate(p)}catch{}
+ try{ if(typeof xgpRumble==='function'&&typeof xgp!=='undefined'&&xgp&&xgp.on){ let ms=120,m=1; if(Array.isArray(p)){ ms=p.reduce((a,b)=>a+b,0)+p.length*45; m=.62 } else if(typeof p==='number'){ ms=Math.min(320,Math.max(60,p*6)); m=Math.min(1,.22+p/75) } xgpRumble(m*.8,m*.45,ms) } }catch(e){}
+}
 function killSfx(n){
  const b=520+Math.min(6,n)*55
  tone(58,.17,0,.13); tone(150,.09,0,.09,.02); tone(b,.075,0,.09); tone(b*1.5,.11,0,.09,.065); tone(b*2,.15,0,.065,.13)
@@ -13952,6 +13955,7 @@ function discharge(){
    returnYaw+=hpat*.5
  }
  roll24=(Math.random()-.5)*(rollAmp26[gun]||.059)*strength;shake=Math.min(.09,shake+.043*strength)
+ try{ if(typeof xgpRumble==='function'&&typeof xgp!=='undefined'&&xgp&&xgp.on)xgpRumble(Math.min(.7,.16+strength*.16),Math.min(.4,.08*strength),50+26*strength) }catch(e){}
  shotCount++
 }
 function message(s,d=1.7){note.textContent=s;info=d}
@@ -17864,6 +17868,14 @@ function update(dt){
   swayP=(Math.cos(time*1.21+.4)*.58+Math.sin(time*2.43)*.23)*.0025*mul*ads
   cam.rotateY(swayY);cam.rotateX(swayP)
  }
+ // 真实镜头震动：把开火后坐、受击、落地、爆炸累积的 shake/roll24 同时作用到相机（小幅旋转+位移，快速衰减）
+ if(shake>.0006||roll24>.0004||roll24<-.0004){
+  const cs=Math.min(.35,shake)
+  cam.rotateX(Math.sin(time*173.1)*cs*.16+Math.sin(time*97.3+1.7)*cs*.06)
+  cam.rotateY(Math.sin(time*211.7+1.3)*cs*.14)
+  cam.rotateZ(Math.max(-.05,Math.min(.05,roll24*.4))+Math.sin(time*139.1+2.1)*cs*.2)
+  cam.position.x+=Math.sin(time*167.3+.6)*cs*.16;cam.position.y+=Math.sin(time*193.9+2.4)*cs*.13;cam.position.z+=Math.sin(time*151.7+4.2)*cs*.12
+ }
  nt.peekHeld=!ride&&!!zoom
  const covNow=!!nt.cover
  if(covNow&&!wasCover26)message(nt.peek26?'掩体探身 · 松开右键缩回':'已贴靠掩体 · 按住右键探头 · 松开 Z 离开',1.5)
@@ -19497,6 +19509,18 @@ function xgpGame(st,dt,now){
     else xgpTap('KeyM');
     xgp.backHeld=0;
   }else if(xgp.backSent){xgpKey('Tab',false);xgp.backSent=false;xgp.backHeld=0;}
+}
+function xgpRumble(st,wk,ms){
+ try{
+  const pads=navigator.getGamepads?navigator.getGamepads():null; if(!pads)return
+  let pad=null
+  for(let i=0;i<pads.length;i++){ const p=pads[i]; if(p&&p.index===xgp.idx&&(p.id||'')===xgp.id){ pad=p; break } }
+  if(!pad)return
+  const act=pad.vibrationActuator||(pad.hapticActuators&&pad.hapticActuators[0]); if(!act)return
+  st=Math.max(0,Math.min(1,st)); wk=Math.max(0,Math.min(1,wk)); ms=Math.max(40,Math.min(500,ms|0))
+  if(typeof act.playEffect==='function'){ const r=act.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:st,weakMagnitude:wk}); if(r&&r.catch)r.catch(()=>{}) }
+  else if(typeof act.pulse==='function'){ act.pulse(st,ms) }
+ }catch(e){}
 }
 function xgpFrame(dt){
   let pads=[];
