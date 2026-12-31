@@ -16374,6 +16374,10 @@ function pvTick(dt){
   MP.relay({t:'st',x:+P.x.toFixed(2),y:+nt.position.y.toFixed(2),z:+P.z.toFixed(2),yaw:+nt.yaw.toFixed(3),gun:gun,hp:Math.max(0,Math.ceil(shield)),alive:!pv.dead,flag:pvCarry()?1:0,crouch:nt.crouchAmt>.5?1:0,shots:pv.shotSeq})
  }
  if(!pv.dead&&shield<=0)pvDie('',false)
+ if(!pv.dead&&pv.phase==='play'&&shield>0){
+  if(shield<=25){ if(!pv.lowW){ pv.lowW=true; message('生命值告急！找掩体，脱战后会自动恢复',1.4); tone(520,.14,0,.1) } pv.lowT=(pv.lowT||0)-dt; if(pv.lowT<=0){ pv.lowT=1.1; tone(440,.07,0,.05) } }
+  else if(shield>40)pv.lowW=false
+ }
  if(pv.dead){ pv.respawnT-=dt; if(pv.respawnT<=0&&pv.phase==='play')pvRespawn(pv.depSel==null?-1:pv.depSel) }
  if(pv.phase==='play'&&pv.mode==='ctf'&&!pv.dead){
   pv.flagTryT-=dt
@@ -16582,7 +16586,7 @@ function pvStats(){
   dead:pv.dead,respawnT:+Math.max(0,pv.respawnT).toFixed(2),carry:pvCarry(),netDown:pv.netDown,sb:pv.sb,sbOpen:sbHold||sbPin,lastRadio:pv.lastRadio||null,radioOpen:radOpen,
   flags:{red:{s:pv.flags.red.s,by:pv.flags.red.by||'',x:+pv.flags.red.x.toFixed(1),z:+pv.flags.red.z.toFixed(1)},blue:{s:pv.flags.blue.s,by:pv.flags.blue.by||'',x:+pv.flags.blue.x.toFixed(1),z:+pv.flags.blue.z.toFixed(1)}},
   smoke:{n:smokes,live:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),hidden:pv.peers.filter(p=>p.hid).map(p=>p.id)},
-  kills:pv.kills,ev:pv.ev,evN:pv.evN,series:{red:pv.series.red||0,blue:pv.series.blue||0},acc:{fired:Math.max(0,shotsFired-(pv.s0?pv.s0.fired:0)),hit:Math.max(0,shotsHit-(pv.s0?pv.s0.hit:0)),heads:Math.max(0,heads-(pv.s0?pv.s0.heads:0))},newMedals:(pv.newMedals||[]).slice(),hz:(pv.mode==='hz'&&pv.hz)?{i:pv.hz.i,x:pv.hz.x,z:pv.hz.z,name:pv.hz.name,rot:+Math.max(0,pv.hz.rot).toFixed(1)}:null,dbl:(pv.dbl&&pv.timeLeft>pv.dbl.until&&pv.phase==='play')?{rem:Math.max(0,+(pv.timeLeft-pv.dbl.until).toFixed(1))}:null,pts:pv.pts?pv.pts.map(q=>({id:q.id,own:q.own||'',by:q.by||'',p:+q.p.toFixed(2)})):null,bty:pv.bty?{id:pv.bty.id,rem:Math.max(0,+(pv.timeLeft-pv.bty.until).toFixed(1))}:null,longKill:pv.longKill?{d:+(pv.longKill.d||0).toFixed(1),by:pv.longKill.by||'',hs:!!pv.longKill.hs}:null,sup:(pv.sup&&pv.phase==='play')?{x:+pv.sup.x.toFixed(1),z:+pv.sup.z.toFixed(1),rem:Math.max(0,+(pv.timeLeft-pv.sup.until).toFixed(1))}:null,endShown:!!document.getElementById('pv-end31'),
+  kills:pv.kills,ev:pv.ev,evN:pv.evN,lowWarn:!!pv.lowW,series:{red:pv.series.red||0,blue:pv.series.blue||0},acc:{fired:Math.max(0,shotsFired-(pv.s0?pv.s0.fired:0)),hit:Math.max(0,shotsHit-(pv.s0?pv.s0.hit:0)),heads:Math.max(0,heads-(pv.s0?pv.s0.heads:0))},newMedals:(pv.newMedals||[]).slice(),hz:(pv.mode==='hz'&&pv.hz)?{i:pv.hz.i,x:pv.hz.x,z:pv.hz.z,name:pv.hz.name,rot:+Math.max(0,pv.hz.rot).toFixed(1)}:null,dbl:(pv.dbl&&pv.timeLeft>pv.dbl.until&&pv.phase==='play')?{rem:Math.max(0,+(pv.timeLeft-pv.dbl.until).toFixed(1))}:null,pts:pv.pts?pv.pts.map(q=>({id:q.id,own:q.own||'',by:q.by||'',p:+q.p.toFixed(2)})):null,bty:pv.bty?{id:pv.bty.id,rem:Math.max(0,+(pv.timeLeft-pv.bty.until).toFixed(1))}:null,longKill:pv.longKill?{d:+(pv.longKill.d||0).toFixed(1),by:pv.longKill.by||'',hs:!!pv.longKill.hs}:null,sup:(pv.sup&&pv.phase==='play')?{x:+pv.sup.x.toFixed(1),z:+pv.sup.z.toFixed(1),rem:Math.max(0,+(pv.timeLeft-pv.sup.until).toFixed(1))}:null,endShown:!!document.getElementById('pv-end31'),
   peers:pv.peers.map(p=>({id:p.id,name:p.name,team:p.team,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,left:p.left,spotted:(p.spotted||0)>time}))}
 }
 
@@ -17029,6 +17033,10 @@ function cpTick(dt){
  const wasDown=cp33.netDown
  cp33.netDown=!up&&(cp33.wasUp||time>6)
  if(cp33.netDown&&!wasDown)message((typeof MP!=='undefined'&&MP&&MP.cloud)?'网络波动 · 正在自动重连…':'联机已断开',2.4)
+ if(!cp33.dead&&shield>0){
+  if(shield<=25){ if(!cp33.lowW){ cp33.lowW=true; message('生命值告急！找掩体，脱战后会自动恢复',1.4); tone(520,.14,0,.1) } cp33.lowT=(cp33.lowT||0)-dt; if(cp33.lowT<=0){ cp33.lowT=1.1; tone(440,.07,0,.05) } }
+  else if(shield>40)cp33.lowW=false
+ }
  if(cp33.global){
   if(cp33.wasUp&&!cp33.netDown){
    cp33.envT=(cp33.envT||0)-dt
