@@ -15495,6 +15495,7 @@ function rkAdd(xp,kind){
   message('军衔晋升 · '+a.name+'！',2.2)
   kfPush('<span style="color:#ffd98c">[军衔晋升]</span> <b>'+sbEsc(a.name)+'</b>',true)
   tone(660,.1,0,.1); tone(880,.1,0,.1,.1); tone(1320,.2,0,.12,.2)
+  try{ if(typeof pv!=='undefined'&&pv&&pv.me)MP.relay({t:'promo',name:pv.me.name||'',rk:a.name}) }catch(e){}
  }
  rkSave()
 }
@@ -15883,6 +15884,7 @@ function pvDie(killerId,head){
  const as=[]
  for(const k in (pv.dmgBy||{})){ const r=pv.dmgBy[k]; if(k!==killerId&&k!==pv.id&&r&&r.d>=20&&time-r.t<12)as.push(k) }
  const kn=killerId?pvRName(killerId):''
+ if(killerId){ const kp=pv.peers.find(q=>q.id===killerId); if(kp&&!kp.left)kp.spotted=time+5 }
  const kr=deathRecap(killerId,kn,!!head,0,as)
  pv.lastDeath=kr
  pv.dmgBy={}; pv.mk={n:0,t:-9}
@@ -16255,6 +16257,7 @@ function pvMsg(from,d){
  if(d.t==='fl'){ pvApplyFl(d); return }
  if(d.t==='rematch'){ if((!pv.isHost&&from===pv.host)||(pv.isHost&&from===pv.id))pvReset(); return }
  if(d.t==='radio'){ pvOnRadio(from,d); return }
+ if(d.t==='promo'){ const nm=String(d.name||pvSbNameOf(from)||'玩家').slice(0,16), rk=String(d.rk||'').slice(0,10); if(nm&&rk){ kfPush('<span style="color:#ffd98c">[军衔]</span> <b>'+sbEsc(nm)+'</b> 晋升 '+sbEsc(rk)+'！',false); message(nm+' 晋升 '+rk+'！',1.8); tone(880,.1,0,.1); tone(1320,.16,0,.1,.1) } return }
  if(d.t==='smoke'){ const sx=+d.x,sz=+d.z; if(isFinite(sx)&&isFinite(sz)&&Math.abs(sx)<170&&Math.abs(sz)<260)spawnSmokeCloud26(sx,sz); return }
 }
 function pvSys(kind,arg){
@@ -16767,6 +16770,7 @@ function cpDie(killerId,head){
  const as=[]
  for(const k in (cp33.dmgBy||{})){ const r=cp33.dmgBy[k]; if(k!==killerId&&k!==cp33.id&&r&&r.d>=20&&time-r.t<12)as.push(k) }
  const kn=killerId?cpRName(killerId):''
+ if(killerId){ const kp=cp33.peers.find(q=>q.id===killerId); if(kp&&!kp.left)kp.spotted=time+5 }
  const kr=deathRecap(killerId,kn,!!head,wv,as)
  cp33.lastDeath=kr
  cp33.dmgBy={}; cp33.mk={n:0,t:-9}
