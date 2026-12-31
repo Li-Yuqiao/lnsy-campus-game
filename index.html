@@ -13740,7 +13740,7 @@ function discharge(){
  recIdx26=n;recT26=time
  const ramp=1+Math.min(.55,.06*(n-1))
  if(!riding26()){
-   const lift=vv*ramp*(nt.lowSway?.36:1)*(1-.42*ads)
+   const lift=vv*ramp*(nt.lowSway?.36:1)*(1-.42*ads)*(nt.crouchAmt>.5?.82:1)
    const old=nt.pitch;nt.pitch=Math.min(1.25,nt.pitch+lift)
    returnPitch+=(nt.pitch-old)*Math.min(.95,bk+.06*ads)
    // 水平后坐力：随连发按枪械节奏左右摆动并带随机扰动（开镜更稳），只有一半自动回正，其余留在准星上
@@ -16125,6 +16125,8 @@ function pvOnState(from,d){
  p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
  stateVel26(p,d)
  p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.sflag=d.flag|0; p.scrouch=d.crouch|0
+ if(!p.salive&&p.wasA26)p.deadAt=time
+ p.wasA26=p.salive
  if(!p.salive)p.spotted=0
  const sh=d.shots|0
  if(sh>p.shots&&p.vis&&!p.hid){
@@ -16139,7 +16141,7 @@ function pvOnState(from,d){
  if(rl&&!p.prl&&p.vis&&!p.hid){ const ddR=Math.hypot(p.x-P.x,p.z-P.z); if(ddR<20){ const pn=Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,ddR))); tone(620,.04,pn,.055); tone(900,.035,pn,.045,.07) } }
  p.prl=rl
  if(!p.vis&&p.salive){ p.vis=true; p.x=p.sx; p.y=p.sy; p.z=p.sz; p.yaw=p.syaw }
- p.root.visible=!!(p.salive&&p.vis&&!p.hid)
+ p.root.visible=!!(p.vis&&!p.hid&&(p.salive||(p.deadAt&&time-p.deadAt<1.5)))
  p.el.style.display=(p.salive&&p.vis&&!p.hid)?'':'none'
 }
 function pvHostDead(victim,killer){
@@ -16600,6 +16602,8 @@ function pvVisual(dt){
   peerExtrap26(p,dt,k)
   let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
   p.cr=(p.cr||0)+((p.scrouch?1:0)-(p.cr||0))*Math.min(1,dt*12);p.root.scale.y=1-.3*p.cr
+  const fall=p.salive?0:(p.deadAt?Math.min(1,(time-p.deadAt)/.3):1)
+  p.root.rotation.x=(p.deadAt&&!p.salive?-1.32*fall*fall:0)
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
   if(p.salive){
    const sp2=Math.hypot(p.vx||0,p.vz||0)
@@ -16609,7 +16613,7 @@ function pvVisual(dt){
    }else p.stepPh=0
   }
   p.hid=smokeBlocked(cam.position.x,cam.position.z,p.x,p.z)
-  p.root.visible=!!(p.vis&&p.salive&&!p.hid)
+  p.root.visible=!!(p.vis&&!p.hid&&(p.salive||(p.deadAt&&time-p.deadAt<1.5)))
   try{ p.el.classList.toggle('spotted',(p.spotted||0)>time) }catch(e){}
   if(p.salive&&!p.hid){ p.span.textContent=(btyId===p.id?'★悬赏 ':'')+p.name+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
  }
@@ -17015,6 +17019,8 @@ function cpOnState(from,d){
  p.sx=+d.x||0; p.sy=+d.y||0; p.sz=+d.z||0; p.syaw=+d.yaw||0
  stateVel26(p,d)
  p.salive=!!d.alive; p.shp=+d.hp||0; p.sgun=d.gun|0; p.scrouch=d.crouch|0
+ if(!p.salive&&p.wasA26)p.deadAt=time
+ p.wasA26=p.salive
  if(!p.salive)p.spotted=0
  const nw=Math.max(0,Math.min(5,+d.w||0))
  if(nw>0&&!p.w&&p.salive)message('⚠ '+p.name+' 惊动了保安（★'+nw+' 通缉）',1.8)
@@ -17033,7 +17039,7 @@ function cpOnState(from,d){
  if(rl&&!p.prl&&p.vis){ const ddR=Math.hypot(p.x-P.x,p.z-P.z); if(ddR<20){ const pn=Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,ddR))); tone(620,.04,pn,.055); tone(900,.035,pn,.045,.07) } }
  p.prl=rl
  if(!p.vis&&p.salive){p.vis=true;p.x=p.sx;p.y=p.sy;p.z=p.sz;p.yaw=p.syaw}
- p.root.visible=!!(p.salive&&p.vis)
+ p.root.visible=!!(p.vis&&(p.salive||(p.deadAt&&time-p.deadAt<1.5)))
  p.el.style.display=(p.salive&&p.vis)?'':'none'
  if(Array.isArray(d.hits))for(const h of d.hits){if(h&&h.to===cp33.id&&+h.dmg>0)cpTakeHit(from,Math.min(200,+h.dmg),!!h.head)}
 }
@@ -17147,6 +17153,8 @@ function cpVisual(dt){
   peerExtrap26(p,dt,k)
   let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
   p.cr=(p.cr||0)+((p.scrouch?1:0)-(p.cr||0))*Math.min(1,dt*12);p.root.scale.y=1-.3*p.cr
+  const fall=p.salive?0:(p.deadAt?Math.min(1,(time-p.deadAt)/.3):1)
+  p.root.rotation.x=(p.deadAt&&!p.salive?-1.32*fall*fall:0)
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
   if(p.salive){
    const sp2=Math.hypot(p.vx||0,p.vz||0)
@@ -17155,7 +17163,7 @@ function cpVisual(dt){
     if(p.stepPh>=1){ p.stepPh=0; const ddS=Math.hypot(p.x-P.x,p.z-P.z); if(ddS<15)peerStep(ddS,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,ddS)))) }
    }else p.stepPh=0
   }
-  p.root.visible=!!(p.vis&&p.salive)
+  p.root.visible=!!(p.vis&&(p.salive||(p.deadAt&&time-p.deadAt<1.5)))
   try{ p.el.classList.toggle('spotted',(p.spotted||0)>time) }catch(e){}
   if(p.salive){ p.span.textContent=p.name+(p.w?' ★'+p.w:'')+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
  }
