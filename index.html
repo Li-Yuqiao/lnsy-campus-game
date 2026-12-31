@@ -15559,6 +15559,11 @@ function radarDraw(){
      const p=proj(fx,fz); ctx.fillStyle=w==='red'?'#ff6a52':'#5aa2ff'; ctx.fillRect(p.x-5,p.y-5,10,10)
     }
    }
+   if(pv.mode==='dom'&&pv.pts){
+    for(const pt of pv.pts){
+     const p=proj(pt.x,pt.z); ctx.fillStyle=pt.own==='red'?'#ff6a52':pt.own==='blue'?'#5aa2ff':'#dfe7ee'; ctx.fillRect(p.x-5,p.y-5,10,10)
+    }
+   }
    for(const p of pv.peers){
     if(p.left||!p.vis||!p.salive)continue
     const mate=pv.mode!=='gun'&&p.team===pv.me.team, spot=(p.spotted||0)>time
@@ -15640,6 +15645,7 @@ function krPaint(){
 }
 const PV_SPAWNS26=[[-92,-1],[-50,2],[-24,0],[2,-2],[16,-2],[34,30],[-10,4],[-41,14]]
 const PV_OFF26=[[-2,-.6],[-1.6,-2.2],[-.8,-2.6],[-2.4,.8],[.4,-2.4],[-3,-1.2],[-2.2,-2.8],[-1,-3.4]]
+const PV_DOM26=[{id:'A',name:'西侧步道',x:-24,z:0},{id:'B',name:'中心绿地',x:-10,z:4},{id:'C',name:'杏园平台',x:34,z:30}],PV_DOMTK26=200,PV_DOMR26=5.5
 let pv=null
 function pvBase(w){return w==='red'?PV_RED26:PV_BLUE26}
 function pvRName(id){ if(!pv)return ''; if(id===pv.id)return pv.me.name; const r=pv.roster.find(x=>x.id===id); return r?r.name:'路人' }
@@ -15702,14 +15708,15 @@ function initPvp26(){
  if(pv)return
  const mi=Math.max(0,G.players.findIndex(p=>p.id===G.id))
  const mp0=G.players[mi]||{id:G.id,name:'我',team:'red'}
- pv={mode:G.mode==='gun'?'gun':G.mode==='tdm'?'tdm':'ctf',id:G.id,host:G.host,isHost:G.host===G.id,
+ pv={mode:G.mode==='gun'?'gun':G.mode==='tdm'?'tdm':G.mode==='dom'?'dom':'ctf',id:G.id,host:G.host,isHost:G.host===G.id,
   roster:G.players.map((p,i)=>({id:p.id,name:p.name||('玩家'+(i+1)),team:G.mode==='gun'?'ffa':(p.team||'red'),idx:i})),
   me:{id:mp0.id,name:mp0.name||'我',team:G.mode==='gun'?'ffa':(mp0.team||'red'),idx:mi},
   peers:[],st:{},dead:false,respawnT:0,kills:{},sb:{},dmgBy:{},mk:{n:0,t:-9},depSel:-1,
   flags:{red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}},
   sc:{red:0,blue:0},timeLeft:PV_ROUND26,phase:'play',winner:'',ev:{n:0,s:''},evN:0,
-  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false}
- pvBuildPeers(); if(pv.mode==='ctf')pvBuildFlags(); pvSpawnLocal(true)
+  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false,pts:null,dom:null}
+ if(pv.mode==='dom'){ pv.pts=PV_DOM26.map(q=>({id:q.id,name:q.name,x:q.x,z:q.z,own:'',by:'',p:0})); pv.sc={red:PV_DOMTK26,blue:PV_DOMTK26} }
+ pvBuildPeers(); if(pv.mode==='ctf')pvBuildFlags(); if(pv.mode==='dom')pvBuildDom(); pvSpawnLocal(true)
  try{ sbBuild() }catch(err){}
  try{ radBuild() }catch(err){}
  try{ radarBuild() }catch(err){}
@@ -15718,7 +15725,7 @@ function initPvp26(){
  if(pv.isHost){mpEnvGuest=!1;mpEnvSkew=0;mpEnvGlobal=!1}
  else if(G.env){try{mpEnvApply(G.env)}catch(err){}}
  ms.kind='pvp'
- ms.intro=pv.mode==='gun'?'军备竞赛 · 每击倒 1 人升级一把枪，用第 7 把枪完成最后一击获胜':pv.mode==='tdm'?'团队死斗 · 红蓝两队对抗，先取 '+PV_TDMWIN26+' 次击倒或 8 分钟结束时领先的队伍获胜':'校徽争夺 · 夺走对方校徽送回己方旗座，先得 3 分或 8 分钟领先获胜'
+ ms.intro=pv.mode==='gun'?'军备竞赛 · 每击倒 1 人升级一把枪，用第 7 把枪完成最后一击获胜':pv.mode==='tdm'?'团队死斗 · 红蓝两队对抗，先取 '+PV_TDMWIN26+' 次击倒或 8 分钟结束时领先的队伍获胜':pv.mode==='dom'?'占点征服 · 站进 A/B/C 光圈占领据点，据点多的一方持续消耗对方兵力，先耗尽对方兵力或 8 分钟结束时领先获胜':'校徽争夺 · 夺走对方校徽送回己方旗座，先得 3 分或 8 分钟领先获胜'
 }
 function pvBuildPeers(){
  const old=document.getElementById('pv-labels'); if(old)old.remove()
@@ -15754,6 +15761,18 @@ function pvBuildFlags(){
   box(fg,c,.32,1.55,0,.52,.34,.05)
   fg.position.set(b.x,gy,b.z)
   pv.fm[w]={fg:fg,ring:ring,x:b.x,z:b.z}
+ }
+}
+function pvBuildDom(){
+ pv.dom=[]
+ for(const q of PV_DOM26){
+  const gy=Math.max(Oe.floorAt(q.x,q.z),.06)
+  const rm=new se({color:0xffd34d,transparent:true,opacity:.5,blending:2,depthWrite:false,toneMapped:false,side:qt})
+  const ring=new M(new ot(1,1,1,48,1,true),rm)
+  ring.scale.set(PV_DOMR26,.08,PV_DOMR26); ring.position.set(q.x,gy+.06,q.z); ring.frustumCulled=false; scene.add(ring)
+  const inner=new M(new ot(1,1,1,40,1,true),new se({color:0xffd34d,transparent:true,opacity:.22,blending:2,depthWrite:false,toneMapped:false,side:qt}))
+  inner.scale.set(PV_DOMR26*.55,.08,PV_DOMR26*.55); inner.position.set(q.x,gy+.07,q.z); inner.frustumCulled=false; scene.add(inner)
+  pv.dom.push({ring:ring,inner:inner})
  }
 }
 function pvSpawnLocal(initial){
@@ -15896,6 +15915,17 @@ function pvHostDead(victim,killer){
      pvCheckWin()
     }
    }
+  } else if(pv.mode==='dom'){
+   const tm=pvTeamOf(killer), vm=pvTeamOf(victim)
+   if((tm==='red'||tm==='blue')&&tm!==vm){
+    const lose=tm==='red'?'blue':'red'
+    pv.sc[lose]=Math.max(0,(pv.sc[lose]||0)-1)
+    if(pv.sc[lose]<=0){
+     pv.phase='end'; pv.winner=tm
+     pvEv((tm==='red'?'红队':'蓝队')+'歼灭敌方兵力，获胜！ '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue),'score')
+     pvCheckWin()
+    }
+   }
   }
  }
  pv.hostT=0
@@ -15937,6 +15967,47 @@ function pvHostCtf(dt){
   }
  }
 }
+function pvHostDom(dt){
+ if(!pv||pv.mode!=='dom'||!pv.pts)return
+ pv.st[pv.id]=pv.dead?{x:P.x,z:P.z,alive:false}:{x:P.x,z:P.z,alive:true}
+ for(const pt of pv.pts){
+  let cr=0,cb=0
+  for(const r of pv.roster){
+   if(r.id===pv.id){ if(!pv.dead&&Math.hypot(P.x-pt.x,P.z-pt.z)<PV_DOMR26)cr++; continue }
+   const p=pv.peers.find(q=>q.id===r.id)
+   if(!p||p.left)continue
+   const pos=pvPos(r.id)
+   if(!pos||!pos.alive)continue
+   if(Math.hypot(pos.x-pt.x,pos.z-pt.z)<PV_DOMR26){ if(r.team==='red')cr++; else if(r.team==='blue')cb++ }
+  }
+  const team=(cr>0&&cb===0)?'red':(cb>0&&cr===0)?'blue':''
+  if(!team){
+   if(cr===0&&cb===0&&pt.p>0&&pt.own!==pt.by){ pt.p=Math.max(0,pt.p-dt*0.35); if(pt.p<=0)pt.by='' }
+   continue
+  }
+  if(pt.own===team){ pt.p=1; pt.by=team; continue }
+  if(pt.by!==team){ pt.by=team; pt.p=0 }
+  const n=team==='red'?cr:cb
+  pt.p=Math.min(1,pt.p+dt*(0.24+(n>1?0.1:0)))
+  if(pt.p>=1){
+   if(pt.own!==''&&pt.own!==team){
+    pvEv((team==='red'?'红队':'蓝队')+'瓦解了'+(pt.own==='red'?'红队':'蓝队')+'对 '+pt.id+' 点的占领','info')
+    pt.own=''; pt.p=0; pt.by=''
+   } else {
+    pt.own=team; pt.p=1; pt.by=team
+    pvEv((team==='red'?'红队':'蓝队')+'占领 '+pt.id+' 点 · '+pt.name,'score')
+   }
+   pv.hostT=0
+  }
+ }
+ let or=0,ob=0
+ for(const pt of pv.pts){ if(pt.own==='red')or++; else if(pt.own==='blue')ob++ }
+ if(or>0)pv.sc.blue=Math.max(0,pv.sc.blue-dt*or*1.6)
+ if(ob>0)pv.sc.red=Math.max(0,pv.sc.red-dt*ob*1.6)
+ if(pv.sc.blue<=0&&pv.sc.red>0){ pv.phase='end'; pv.winner='red'; pvEv('红队耗尽蓝队兵力，获胜！ '+Math.ceil(pv.sc.red)+' : 0','score'); pvCheckWin(); pvHostBroadcast() }
+ else if(pv.sc.red<=0&&pv.sc.blue>0){ pv.phase='end'; pv.winner='blue'; pvEv('蓝队耗尽红队兵力，获胜！ 0 : '+Math.ceil(pv.sc.blue),'score'); pvCheckWin(); pvHostBroadcast() }
+ else if(pv.sc.blue<=0&&pv.sc.red<=0){ pv.phase='end'; pv.winner='none'; pvEv('双方兵力同时耗尽 · 平局','score'); pvCheckWin(); pvHostBroadcast() }
+}
 function pvCheckWin(){
  if(!pv||pv.winRec||!pv.winner)return
  pv.winRec=true
@@ -15948,16 +16019,17 @@ function pvHostEnd(){
  pv.phase='end'
  if(pv.mode!=='gun'){
   pv.winner=pv.sc.red>pv.sc.blue?'red':pv.sc.blue>pv.sc.red?'blue':'none'
-  pvEv(pv.winner==='none'?'时间到 · 平局':(pv.winner==='red'?'红队':'蓝队')+'获胜！ '+pv.sc.red+' : '+pv.sc.blue,'score')
+  pvEv(pv.winner==='none'?'时间到 · 平局':(pv.winner==='red'?'红队':'蓝队')+'获胜！ '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue),'score')
  } else if(!pv.winner)pv.winner='none'
  pvCheckWin()
  pvHostBroadcast(); pvShowEnd()
 }
-function pvHostBroadcast(){ if(pv&&pv.isHost)MP.relay({t:'fl',f:pv.flags,sc:pv.sc,tl:+pv.timeLeft.toFixed(1),ph:pv.phase,w:pv.winner||'',k:pv.kills,ev:pv.ev}) }
+function pvHostBroadcast(){ if(pv&&pv.isHost)MP.relay({t:'fl',f:pv.flags,sc:pv.sc,tl:+pv.timeLeft.toFixed(1),ph:pv.phase,w:pv.winner||'',k:pv.kills,ev:pv.ev,pts:pv.mode==='dom'?pv.pts:undefined}) }
 function pvApplyFl(d){
  if(!pv||pv.isHost||!d)return
  if(d.f)pv.flags=d.f
  if(d.sc)pv.sc=d.sc
+ if(d.pts&&pv.mode==='dom')pv.pts=d.pts
  if(typeof d.tl==='number')pv.timeLeft=d.tl
  if(d.ph)pv.phase=d.ph
  if('w' in d)pv.winner=d.w||''
@@ -16000,7 +16072,7 @@ function pvShowEnd(){
  const mvp=rowsO.length&&rowsO[0].e.s>0?rowsO[0].r.id:''
  const rows=rowsO.map(o=>'<tr'+(o.r.id===pv.id?' style="background:#36ffe914"':'')+'><td>'+pvEsc(o.r.name)+(o.r.id===mvp?' <span style="color:#ffd98c;font-size:11px">MVP</span>':'')+'</td><td>'+(o.r.team==='red'?'红队':o.r.team==='blue'?'蓝队':'混战')+'</td><td>'+o.e.k+'</td><td>'+o.e.d+'</td><td>'+o.e.a+'</td><td>'+o.e.s+'</td></tr>').join('')
  const title=pv.mode==='gun'?(pv.winner&&pv.winner!=='none'?pvRName(pv.winner)+' 赢得军备竞赛！':'平局'):(pv.winner==='red'?'红队获胜！':pv.winner==='blue'?'蓝队获胜！':'平局')
- const sub=(pv.mode==='gun'?'每击倒 1 人升级一把枪 · 第 7 把枪完成最后一击获胜':('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝'))+' · '+rkLine()
+ const sub=(pv.mode==='gun'?'每击倒 1 人升级一把枪 · 第 7 把枪完成最后一击获胜':('红 '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' 蓝'))+' · '+rkLine()
  const el=document.createElement('div'); el.id='pv-end31'
  el.innerHTML='<div class="pv-end-card"><h2>'+pvEsc(title)+'</h2><p>'+pvEsc(sub)+'</p><table><tr><td style="color:#8fb0aa">玩家</td><td style="color:#8fb0aa">阵营</td><td style="color:#8fb0aa">击倒</td><td style="color:#8fb0aa">阵亡</td><td style="color:#8fb0aa">助攻</td><td style="color:#8fb0aa">得分</td></tr>'+rows+'</table><div class="pv-end-btns">'+(pv.isHost?'<button type="button" id="pv-rematch">再来一局</button>':'<span class="pv-wait">等待房主再来一局…</span>')+'<button type="button" id="pv-quit">退出到主界面</button></div></div>'
  document.body.appendChild(el)
@@ -16017,6 +16089,7 @@ function pvReset(){
  pv.sb={}; pv.dmgBy={}; pv.mk={n:0,t:-9}; pv.depSel=-1; pv.winRec=false
  pv.ev={n:0,s:''}; pv.evN=0; pv.hostT=0; pv.flagTryT=0
  pv.flags={red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}}
+ if(pv.mode==='dom'){ pv.sc={red:PV_DOMTK26,blue:PV_DOMTK26}; pv.pts=PV_DOM26.map(q=>({id:q.id,name:q.name,x:q.x,z:q.z,own:'',by:'',p:0})) }
  pv.fm&&(pv.fm.red.fg.position.set(PV_RED26.x,Math.max(Oe.floorAt(PV_RED26.x,PV_RED26.z),.06),PV_RED26.z))
  pv.fm&&(pv.fm.blue.fg.position.set(PV_BLUE26.x,Math.max(Oe.floorAt(PV_BLUE26.x,PV_BLUE26.z),.06),PV_BLUE26.z))
  for(const p of pv.peers){ p.shots=0; p.vis=false; p.root.visible=false; p.el.style.display='none' }
@@ -16096,6 +16169,7 @@ function pvTick(dt){
   if(pv.phase==='play'){
    pv.timeLeft=Math.max(0,pv.timeLeft-dt)
    if(pv.mode==='ctf')pvHostCtf(dt)
+   else if(pv.mode==='dom')pvHostDom(dt)
    if(pv.timeLeft<=0&&pv.phase==='play')pvHostEnd()
   }
   pv.hostT-=dt
@@ -16142,6 +16216,15 @@ function pvVisual(dt){
    m.ring.material.opacity=op*(.75+.25*Math.sin(time*4+(w==='red'?0:1.6)))
   }
  }
+ if(pv.mode==='dom'&&pv.dom&&pv.pts){
+  for(let i=0;i<pv.pts.length;i++){
+   const pt=pv.pts[i], m=pv.dom[i]; if(!m)continue
+   const col=pt.own==='red'?0xff5a3c:pt.own==='blue'?0x4f8dff:0xffd34d
+   try{ m.ring.material.color.setHex(col); m.inner.material.color.setHex(col) }catch(e){}
+   const op=pt.own?(.55+.25*Math.sin(time*4+i)):(pt.by&&pt.p>0&&pt.p<1)?(.32+.24*pt.p+.12*Math.sin(time*8+i)):(.4+.2*Math.sin(time*3+i))
+   m.ring.material.opacity=op; m.inner.material.opacity=op*.5
+  }
+ }
 }
 function pvAlertTxt(){
  if(!pv)return '联机对战'
@@ -16150,6 +16233,12 @@ function pvAlertTxt(){
  if(pv.mode==='gun'){
   const my=pv.kills[pv.id]||0
   return '军备竞赛 · 先取 7 杀获胜 · 你 '+my+'/7 · 当前第 '+Math.min(7,my+1)+' 把枪'+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')
+ }
+ if(pv.mode==='dom'){
+  const nm={red:'红队',blue:'蓝队'}
+  if(pv.phase==='end')return '对局结束 · '+nm.red+' '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' '+nm.blue
+  const ptx=(pv.pts||[]).map(q=>q.id+(q.own==='red'?'红':q.own==='blue'?'蓝':'中')).join(' ')
+  return '占点征服 · '+nm.red+' '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' '+nm.blue+' · '+ptx+' · '+mm+':'+ss+(pv.dead?' · 重生 '+Math.max(0,pv.respawnT).toFixed(1)+'s':'')
  }
  if(pv.mode==='tdm'){
   const nm={red:'红队',blue:'蓝队'}
@@ -16180,8 +16269,8 @@ function pvBoardSpec(){
  const me=pv.sb[pv.id]||{k:0,d:0,a:0,s:0,st:0}
  const sec=Math.max(0,Math.ceil(pv.timeLeft)), mm=Math.floor(sec/60), ss=('0'+(sec%60)).slice(-2)
  const net=(pv.netDown?'重连中':((MP&&MP.cloud&&MP.cloud.rtt)?('延迟 '+MP.cloud.rtt+' ms'):((MP.ws&&MP.ws.readyState===1)?'直连':'—')))
- const title=pv.mode==='gun'?'军备竞赛 · 战绩':pv.mode==='tdm'?'团队死斗 · 战绩':'校徽争夺 · 战绩'
- const info=pv.mode==='gun'?('先取 '+PV_GUNWIN26+' 杀获胜 · 剩余 '+mm+':'+ss+' · '+net):pv.mode==='tdm'?('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 先取 '+PV_TDMWIN26+' 杀 · 剩余 '+mm+':'+ss+' · '+net):('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 剩余 '+mm+':'+ss+' · '+net)
+ const title=pv.mode==='gun'?'军备竞赛 · 战绩':pv.mode==='dom'?'占点征服 · 战绩':pv.mode==='tdm'?'团队死斗 · 战绩':'校徽争夺 · 战绩'
+ const info=pv.mode==='gun'?('先取 '+PV_GUNWIN26+' 杀获胜 · 剩余 '+mm+':'+ss+' · '+net):pv.mode==='dom'?('红 '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' 蓝 · '+(pv.pts||[]).map(q=>q.id+(q.own==='red'?'红':q.own==='blue'?'蓝':'中')).join(' ')+' · 剩余 '+mm+':'+ss+' · '+net):pv.mode==='tdm'?('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 先取 '+PV_TDMWIN26+' 杀 · 剩余 '+mm+':'+ss+' · '+net):('红 '+pv.sc.red+' : '+pv.sc.blue+' 蓝 · 剩余 '+mm+':'+ss+' · '+net)
  return {title:title,
   sub:'<span>'+sbEsc(info)+'</span><span>你的战绩：击倒 '+me.k+' · 阵亡 '+me.d+' · 助攻 '+me.a+' · 得分 '+me.s+'</span>',
   cols:['击倒','阵亡','助攻','连杀','得分'],
@@ -16194,7 +16283,7 @@ function pvStats(){
   dead:pv.dead,respawnT:+Math.max(0,pv.respawnT).toFixed(2),carry:pvCarry(),netDown:pv.netDown,sb:pv.sb,sbOpen:sbHold||sbPin,lastRadio:pv.lastRadio||null,radioOpen:radOpen,
   flags:{red:{s:pv.flags.red.s,by:pv.flags.red.by||'',x:+pv.flags.red.x.toFixed(1),z:+pv.flags.red.z.toFixed(1)},blue:{s:pv.flags.blue.s,by:pv.flags.blue.by||'',x:+pv.flags.blue.x.toFixed(1),z:+pv.flags.blue.z.toFixed(1)}},
   smoke:{n:smokes,live:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),hidden:pv.peers.filter(p=>p.hid).map(p=>p.id)},
-  kills:pv.kills,ev:pv.ev,evN:pv.evN,endShown:!!document.getElementById('pv-end31'),
+  kills:pv.kills,ev:pv.ev,evN:pv.evN,pts:pv.pts?pv.pts.map(q=>({id:q.id,own:q.own||'',by:q.by||'',p:+q.p.toFixed(2)})):null,endShown:!!document.getElementById('pv-end31'),
   peers:pv.peers.map(p=>({id:p.id,name:p.name,team:p.team,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,left:p.left,spotted:(p.spotted||0)>time}))}
 }
 
@@ -17383,7 +17472,7 @@ const MP={
   if(this.panel)return;
   const st=document.createElement('style'); st.id='mp32-css'; st.textContent=MP32CSS; document.head.appendChild(st);
   const d=document.createElement('div'); d.id='mp32'; d.hidden=true;
-  d.innerHTML='<div class="mp-card"><div class="mp-head"><b>联机对战</b><span class="mp-sub">小房间 PvP · 校徽争夺 / 团队死斗 / 军备竞赛 / 校园漫游</span><button type="button" class="mp-x" data-act="close" aria-label="关闭">×</button></div><div id="mp-body"></div></div>';
+  d.innerHTML='<div class="mp-card"><div class="mp-head"><b>联机对战</b><span class="mp-sub">小房间 PvP · 校徽争夺 / 团队死斗 / 占点征服 / 军备竞赛 / 校园漫游</span><button type="button" class="mp-x" data-act="close" aria-label="关闭">×</button></div><div id="mp-body"></div></div>';
   document.body.appendChild(d);
   this.panel=d;
   d.addEventListener('click',e=>{
@@ -17747,8 +17836,8 @@ const MP={
  },
  cloudHostMode(mode){
   const room=this.room; if(!this.host||!room||room.started)return;
-  room.mode=mode==='campus'?'campus':mode==='gun'?'gun':mode==='tdm'?'tdm':'ctf';
-  let i=0; for(const p of room.players){ p.team=(room.mode==='ctf'||room.mode==='tdm')?((i%2===0)?'red':'blue'):'ffa'; i++ }
+  room.mode=mode==='campus'?'campus':mode==='gun'?'gun':mode==='tdm'?'tdm':mode==='dom'?'dom':'ctf';
+  let i=0; for(const p of room.players){ p.team=(room.mode!=='gun'&&room.mode!=='campus')?((i%2===0)?'red':'blue'):'ffa'; i++ }
   this.mode=room.mode; this.players=room.players;
   this.cloudApplyRoom(this.cloudSnapshot()); this.cloudPubRoom(this.cloudSnapshot());
  },
@@ -17765,9 +17854,9 @@ const MP={
   const cl=this.cloud, room=this.room; if(!this.host||!cl||!room||room.started)return;
   const ps=room.players, campus=room.mode==='campus';
   if(ps.length<2&&!campus){ this.handle({t:'error', msg:'至少需要 2 名玩家才能开始'}); return }
-  if(room.mode==='ctf'||room.mode==='tdm'){ const red=ps.filter(p=>p.team==='red').length, blue=ps.filter(p=>p.team==='blue').length; if(!red||!blue){ this.handle({t:'error', msg:'红蓝两队都至少需要 1 人（可在房间里切换队伍）'}); return } }
+  if(room.mode==='ctf'||room.mode==='tdm'||room.mode==='dom'){ const red=ps.filter(p=>p.team==='red').length, blue=ps.filter(p=>p.team==='blue').length; if(!red||!blue){ this.handle({t:'error', msg:'红蓝两队都至少需要 1 人（可在房间里切换队伍）'}); return } }
   room.started=true;
-  const st={t:'start', from:cl.hostId, mode:room.mode, seed:(Math.random()*1e9)|0, host:cl.hostId, code:cl.code, players:ps.map(p=>({id:p.id,name:p.name,team:(room.mode==='ctf'||room.mode==='tdm')?p.team:'ffa'})),env:(typeof mpEnvSnapshot==='function'?mpEnvSnapshot():undefined)};
+  const st={t:'start', from:cl.hostId, mode:room.mode, seed:(Math.random()*1e9)|0, host:cl.hostId, code:cl.code, players:ps.map(p=>({id:p.id,name:p.name,team:(room.mode==='ctf'||room.mode==='tdm'||room.mode==='dom')?p.team:'ffa'})),env:(typeof mpEnvSnapshot==='function'?mpEnvSnapshot():undefined)};
   cl.lastStart=st;
   this.cloudPubRoom(st);
   this.handle(st);
@@ -17999,9 +18088,9 @@ const MP={
   if(canInvite)html+='<div class="mp-row" style="margin-top:0;margin-bottom:6px"><button type="button" class="mp-btn" data-act="invite">复制邀请链接</button></div><div style="font-size:12px;color:#a9c7c1;text-align:center;margin-bottom:8px">朋友打开链接或输入房间码即可加入</div>';
   else html+='<div style="font-size:12px;color:#a9c7c1;text-align:center;margin-bottom:8px">把房间码告诉朋友</div>';
    html+='<div class="mp-list">'+this.players.map(p=>'<div class="mp-pl'+(p.id===this.id?' me':'')+'"><i style="background:'+(p.team==='red'?'#ff6a52':p.team==='blue'?'#5aa2ff':'#ffd34d')+'"></i><span class="nm">'+esc(p.name)+(p.id===this.id?'（你）':'')+'</span>'+(p.id===this.room.host?'<span class="hg">房主</span>':'')+'<span class="tg">'+(this.mode==='campus'?'漫游':p.team==='red'?'红队':p.team==='blue'?'蓝队':'混战')+'</span></div>').join('')+'</div>';
-   if(this.mode==='ctf'||this.mode==='tdm')html+='<label>我的队伍</label><div class="mp-row"><button type="button" class="mp-btn red sm'+(me.team==='red'?' on':'')+'" data-act="team" data-v="red">加入红队</button><button type="button" class="mp-btn blue sm'+(me.team==='blue'?' on':'')+'" data-act="team" data-v="blue">加入蓝队</button></div>';
+   if(this.mode==='ctf'||this.mode==='tdm'||this.mode==='dom')html+='<label>我的队伍</label><div class="mp-row"><button type="button" class="mp-btn red sm'+(me.team==='red'?' on':'')+'" data-act="team" data-v="red">加入红队</button><button type="button" class="mp-btn blue sm'+(me.team==='blue'?' on':'')+'" data-act="team" data-v="blue">加入蓝队</button></div>';
    if(this.host){
-    html+='<label>玩法（房主选择）</label><div class="mp-row"><button type="button" class="mp-btn sm'+(this.mode==='ctf'?' on':'')+'" data-act="mode" data-v="ctf">校徽争夺 · 3v3</button><button type="button" class="mp-btn sm'+(this.mode==='tdm'?' on':'')+'" data-act="mode" data-v="tdm">团队死斗 · 红蓝对抗</button><button type="button" class="mp-btn sm'+(this.mode==='gun'?' on':'')+'" data-act="mode" data-v="gun">军备竞赛 · 混战</button><button type="button" class="mp-btn sm'+(this.mode==='campus'?' on':'')+'" data-act="mode" data-v="campus">校园漫游 · 自由联机</button></div>'
+    html+='<label>玩法（房主选择）</label><div class="mp-row"><button type="button" class="mp-btn sm'+(this.mode==='ctf'?' on':'')+'" data-act="mode" data-v="ctf">校徽争夺 · 3v3</button><button type="button" class="mp-btn sm'+(this.mode==='tdm'?' on':'')+'" data-act="mode" data-v="tdm">团队死斗 · 红蓝对抗</button><button type="button" class="mp-btn sm'+(this.mode==='dom'?' on':'')+'" data-act="mode" data-v="dom">占点征服 · A/B/C 据点</button><button type="button" class="mp-btn sm'+(this.mode==='gun'?' on':'')+'" data-act="mode" data-v="gun">军备竞赛 · 混战</button><button type="button" class="mp-btn sm'+(this.mode==='campus'?' on':'')+'" data-act="mode" data-v="campus">校园漫游 · 自由联机</button></div>'
     +'<div class="mp-row"><button type="button" class="mp-btn pri" data-act="start"'+(this.players.length<(this.mode==='campus'?1:2)?' disabled':'')+'>'+(this.mode==='campus'?'开始漫游（':'开始对战（')+this.players.length+' 人）</button></div>';
    } else html+='<div class="mp-tip" style="text-align:center;margin-top:14px">'+(this.mode==='campus'?'等待房主开始漫游…':'等待房主开始对战…')+'</div>';
    const ingame=typeof $e!=='undefined'&&$e;
@@ -20027,7 +20116,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           开始界面点「联机对战」，或进入校园后点右下角「联机」按钮，都能直接建房：点「创建房间」当房主，
           把房间码或邀请链接发给朋友（异地也可以）即可加入；「快速开始」会自动加入等待中的房间，没有就新建一间。
           在校园里建房后可以点「收起面板」继续逛，联机按钮上的数字显示房间人数，朋友到齐后点它回来按「开始对战」
-          就地开打，无需刷新页面。房主可选「校徽争夺 3v3」「团队死斗 红蓝对抗」或「军备竞赛 混战」；房主掉线会自动移交房主，网络波动会自动重连，对局中可点画面左上角「退出对战」（或按 Backspace）返回主界面。
+          就地开打，无需刷新页面。房主可选「校徽争夺 3v3」「团队死斗 红蓝对抗」「占点征服 据点争夺」或「军备竞赛 混战」；房主掉线会自动移交房主，网络波动会自动重连，对局中可点画面左上角「退出对战」（或按 Backspace）返回主界面。
           也可以在「高级 · 中继 / 服务器地址」改填自建服务器（随附的 multiplayer-server/server.js，双击「启动联机服务.bat」，填 ws://…/ws，适合局域网或离线）或其他 MQTT 中继（mqtts://…）。
           经典枪战 / 激光枪战 / 挑战模式等单机枪战模式进行中不能直接建房，可点左上角「退出对战」（或按 Backspace）返回主界面后再建房。
         </p>
