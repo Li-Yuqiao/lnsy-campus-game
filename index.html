@@ -17450,6 +17450,7 @@ function shoot(){
   return
  }
  mag[gun]--;cool=gap;kick=.12;shotsFired++
+ if(mag[gun]>0&&mag[gun]<=Math.max(1,(guns[gun][3]/5)|0))tone(1460,.028,0,.045)
  if(mode26==='pvp'&&pv)pv.shotSeq++
  if(cp33){cp33.shotSeq++;cp33.sendT=Math.min(cp33.sendT,.05)}
  const o=cam.position,d=v(0,0,-1).applyQuaternion(cam.quaternion)
@@ -21243,6 +21244,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           连发越久越难压，停火后只自动回正一部分，需要自己压枪；冲锋枪、手枪、霰弹枪远距离伤害衰减。命中弹出伤害数字（爆头橙色、击杀红色），
           准星出现命中 × / 爆头红 × / 击杀红环；击杀有短暂顿挫与镜头冲击；枪声按枪械区分（冲锋枪短促、栓动步枪低沉长尾），枪口到弹着点有曳光。
           对追捕保安持续压制射击（子弹从他身旁掠过）会让他躲闪、打不准；近处跑动会被听到脚步；近距离的保安会打 2–3 发短点射；被击中时准星也会短暂扩散。
+          保安打空弹匣会进掩体换弹并喊话，是压上的好时机；H9 栓动步枪躯干一枪即可击倒保安；弹匣剩最后五分之一时每发会有一声轻提示音。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
