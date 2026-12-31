@@ -15449,8 +15449,8 @@ function pvOnRadio(from,d){
 }
 // —— 军衔与生涯战绩：多人对战得分累计到本地生涯存档，晋升军衔 ——
 const RK31=[[0,'列兵'],[300,'一等兵'],[800,'下士'],[1600,'中士'],[2800,'上士'],[4500,'少尉'],[7000,'中尉'],[10000,'上尉'],[14000,'少校'],[20000,'中校'],[28000,'上校'],[40000,'少将']]
-let rank31={xp:0,k:0,d:0,a:0,cap:0,gd:0,spot:0,msn:0,hs:0,dom:0,win:0,mvp:0}
-try{ const r=JSON.parse(localStorage.getItem('lnsyzx.campus.rank.v1')||'null'); if(r&&typeof r==='object'){ rank31.xp=Math.max(0,+r.xp||0); rank31.k=Math.max(0,+r.k||0); rank31.d=Math.max(0,+r.d||0); rank31.a=Math.max(0,+r.a||0); rank31.cap=Math.max(0,+r.cap||0); rank31.gd=Math.max(0,+r.gd||0); rank31.spot=Math.max(0,+r.spot||0); rank31.msn=Math.max(0,+r.msn||0); rank31.hs=Math.max(0,+r.hs||0); rank31.dom=Math.max(0,+r.dom||0); rank31.win=Math.max(0,+r.win||0); rank31.mvp=Math.max(0,+r.mvp||0) } }catch(e){}
+let rank31={xp:0,k:0,d:0,a:0,cap:0,gd:0,spot:0,msn:0,hs:0,dom:0,win:0,mvp:0,wstreak:0,wbest:0}
+try{ const r=JSON.parse(localStorage.getItem('lnsyzx.campus.rank.v1')||'null'); if(r&&typeof r==='object'){ rank31.xp=Math.max(0,+r.xp||0); rank31.k=Math.max(0,+r.k||0); rank31.d=Math.max(0,+r.d||0); rank31.a=Math.max(0,+r.a||0); rank31.cap=Math.max(0,+r.cap||0); rank31.gd=Math.max(0,+r.gd||0); rank31.spot=Math.max(0,+r.spot||0); rank31.msn=Math.max(0,+r.msn||0); rank31.hs=Math.max(0,+r.hs||0); rank31.dom=Math.max(0,+r.dom||0); rank31.win=Math.max(0,+r.win||0); rank31.mvp=Math.max(0,+r.mvp||0); rank31.wstreak=Math.max(0,+r.wstreak||0); rank31.wbest=Math.max(0,+r.wbest||0) } }catch(e){}
 function rkInfo(xp){ let lv=0; for(let i=0;i<RK31.length;i++)if(xp>=RK31[i][0])lv=i; const cur=RK31[lv], next=RK31[lv+1]; return {lv:lv+1,name:cur[1],cur:cur[0],next:next?next[0]:0,nextName:next?next[1]:'',prog:next?Math.max(0,Math.min(1,(xp-cur[0])/(next[0]-cur[0]))):1} }
 function rkSave(){ try{ localStorage.setItem('lnsyzx.campus.rank.v1',JSON.stringify(rank31)) }catch(e){} }
 // —— 战地勋章：生涯成就，解锁后持久化并在记分板展示 ——
@@ -15472,6 +15472,8 @@ function mdSave(){ try{ localStorage.setItem('lnsyzx.campus.medals.v1',JSON.stri
 function mdUnlock(id){
  const m=MD31.find(q=>q.id===id); if(!m||md31.un[id])return
  md31.un[id]=Date.now(); mdSave()
+ try{ if(typeof pv!=='undefined'&&pv&&pv.newMedals&&pv.newMedals.indexOf(id)<0)pv.newMedals.push(id) }catch(e){}
+ try{ if(typeof cp33!=='undefined'&&cp33&&cp33.newMedals&&cp33.newMedals.indexOf(id)<0)cp33.newMedals.push(id) }catch(e){}
  message('解锁勋章：'+m.name+'！',2.2)
  kfPush('<span style="color:#ffd98c">[勋章]</span> <b>'+sbEsc(m.name)+'</b> · '+sbEsc(m.desc),true)
  tone(784,.1,0,.1); tone(1046,.12,0,.1,.1); tone(1568,.18,0,.1,.22)
@@ -15496,7 +15498,7 @@ function rkAdd(xp,kind){
  }
  rkSave()
 }
-function rkLine(){ const r=rkInfo(rank31.xp); return '军衔 '+r.name+'（'+rank31.xp+' 生涯分）' }
+function rkLine(){ const r=rkInfo(rank31.xp); return '军衔 '+r.name+'（'+rank31.xp+' 生涯分）'+(rank31.wstreak>0?' · 连胜 ×'+rank31.wstreak:'') }
 // —— 每日任务（战地式 Assignments）：按日期确定性抽取 3 个，进度与完成状态持久化，完成奖励生涯分 ——
 const MSN31_POOL=[
  {id:'k',name:'击倒 5 名对手',kind:'k',need:5,xp:200},
@@ -15791,7 +15793,7 @@ function initPvp26(){
   peers:[],st:{},dead:false,respawnT:0,kills:{},sb:{},dmgBy:{},mk:{n:0,t:-9},depSel:-1,
   flags:{red:{s:'home',by:null,x:PV_RED26.x,z:PV_RED26.z},blue:{s:'home',by:null,x:PV_BLUE26.x,z:PV_BLUE26.z}},
   sc:{red:0,blue:0},timeLeft:PV_ROUND26,phase:'play',winner:'',ev:{n:0,s:''},evN:0,
-  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false,pts:null,dom:null,bty:null,btyT:12,lastBty:'',sup:null,supT:30,supN:0,supM:null,longKill:{d:0,by:'',hs:false},fbDone:false,series:{red:0,blue:0},s0:{fired:shotsFired,hit:shotsHit,heads:heads},dbl:null,dblT:60}
+  hostT:0,flagTryT:0,sendT:0,shotSeq:0,netDown:false,ndMsg:false,fm:null,winRec:false,pts:null,dom:null,bty:null,btyT:12,lastBty:'',sup:null,supT:30,supN:0,supM:null,longKill:{d:0,by:'',hs:false},fbDone:false,series:{red:0,blue:0},s0:{fired:shotsFired,hit:shotsHit,heads:heads},dbl:null,dblT:60,newMedals:[]}
  if(pv.mode==='dom'){ pv.pts=PV_DOM26.map(q=>({id:q.id,name:q.name,x:q.x,z:q.z,own:'',by:'',p:0})); pv.sc={red:PV_DOMTK26,blue:PV_DOMTK26} }
  pvBuildPeers(); if(pv.mode==='ctf')pvBuildFlags(); if(pv.mode==='dom')pvBuildDom(); pvBuildSup(); pvSpawnLocal(true)
  try{ sbBuild() }catch(err){}
@@ -15802,7 +15804,7 @@ function initPvp26(){
  if(pv.isHost){mpEnvGuest=!1;mpEnvSkew=0;mpEnvGlobal=!1}
  else if(G.env){try{mpEnvApply(G.env)}catch(err){}}
  ms.kind='pvp'
- ms.intro=pv.mode==='gun'?'军备竞赛 · 每击倒 1 人升级一把枪，用第 7 把枪完成最后一击获胜':pv.mode==='tdm'?'团队死斗 · 红蓝两队对抗，先取 '+PV_TDMWIN26+' 次击倒或 8 分钟结束时领先的队伍获胜':pv.mode==='dom'?'占点征服 · 站进 A/B/C 光圈占领据点，据点多的一方持续消耗对方兵力，先耗尽对方兵力或 8 分钟结束时领先获胜':'校徽争夺 · 夺走对方校徽送回己方旗座，先得 3 分或 8 分钟领先获胜'
+ ms.intro=(pv.mode==='gun'?'军备竞赛 · 每击倒 1 人升级一把枪，用第 7 把枪完成最后一击获胜':pv.mode==='tdm'?'团队死斗 · 红蓝两队对抗，先取 '+PV_TDMWIN26+' 次击倒或 8 分钟结束时领先的队伍获胜':pv.mode==='dom'?'占点征服 · 站进 A/B/C 光圈占领据点，据点多的一方持续消耗对方兵力，先耗尽对方兵力或 8 分钟结束时领先获胜':'校徽争夺 · 夺走对方校徽送回己方旗座，先得 3 分或 8 分钟领先获胜')+' · 战场事件：悬赏目标 / 空投补给 / 双倍得分'
 }
 function pvBuildPeers(){
  const old=document.getElementById('pv-labels'); if(old)old.remove()
@@ -16108,7 +16110,12 @@ function pvCheckWin(){
  pv.winRec=true
  if(pv.mode!=='gun'&&(pv.winner==='red'||pv.winner==='blue'))pv.series[pv.winner]=(pv.series[pv.winner]||0)+1
  const myWin=pv.mode==='gun'?(pv.winner===pv.id):(pv.winner===pv.me.team)
- if(myWin){ msnAdd('win'); rkAdd(500,'win'); message('胜利奖励 +500 生涯分',1.9); kfPush('<span style="color:#ffd98c">[胜利]</span> <b>+500 生涯分</b>',true) }
+ if(myWin){
+  msnAdd('win'); rkAdd(500,'win')
+  rank31.wstreak=(rank31.wstreak||0)+1; if(rank31.wstreak>(rank31.wbest||0))rank31.wbest=rank31.wstreak; try{ rkSave() }catch(e){}
+  message('胜利奖励 +500 生涯分',1.9); kfPush('<span style="color:#ffd98c">[胜利]</span> <b>+500 生涯分</b>',true)
+  if(rank31.wstreak>=2){ message('连胜 ×'+rank31.wstreak+'！',1.7); kfPush('<span style="color:#ffd98c">[连胜]</span> <b>×'+rank31.wstreak+' 连胜</b>',true) }
+ } else if(rank31.wstreak){ rank31.wstreak=0; try{ rkSave() }catch(e){} }
  const top=pv.roster.map(r=>({id:r.id,s:(pv.sb[r.id]&&pv.sb[r.id].s)||0})).sort((a,b)=>b.s-a.s)
  if(top.length&&top[0].id===pv.id&&top[0].s>0){ rkAdd(300,'mvp'); message('全场最佳 MVP 奖励 +300 生涯分',2.0); kfPush('<span style="color:#ffd98c">[MVP]</span> <b>全场最佳 +300 生涯分</b>',true) }
 }
@@ -16194,6 +16201,7 @@ function pvFeed(victim,d){
   else if(victim!==pv.id)message((fb?'首杀！ ':'')+kname+' 击倒了 '+vname+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀':'')+(objHit?' · 据点击杀':'')+(dblOk?' · 双倍得分':''),1.4)
   if(ke&&ke.st===5)try{ pvScanPulse(k) }catch(e){}
   if(ke&&ke.st===8){ kfPush('<span style="color:#ff8f78">[战场播报]</span> <b>'+sbEsc(kname)+'</b> 达成 8 连杀 · 无人能挡！',false); tone(1080,.14,0,.11) }
+  if(ke&&ke.st>=12&&ke.st%4===0){ kfPush('<span style="color:#ff8f78">[战场播报]</span> <b>'+sbEsc(kname)+'</b> 达成 '+ke.st+' 连杀 · 战场传奇！',false); tone(1180,.15,0,.11) }
  } else {
   kfPush('<b>'+sbEsc(vname)+'</b> 倒下了',false)
  }
@@ -16206,7 +16214,8 @@ function pvShowEnd(){
  const rows=rowsO.map(o=>'<tr'+(o.r.id===pv.id?' style="background:#36ffe914"':'')+'><td>'+pvEsc(o.r.name)+(o.r.id===mvp?' <span style="color:#ffd98c;font-size:11px">MVP</span>':'')+'</td><td>'+(o.r.team==='red'?'红队':o.r.team==='blue'?'蓝队':'混战')+'</td><td>'+o.e.k+'</td><td>'+o.e.d+'</td><td>'+o.e.a+'</td><td>'+o.e.s+'</td></tr>').join('')
  const title=pv.mode==='gun'?(pv.winner&&pv.winner!=='none'?pvRName(pv.winner)+' 赢得军备竞赛！':'平局'):(pv.winner==='red'?'红队获胜！':pv.winner==='blue'?'蓝队获胜！':'平局')
  const accF=Math.max(0,shotsFired-(pv.s0?pv.s0.fired:0)), accH=Math.max(0,shotsHit-(pv.s0?pv.s0.hit:0)), accHs=Math.max(0,heads-(pv.s0?pv.s0.heads:0))
- const sub=(pv.mode==='gun'?'每击倒 1 人升级一把枪 · 第 7 把枪完成最后一击获胜':('红 '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' 蓝'))+' · '+rkLine()+(pv.mode!=='gun'&&(pv.series.red||pv.series.blue)?' · 系列赛 红 '+pv.series.red+' : '+pv.series.blue+' 蓝':'')+(accF>0?' · 命中率 '+Math.round(100*accH/accF)+'%（'+accH+'/'+accF+'）· 爆头 '+accHs:'')+(pv.longKill&&pv.longKill.d>0?' · 最远击倒 '+Math.round(pv.longKill.d)+' m（'+pvEsc(pvSbNameOf(pv.longKill.by))+(pv.longKill.hs?' · 爆头':'')+'）':'')
+ const nmTxt=(pv.newMedals&&pv.newMedals.length)?(' · 本局新勋章：'+pv.newMedals.map(id=>{const m=MD31.find(q=>q.id===id);return m?m.name:''}).filter(Boolean).join('、')):''
+ const sub=(pv.mode==='gun'?'每击倒 1 人升级一把枪 · 第 7 把枪完成最后一击获胜':('红 '+Math.ceil(pv.sc.red)+' : '+Math.ceil(pv.sc.blue)+' 蓝'))+' · '+rkLine()+(pv.mode!=='gun'&&(pv.series.red||pv.series.blue)?' · 系列赛 红 '+pv.series.red+' : '+pv.series.blue+' 蓝':'')+(accF>0?' · 命中率 '+Math.round(100*accH/accF)+'%（'+accH+'/'+accF+'）· 爆头 '+accHs:'')+(pv.longKill&&pv.longKill.d>0?' · 最远击倒 '+Math.round(pv.longKill.d)+' m（'+pvEsc(pvSbNameOf(pv.longKill.by))+(pv.longKill.hs?' · 爆头':'')+'）':'')+nmTxt
  const el=document.createElement('div'); el.id='pv-end31'
  el.innerHTML='<div class="pv-end-card"><h2>'+pvEsc(title)+'</h2><p>'+pvEsc(sub)+'</p><table><tr><td style="color:#8fb0aa">玩家</td><td style="color:#8fb0aa">阵营</td><td style="color:#8fb0aa">击倒</td><td style="color:#8fb0aa">阵亡</td><td style="color:#8fb0aa">助攻</td><td style="color:#8fb0aa">得分</td></tr>'+rows+'</table><div class="pv-end-btns">'+(pv.isHost?'<button type="button" id="pv-rematch">再来一局</button>':'<span class="pv-wait">等待房主再来一局…</span>')+'<button type="button" id="pv-copy">复制战绩</button><button type="button" id="pv-quit">退出到主界面</button></div></div>'
  document.body.appendChild(el)
@@ -16222,7 +16231,7 @@ function pvReset(){
  const el=document.getElementById('pv-end31'); if(el)el.remove()
  resetRound26(true)
  pv.dead=false; pv.respawnT=0; pv.kills={}; pv.sc={red:0,blue:0}; pv.timeLeft=PV_ROUND26; pv.phase='play'; pv.winner=''
- pv.sb={}; pv.dmgBy={}; pv.mk={n:0,t:-9}; pv.depSel=-1; pv.winRec=false; pv.bty=null; pv.btyT=12; pv.lastBty=''; pv.sup=null; pv.supT=30; pv.supN=0; pv.longKill={d:0,by:'',hs:false}; pv.fbDone=false; pv.dbl=null; pv.dblT=60
+ pv.sb={}; pv.dmgBy={}; pv.mk={n:0,t:-9}; pv.depSel=-1; pv.winRec=false; pv.bty=null; pv.btyT=12; pv.lastBty=''; pv.sup=null; pv.supT=30; pv.supN=0; pv.longKill={d:0,by:'',hs:false}; pv.fbDone=false; pv.dbl=null; pv.dblT=60; pv.newMedals=[]
  pv.s0={fired:shotsFired,hit:shotsHit,heads:heads}
  if(pv.supM)pv.supM.visible=false
  pv.ev={n:0,s:''}; pv.evN=0; pv.hostT=0; pv.flagTryT=0
@@ -16480,7 +16489,7 @@ function pvStats(){
   dead:pv.dead,respawnT:+Math.max(0,pv.respawnT).toFixed(2),carry:pvCarry(),netDown:pv.netDown,sb:pv.sb,sbOpen:sbHold||sbPin,lastRadio:pv.lastRadio||null,radioOpen:radOpen,
   flags:{red:{s:pv.flags.red.s,by:pv.flags.red.by||'',x:+pv.flags.red.x.toFixed(1),z:+pv.flags.red.z.toFixed(1)},blue:{s:pv.flags.blue.s,by:pv.flags.blue.by||'',x:+pv.flags.blue.x.toFixed(1),z:+pv.flags.blue.z.toFixed(1)}},
   smoke:{n:smokes,live:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),hidden:pv.peers.filter(p=>p.hid).map(p=>p.id)},
-  kills:pv.kills,ev:pv.ev,evN:pv.evN,series:{red:pv.series.red||0,blue:pv.series.blue||0},acc:{fired:Math.max(0,shotsFired-(pv.s0?pv.s0.fired:0)),hit:Math.max(0,shotsHit-(pv.s0?pv.s0.hit:0)),heads:Math.max(0,heads-(pv.s0?pv.s0.heads:0))},dbl:(pv.dbl&&pv.timeLeft>pv.dbl.until&&pv.phase==='play')?{rem:Math.max(0,+(pv.timeLeft-pv.dbl.until).toFixed(1))}:null,pts:pv.pts?pv.pts.map(q=>({id:q.id,own:q.own||'',by:q.by||'',p:+q.p.toFixed(2)})):null,bty:pv.bty?{id:pv.bty.id,rem:Math.max(0,+(pv.timeLeft-pv.bty.until).toFixed(1))}:null,longKill:pv.longKill?{d:+(pv.longKill.d||0).toFixed(1),by:pv.longKill.by||'',hs:!!pv.longKill.hs}:null,sup:(pv.sup&&pv.phase==='play')?{x:+pv.sup.x.toFixed(1),z:+pv.sup.z.toFixed(1),rem:Math.max(0,+(pv.timeLeft-pv.sup.until).toFixed(1))}:null,endShown:!!document.getElementById('pv-end31'),
+  kills:pv.kills,ev:pv.ev,evN:pv.evN,series:{red:pv.series.red||0,blue:pv.series.blue||0},acc:{fired:Math.max(0,shotsFired-(pv.s0?pv.s0.fired:0)),hit:Math.max(0,shotsHit-(pv.s0?pv.s0.hit:0)),heads:Math.max(0,heads-(pv.s0?pv.s0.heads:0))},newMedals:(pv.newMedals||[]).slice(),dbl:(pv.dbl&&pv.timeLeft>pv.dbl.until&&pv.phase==='play')?{rem:Math.max(0,+(pv.timeLeft-pv.dbl.until).toFixed(1))}:null,pts:pv.pts?pv.pts.map(q=>({id:q.id,own:q.own||'',by:q.by||'',p:+q.p.toFixed(2)})):null,bty:pv.bty?{id:pv.bty.id,rem:Math.max(0,+(pv.timeLeft-pv.bty.until).toFixed(1))}:null,longKill:pv.longKill?{d:+(pv.longKill.d||0).toFixed(1),by:pv.longKill.by||'',hs:!!pv.longKill.hs}:null,sup:(pv.sup&&pv.phase==='play')?{x:+pv.sup.x.toFixed(1),z:+pv.sup.z.toFixed(1),rem:Math.max(0,+(pv.timeLeft-pv.sup.until).toFixed(1))}:null,endShown:!!document.getElementById('pv-end31'),
   peers:pv.peers.map(p=>({id:p.id,name:p.name,team:p.team,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,left:p.left,spotted:(p.spotted||0)>time}))}
 }
 
@@ -16688,7 +16697,7 @@ function initCoop33(){
  const me=glob?{id:MP.id||'',name:(typeof X!=='undefined'&&X&&X.nick)||MP.name||'我'}:ps[mi]||{id:G.id,name:'我'}
  cp33={id:me.id,global:glob,host:glob?'':G.host,isHost:glob?false:G.host===G.id,code:glob?'':(G.code||''),me:{id:me.id,name:me.name||'我',idx:mi},
   roster:ps.map((p,i)=>({id:p.id,name:p.name||('玩家'+(i+1)),idx:i})),
-  peers:[],dead:false,respawnT:0,sendT:0,netDown:false,shotSeq:0,nzT:-9,noiseMsgT:-9,npT:-9,hiT:-9,reT:-9,wasUp:false,lastSig:'',idle:false,sb:{},dmgBy:{},mk:{n:0,t:-9},depSel:null}
+  peers:[],dead:false,respawnT:0,sendT:0,netDown:false,shotSeq:0,nzT:-9,noiseMsgT:-9,npT:-9,hiT:-9,reT:-9,wasUp:false,lastSig:'',idle:false,sb:{},dmgBy:{},mk:{n:0,t:-9},depSel:null,newMedals:[]}
  cpBuildPeers(); cpSpawnLocal(true)
  try{ sbBuild() }catch(e){}
  try{ radBuild() }catch(e){}
@@ -17556,7 +17565,7 @@ function update(dt){
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
+return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
 
