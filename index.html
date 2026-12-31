@@ -16289,7 +16289,7 @@ function pvTakeHit(fromId,dmg,head){
  if(fromId){ const q=pv.dmgBy||(pv.dmgBy={}); const e=q[fromId]; q[fromId]=e?{d:e.d+dmg,t:time}:{d:dmg,t:time} }
  lastHit={dmg:Math.round(dmg*10)/10,head:!!head,guard:false,mp:true,t:time}
  damage=.42; hitDir26(fx-P.x,fz-P.z); shake=Math.min(.16,shake+.08); roll24+=(Math.random()-.5)*.06; buzz(30)
- if(head){headHit=.3;tone(2400,.12,0,.1);tone(1120,.09,0,.05,.03)}else tone(1740,.09,0,.075)
+ if(head){headHit=.3;tone(2400,.12,0,.12);tone(1120,.09,0,.06,.03)}else tone(1740,.09,0,.095)
  if(shield<=0)pvDie(fromId,!!head)
  else message((head?'被 '+pvRName(fromId)+' 爆头命中 -':'被 '+pvRName(fromId)+' 命中 -')+Math.round(dmg),.9)
 }
@@ -16298,10 +16298,10 @@ function pvSendHit(r,dmg,head){
  dmg=Math.round(dmg*10)/10
  MP.relay({t:'hit',to:r.id,dmg:dmg,head:!!head})
  lifeDmg+=dmg
- hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
+ hit=.2; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
  shake=Math.min(.12,shake+(head?.02:.011)*Math.min(1.6,guns[gun]?guns[gun][6]:1))
- hitStop26=Math.max(hitStop26,(head?.02:.011)*Math.min(1.5,guns[gun]?guns[gun][6]:1))
- if(head){headHit=.3;tone(3200,.028,0,.05,.012);tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);tone(108,.06,0,.06)}
+ hitStop26=Math.max(hitStop26,(head?.024:.013)*Math.min(1.8,guns[gun]?guns[gun][6]:1))
+ if(head){headHit=.3;tone(4300,.022,0,.045,.02);tone(3200,.028,0,.09,.012);tone(2400,.14,0,.12);tone(1120,.1,0,.07,.03);tone(640,.07,0,.08)}else{tone(1740,.1,0,.09);tone(2350,.028,0,.055,.018);tone(300,.045,0,.06);tone(108,.06,0,.08)}
 }
 function pvAimHit(o,dx,dy,dz,maxT){
  if(!pv||pv.phase==='end')return null
@@ -17180,7 +17180,7 @@ function cpTakeHit(fromId,dmg,head){
  cp33.sendT=Math.min(cp33.sendT,.06)
  lastHit={dmg:Math.round(dmg*10)/10,head:!!head,guard:false,mp:true,t:time}
  damage=.42; hitDir26(fx-P.x,fz-P.z); shake=Math.min(.16,shake+.08); roll24+=(Math.random()-.5)*.06; buzz(30)
- if(head){headHit=.3;tone(2400,.12,0,.1);tone(1120,.09,0,.05,.03)}else tone(1740,.09,0,.075)
+ if(head){headHit=.3;tone(2400,.12,0,.12);tone(1120,.09,0,.06,.03)}else tone(1740,.09,0,.095)
  if(shield<=0)cpDie(fromId,!!head)
  else message((head?'被 '+cpRName(fromId)+' 爆头命中 -':'被 '+cpRName(fromId)+' 命中 -')+Math.round(dmg),.9)
 }
@@ -17189,10 +17189,10 @@ function cpSendHit(r,dmg,head){
  dmg=Math.round(dmg*10)/10
  cpNet({t:'hit',to:r.id,dmg:dmg,head:!!head})
  lifeDmg+=dmg
- hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
+ hit=.2; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
  shake=Math.min(.12,shake+(head?.02:.011)*Math.min(1.6,guns[gun]?guns[gun][6]:1))
- hitStop26=Math.max(hitStop26,(head?.02:.011)*Math.min(1.5,guns[gun]?guns[gun][6]:1))
- if(head){headHit=.3;tone(3200,.028,0,.05,.012);tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);tone(108,.06,0,.06)}
+ hitStop26=Math.max(hitStop26,(head?.024:.013)*Math.min(1.8,guns[gun]?guns[gun][6]:1))
+ if(head){headHit=.3;tone(4300,.022,0,.045,.02);tone(3200,.028,0,.09,.012);tone(2400,.14,0,.12);tone(1120,.1,0,.07,.03);tone(640,.07,0,.08)}else{tone(1740,.1,0,.09);tone(2350,.028,0,.055,.018);tone(300,.045,0,.06);tone(108,.06,0,.08)}
 }
 function cpAimHit(o,dx,dy,dz,maxT){
  if(!cp33||cp33.dead)return null
@@ -17621,12 +17621,12 @@ function traceShot(o,dx,dy,dz,list){
 }
 function applyHit26(a,dmg,head){
  a.impact24=.39;a.side24=Math.random()<.5?-1:1
- hit=.16;quiet=0;report23=time;lkAt={x:P.x,z:P.z};for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0
+ hit=.2;quiet=0;report23=time;lkAt={x:P.x,z:P.z};for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0
  shake=Math.min(.12,shake+(head?.02:.011)*Math.min(1.6,guns[gun]?guns[gun][6]:1))
- hitStop26=Math.max(hitStop26,(head?.02:.011)*Math.min(1.5,guns[gun]?guns[gun][6]:1))
+ hitStop26=Math.max(hitStop26,(head?.024:.013)*Math.min(1.8,guns[gun]?guns[gun][6]:1))
  heat=Math.min(5,heat+(a.guard?.85:.45))
  lastHit={dmg:Math.round(dmg*10)/10,head,guard:!!a.guard,t:time}
- if(head){headHit=.3;tone(3200,.028,0,.05,.012);tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07);buzz(16)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);tone(108,.06,0,.06);buzz(9)}
+ if(head){headHit=.3;tone(4300,.022,0,.045,.02);tone(3200,.028,0,.09,.012);tone(2400,.14,0,.12);tone(1120,.1,0,.07,.03);tone(640,.07,0,.08);buzz(16)}else{tone(1740,.1,0,.09);tone(2350,.028,0,.055,.018);tone(300,.045,0,.06);tone(108,.06,0,.08);buzz(9)}
  if(!a.guard){
   a.angry=12;a.pause=.25;a.cd=Math.min(a.cd??0,.55);startFight27(a)
   // 枪声惊动附近最近的两名路人，他们也会一起找掩体还击
@@ -18130,7 +18130,7 @@ function update(dt){
  pad.children[7].textContent='雷×'+nades;pad.children[7].classList.toggle('off',nades<=0)
  pad.children[8].textContent='烟×'+smokes;pad.children[8].classList.toggle('off',smokes<=0)
  note.hidden=info<=0
- { const k=lowHp26(),pu=.5+.5*Math.sin(time*(5.4+k*3.2)); hud.style.boxShadow=[damage>0?'inset 0 0 90px #ff422999':'',k>=0?'inset 0 0 '+(56+42*pu*(.65+k*.7)).toFixed(1)+'px rgba(255,46,42,'+(.12+.3*pu*(.45+k*.7)).toFixed(3)+')':'',pinned26>.04?'inset 0 0 '+(90+30*pinned26).toFixed(0)+'px rgba(8,10,14,'+(.42*pinned26).toFixed(3)+')':''].filter(Boolean).join(',')||'none' }
+ { const k=lowHp26(),pu=.5+.5*Math.sin(time*(5.4+k*3.2)); hud.style.boxShadow=[damage>0?'inset 0 0 120px #ff4229b8':'',k>=0?'inset 0 0 '+(56+42*pu*(.65+k*.7)).toFixed(1)+'px rgba(255,46,42,'+(.12+.3*pu*(.45+k*.7)).toFixed(3)+')':'',pinned26>.04?'inset 0 0 '+(90+30*pinned26).toFixed(0)+'px rgba(8,10,14,'+(.42*pinned26).toFixed(3)+')':''].filter(Boolean).join(',')||'none' }
  if(lastNetT<0||time-lastNetT>.5){ lastNetT=time
   if(cp33||pv){ if(typeof MP!=='undefined'&&MP){ netEl.style.display='block'
     if(MP.ws&&MP.ws.readyState===1){ const r=MP.cloud&&typeof MP.cloud.rtt==='number'?MP.cloud.rtt:0; netEl.textContent=r>0?('联机 '+r+'ms'):'联机 已连接'; netEl.style.color='#9fe3c9' }
@@ -21368,12 +21368,12 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 /* 准星：几何绘制，不依赖字体度量，始终位于屏幕正中 */
 #laser21>div#aim21{left:50%;top:50%;width:0;height:0;padding:0;margin:0;transform:none;font-size:0;line-height:1;color:transparent;background:none;display:block;text-shadow:none}
 #laser21>div#aim21::before{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0007,0 0 6px #0008}
-#laser21>div#aim21.hit26::before{left:-11px;top:-11px;width:22px;height:22px;border-radius:0;background:linear-gradient(45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%);box-shadow:none;filter:drop-shadow(0 0 3px #000c)}
+#laser21>div#aim21.hit26::before{left:-13px;top:-13px;width:26px;height:26px;border-radius:0;background:linear-gradient(45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%);box-shadow:none;filter:drop-shadow(0 0 6px #000e) brightness(1.15)}
 #laser21>div#aim21.reddot26::before{left:-3.5px;top:-3.5px;width:7px;height:7px;background:#ff5238;box-shadow:0 0 4px #ff8a5e,0 0 12px #ff3a14,0 0 24px #ff3a1499}
-#laser21>div#aim21.reddot26.hit26::before{left:-11px;top:-11px;width:22px;height:22px;border-radius:0;background:linear-gradient(45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%);box-shadow:none;filter:drop-shadow(0 0 3px #000c)}
+#laser21>div#aim21.reddot26.hit26::before{left:-13px;top:-13px;width:26px;height:26px;border-radius:0;background:linear-gradient(45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%);box-shadow:none;filter:drop-shadow(0 0 6px #000e) brightness(1.15)}
 #laser21>div#aim21.scope{transform:translate(-50%,-50%)}
 #laser21>div#aim21.scope::before{left:50%;top:50%;margin:-3px 0 0 -3px;width:6px;height:6px;background:var(--glow26,#fff);box-shadow:0 0 6px #000c}
-#laser21>div#aim21.scope.hit26::before{left:50%;top:50%;margin:-11px 0 0 -11px;width:22px;height:22px;border-radius:0;background:linear-gradient(45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%);box-shadow:none}
+#laser21>div#aim21.scope.hit26::before{left:50%;top:50%;margin:-13px 0 0 -13px;width:26px;height:26px;border-radius:0;background:linear-gradient(45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%),linear-gradient(-45deg,transparent 41%,#ffd75b 41% 59%,transparent 59%);box-shadow:none;filter:drop-shadow(0 0 6px #000e)}
 </style><style id="gun30">
 /* 枪战增强：爆头/击杀准星反馈、受击方向指示、屏息条、挑战模式入口 */
 #laser21>div#dmgdir21{left:50%;top:50%;transform:none;width:0;height:0;padding:0;margin:0;background:none;border-radius:0;overflow:visible;white-space:normal;pointer-events:none}
@@ -21382,19 +21382,19 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 #laser21>div#breath21[hidden]{display:none}
 #laser21>div#breath21 i{display:block;height:100%;width:100%;transform-origin:left center;background:var(--glow26,#9fffea);border-radius:2px}
 #laser21>div#breath21.low i{background:#ff5636}
-#laser21>div#aim21.kill26::after{content:"";position:absolute;left:-19px;top:-19px;width:38px;height:38px;margin:0;border-radius:50%;border:2px solid #ff5a3ce6;box-shadow:0 0 14px #ff3a1480;background:none;pointer-events:none}
-#laser21>div#aim21.hit26.head26::before,#laser21>div#aim21.reddot26.hit26.head26::before,#laser21>div#aim21.scope.hit26.head26::before{left:-13px;top:-13px;width:26px;height:26px;margin:0;border-radius:0;background:linear-gradient(45deg,transparent 40%,#ff5636 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#ff5636 40% 60%,transparent 60%);box-shadow:none;filter:drop-shadow(0 0 4px #ff2a00)}
-#laser21>div#aim21.scope.hit26.head26::before{left:50%;top:50%;margin:-13px 0 0 -13px}
-#laser21>div#aim21.kill26.hit26::before{filter:drop-shadow(0 0 5px #ff5a3c)}
-@keyframes hitPop26{0%{transform:scale(1.5)}100%{transform:scale(1)}}
-#laser21>div#aim21.hit26::before{animation:hitPop26 .13s ease-out}
-@keyframes killPop26{0%{transform:scale(.5)}100%{transform:scale(1.12)}}
-#laser21>div#aim21.kill26::after{animation:killPop26 .22s ease-out}
-#dmg26{position:fixed;left:50%;top:calc(50% + 36px);transform:translateX(-50%);z-index:90;font:800 19px/1 system-ui;color:#ffe8b0;text-shadow:0 1px 3px #000c,0 0 8px #0008;pointer-events:none;opacity:0;white-space:nowrap}
+#laser21>div#aim21.kill26::after{content:"";position:absolute;left:-23px;top:-23px;width:46px;height:46px;margin:0;border-radius:50%;border:2.5px solid #ff5a3cf2;box-shadow:0 0 18px #ff3a14a0;background:none;pointer-events:none}
+#laser21>div#aim21.hit26.head26::before,#laser21>div#aim21.reddot26.hit26.head26::before,#laser21>div#aim21.scope.hit26.head26::before{left:-15px;top:-15px;width:30px;height:30px;margin:0;border-radius:0;background:linear-gradient(45deg,transparent 40%,#ff5636 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#ff5636 40% 60%,transparent 60%);box-shadow:none;filter:drop-shadow(0 0 4px #ff2a00)}
+#laser21>div#aim21.scope.hit26.head26::before{left:50%;top:50%;margin:-15px 0 0 -15px}
+#laser21>div#aim21.kill26.hit26::before{filter:drop-shadow(0 0 9px #ff5a3c) brightness(1.35)}
+@keyframes hitPop26{0%{transform:scale(1.65)}100%{transform:scale(1)}}
+#laser21>div#aim21.hit26::before{animation:hitPop26 .16s ease-out both}
+@keyframes killPop26{0%{transform:scale(.5)}100%{transform:scale(1.2)}}
+#laser21>div#aim21.kill26::after{animation:killPop26 .3s ease-out both}
+#dmg26{position:fixed;left:50%;top:calc(50% + 36px);transform:translateX(-50%);z-index:90;font:800 20px/1 system-ui;color:#ffe8b0;text-shadow:0 1px 3px #000c,0 0 8px #0008;pointer-events:none;opacity:0;white-space:nowrap}
 #dmg26.show{opacity:1;animation:dmgUp26 .55s ease-out both}
 #dmg26.hs{color:#ffb066}
-#dmg26.kill{color:#ff6a4a;font-size:22px}
-@keyframes dmgUp26{0%{opacity:1;transform:translate(-50%,0) scale(1.3)}30%{opacity:1;transform:translate(-50%,-8px) scale(1)}100%{opacity:0;transform:translate(-50%,-26px) scale(.92)}}
+#dmg26.kill{color:#ff6a4a;font-size:24px;text-shadow:0 1px 3px #000c,0 0 12px #ff3a1466}
+@keyframes dmgUp26{0%{opacity:1;transform:translate(-50%,0) scale(1.45)}30%{opacity:1;transform:translate(-50%,-8px) scale(1)}100%{opacity:0;transform:translate(-50%,-30px) scale(.92)}}
 #bn26{position:fixed;left:50%;top:36%;transform:translate(-50%,-50%);z-index:95;text-align:center;pointer-events:none;opacity:0;white-space:nowrap}
 #bn26.show{animation:bnIn26 1.15s ease-out both}
 #bn26 b{display:block;font:900 34px/1.05 system-ui;color:#ffd98c;letter-spacing:.06em;text-shadow:0 2px 0 #000000a0,0 0 22px #ff9d2ecc}
