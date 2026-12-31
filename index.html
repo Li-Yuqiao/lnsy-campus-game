@@ -13695,6 +13695,16 @@ function footstep(q){
  g.gain.setValueAtTime(.055*q,t);g.gain.exponentialRampToValueAtTime(.0001,t+.085)
  src.connect(f).connect(g).connect(audio.destination);src.start();src.stop(t+.1)
 }
+// 联机远端玩家脚步：按估计速度与距离播放带声像的脚步声（跑近的同学/对手能听见）
+function peerStep(dd,pan){
+ if(!audio||!X.sound||dd>15)return
+ ensureNoise()
+ const t=audio.currentTime,q=Math.max(.15,1-dd/15),src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),st=audio.createStereoPanner()
+ src.buffer=noiseBuffer;src.playbackRate.value=.5+Math.random()*.3;f.type='lowpass';f.frequency.setValueAtTime(420+Math.random()*240,t)
+ g.gain.setValueAtTime(.08*q,t);g.gain.exponentialRampToValueAtTime(.0001,t+.09)
+ st.pan.value=Math.max(-1,Math.min(1,pan))
+ src.connect(f).connect(g).connect(st).connect(audio.destination);src.start();src.stop(t+.1)
+}
 // —— 枪声按枪械区分音色：f 起始截止频率 / r 噪声速率 / t 尾音时长 / l 低频冲击基频 / b 冲击音量（R7 S3 H9 P4 M8 V6 D2） ——
 const gunSfx26={f:[5000,6200,2500,4400,2900,3400,4100],r:[.8,.94,.6,.96,.64,.68,.86],t:[.4,.3,.66,.3,.58,.52,.44],l:[177,208,112,222,128,146,168],b:[.034,.028,.06,.03,.055,.05,.04]}
 function bang(far=false,pan=0){
@@ -14797,7 +14807,7 @@ function glNade(hit){glW('nade',hit?.05:-.025);if(hit)glGain(2)}
 function glEnd(win){if(!glFight)return;const T=glFight.t;let sum=0;for(const k in T)sum+=T[k];if(sum>0)for(const k in T)glW(k,(win?.07:-.035)*T[k]/sum);gl.fights++;if(win){gl.wins++;glGain(16)}else glGain(4);glFight=null;glSave(true)}
 function releaseGuard(a){
  a.assigned=false;a.angry=0;a.cd=.9;a.aim26=0;a.warned27=0
- a.ai26=null;a.face26=undefined;a.lkp=null;a.crouch26=0;a.heat26=0
+ a.ai26=null;a.face26=undefined;a.lkp=null;a.crouch26=0;a.heat26=0;a.burst26=0
  if(a.emitter){a.emitter.visible=false;a.emitter=null}
 }
 // —— 保安/路人的子弹：不再掷骰子判定，而是按瞄准误差射出真实飞行的曳光弹，弹道擦中玩家才算命中 ——
@@ -14865,6 +14875,11 @@ function respond(a){
  if(pvp)a.cd*=1.55
  if(sup)a.cd*=1.35
  const dP=dist(a,P),start=a.emitter.position.clone()
+ // 点射：近距离的保安会打出 2–3 发短点射（星级与保安队等级越高越常见），其余情况保持单发节奏
+ if(gd){
+  if((a.burst26||0)>0){ a.burst26--; a.cd=Math.max(.15,Math.min(a.cd,.19+Math.random()*.13)) }
+  else if(dP<15&&!sup&&Math.random()<(.2+stars*.05+lvb*.025)){ a.burst26=Math.random()<.35?2:1; a.cd=Math.max(.15,Math.min(a.cd,.2+Math.random()*.12)) }
+ }
  // 预判走位：按子弹飞行时间向玩家速度方向取提前量（星级与保安等级越高预判越准），急停变向才能甩开弹道
  const tf=Math.min(.55,dP/46),leadK=gd?Math.min(1,.5+stars*.12+lvb*.035)*(pvp?.5:1):.25
  const end=v(P.x+(nt.velocity?.x||0)*tf*leadK,P.y+1.26-.56*nt.crouchAmt,P.z+(nt.velocity?.z||0)*tf*leadK)
@@ -16574,6 +16589,13 @@ function pvVisual(dt){
   peerExtrap26(p,dt,k)
   let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
+  if(p.salive){
+   const sp2=Math.hypot(p.vx||0,p.vz||0)
+   if(sp2>.6){
+    p.stepPh=(p.stepPh||0)+sp2*dt*.42
+    if(p.stepPh>=1){ p.stepPh=0; const ddS=Math.hypot(p.x-P.x,p.z-P.z); if(ddS<15)peerStep(ddS,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,ddS)))) }
+   }else p.stepPh=0
+  }
   p.hid=smokeBlocked(cam.position.x,cam.position.z,p.x,p.z)
   p.root.visible=!!(p.vis&&p.salive&&!p.hid)
   try{ p.el.classList.toggle('spotted',(p.spotted||0)>time) }catch(e){}
@@ -17107,6 +17129,13 @@ function cpVisual(dt){
   peerExtrap26(p,dt,k)
   let dy=p.syaw-p.yaw; while(dy>Math.PI)dy-=Math.PI*2; while(dy<-Math.PI)dy+=Math.PI*2; p.yaw+=dy*kw
   p.root.position.set(p.x,p.y,p.z); p.root.rotation.y=p.yaw
+  if(p.salive){
+   const sp2=Math.hypot(p.vx||0,p.vz||0)
+   if(sp2>.6){
+    p.stepPh=(p.stepPh||0)+sp2*dt*.42
+    if(p.stepPh>=1){ p.stepPh=0; const ddS=Math.hypot(p.x-P.x,p.z-P.z); if(ddS<15)peerStep(ddS,Math.max(-1,Math.min(1,((p.x-P.x)*Math.cos(nt.yaw)-(p.z-P.z)*Math.sin(nt.yaw))/Math.max(6,ddS)))) }
+   }else p.stepPh=0
+  }
   p.root.visible=!!(p.vis&&p.salive)
   try{ p.el.classList.toggle('spotted',(p.spotted||0)>time) }catch(e){}
   if(p.salive){ p.span.textContent=p.name+(p.w?' ★'+p.w:'')+' '+Math.max(0,Math.round(p.shp)); anyLabel=true } else p.el.style.display='none'
