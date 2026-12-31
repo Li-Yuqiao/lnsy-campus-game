@@ -15543,7 +15543,8 @@ const MSN31_POOL=[
  {id:'win',name:'赢下一场 PVP 对局',kind:'win',need:1,xp:300},
  {id:'dom',name:'占领据点 1 次',kind:'dom',need:1,xp:200},
  {id:'sup',name:'拾取空投补给 1 次',kind:'sup',need:1,xp:100},
- {id:'bty',name:'击倒悬赏目标 1 次',kind:'bty',need:1,xp:200}
+ {id:'bty',name:'击倒悬赏目标 1 次',kind:'bty',need:1,xp:200},
+ {id:'hz',name:'赢得一局热区争夺',kind:'hz',need:1,xp:300}
 ]
 let msn31={d:'',c:{},claimed:{}}
 function msnToday(){ const d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2) }
@@ -16180,7 +16181,7 @@ function pvCheckWin(){
  if(pv.mode!=='gun'&&(pv.winner==='red'||pv.winner==='blue'))pv.series[pv.winner]=(pv.series[pv.winner]||0)+1
  const myWin=pv.mode==='gun'?(pv.winner===pv.id):(pv.winner===pv.me.team)
  if(myWin){
-  msnAdd('win'); rkAdd(500,'win'); mdUnlock('win'); if(pv.mode==='hz')mdUnlock('hz')
+  msnAdd('win'); rkAdd(500,'win'); mdUnlock('win'); if(pv.mode==='hz'){ mdUnlock('hz'); msnAdd('hz') }
   rank31.wstreak=(rank31.wstreak||0)+1; if(rank31.wstreak>(rank31.wbest||0))rank31.wbest=rank31.wstreak; try{ rkSave() }catch(e){}
   message('胜利奖励 +500 生涯分',1.9); kfPush('<span style="color:#ffd98c">[胜利]</span> <b>+500 生涯分</b>',true)
   if(rank31.wstreak>=2){ message('连胜 ×'+rank31.wstreak+'！',1.7); kfPush('<span style="color:#ffd98c">[连胜]</span> <b>×'+rank31.wstreak+' 连胜</b>',true) }
