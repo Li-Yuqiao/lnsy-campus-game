@@ -13815,7 +13815,7 @@ function tracer26(a,b){
  forward26.subVectors(b,a);const len=forward26.length()
  if(len<1.6)return
  r.rail.visible=true;r.rail.quaternion.setFromUnitVectors(axis26,forward26.normalize());r.rail.position.copy(a).lerp(b,.5)
- r.m.scale.set(.02,len,.02);r.m.material.opacity=.72;r.life=r.dur=.08
+ r.m.scale.set(.012,len,.012);r.m.material.opacity=.38;r.life=r.dur=.05
 }
 function cycleEffects(dt){
  for(const r of rays26)if(r.rail.visible){
@@ -13827,7 +13827,7 @@ function cycleEffects(dt){
  for(const r of tracers26)if(r.rail.visible){
    r.life-=dt
    if(r.life<=0){r.rail.visible=false;continue}
-   r.m.material.opacity=.72*(r.life/r.dur)
+   r.m.material.opacity=.38*(r.life/r.dur)
  }
  lightTime=Math.max(0,lightTime-dt)
  flare.visible=lightTime>0
@@ -13871,15 +13871,15 @@ function whiz(pan){
 function enemyFire(d,pan){
  if(!audio||!X.sound)return
  ensureNoise()
- const t=audio.currentTime,k=Math.max(0,Math.min(1,(d-6)/36))
+ const t=audio.currentTime+Math.min(.28,d*.0029),k=Math.max(0,Math.min(1,(d-6)/36))
  const src=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain(),st=audio.createStereoPanner()
  st.pan.value=Math.max(-1,Math.min(1,pan))
  src.buffer=noiseBuffer;src.playbackRate.value=.7+Math.random()*.14
  f.type='lowpass';f.frequency.setValueAtTime(5200-4500*k,t);f.frequency.exponentialRampToValueAtTime(170,t+.22)
  const v=(.3-.2*k)*(1-.35*k)
  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.02,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+.42)
- src.connect(f).connect(g).connect(st).connect(audio.destination);src.start();src.stop(t+.46)
- tone(155-45*k,.18+.06*k,pan,.065*(1-.55*k))
+ src.connect(f).connect(g).connect(st).connect(audio.destination);src.start(t);src.stop(t+.46)
+ tone(155-45*k,.18+.06*k,pan,.065*(1-.55*k),Math.min(.28,d*.0029))
 }
 function footstep(q){
  if(!audio||!X.sound)return
@@ -13915,6 +13915,7 @@ function bang(far=false,pan=0){
  src.connect(filter).connect(gain).connect(stereo).connect(audio.destination)
  src.start();src.stop(t+tl)
  tone((e?177:(S.l[g]||177))/Math.sqrt(power),e?.16+.046*power:.13+.05*power,pan,far?.044:(e?.15:(S.b[g]||.15)))
+ if(!far&&!e)tone((S.l[g]||177)/Math.sqrt(power),.1+.04*power,pan*.7,.026,.13+Math.random()*.06)
 }
 function discharge(){
  const strength=guns[gun][6]
@@ -16298,7 +16299,7 @@ function pvSendHit(r,dmg,head){
  MP.relay({t:'hit',to:r.id,dmg:dmg,head:!!head})
  lifeDmg+=dmg
  hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
- shake=Math.min(.12,shake+(head?.02:.011))
+ shake=Math.min(.12,shake+(head?.02:.011)*Math.min(1.6,guns[gun]?guns[gun][6]:1))
  hitStop26=Math.max(hitStop26,(head?.02:.011)*Math.min(1.5,guns[gun]?guns[gun][6]:1))
  if(head){headHit=.3;tone(3200,.028,0,.05,.012);tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);tone(108,.06,0,.06)}
 }
@@ -17189,7 +17190,7 @@ function cpSendHit(r,dmg,head){
  cpNet({t:'hit',to:r.id,dmg:dmg,head:!!head})
  lifeDmg+=dmg
  hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
- shake=Math.min(.12,shake+(head?.02:.011))
+ shake=Math.min(.12,shake+(head?.02:.011)*Math.min(1.6,guns[gun]?guns[gun][6]:1))
  hitStop26=Math.max(hitStop26,(head?.02:.011)*Math.min(1.5,guns[gun]?guns[gun][6]:1))
  if(head){headHit=.3;tone(3200,.028,0,.05,.012);tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);tone(108,.06,0,.06)}
 }
@@ -17621,7 +17622,7 @@ function traceShot(o,dx,dy,dz,list){
 function applyHit26(a,dmg,head){
  a.impact24=.39;a.side24=Math.random()<.5?-1:1
  hit=.16;quiet=0;report23=time;lkAt={x:P.x,z:P.z};for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0
- shake=Math.min(.12,shake+(head?.02:.011))
+ shake=Math.min(.12,shake+(head?.02:.011)*Math.min(1.6,guns[gun]?guns[gun][6]:1))
  hitStop26=Math.max(hitStop26,(head?.02:.011)*Math.min(1.5,guns[gun]?guns[gun][6]:1))
  heat=Math.min(5,heat+(a.guard?.85:.45))
  lastHit={dmg:Math.round(dmg*10)/10,head,guard:!!a.guard,t:time}
@@ -17663,7 +17664,7 @@ function shoot(){
   if(reload<=0)message('弹药耗尽 · 击倒目标可拾取弹药箱',1.1)
   return
  }
- mag[gun]--;cool=gap;kick=.12;shotsFired++
+ mag[gun]--;cool=gap;kick=Math.min(.2,.12*(.72+(guns[gun][6]||1)*.28));shotsFired++
  if(mag[gun]>0&&mag[gun]<=Math.max(1,(guns[gun][3]/5)|0))tone(1460,.028,0,.045)
  if(mode26==='pvp'&&pv)pv.shotSeq++
  if(cp33){cp33.shotSeq++;cp33.sendT=Math.min(cp33.sendT,.05)}
@@ -21854,7 +21855,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
         <p class="help-p">
           枪感与战术：腰射、跑动、腾空时弹道散布变大，开镜、下蹲更稳；每把枪有独立的垂直上跳与左右摆动后坐力，
           连发越久越难压，停火后只自动回正一部分，需要自己压枪；冲锋枪、手枪、霰弹枪远距离伤害衰减。命中弹出伤害数字（爆头橙色、击杀红色），
-          准星出现命中 × / 爆头红 × / 击杀红环；击杀有短暂顿挫与镜头冲击；枪声按枪械区分（冲锋枪短促、栓动步枪低沉长尾），枪口到弹着点有曳光。
+          准星出现命中 × / 爆头红 × / 击杀红环；击杀有短暂顿挫与镜头冲击；枪声按枪械区分（冲锋枪短促、栓动步枪低沉长尾），弹道只留一道极淡的瞬间曳光；远处敌人的枪声按声速延迟传来（先看到火光，约 2.9 毫秒/米后才听到枪声），枪声还带一声轻微的环境回声。
           对追捕保安持续压制射击（子弹从他身旁掠过）会让他躲闪、打不准；近处跑动、换弹与切枪声都会被保安听到；近距离的保安会打 2–3 发短点射；被击中时准星也会短暂扩散。
           保安打空弹匣会进掩体换弹并喊话，是压上的好时机；H9 栓动步枪躯干一枪即可击倒保安；弹匣剩最后五分之一时每发会有一声轻提示音。
           盾量低于三成时屏幕边缘泛起红色脉动并伴随心跳声，越低越快越强——该找掩体了（单机与联机同样生效）。
@@ -21862,6 +21863,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           从高处跳下着地会有一声沉闷落地响和轻微震屏，也会惊动附近保安——持枪时尽量走楼梯或矮台。
           每发命中都有极短的顿挫（爆头更明显），命中音爆头带高频脆响、躯干带低频闷响；开火瞬间镜头有一记轻微推力（威力越大越明显）；M8 霰弹枪击发后会自动传来泵动上膛声；H9 栓动步枪每发后自动拉栓退壳，V6 转轮带弹巢转动声，其余经典枪械击发后有轻微枪机复进声。
           子弹打在水面会溅起水花并伴随水声；打在草地/地面是低沉的着弹声；打在墙面/掩体有跳弹声，弹壳落地也有零星金属响。多名保安接敌时会分工：最近的一人压制、其余绕侧翼包抄（伴随电台吱声），星级上涨时远处保安会喊话增援。
+          命中威力越大的枪屏幕冲击越强（H9/霰弹枪命中时镜头抖动明显），枪模后坐幅度也按威力放大。
         </p>
         <h3>联机对战</h3>
         <p class="help-p">
