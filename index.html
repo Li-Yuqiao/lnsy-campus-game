@@ -14784,7 +14784,7 @@ let lockHint26=false
 document.addEventListener('pointerlockerror',()=>{
  if(lockHint26)return
  lockHint26=true
- message('鼠标未锁定：按住左键拖动可边开火边瞄准，按住右键拖动转向，WASD 移动',4.8)
+ message(document.body.classList.contains('gp-on')?'手柄模式：左摇杆移动 · 右摇杆瞄准 · RT 开火 · LT 开镜（无需锁定鼠标）':'鼠标未锁定：按住左键拖动可边开火边瞄准，按住右键拖动转向，WASD 移动',4.8)
 })
 window.addEventListener('pointerup',finishPointer)
 window.addEventListener('pointercancel',finishPointer)
@@ -17911,7 +17911,7 @@ function update(dt){
  if(pv||cp33){ if(time-radarLast>.12){ radarLast=time; try{ radarDraw() }catch(e){} } } else if(radarCv){ try{ radarDraw() }catch(e){} }
  if(pv||cp33){ if(time-krT>.1){ krT=time; try{ krPaint() }catch(e){} } } else if(krOpen){ try{ krPaint() }catch(e){} }
  const gunTxt=armed?guns[gun][0]+'  '+(reload>0?((energy?'充能中 ':'换弹 ')+Math.round(Math.min(1,1-reload/guns[gun][4])*100)+'%'):mag[gun]+' / '+reserve[gun])+(ads>.5?'　开镜 ×'+(1+ads*(energy?.44:adsZoom26[gun])).toFixed(1):'')+(scoped26?'　屏息 '+Math.round(breath*100)+'%'+(breathHold?'·屏息中':breathLock?'·力竭':''):''):((ride?we.viewMode!==1:nt.viewMode)?'V 切回第一人称':'已收起')
- text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+'　手雷 ×'+nades+'　烟雾 ×'+smokes+(Cn?'':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　F 手雷　9 烟雾弹　右键开镜　Shift 屏息　Z 蹲伏')+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
+ text(bar,'体力 '+Math.ceil(shield)+'　击退 '+tags+(streak>1?'　连击 ×'+streak:'')+'　'+gunTxt+'　手雷 ×'+nades+'　烟雾 ×'+smokes+(Cn?'':(document.body.classList.contains('gp-on')?'　 RT 开火　LT 开镜　RB '+(energy?'充能':'换弹')+'　R3 收放　十字键 切枪/雷/烟　Start 帮助':'　 G 收放　1–'+guns.length+' 切枪　8 换模式　R '+(energy?'充能':'换弹')+'　I 开火　F 手雷　9 烟雾弹　右键开镜　Shift 屏息　Z 蹲伏'))+(nt.cover?(nt.peek26?'　· 掩体探身':'　· 掩体中'):nt.crouchAmt>.5?'　· 蹲伏':''))
  aim.hidden=!armed;aim.classList.toggle('hit26',hit>0);aim.classList.toggle('head26',headHit>0);aim.classList.toggle('kill26',killMark>0)
  aim.classList.toggle('reddot26',armed&&ads>.5&&!energy&&(gun===0||gun===1))
  breathEl.hidden=!scoped26;breathEl.classList.toggle('low',breathLock);breathFill.style.transform='scaleX('+Math.max(0,Math.min(1,breath)).toFixed(3)+')'
@@ -17921,8 +17921,8 @@ function update(dt){
  note.hidden=info<=0
  { const k=lowHp26(),pu=.5+.5*Math.sin(time*(5.4+k*3.2)); hud.style.boxShadow=[damage>0?'inset 0 0 90px #ff422999':'',k>=0?'inset 0 0 '+(56+42*pu*(.65+k*.7)).toFixed(1)+'px rgba(255,46,42,'+(.12+.3*pu*(.45+k*.7)).toFixed(3)+')':'',pinned26>.04?'inset 0 0 '+(90+30*pinned26).toFixed(0)+'px rgba(8,10,14,'+(.42*pinned26).toFixed(3)+')':''].filter(Boolean).join(',')||'none' }
 }
-initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,profileToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,bloom:+bloom26.toFixed(4),spread:+spreadNow26().toFixed(4),fall25:+falloff26(25).toFixed(3),hitStop:+hitStop26.toFixed(3),mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,profileOpen:profOpen,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
+initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':(document.body.classList.contains('gp-on')?'手柄：左摇杆移动 · 右摇杆瞄准 · RT 开火 · LT 开镜 · RB 换弹 · R3 收放枪 · 十字键 切枪/手雷/烟雾弹 · B 蹲伏':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪'),5);else message(ms.intro,5.5)
+return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,profileToggle,depDeploy,radioToggle,radioKey,msnAdd,gpFire:on=>{if(on)fire('gp');else endFire('gp')},gpAim:on=>{if(on){if(can()&&active){aimHeld=true;zoom=true;zoomLatch=false;zoomDownAt=-1}}else{aimHeld=false;zoom=false;zoomLatch=false;zoomDownAt=-1}},gpReload:()=>{if(can()&&active)charge()},gpToggle:()=>{if(can())toggle()},gpCycle:dir=>{if(can()&&active)select((gun+(dir||1)+guns.length)%guns.length)},gpNade:on=>{if(on)startCharge26('frag');else releaseCharge26('frag')},gpSmoke:on=>{if(on)startCharge26('smoke');else releaseCharge26('smoke')},gpState:()=>({active,armed,zoom,gun,guns:guns.length,ads}),get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,bloom:+bloom26.toFixed(4),spread:+spreadNow26().toFixed(4),fall25:+falloff26(25).toFixed(3),hitStop:+hitStop26.toFixed(3),mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,profileOpen:profOpen,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
 
@@ -18983,6 +18983,356 @@ function Bx(){if(mpEnvLock())return;if(!$e||!B)return;un&&(un=!1,pi=null,X.live=
     try{await Promise.race([an.compileAsync(hn,Ke),la(3500)])}catch{}
   }await la(300),B.hideLoading(),B.showStart(),va=!0,new URLSearchParams(location.search).has("debug")&&(window.__campus={get relief(){return relief23},get patrol(){return patrol23},get tag(){return tag21},world:Oe,player:nt,vehicles:we,env:$t,ui:B,scene:hn,camera:Ke,renderer:an,activities:Gn,activityStage:Zn,life:Vn,walkers:tf,study:Ws,progress:X,npcs:Vr,npcSpots:Gl,audio:Je,quests:Bo,newyear:ny39,startTalk:Gc,torch:{toggle:Vc,tick:(d=1/60)=>vf(d),light:ki,get on(){return Mi}},teleport:(d,p,w=0,g=0)=>{$e=!0,va=!0,document.getElementById("start")?.classList.add("hidden"),nt?.place(d,p,w),nt&&(nt.pitch=g),nt&&(nt.viewMode=0)},aerial:(d,p,w=120,g=0)=>{$e=!1,va=!0,Vs.set(d,0,p),Aa=w,Gs=g,document.getElementById("start")?.classList.add("hidden"),document.getElementById("loading")?.classList.add("gone","hidden")},start:()=>eu()})}catch(o){console.error(o);renderPaused=true;
   showGraphicsNotice("校园没有加载完成","可以刷新重试，或用低画质模式重新进入。浏览器里的存档会保留。");}}function Zx(){if(!nt||!B||!bs)return;const o=we?.active??nt,t=o.position.x,e=o.position.z;let n="",i="",s=1/0;for(const a of bs.labels){const r=Math.hypot(t-a.x,e-a.z),l=a.kind==="building"?30:a.kind==="field"?62:24;if(r<l){const c=r/l;c<s&&(s=c,n=a.name,i=a.kind)}}if(n){const a=i==="field"?"运动场 · 校园南侧":i==="water"?"校园水景":"校园建筑";B.setLocation(n,a)}else B.setLocation("","")}const Kx=new Cw;const wr=60;let xr=-1/0;function jx(){return !$e||B?.paused||B?.photoOpen?31:0}let restart30=null
+// ===== 手柄模式：Xbox / 标准映射 Gamepad API =====
+const xgp={on:false,idx:-1,id:'',name:'游戏手柄',prev:{},mode:'',uiRoot:null,uiEl:null,uiAt:0,
+  ownedMove:false,ownedVeh:false,ownedCrouch:false,mods:{},fire:false,aim:false,nade:false,smoke:false,
+  tagRef:null,backHeld:0,backSent:false,navDir:'',navNext:0};
+try{
+  if(!document.getElementById('xgp-css')){
+    const gcs=document.createElement('style');gcs.id='xgp-css';
+    gcs.textContent='body:not(.gp-on) #hints .gp-only{display:none}body.gp-on #hints .kb-only{display:none}body.gp-on #hints .gp-only{display:none}body.gp-on #hints .gp-only.gp-hi{display:inline-flex}.gp-focus{outline:2px solid #ffd166!important;outline-offset:3px!important;box-shadow:0 0 0 4px rgba(255,209,102,.28)!important}';
+    document.head.appendChild(gcs);
+  }
+}catch(e){}
+function xgpStick(x,y,dz,exp){
+  x=+x||0;y=+y||0;
+  const m=Math.hypot(x,y);
+  if(!(m>dz))return[0,0];
+  const k=Math.min(1,(m-dz)/(1-dz)),f=Math.pow(k,exp)/(m||1);
+  return[x*f,y*f];
+}
+function xgpKey(code,down){
+  try{window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,key:code,bubbles:true,cancelable:true}));}catch(e){}
+}
+function xgpTap(code){xgpKey(code,true);xgpKey(code,false);}
+function xgpMod(set,tag,code,on){
+  if(!set)return;
+  const k=tag+':'+code;
+  if(on){if(!set.has(code)){set.add(code);xgp.mods[k]=[set,code];}}
+  else if(xgp.mods[k]){try{set.delete(code);}catch(e){}delete xgp.mods[k];}
+}
+function xgpClearMods(){
+  for(const k in xgp.mods){const m=xgp.mods[k];if(m&&m[0]){try{m[0].delete(m[1]);}catch(e){}}}
+  xgp.mods={};
+}
+function xgpClearFocus(){
+  if(xgp.uiEl){try{xgp.uiEl.classList.remove('gp-focus');}catch(e){}}
+  xgp.uiEl=null;xgp.uiRoot=null;
+}
+function xgpRelease(){
+  try{
+    xgpClearMods();
+    const ntP=(typeof nt!=='undefined'&&nt)||null;
+    if(ntP&&ntP.touchInput&&xgp.ownedMove){
+      if(ntP.touchInput.id===-2){ntP.touchInput.active=false;ntP.touchInput.id=-1;ntP.touchInput.dx=0;ntP.touchInput.dy=0;}
+    }
+    xgp.ownedMove=false;
+    if(ntP&&xgp.ownedCrouch)ntP.touchCrouch=false;
+    xgp.ownedCrouch=false;
+    const weV=(typeof we!=='undefined'&&we)||null;
+    if(weV&&weV.touch&&xgp.ownedVeh){
+      if(weV.touch.id===-2){weV.touch.active=false;weV.touch.id=-1;weV.touch.dx=0;weV.touch.dy=0;}
+    }
+    xgp.ownedVeh=false;
+    const tag=(typeof tag21!=='undefined'&&tag21)||null;
+    if(tag){
+      if(xgp.fire&&tag.gpFire){try{tag.gpFire(false);}catch(e){}}
+      if(xgp.aim&&tag.gpAim){try{tag.gpAim(false);}catch(e){}}
+      if(xgp.nade&&tag.gpNade){try{tag.gpNade(false);}catch(e){}}
+      if(xgp.smoke&&tag.gpSmoke){try{tag.gpSmoke(false);}catch(e){}}
+    }
+    xgp.fire=xgp.aim=xgp.nade=xgp.smoke=false;
+    if(xgp.backSent){xgpKey('Tab',false);xgp.backSent=false;}
+    xgp.backHeld=0;
+  }catch(e){}
+}
+function xgpOn(pad){
+  xgp.on=true;xgp.idx=pad.index;xgp.id=pad.id||'';xgp.prev={};xgp.mode='';xgp.uiRoot=null;xgp.tagRef=null;xgp.navDir='';
+  xgp.name=/xbox/i.test(xgp.id)?'Xbox 手柄':(/dualshock|dualsense|playstation|054c/i.test(xgp.id)?'PlayStation 手柄':(/nintendo|switch|pro controller/i.test(xgp.id)?'Switch 手柄':'游戏手柄'));
+  try{document.body.classList.add('gp-on');}catch(e){}
+  try{if(typeof $e!=='undefined'&&$e&&typeof B!=='undefined'&&B&&B.toast)B.toast('手柄已连接',xgp.name+' · 左摇杆移动 · 右摇杆视角 · Start 打开操作说明',3400);}catch(e){}
+}
+function xgpOff(){
+  xgpRelease();xgpClearFocus();
+  if(!xgp.on)return;
+  xgp.on=false;xgp.idx=-1;xgp.id='';xgp.prev={};xgp.mode='';xgp.tagRef=null;
+  try{document.body.classList.remove('gp-on');}catch(e){}
+  try{if(typeof $e!=='undefined'&&$e&&typeof B!=='undefined'&&B&&B.toast)B.toast('手柄已断开','已切回键盘与鼠标操作',2400);}catch(e){}
+}
+function xgpVisible(el){
+  if(!el||el.hidden||el.classList.contains('hidden'))return false;
+  try{return el.getClientRects().length>0;}catch(e){return false;}
+}
+function xgpRoot(){
+  try{
+    if(typeof restart30!=='undefined'&&restart30&&restart30.open)return null;
+    const cid=document.getElementById('cid31');if(cid&&xgpVisible(cid))return cid;
+    if(typeof B!=='undefined'&&B){
+      if(B.photoOpen)return null;
+      if(B.helpOpen){const h=document.getElementById('help');if(h&&xgpVisible(h))return h;}
+      for(const id of['weather-sheet','avatar-sheet','journal-sheet','activity-sheet','share-sheet']){
+        const el=document.getElementById(id);if(el&&xgpVisible(el))return el;
+      }
+    }
+    const st=document.getElementById('start');if(st&&xgpVisible(st))return st;
+    return null;
+  }catch(e){return null;}
+}
+function xgpFocusables(root){
+  if(!root)return[];
+  const out=[];let els=[];
+  try{els=Array.from(root.querySelectorAll('button,a[href],input,select,textarea'));}catch(e){return[];}
+  for(const el of els){
+    if(el.disabled)continue;
+    const ty=(el.getAttribute('type')||'').toLowerCase();
+    if(el.tagName==='INPUT'&&ty==='hidden')continue;
+    let r;try{r=el.getBoundingClientRect();}catch(e){continue;}
+    if(r.width<2||r.height<2)continue;
+    let cs=null;try{cs=getComputedStyle(el);}catch(e){}
+    if(cs&&(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0'))continue;
+    out.push(el);
+  }
+  return out;
+}
+function xgpSetFocus(el){
+  if(!el)return;
+  if(xgp.uiEl&&xgp.uiEl!==el){try{xgp.uiEl.classList.remove('gp-focus');}catch(e){}}
+  xgp.uiEl=el;
+  try{el.classList.add('gp-focus');}catch(e){}
+  try{el.focus({preventScroll:true});}catch(e){try{el.focus();}catch(e2){}}
+  try{el.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
+}
+function xgpMoveFocus(list,dir){
+  if(!list||!list.length)return;
+  if(!xgp.uiEl||!list.includes(xgp.uiEl)){xgpSetFocus(list[0]);return;}
+  const a=xgp.uiEl.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+  let best=null,bs=1e18;
+  for(const el of list){
+    if(el===xgp.uiEl)continue;
+    const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,dx=x-ax,dy=y-ay;
+    let dist,off;
+    if(dir==='left'){if(dx>=-6)continue;dist=-dx;off=Math.abs(dy);}
+    else if(dir==='right'){if(dx<=6)continue;dist=dx;off=Math.abs(dy);}
+    else if(dir==='up'){if(dy>=-6)continue;dist=-dy;off=Math.abs(dx);}
+    else{if(dy<=6)continue;dist=dy;off=Math.abs(dx);}
+    const sc=dist+off*2.4;
+    if(sc<bs){bs=sc;best=el;}
+  }
+  if(best)xgpSetFocus(best);
+}
+function xgpActivate(root,list){
+  let el=xgp.uiEl;
+  const ae=document.activeElement;
+  if(ae&&list.includes(ae))el=ae;
+  if(!el||!list.includes(el))el=list[0];
+  if(!el)return;
+  try{
+    if(el.tagName==='INPUT'&&/^(text|search|number|password)$/i.test(el.type||'')){el.focus();return;}
+    el.click();
+  }catch(e){}
+}
+function xgpBack(root,isStart){
+  if(!root)return;
+  const ae=document.activeElement;
+  if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)&&root.contains(ae)){try{ae.blur();}catch(e){}return;}
+  if(root.id==='cid31')return;
+  const cb=root.querySelector('[data-close],.close');
+  if(root.id==='help'||root.classList.contains('sheet')){
+    if(cb){try{cb.click();}catch(e){}return;}
+  }
+  if(isStart||root.id==='start')return;
+  xgpTap('Escape');
+  xgp.uiRoot=null;xgp.uiEl=null;
+}
+function xgpUi(root,st,dt,now){
+  if(xgp.uiRoot!==root){xgpClearFocus();xgp.uiRoot=root;xgp.navDir='';}
+  const list=xgpFocusables(root);
+  if(!list.length){if(st.tap('B')||st.tap('Start'))xgpBack(root,true);return;}
+  if(!xgp.uiEl||!list.includes(xgp.uiEl)||!root.contains(xgp.uiEl)||!xgpVisible(xgp.uiEl)){
+    let first=null;
+    if(root.id==='start'){first=list.find(el=>el.id==='btn-enter')||null;}
+    else if(root.id==='cid31'){first=list.find(el=>el.getAttribute('data-cid')==='join')||null;}
+    if(!first)first=list.find(el=>!el.classList.contains('close')&&!el.hasAttribute('data-close')&&!(el.tagName==='INPUT'&&!/^(checkbox|radio)$/i.test(el.type||'')))||null;
+    if(!first)first=list.find(el=>!el.classList.contains('close')&&!el.hasAttribute('data-close'))||list[0];
+    xgpSetFocus(first);
+  }
+  let dx=0,dy=0;
+  if(st.cur.DL)dx-=1;if(st.cur.DR)dx+=1;if(st.cur.DU)dy-=1;if(st.cur.DD)dy+=1;
+  if(!dx&&!dy){
+    const lx=st.lx,ly=st.ly;
+    if(Math.abs(lx)>=.55||Math.abs(ly)>=.55){
+      if(Math.abs(lx)>=Math.abs(ly))dx=lx>0?1:-1;else dy=ly>0?1:-1;
+    }
+  }
+  const dir=dx<0?'left':dx>0?'right':dy<0?'up':dy>0?'down':'';
+  if(dir){
+    if(dir!==xgp.navDir){xgp.navDir=dir;xgpMoveFocus(list,dir);xgp.navNext=now+380;}
+    else if(now>=xgp.navNext){xgpMoveFocus(list,dir);xgp.navNext=now+230;}
+  }else xgp.navDir='';
+  if(st.tap('A'))xgpActivate(root,list);
+  if(st.tap('B'))xgpBack(root,root.id==='start');
+  else if(st.tap('Start'))xgpBack(root,root.id==='start'||root.id==='help');
+  if(st.tap('Back')&&root.id!=='start'&&root.id!=='cid31'&&root.id!=='help')xgpBack(root,false);
+}
+function xgpGame(st,dt,now){
+  const tag=(typeof tag21!=='undefined'&&tag21)||null;
+  if(xgp.tagRef!==tag){xgp.fire=xgp.aim=xgp.nade=xgp.smoke=false;xgp.tagRef=tag;}
+  const ntP=(typeof nt!=='undefined'&&nt)||null,weV=(typeof we!=='undefined'&&we)||null;
+  const veh=weV&&weV.active?weV.active:null,riding=!!veh;
+  const flying=!!(riding&&veh.spec&&veh.spec.flying);
+  let gs=null;try{gs=(tag&&tag.gpState)?tag.gpState():null;}catch(e){}
+  const gunActive=!!(gs&&gs.active);
+  const setC=(kind,on,fn)=>{if(xgp[kind]!==on){xgp[kind]=on;if(fn){try{fn();}catch(e){}}}};
+  if(tag&&tag.gpFire){
+    setC('fire',!!(st.cur.RT&&!flying),()=>tag.gpFire(xgp.fire));
+    setC('aim',!!(st.cur.LT&&!flying),()=>tag.gpAim(xgp.aim));
+    if(st.tap('RB')&&tag.gpReload){try{tag.gpReload();}catch(e){}}
+    if(gunActive){
+      setC('nade',!!st.cur.DU,()=>tag.gpNade(xgp.nade));
+      setC('smoke',!!st.cur.DD,()=>tag.gpSmoke(xgp.smoke));
+      if(st.tap('DL')&&tag.gpCycle){try{tag.gpCycle(-1);}catch(e){}}
+      if(st.tap('DR')&&tag.gpCycle){try{tag.gpCycle(1);}catch(e){}}
+    }else{
+      setC('nade',false,()=>tag.gpNade(false));
+      setC('smoke',false,()=>tag.gpSmoke(false));
+    }
+  }
+  if(ntP&&typeof B!=='undefined'&&B){
+    const ads=!!(gs&&tag&&tag.stats&&tag.stats.ads>.55);
+    const lm=ads?.58:1;
+    const ls=xgpStick(st.rx,st.ry,.14,1.85);
+    if(ls[0]||ls[1]){
+      if(riding){if(weV&&weV.queueOrbit)weV.queueOrbit(ls[0]*2.35*dt*lm,ls[1]*1.5*dt*lm,1,1);}
+      else if(ntP.queueLook)ntP.queueLook(ls[0]*2.5*dt*lm,ls[1]*1.65*dt*lm,1);
+    }
+  }
+  if(ntP){
+    const canWalk=!!ntP.enabled&&!ntP.sitting&&!riding;
+    const ti=ntP.touchInput;
+    const realTouch=!!(ti&&ti.active&&ti.id>=0);
+    const ms=xgpStick(st.lx,st.ly,.15,1.32);
+    if(canWalk&&!realTouch&&(ms[0]||ms[1])&&ti){
+      ti.active=true;ti.id=-2;ti.ox=0;ti.oy=0;ti.dx=ms[0];ti.dy=ms[1];xgp.ownedMove=true;
+    }else if(xgp.ownedMove&&ti){
+      if(ti.id===-2){ti.active=false;ti.id=-1;ti.dx=0;ti.dy=0;}
+      xgp.ownedMove=false;
+    }
+    xgpMod(ntP.keys,'p','ShiftRight',!!(canWalk&&st.cur.LB));
+    const cw=!!(canWalk&&st.cur.B&&!ntP.parachuting);
+    if(cw){if(!ntP.touchCrouch){ntP.touchCrouch=true;xgp.ownedCrouch=true;}}
+    else if(xgp.ownedCrouch){if(ntP.touchCrouch)ntP.touchCrouch=false;xgp.ownedCrouch=false;}
+    if(xgp.ownedCrouch&&ntP.touchCrouch===false)xgp.ownedCrouch=false;
+    if(st.tap('A')&&canWalk&&ntP.onGround&&!ntP.parachuting)ntP.jumpQueued=true;
+  }
+  if(weV){
+    if(riding){
+      xgpMod(ntP&&ntP.keys,'p','ShiftRight',false);
+      const tv=weV.touch,realT=!!(tv&&tv.active&&tv.id>=0);
+      const vs=xgpStick(st.lx,st.ly,.15,1.32);
+      if(!realT&&(vs[0]||vs[1])&&tv){
+        tv.active=true;tv.id=-2;tv.ox=0;tv.oy=0;tv.dx=vs[0];tv.dy=vs[1];xgp.ownedVeh=true;
+      }else if(xgp.ownedVeh&&tv){
+        if(tv.id===-2){tv.active=false;tv.id=-1;tv.dx=0;tv.dy=0;}
+        xgp.ownedVeh=false;
+      }
+      const wk=weV.keys;
+      if(flying){
+        xgpMod(wk,'v','Space',!!(st.cur.RT||st.cur.A));
+        xgpMod(wk,'v','ShiftRight',!!(st.cur.LT||st.cur.B));
+        xgpMod(wk,'v','KeyW',false);xgpMod(wk,'v','KeyS',false);
+        xgpMod(wk,'v','KeyA',false);xgpMod(wk,'v','KeyD',false);
+      }else{
+        xgpMod(wk,'v','Space',!!(st.cur.A||st.cur.B||st.cur.LT));
+        xgpMod(wk,'v','ShiftRight',!!st.cur.LB);
+        xgpMod(wk,'v','KeyW',!!st.cur.RT);
+        xgpMod(wk,'v','KeyS',false);xgpMod(wk,'v','KeyA',false);xgpMod(wk,'v','KeyD',false);
+      }
+    }else{
+      for(const c of['Space','ShiftRight','KeyW','KeyS','KeyA','KeyD'])xgpMod(weV.keys,'v',c,false);
+      if(xgp.ownedVeh&&weV.touch){
+        if(weV.touch.id===-2){weV.touch.active=false;weV.touch.id=-1;weV.touch.dx=0;weV.touch.dy=0;}
+        xgp.ownedVeh=false;
+      }
+    }
+  }
+  if(st.tap('X'))xgpTap('KeyE');
+  if(st.tap('Y'))xgpTap('KeyV');
+  if(st.tap('Start'))xgpTap('KeyH');
+  if(st.tap('R3')){
+    if(tag&&tag.gpToggle){try{tag.gpToggle();}catch(e){}}
+    else xgpTap('KeyQ');
+  }
+  const dpadCombat=!!(gunActive&&tag);
+  if(!dpadCombat){
+    if(st.tap('DU'))xgpTap('Digit0');
+    if(st.tap('DD'))xgpTap('KeyB');
+    if(st.tap('DL'))xgpTap('KeyC');
+    if(st.tap('DR'))xgpTap('KeyL');
+  }
+  if(st.tap('Back')){xgp.backHeld=0;xgp.backSent=false;}
+  if(st.cur.Back){
+    xgp.backHeld+=dt;
+    if(!xgp.backSent&&xgp.backHeld>=.35){xgp.backSent=true;xgpKey('Tab',true);}
+  }else if(st.rel('Back')){
+    if(xgp.backSent){xgpKey('Tab',false);xgp.backSent=false;}
+    else xgpTap('KeyM');
+    xgp.backHeld=0;
+  }else if(xgp.backSent){xgpKey('Tab',false);xgp.backSent=false;xgp.backHeld=0;}
+}
+function xgpFrame(dt){
+  let pads=[];
+  try{
+    const raw=navigator.getGamepads?navigator.getGamepads():null;
+    if(raw){for(let i=0;i<raw.length;i++){const p=raw[i];if(p&&p.connected!==false)pads.push(p);}}
+  }catch(e){}
+  if(!pads.length){if(xgp.on)xgpOff();return;}
+  let pad=null;
+  for(const p of pads){if(p.index===xgp.idx&&(p.id||'')===xgp.id){pad=p;break;}}
+  if(!pad)pad=pads.find(p=>p.mapping==='standard')||pads.find(p=>/xbox|045e/i.test(p.id||''))||pads[0];
+  if(!xgp.on||xgp.idx!==pad.index||xgp.id!==(pad.id||''))xgpOn(pad);
+  if(typeof va==='undefined'||!va){xgp.prev={};return;}
+  if(typeof B==='undefined'||!B||typeof nt==='undefined'||!nt){xgp.prev={};return;}
+  const bs=pad.buttons||[];
+  const bv=i=>{const b=bs[i];return b?(typeof b==='object'?(+b.value||(b.pressed?1:0)):1):0;};
+  const bp=i=>{const b=bs[i];return b?(typeof b==='object'?!!(b.pressed||(+b.value||0)>.5):!!b):false;};
+  const ax=pad.axes||[];
+  const lx=Math.max(-1,Math.min(1,+ax[0]||0)),ly=Math.max(-1,Math.min(1,+ax[1]||0));
+  const rx=Math.max(-1,Math.min(1,+ax[2]||0)),ry=Math.max(-1,Math.min(1,+ax[3]||0));
+  const cur={A:bp(0),B:bp(1),X:bp(2),Y:bp(3),LB:bp(4),RB:bp(5),LT:bv(6)>.32,RT:bv(7)>.42,Back:bp(8),Start:bp(9),L3:bp(10),R3:bp(11),DU:bp(12),DD:bp(13),DL:bp(14),DR:bp(15)};
+  const pv=xgp.prev||{};
+  const st={cur,pv,lx,ly,rx,ry,tap:k=>!!cur[k]&&!pv[k],rel:k=>!cur[k]&&!!pv[k]};
+  const now=performance.now();
+  xgp.prev=cur;
+  const inGame=!!(typeof $e!=='undefined'&&$e);
+  const Z=(typeof Zn!=='undefined'&&Zn)||null;
+  const G=(typeof Gn!=='undefined'&&Gn)||null;
+  const hasTalk=(typeof ni!=='undefined'&&!!ni);
+  let mode='none',root=null;
+  if(inGame&&hasTalk)mode='dialog';
+  else if(inGame&&B.photoOpen)mode='photo';
+  else if(inGame&&((Z&&Z.active)||(G&&G.isPlaying)))mode='play';
+  else{root=xgpRoot();if(root)mode='ui';else if(inGame)mode='game';}
+  if(mode!==xgp.mode){xgpRelease();xgp.mode=mode;if(mode!=='ui')xgpClearFocus();}
+  if(mode==='none')return;
+  if(mode==='dialog'){
+    if(st.tap('A')||st.tap('X'))xgpTap('KeyE');
+    if(st.tap('B'))xgpTap('Escape');
+    return;
+  }
+  if(mode==='photo'){
+    if(st.tap('A'))xgpTap('Enter');
+    if(st.tap('B')||st.tap('Start'))xgpTap('Escape');
+    return;
+  }
+  if(mode==='play'){
+    if(st.tap('A')||st.tap('X'))xgpTap('KeyE');
+    if(st.tap('B')||st.tap('Start'))xgpTap('Escape');
+    return;
+  }
+  if(mode==='ui'){if(root)xgpUi(root,st,dt,now);return;}
+  if(B.paused||(typeof restart30!=='undefined'&&restart30&&restart30.open)){xgpRelease();return;}
+  xgpGame(st,dt,now);
+}
 
 function yf(now){
   requestAnimationFrame(yf);
@@ -20586,7 +20936,7 @@ class Ny39{
   }
 }
 let ny39=null;
-function renderCampusFrame(o=performance.now()){eyeTime25.value=o*.001;if($e)leaveCover();const t=jx();if(o-xr<t)return;const elapsed=(o-xr)*.001;xr=o;const e=elapsed>0&&elapsed<.65?elapsed:1/60,n=Math.min(.18,e);if($e&&!wasIn23){wasIn23=!0;settle23=performance.now()+4500;mr=0;$l=0}else if(!$e)wasIn23=!1;if(elapsed>.45){mr=0;$l=0;if(++hitRun23>=4){const i=hitRun23/hitSum23;hitRun23=0;hitSum23=0;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`)}else hitSum23+=elapsed}else{hitRun23=0;hitSum23=0;if(mr+=elapsed>0?elapsed:e,$l+=1,mr>=.5&&$l>=6){const i=$l/mr;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`),mr=0,$l=0}}const showingCover=va&&!$e&&!Br("start").classList.contains("hidden");if(va&&!$e&&!showingCover)Gs+=n*.018,Ke.position.set(Vs.x+Math.sin(Gs)*Aa,214+Math.sin(Gs*.8)*6,Vs.z+Math.cos(Gs)*Aa),Ke.lookAt(Vs);else if($e&&nt&&B){Xl+=n;const i=we?.active??null,s=B.paused||B.photoOpen;i?(we?.update(s?1e-4:n,Ke),nt&&i.kind!=="swallow"&&nt.rideOn(i.kind,i.position.x,i.position.y,i.position.z,i.yaw,(we?.viewMode??0)===0&&i.kind!=="car",s?1e-4:n)):s?(we?.updateIdle(1e-4),nt.update(1e-4)):(we?.updateIdle(n),advancePlayer19(nt,n)),tf?.update(s?0:n),patrol23?.update(s?0:n),Vn?.update(n,Xl),Gn?.update(n),Ws?.update(n),Vr?.update(n,nt.position.x,nt.position.z),Zn?.update(n),ny39?.update(n),B.setRiding(i?i.spec.name:null,we?.speedKmh??0,i?.flying??!1,i?.flying?i.position.y:null),Zn?.active||xf(),ql-=n,ql<=0&&(ql=1,ef());const a=i??nt;if(B.update(n),B.updateLabels(Ke,n),(mapTime25+=n,mapTime25>=(load25?.092:.05)&&(B.updateMap(a,mapTime25,we?.vehicles.filter(v=>!v.slot32||v===we.active)??[],Vn?Vn.remainingBadges:[]),mapTime25=0)),Wl-=n,Wl<=0&&(Wl=.3,Zx()),!s){if(Ca){const r=Math.hypot(a.position.x-jd,a.position.z-Jd);r<4&&(i?X.ride+=r:ya||(X.walk+=r))}if(jd=a.position.x,Jd=a.position.z,Ca=!0,Vn){const r=Vn.collectNear(a.position.x,a.position.z);r&&(X.badges.includes(r.id)||X.badges.push(r.id),B.toast("校徽印章 +1",`${r.name} · ${r.place}`,2800),Je.sfx("award"),Fe(),Hn());const l=Vn.sightingNear(a.position.x,a.position.z,X.birds);l&&!X.birds.includes(l.id)&&(X.birds.push(l.id),B.toast("校园鸟图鉴 +1",`${l.name} · ${l.desc}`,3200),Je.sfx("ok"),Fe(),Hn())}}Vl-=n,Vl<=0&&(Vl=1.2,Hn()),Hl-=n,Hl<=0&&(Hl=5,ns(),Fe())}$t.update(n,Ke.position),vf(n),un&&(Ar-=n,Ar<=0&&(Ar=30,$t.applyLiveTime(mpEnvDate()),Oe?.setNight($t.night),_i()),Cr-=n,Cr<=0&&(Cr=600,!mpEnvGuest&&Dx())),!un&&mpEnvGlobal&&mpEnvGlobalTick(n),Oe?.tickWind(Xl),Oe&&(Oe.setNight($t.night),Oe.setWet($t.wetness),Oe.setSnow($t.snowAmount),Oe.updateLampLights(Ke.position.x,Ke.position.z,$t.night)),we?.setNight($t.night),Je.update(n),B&&B.labelRenderer.render(hn,Ke);
+function renderCampusFrame(o=performance.now()){eyeTime25.value=o*.001;if($e)leaveCover();const t=jx();if(o-xr<t)return;const elapsed=(o-xr)*.001;xr=o;const e=elapsed>0&&elapsed<.65?elapsed:1/60,n=Math.min(.18,e);xgpFrame(n);if($e&&!wasIn23){wasIn23=!0;settle23=performance.now()+4500;mr=0;$l=0}else if(!$e)wasIn23=!1;if(elapsed>.45){mr=0;$l=0;if(++hitRun23>=4){const i=hitRun23/hitSum23;hitRun23=0;hitSum23=0;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`)}else hitSum23+=elapsed}else{hitRun23=0;hitSum23=0;if(mr+=elapsed>0?elapsed:e,$l+=1,mr>=.5&&$l>=6){const i=$l/mr;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`),mr=0,$l=0}}const showingCover=va&&!$e&&!Br("start").classList.contains("hidden");if(va&&!$e&&!showingCover)Gs+=n*.018,Ke.position.set(Vs.x+Math.sin(Gs)*Aa,214+Math.sin(Gs*.8)*6,Vs.z+Math.cos(Gs)*Aa),Ke.lookAt(Vs);else if($e&&nt&&B){Xl+=n;const i=we?.active??null,s=B.paused||B.photoOpen;i?(we?.update(s?1e-4:n,Ke),nt&&i.kind!=="swallow"&&nt.rideOn(i.kind,i.position.x,i.position.y,i.position.z,i.yaw,(we?.viewMode??0)===0&&i.kind!=="car",s?1e-4:n)):s?(we?.updateIdle(1e-4),nt.update(1e-4)):(we?.updateIdle(n),advancePlayer19(nt,n)),tf?.update(s?0:n),patrol23?.update(s?0:n),Vn?.update(n,Xl),Gn?.update(n),Ws?.update(n),Vr?.update(n,nt.position.x,nt.position.z),Zn?.update(n),ny39?.update(n),B.setRiding(i?i.spec.name:null,we?.speedKmh??0,i?.flying??!1,i?.flying?i.position.y:null),Zn?.active||xf(),ql-=n,ql<=0&&(ql=1,ef());const a=i??nt;if(B.update(n),B.updateLabels(Ke,n),(mapTime25+=n,mapTime25>=(load25?.092:.05)&&(B.updateMap(a,mapTime25,we?.vehicles.filter(v=>!v.slot32||v===we.active)??[],Vn?Vn.remainingBadges:[]),mapTime25=0)),Wl-=n,Wl<=0&&(Wl=.3,Zx()),!s){if(Ca){const r=Math.hypot(a.position.x-jd,a.position.z-Jd);r<4&&(i?X.ride+=r:ya||(X.walk+=r))}if(jd=a.position.x,Jd=a.position.z,Ca=!0,Vn){const r=Vn.collectNear(a.position.x,a.position.z);r&&(X.badges.includes(r.id)||X.badges.push(r.id),B.toast("校徽印章 +1",`${r.name} · ${r.place}`,2800),Je.sfx("award"),Fe(),Hn());const l=Vn.sightingNear(a.position.x,a.position.z,X.birds);l&&!X.birds.includes(l.id)&&(X.birds.push(l.id),B.toast("校园鸟图鉴 +1",`${l.name} · ${l.desc}`,3200),Je.sfx("ok"),Fe(),Hn())}}Vl-=n,Vl<=0&&(Vl=1.2,Hn()),Hl-=n,Hl<=0&&(Hl=5,ns(),Fe())}$t.update(n,Ke.position),vf(n),un&&(Ar-=n,Ar<=0&&(Ar=30,$t.applyLiveTime(mpEnvDate()),Oe?.setNight($t.night),_i()),Cr-=n,Cr<=0&&(Cr=600,!mpEnvGuest&&Dx())),!un&&mpEnvGlobal&&mpEnvGlobalTick(n),Oe?.tickWind(Xl),Oe&&(Oe.setNight($t.night),Oe.setWet($t.wetness),Oe.setSnow($t.snowAmount),Oe.updateLampLights(Ke.position.x,Ke.position.z,$t.night)),we?.setNight($t.night),Je.update(n),B&&B.labelRenderer.render(hn,Ke);
 refreshCampusView(o);
 if(showingCover)coverFrame(n);else leaveCover();gardenLight(Oe,coverActive);
 if(nt?.contact){
@@ -20931,23 +21281,33 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
       </div>
 
       <div id="hints" class="hints">
-        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
-        <span><kbd>Shift</kbd> 奔跑</span>
-        <span><kbd>空格</kbd> 跳跃</span>
-        <span><kbd>E</kbd> 互动</span>
-        <span><kbd>V</kbd> 视角</span>
-        <span><kbd>C</kbd> 唤车</span>
-        <span><kbd>B</kbd> 动作</span>
-        <span><kbd>X</kbd> 雪球</span>
-        <span><kbd>0</kbd> 礼花</span>
-        <span><kbd>J</kbd> 成就</span>
-        <span><kbd>N</kbd> 声音</span>
-        <span><kbd>L</kbd> 手电</span>
-        <span><kbd>K</kbd> 分享</span>
-        <span><kbd>M</kbd> 地图</span>
-        <span><kbd>T</kbd> 光线</span>
-        <span><kbd>P</kbd> 拍照</span>
-        <span><kbd>H</kbd> 帮助</span>
+        <span class="kb-only"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
+        <span class="kb-only"><kbd>Shift</kbd> 奔跑</span>
+        <span class="kb-only"><kbd>空格</kbd> 跳跃</span>
+        <span class="kb-only"><kbd>E</kbd> 互动</span>
+        <span class="kb-only"><kbd>V</kbd> 视角</span>
+        <span class="kb-only"><kbd>C</kbd> 唤车</span>
+        <span class="kb-only"><kbd>B</kbd> 动作</span>
+        <span class="kb-only"><kbd>X</kbd> 雪球</span>
+        <span class="kb-only"><kbd>0</kbd> 礼花</span>
+        <span class="kb-only"><kbd>J</kbd> 成就</span>
+        <span class="kb-only"><kbd>N</kbd> 声音</span>
+        <span class="kb-only"><kbd>L</kbd> 手电</span>
+        <span class="kb-only"><kbd>K</kbd> 分享</span>
+        <span class="kb-only"><kbd>M</kbd> 地图</span>
+        <span class="kb-only"><kbd>T</kbd> 光线</span>
+        <span class="kb-only"><kbd>P</kbd> 拍照</span>
+        <span class="kb-only"><kbd>H</kbd> 帮助</span>
+        <span class="gp-only gp-hi"><kbd>左摇杆</kbd> 移动</span>
+        <span class="gp-only gp-hi"><kbd>右摇杆</kbd> 视角</span>
+        <span class="gp-only gp-hi"><kbd>A</kbd> 跳跃</span>
+        <span class="gp-only"><kbd>B</kbd> 蹲</span>
+        <span class="gp-only gp-hi"><kbd>X</kbd> 互动</span>
+        <span class="gp-only"><kbd>Y</kbd> 视角</span>
+        <span class="gp-only"><kbd>LB</kbd> 奔跑</span>
+        <span class="gp-only"><kbd>RT</kbd> 开火</span>
+        <span class="gp-only"><kbd>Back</kbd> 地图</span>
+        <span class="gp-only gp-hi"><kbd>Start</kbd> 帮助</span>
       </div>
 
       <div id="vehicle-prompt" class="vehicle-prompt hidden">
@@ -21062,7 +21422,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           <button id="mode-waves" class="armory26 trial26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l4 3V8l4 3V7l4 3V5l4 3v12z"/></svg>清剿 · 三波守卫</button>
           <button id="mode-sprint" class="armory26 trial26" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4m0 1h11l-2 4 2 4H5"/></svg>突袭 · 杏园</button>
         </div>
-        <p class="start-note">拖动或点击画面锁定视角 · V 切换第一 / 第三人称 · 手机左侧摇杆移动</p>
+        <p class="start-note">拖动或点击画面锁定视角 · V 切换第一 / 第三人称 · 手机左侧摇杆移动 · 支持 Xbox 手柄（连接即用）</p>
         <p class="start-disclaimer">
           非官方学生作品，与学校无隶属关系。校园几何来自 OpenStreetMap（ODbL），
           建筑外观为示意重建，不作为实际测绘依据。
@@ -21244,6 +21604,26 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           <div><kbd>T</kbd></div><p>切换清晨 / 正午 / 黄昏 / 夜晚</p>
           <div><kbd>H</kbd></div><p>打开 / 关闭本页</p>
           <div><kbd>Esc</kbd></div><p>释放鼠标 / 关闭面板</p>
+        </div>
+        <h3>Xbox 手柄操作</h3>
+        <p class="help-p">
+          连接 Xbox 或兼容的标准手柄后自动进入手柄模式：下方键位提示会切换为手柄提示，
+          开始界面和各面板也能用十字键或左摇杆移动焦点、A 确认、B 返回；鼠标键盘仍可同时使用。
+        </p>
+        <div class="help-grid">
+          <div><kbd>左摇杆</kbd></div><p>移动；载具上控制油门、刹车与转向；菜单中移动焦点</p>
+          <div><kbd>右摇杆</kbd></div><p>转动视角；载具上环视四周；持枪开镜时自动放慢便于瞄准</p>
+          <div><kbd>A</kbd></div><p>跳跃 / 确认；载具上刹车（飞行时上升）；活动中出手、对话推进、拍照保存</p>
+          <div><kbd>B</kbd></div><p>按住蹲下（靠近掩体自动贴靠）；飞行时下降；菜单中返回或关闭面板</p>
+          <div><kbd>X</kbd></div><p>互动：活动、上下车、撸猫、坐下或起身、对话推进</p>
+          <div><kbd>Y</kbd></div><p>切换第一 / 第三人称</p>
+          <div><kbd>LB</kbd></div><p>按住奔跑；地面载具加速</p>
+          <div><kbd>LT</kbd><kbd>RT</kbd></div><p>持枪时按住开镜 / 开火（开火会自动切第一人称并持枪）；飞行时下降 / 上升</p>
+          <div><kbd>RB</kbd></div><p>持枪时换弹 / 充能</p>
+          <div><kbd>十字键</kbd></div><p>漫游：上礼花、下表情、左唤车、右手电；枪已拿出时：上按住手雷、下按住烟雾弹、左右切枪；拍照时 A 拍摄、B 退出</p>
+          <div><kbd>Start</kbd></div><p>打开 / 关闭帮助与操作说明（暂停）</p>
+          <div><kbd>Back</kbd></div><p>点按开关地图；按住查看战绩记分板</p>
+          <div><kbd>右摇杆按下</kbd></div><p>持枪时收放枪；空手时换肩 / 快捷无线电</p>
         </div>
         <h3>枪战模式</h3>
         <p class="help-p">
