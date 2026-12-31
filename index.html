@@ -14888,6 +14888,7 @@ function respond(a){
  // 瞄准误差：沿弹道法线方向取近似正态的横向偏移（σ 使静止目标命中率≈want），子弹真的会从身旁飞过，不再直接掷骰子扣血
  let want=gd?Math.min(.88,Math.max(.1,.56-dP*.0135+stars*.055+lvb*.012))*(pvp?.55:1):Math.max(.07,(.36-dP*.011+stars*.035))*(pvp?.72:1)
  if(sup)want*=.55
+ if(gd&&(a.v||0)>1.2)want*=.82
  let ax=end.x-start.x,az=end.z-start.z
  const al=Math.hypot(ax,az)||1;ax/=al;az/=al
  const sig=Math.min(3,.42/(1.25*want))
@@ -17383,6 +17384,7 @@ function applyHit26(a,dmg,head){
  }else if(a.ai26){
   // 中弹未倒：记下这种战术挨打了（降低该战术权重），立刻打断当前战术，由评分器按伤势决定换位侧闪还是进掩体
   glHurt(a)
+  a.cd=Math.max(a.cd||0,.16+Math.random()*.12);a.aim26=Math.min(a.aim26||0,.06)
   a.ai26.nextTry=0;a.ai26.g=null;a.ai26.strafeT=0;a.ai26.hurtT=time;a.ai26.role=null;a.ai26.thinkAt=0
   const cv=a.ai26.cov
   if(cv&&cv.poly)(a.bad27||(a.bad27=new Set())).add(cv.poly)
