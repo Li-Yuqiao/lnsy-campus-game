@@ -12647,12 +12647,14 @@ function newCine23(){
         D=texture2D(tLow,c33+t*vec2(-1.,0.)).rgb,E=texture2D(tLow,c33).rgb,F=texture2D(tLow,c33+t*vec2(1.,0.)).rgb,
         G=texture2D(tLow,c33+t*vec2(-1.,-1.)).rgb,H=texture2D(tLow,c33+t*vec2(0.,-1.)).rgb,I=texture2D(tLow,c33+t*vec2(1.,-1.)).rgb;
    gl_FragColor=vec4((E*.25+(B+D+F+H)*.125+(A+C+G+I)*.0625)*uWeight,1.);}`})
- const compU={tScene:{value:sceneRT.texture},tAO:{value:aoBlurRT.texture},tBloom:{value:bloomRTs[0].texture},uPix:{value:new bt()},uExposure:{value:1},uBloom:{value:.055},uAO:{value:.68},uVig:{value:.17},uSat:{value:1.04},uGrain:{value:.022},uCA:{value:.00045},uTime:{value:0}}
+ const compU={tScene:{value:sceneRT.texture},tAO:{value:aoBlurRT.texture},tBloom:{value:bloomRTs[0].texture},tDepth:{value:depth},uPix:{value:new bt()},uExposure:{value:1},uBloom:{value:.055},uAO:{value:.68},uVig:{value:.17},uSat:{value:1.04},uGrain:{value:.022},uCA:{value:.00045},uTime:{value:0},uNear:{value:.1},uFar:{value:2600},uDofPx:{value:2},uSunUV:{value:new bt(.5,.5)},uSunAmt:{value:0},uSunCol:{value:new k(1,.8,.6)}}
  const compMat=new es({depthTest:false,depthWrite:false,toneMapped:false,uniforms:compU,vertexShader:fullVS,fragmentShader:`
  varying vec2 c33;
- uniform sampler2D tScene,tAO,tBloom;
- uniform vec2 uPix;
- uniform float uExposure,uBloom,uAO,uVig,uSat,uGrain,uCA,uTime;
+ uniform sampler2D tScene,tAO,tBloom,tDepth;
+ uniform vec2 uPix,uSunUV;
+ uniform float uExposure,uBloom,uAO,uVig,uSat,uGrain,uCA,uTime,uNear,uFar,uDofPx,uSunAmt;
+ uniform vec3 uSunCol;
+ float linD(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
  vec3 rrt(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
  vec3 aces(vec3 color){
    const mat3 IN=mat3(vec3(.59719,.076,.0284),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));
@@ -12667,6 +12669,31 @@ function newCine23(){
    vec3 col=vec3(texture2D(tScene,uv+ca).r,texture2D(tScene,uv).g,texture2D(tScene,uv-ca).b);
    vec3 nb=(texture2D(tScene,uv+vec2(uPix.x,0.)).rgb+texture2D(tScene,uv-vec2(uPix.x,0.)).rgb+texture2D(tScene,uv+vec2(0.,uPix.y)).rgb+texture2D(tScene,uv-vec2(0.,uPix.y)).rgb)*.25;
    col+=clamp((col-nb)*.36,-.12*abs(col)-.006,.12*abs(col)+.006);
+   // Far-field depth of field: focus stays on the campus foreground, distant buildings and canopies soften.
+   float zc=linD(texture2D(tDepth,uv).x);
+   float coc=smoothstep(20.,140.,zc);
+   if(coc>.012){
+     vec3 acc=col;float ws=1.;
+     for(int i=0;i<8;i++){
+       float a=float(i)*2.39996323+.7,rr=sqrt((float(i)+.5)/8.);
+       vec2 su=clamp(uv+vec2(cos(a),sin(a))*rr*uPix*coc*uDofPx,.001,.999);
+       float zs=linD(texture2D(tDepth,su).x);
+       float w=smoothstep(zc-2.2,zc-.3,zs);
+       acc+=texture2D(tScene,su).rgb*w;ws+=w;
+     }
+     col=mix(col,acc/ws,coc);
+   }
+   // Sun shafts: radial march toward the sun through bright sky gaps.
+   if(uSunAmt>.002){
+     vec2 delta=(uSunUV-uv)*.1,p=uv;float w=1.,ws=0.;vec3 acc=vec3(0.);
+     for(int i=0;i<10;i++){
+       p+=delta;
+       vec3 sc=texture2D(tScene,clamp(p,.001,.999)).rgb;
+       float br=max(sc.r,max(sc.g,sc.b));
+       acc+=min(sc,vec3(3.))*smoothstep(.8,1.7,br)*w;ws+=w;w*=.86;
+     }
+     col+=acc/ws*uSunAmt*uSunCol;
+   }
    float ao=texture2D(tAO,uv).r;
    vec3 bloom=texture2D(tBloom,uv).rgb;
    float lum=dot(col,vec3(.2126,.7152,.0722));
@@ -12687,20 +12714,36 @@ function newCine23(){
    gl_FragColor=vec4(clamp(col,0.,1.),1.);
  }`})
  const passes=[pass(aoMat),pass(blurMat),pass(preMat),pass(downMat),pass(upMat),pass(compMat)]
+ const sunV23=new k(),sunW23=new k()
  function run(){
    an.getDrawingBufferSize(size)
    const w=Math.max(4,size.x|0),h=Math.max(4,size.y|0)
    if(sceneRT.width!==w||sceneRT.height!==h){
-     sceneRT.setSize(w,h);preU.uTexel.value.set(1/w,1/h);compU.uPix.value.set(1/w,1/h)
+     sceneRT.setSize(w,h);preU.uTexel.value.set(1/w,1/h);compU.uPix.value.set(1/w,1/h);compU.uDofPx.value=2.6*h/900
      const aw=Math.max(1,w>>1),ah=Math.max(1,h>>1)
      aoRT.setSize(aw,ah);aoBlurRT.setSize(aw,ah);aoU.uPix.value.set(1/aw,1/ah);blurU.uPix.value.set(1/aw,1/ah)
      let bw=aw,bh=ah
      bloomRTs.forEach(rt=>{rt.setSize(bw,bh);bw=Math.max(1,bw>>1);bh=Math.max(1,bh>>1)})
    }
    aoU.uProj.value.copy(Ke.projectionMatrix);aoU.uProjInv.value.copy(Ke.projectionMatrixInverse)
-   aoU.uNear.value=blurU.uNear.value=Ke.near;aoU.uFar.value=blurU.uFar.value=Ke.far
+   aoU.uNear.value=blurU.uNear.value=compU.uNear.value=Ke.near;aoU.uFar.value=blurU.uFar.value=compU.uFar.value=Ke.far
    preU.uThresh.value=1.12-.3*$t.night;preU.uKnee.value=.26
    compU.uExposure.value=an.toneMappingExposure*1.05;compU.uTime.value=performance.now()*.001
+   const sd=$t.sunDir,e=Ke.matrixWorldInverse.elements,p=Ke.projectionMatrix.elements;let sunAmt=0;
+   if(sd.y>.03){
+     const wx=Ke.position.x+sd.x*800,wy=Ke.position.y+sd.y*800,wz=Ke.position.z+sd.z*800;
+     const vx=e[0]*wx+e[4]*wy+e[8]*wz+e[12],vy=e[1]*wx+e[5]*wy+e[9]*wz+e[13],vw=-(e[2]*wx+e[6]*wy+e[10]*wz+e[14]);
+     if(vw>.5){
+       const nx=vx*p[0]/vw,ny=vy*p[5]/vw,fade=1-Math.max(0,Math.max(Math.abs(nx),Math.abs(ny))-1)/.3;
+       if(fade>0){
+         const over=Math.max($t.wet.rain*.6,$t.wet.snow*.5,$t.wet.fog*.55,Math.min(1,$t.cloud*.85)),lowSun=1-Math.min(1,Math.max(0,(sd.y-.04)*2.6));
+         sunAmt=Math.max(0,fade)*(.22+.78*lowSun)*(1-over*.85)*Math.max(0,1-$t.night*.9)*.8;
+         compU.uSunUV.value.set(nx*.5+.5,ny*.5+.5);
+         compU.uSunCol.value.set($t.cur.sunColor.r,$t.cur.sunColor.g,$t.cur.sunColor.b);
+       }
+     }
+   }
+   compU.uSunAmt.value=sunAmt
    cineEnvSync23()
    const auto=an.autoClear
    an.setRenderTarget(sceneRT)
@@ -18353,7 +18396,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           <button data-quality="high">精细</button>
           <button data-quality="cine">电影</button>
         </div>
-        <p class="help-p dim">画质会按设备显卡自动选择，帧率持续偏低时还会自动降低分辨率与画质档位，也可以随时在这里手动切换。「电影」面向 RTX 30 系及以上的独立显卡：4× 抗锯齿、环境光遮蔽、泛光、天空环境光照、4096 软阴影与 4K 级渲染分辨率，画面更接近照片；「精细」保留软阴影与开镜后处理，适合独显与近年的核显；「均衡」使用普通阴影与较低渲染分辨率；「流畅」关闭实时阴影、草丛与池塘倒影，适合低端核显、手机或发热时使用。</p>
+        <p class="help-p dim">画质会按设备显卡自动选择，帧率持续偏低时还会自动降低分辨率与画质档位，也可以随时在这里手动切换。「电影」面向 RTX 30 系及以上的独立显卡：4× 抗锯齿、环境光遮蔽、泛光、景深与迎着太阳的光晕、天空环境光照、2K 高清材质、4096 软阴影与 4K 级渲染分辨率，画面更接近照片；「精细」保留软阴影与开镜后处理，适合独显与近年的核显；「均衡」使用普通阴影与较低渲染分辨率；「流畅」关闭实时阴影、草丛与池塘倒影，适合低端核显、手机或发热时使用。</p>
         <h3>数据与版权</h3>
         <p class="help-p">
           校园建筑、道路、球场等几何数据 © OpenStreetMap contributors，遵循 ODbL 1.0 许可。
