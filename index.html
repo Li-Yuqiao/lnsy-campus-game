@@ -13781,10 +13781,12 @@ function release(){triggers.clear();down=zoom=false;zoomLatch=false;zoomDownAt=-
 function select(i){
  if(!can())return
  first26();held26.pivot.visible=false
+ const sw26=armed&&gun!==i
  gun=i;slots26[+energy]=i;held26=model26(i)
  active=true;reload=0;relHalf=false;cool=swapDelay26[i]??.13;kick=0;lightTime=0;flare.visible=false;bloom26=0;recIdx26=0;recT26=-9
  theme26()
  zoom=false;zoomLatch=false;zoomDownAt=-1;message(guns[i][0],.58)
+ if(sw26)stepNoise26(P.x,P.z,.3)
 }
 function theme26(){
   const accent=energy?'#'+tint26[gun].toString(16).padStart(6,'0'):'#e7c387'
@@ -13806,6 +13808,7 @@ function finishReload(){
  const need=guns[gun][3]-mag[gun],take=Math.min(need,reserve[gun])
  mag[gun]+=take;reserve[gun]-=take
  tone(1450,.03,0,.06,0);tone(880,.04,0,.07,.05);tone(610,.06,0,.08,.1);buzz(8)
+ stepNoise26(P.x,P.z,.5)
 }
 const drops=[],decals=[],decalGeo=new ot(.085,.085,.014,8)
 let decalIdx=0
@@ -21252,7 +21255,7 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           枪感与战术：腰射、跑动、腾空时弹道散布变大，开镜、下蹲更稳，准星外圈随实际散布实时伸缩；每把枪有独立的垂直上跳与左右摆动后坐力，
           连发越久越难压，停火后只自动回正一部分，需要自己压枪；冲锋枪、手枪、霰弹枪远距离伤害衰减。命中弹出伤害数字（爆头橙色、击杀红色），
           准星出现命中 × / 爆头红 × / 击杀红环；击杀有短暂顿挫与镜头冲击；枪声按枪械区分（冲锋枪短促、栓动步枪低沉长尾），枪口到弹着点有曳光。
-          对追捕保安持续压制射击（子弹从他身旁掠过）会让他躲闪、打不准；近处跑动会被听到脚步；近距离的保安会打 2–3 发短点射；被击中时准星也会短暂扩散。
+          对追捕保安持续压制射击（子弹从他身旁掠过）会让他躲闪、打不准；近处跑动、换弹与切枪声都会被保安听到；近距离的保安会打 2–3 发短点射；被击中时准星也会短暂扩散。
           保安打空弹匣会进掩体换弹并喊话，是压上的好时机；H9 栓动步枪躯干一枪即可击倒保安；弹匣剩最后五分之一时每发会有一声轻提示音。
           盾量低于三成时屏幕边缘泛起红色脉动并伴随心跳声，越低越快越强——该找掩体了（单机与联机同样生效）。
           敌方子弹从你身旁呼啸掠过会累积「被压制」：准星扩散加剧、屏幕边缘发暗，脱离火力约一秒后恢复。
