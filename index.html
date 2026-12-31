@@ -13534,7 +13534,7 @@ const events=Array.from({length:36},(_,i)=>{
  const el=i<6?sparkPlane(scene,0xffce86):new M(new Pt(2.35,2.35),new se({map:ion26,transparent:true,depthWrite:false}))
  scene.add(el);el.visible=false;el.speed=v();return el
 })
-let serial=0,counter=0,smokeIndex=0,lightTime=0,returnPitch=0,roll24=0,shake=0,shotCount=0,returnYaw=0,recIdx26=0,recT26=-9
+let serial=0,counter=0,smokeIndex=0,lightTime=0,returnPitch=0,roll24=0,shake=0,shotCount=0,returnYaw=0,recIdx26=0,recT26=-9,hitStop26=0
 function particles(pos,actor,muzzle=false){
  const count=muzzle?1:relief23?3:6
  for(let j=0;j<count;j++){
@@ -13543,6 +13543,17 @@ function particles(pos,actor,muzzle=false){
    p.bright=muzzle;p.radius=muzzle?.38:actor?.011:.009
    p.speed.set(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(muzzle?0:2)
    p.material.color.setHex(energy&&!muzzle?tint26[gun]:muzzle?0xffdc96:actor?0xb8ab95:j<2?0xffb546:0xbfa88c)
+ }
+}
+// 命中火花：复用高亮光斑槽（0–5），爆头/击杀偏橙红，体感更"打到了"
+function hitSpark26(pos,head,kill){
+ const n=relief23?2:kill?4:head?3:2
+ for(let j=0;j<n;j++){
+   const p=events[serial++%6]
+   p.position.copy(pos);p.visible=true;p.life=p.maxLife=(kill?.13:.085)+Math.random()*.05
+   p.bright=true;p.radius=(kill?.2:head?.19:.15)*(.75+Math.random()*.5)
+   p.speed.set(Math.random()-.5,Math.random()-.2,Math.random()-.5).multiplyScalar(kill?3.4:2.2)
+   p.material.color.setHex(head||kill?0xff8a52:0xffe3a6)
  }
 }
 // Reuse the beam meshes. Endpoints are world-space and the core fades before its halo.
@@ -14611,7 +14622,7 @@ function first26(){
  else nt.viewMode=0
 }
 function mounted26(){
- release();returnPitch=0;shake=0;returnYaw=0
+ release();returnPitch=0;shake=0;returnYaw=0;hitStop26=0
  if(!riding26())return
  if(active)first26()
 }
@@ -15825,7 +15836,7 @@ function pvAwardKill(killerId,killerName,pts,head){
  const e=pvSb(killerId,killerName); e.k++; e.st++; if(e.st>(e.ms||0))e.ms=e.st; e.s+=pts; if(head)e.hs++
  if(killerId===pv.id){
   rkAdd(pts,'k'); msnAdd('k'); if(head){ msnAdd('hs'); rkAdd(0,'hs') }
-  killMark=.36
+  killMark=.36;hitStop26=Math.max(hitStop26,head?.08:.05)
   const mk=pv.mk||(pv.mk={n:0,t:-9})
   if(time-mk.t<3.2)mk.n++; else mk.n=1
   mk.t=time
@@ -16012,7 +16023,8 @@ function pvSendHit(r,dmg,head){
  MP.relay({t:'hit',to:r.id,dmg:dmg,head:!!head})
  lifeDmg+=dmg
  hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
- if(head)headHit=.3
+ shake=Math.min(.12,shake+(head?.02:.011))
+ if(head){headHit=.3;tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055)}
 }
 function pvAimHit(o,dx,dy,dz,maxT){
  if(!pv||pv.phase==='end')return null
@@ -16645,7 +16657,7 @@ function cpAwardKill(killerId,killerName,pts,head){
  const e=cpSb(killerId,killerName); e.k++; e.st++; if(e.st>(e.ms||0))e.ms=e.st; e.s+=pts; if(head)e.hs++
  if(killerId===cp33.id){
   rkAdd(pts,'k'); msnAdd('k'); if(head){ msnAdd('hs'); rkAdd(0,'hs') }
-  killMark=.36
+  killMark=.36;hitStop26=Math.max(hitStop26,head?.08:.05)
   const mk=cp33.mk||(cp33.mk={n:0,t:-9})
   if(time-mk.t<3.2)mk.n++; else mk.n=1
   mk.t=time
@@ -16852,7 +16864,8 @@ function cpSendHit(r,dmg,head){
  cpNet({t:'hit',to:r.id,dmg:dmg,head:!!head})
  lifeDmg+=dmg
  hit=.16; lastHit={dmg:dmg,head:!!head,guard:false,mp:true,t:time}
- if(head)headHit=.3
+ shake=Math.min(.12,shake+(head?.02:.011))
+ if(head){headHit=.3;tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055)}
 }
 function cpAimHit(o,dx,dy,dz,maxT){
  if(!cp33||cp33.dead)return null
@@ -17258,9 +17271,10 @@ function traceShot(o,dx,dy,dz,list){
 function applyHit26(a,dmg,head){
  a.impact24=.39;a.side24=Math.random()<.5?-1:1
  hit=.16;quiet=0;report23=time;lkAt={x:P.x,z:P.z};for(let b of guards)b.last={x:P.x,z:P.z};const hot0=heat>0
+ shake=Math.min(.12,shake+(head?.02:.011))
  heat=Math.min(5,heat+(a.guard?.85:.45))
  lastHit={dmg:Math.round(dmg*10)/10,head,guard:!!a.guard,t:time}
- if(head){headHit=.3;tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);buzz(16)}else{tone(1740,.1,0,.08);buzz(9)}
+ if(head){headHit=.3;tone(2400,.14,0,.11);tone(1120,.1,0,.06,.03);tone(640,.07,0,.07);buzz(16)}else{tone(1740,.1,0,.08);tone(300,.045,0,.055);buzz(9)}
  if(!a.guard){
   a.angry=12;a.pause=.25;a.cd=Math.min(a.cd??0,.55);startFight27(a)
   // 枪声惊动附近最近的两名路人，他们也会一起找掩体还击
@@ -17277,7 +17291,7 @@ function applyHit26(a,dmg,head){
  a.hp=(a.hp??150)-dmg
  if(a.hp<=0){
   tags++;if(head)heads++;streak++;streakT=time;if(streak>maxStreak)maxStreak=streak
-  killMark=.36;killSfx(streak);a.angry=0;a.hp=a.guard?120:150
+  killMark=.36;hitStop26=Math.max(hitStop26,head?.085:.055);killSfx(streak);a.angry=0;a.hp=a.guard?120:150
   if(a.guard){glW(glRole(a)||'fire',-.06);glSave(true);if(cp33){const gi=guards.indexOf(a);if(gi>=0)cpNet({t:'gd',k:cp33.id,head:!!head,i:gi,x:+a.x.toFixed(1),z:+a.z.toFixed(1)});a.remote26=null;cpAwardGuard(cp33.id,cp33.me.name,!!head)}releaseGuard(a);a.stun=0}else{a.out=0}
   a.down=true;a.pause=0;a.v=0;a.down24=0;a.crouch26=0;a.nav27=null;a.cover27=null;a.calm27t=null;a.aim26=0
   if(!a.guard&&!a.roam26){a.roam26={x:a.x,z:a.z};a.rx26=a.x;a.rz26=a.z}
@@ -17353,7 +17367,7 @@ function shoot(){
   if(pvHits.size){shotsHit++;for(const h of pvHits.values()){if(cp33)cpSendHit(h,h.dmg,h.head);else pvSendHit({id:h.id,head:h.head},h.dmg,h.head)}}
   if(!hits.size)return
   shotsHit++
-  for(const [a,h] of hits)applyHit26(a,h.dmg,h.head)
+  for(const [a,h] of hits){applyHit26(a,h.dmg,h.head);hitSpark26(v(a.x,a.ground+1.18*a.scale,a.z),h.head,false)}
   return
  }
  const res=traceShot(o,d.x,d.y,d.z,list),end=v(res.x,res.y,res.z)
@@ -17362,8 +17376,8 @@ function shoot(){
  discharge();if(energy)beam26(end)
  scarePeople(o.x,o.z,15,1.6);gunNoise26(o.x,o.z,34)
  if(!mag[gun])charge()
- if(ph){particles(end,true);shotsHit++;if(cp33)cpSendHit(ph,power*(ph.head?2.2:1),ph.head);else pvSendHit(ph,power*(ph.head?2.2:1),ph.head);return}
- if(res.target){particles(end,true);shotsHit++;applyHit26(res.target,power*(res.head?(energy?1.8:2.2):1),res.head);return}
+ if(ph){particles(end,true);hitSpark26(end,ph.head,false);shotsHit++;if(cp33)cpSendHit(ph,power*(ph.head?2.2:1),ph.head);else pvSendHit(ph,power*(ph.head?2.2:1),ph.head);return}
+ if(res.target){particles(end,true);shotsHit++;const dm=power*(res.head?(energy?1.8:2.2):1),kh=(res.target.hp??150);applyHit26(res.target,dm,res.head);hitSpark26(end,res.head,kh-dm<=0);return}
  if(res.limit<59.98){
   particles(end,false)
   if(!energy)bulletMark(res)
@@ -17397,6 +17411,7 @@ function gunNoise26(x,z,r){
  if(!heat)heat=.96
 }
 function update(dt){
+ if(hitStop26>0){ hitStop26-=dt; dt*=.26 }
  P=we.active?.position??nt.position
  const ride=riding26()
  if(ride){ returnPitch=0; returnYaw=0 }
@@ -17714,7 +17729,7 @@ function update(dt){
  hud.style.boxShadow=damage>0?'inset 0 0 90px #ff422999':'none'
 }
 initMission26();theme26();if(mode26==='free')message(Cn?'按住开火并滑动瞄准 · 点「开镜」切换瞄准镜、按住屏息 · 「雷」「烟」键投掷手雷与烟雾弹':'左键或 I 开火 · 右键开镜（轻点可常开，再点关闭）· 按住 F 蓄力扔手雷 · 按住 9 扔烟雾弹 · Shift 屏息 · Z 蹲伏 · 滚轮切枪',5);else message(ms.intro,5.5)
-return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,profileToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,bloom:+bloom26.toFixed(4),spread:+spreadNow26().toFixed(4),mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,profileOpen:profOpen,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
+return {update,overlay,hand,release,mounted26,onRunOver,sbToggle,profileToggle,depDeploy,radioToggle,radioKey,msnAdd,get deploy(){try{return depSpec()}catch(e){return null}},mpMsg:mpMsg33,mpSys:mpSys33,get ridingAim(){return active&&riding26()&&we.viewMode===1},get stats(){return {energy,heat,shield,tags,mag,reserve:reserve[gun],recovery,armed,guards,gun,quiet,shotCount,reload,down,ads,lightTime,bloom:+bloom26.toFixed(4),spread:+spreadNow26().toFixed(4),hitStop:+hitStop26.toFixed(3),mode:mode26,learn:{lv:gl.lv,xp:gl.xp,fights:gl.fights,wins:gl.wins,w:{...gl.w}},coop:cp33?{id:cp33.id,global:!!cp33.global,isHost:cp33.isHost,host:cp33.host,code:cp33.code,netDown:cp33.netDown,dead:cp33.dead,respawnT:+Math.max(0,cp33.respawnT).toFixed(2),dmgBy:cp33.dmgBy,sb:cp33.sb,lastRadio:cp33.lastRadio||null,radioOpen:radOpen,newMedals:(cp33.newMedals||[]).slice(),peers:cp33.peers.map(p=>({id:p.id,name:p.name,x:+p.x.toFixed(1),y:+p.y.toFixed(1),z:+p.z.toFixed(1),vis:p.vis,alive:p.salive,hp:p.shp,w:p.w,left:p.left,spotted:(p.spotted||0)>time,style:p.style?p.style.slice():null}))}:null,sbOpen:sbHold||sbPin,rank:Object.assign({xp:rank31.xp,k:rank31.k,d:rank31.d,a:rank31.a,cap:rank31.cap,gd:rank31.gd,spot:rank31.spot,msn:rank31.msn,hs:rank31.hs,dom:rank31.dom,win:rank31.win,mvp:rank31.mvp,wstreak:rank31.wstreak,wbest:rank31.wbest},rkInfo(rank31.xp)),missions:msnList(),medals:mdList(),radarDrawn:radarN,profileOpen:profOpen,lastDeath:((typeof pv!=='undefined'&&pv&&pv.lastDeath)||(typeof cp33!=='undefined'&&cp33&&cp33.lastDeath)||null),board:pv?pv.sb:(cp33?cp33.sb:null),mission:ms,breath,breathHold,breathLock,scoped:scoped26,sway:[swayY,swayP],lookScale:nt.lookScale,streak,maxStreak,heads,shotsFired,shotsHit,lastHit,drops:drops.filter(d=>d.on).map(d=>({x:d.x,z:d.z,amt:d.amt,nade:d.nade||0})),decals:decals.length,nades,enemyNades:enemyNadeLive,nadesLive:nades26.filter(n=>n.on).map(n=>({x:+n.x.toFixed(2),y:+n.y.toFixed(2),z:+n.z.toFixed(2),fuse:+n.fuse.toFixed(2),owner:n.owner})),smokes,smokeCool,smokesLive:smokes26.filter(s=>s.on).map(s=>({x:+s.x.toFixed(1),z:+s.z.toFixed(1),t:+s.t.toFixed(1)})),smokeCans:smokeCans26.filter(n=>n.on).length,charge:chg26?{kind:chg26.kind,t:+chg26.t.toFixed(2)}:null,fxBoom:boomPuffs26.filter(p=>p.on).length,scorch:scorchDecals26.filter(s=>s.on).length,pvp:mode26==='pvp'&&pv?pvStats():null}}}
 }
 
 
@@ -20051,6 +20066,10 @@ body.handheld24 #hud #map-fps{top:calc(240px + var(--safe-top));right:8px}
 #laser21>div#aim21.scope.hit26.head26::before{left:50%;top:50%;margin:-13px 0 0 -13px}
 #laser21>div#aim21.kill26.hit26::before{filter:drop-shadow(0 0 5px #ff5a3c)}
 #laser21>div#aim21:not(.kill26):not(.scope)::after{content:"";position:absolute;left:50%;top:50%;width:var(--sp26,0px);height:var(--sp26,0px);margin:calc(var(--sp26,0px) * -0.5) 0 0 calc(var(--sp26,0px) * -0.5);border-radius:50%;border:1.5px solid #ffffffb0;box-shadow:0 0 0 1px #00000055;pointer-events:none;opacity:var(--sp26o,0);box-sizing:border-box}
+@keyframes hitPop26{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+#laser21>div#aim21.hit26::before{animation:hitPop26 .13s ease-out}
+@keyframes killPop26{0%{transform:scale(.5)}100%{transform:scale(1.12)}}
+#laser21>div#aim21.kill26::after{animation:killPop26 .22s ease-out}
 .trials26{margin-top:10px;gap:10px}
 .trials26 .trials-label{font-size:11px;letter-spacing:.24em;color:#f3eddf99;align-self:center;white-space:nowrap}
 #start .trial26{border-color:#e8b96a66;color:#ffe6b8}
