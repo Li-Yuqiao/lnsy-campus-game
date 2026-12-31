@@ -15470,7 +15470,7 @@ const MSN31_POOL=[
  {id:'k',name:'击倒 5 名对手',kind:'k',need:5,xp:200},
  {id:'hs',name:'爆头击倒 2 名对手',kind:'hs',need:2,xp:150},
  {id:'a',name:'完成 2 次助攻',kind:'a',need:2,xp:150},
- {id:'cap',name:'夺旗得分 1 次',kind:'cap',need:1,xp:250},
+ {id:'cap',name:'夺旗或占点得分 1 次',kind:'cap',need:1,xp:250},
  {id:'gd',name:'击倒 3 名保安',kind:'gd',need:3,xp:150},
  {id:'spot',name:'标记 3 名敌人',kind:'spot',need:3,xp:120},
  {id:'radio',name:'发送 2 条无线电',kind:'radio',need:2,xp:80},
@@ -15663,12 +15663,22 @@ function pvPos(id){
  const s=pv.st[id]; if(s)return s
  const p=pv.peers.find(q=>q.id===id); return p&&p.vis?{x:p.sx,z:p.sz,alive:!!p.salive}:null
 }
+function pvCapAward(ids,pts){
+ if(!pv||!Array.isArray(ids))return
+ for(const id of ids){
+  if(!id)continue
+  const e=pvSb(id,pvSbNameOf(id)); e.s+=pts; e.cap=(e.cap||0)+1
+  if(id===pv.id){ message('占领据点 +'+pts,1.6); kfPush('<span style="color:#8fffe0">[占点]</span> <b>'+sbEsc(pvSbNameOf(id))+'</b> 占领据点 +'+pts,true); rkAdd(pts,'cap'); msnAdd('cap') }
+ }
+}
 function pvEv(s,c,extra){
  if(!pv)return
  pv.ev={n:++pv.evN,s:s,c:c||'info'}
  if(extra&&extra.by){ pv.ev.by=extra.by; if(extra.cap)pv.ev.cap=1 }
+ if(extra&&extra.cb&&extra.cb.length)pv.ev.cb=extra.cb
  if(s){ message(s,1.8); if(c==='score')kfPush('<b>'+sbEsc(s)+'</b>',false) }
  if(extra&&extra.by&&extra.cap){ const e=pvSb(extra.by,pvSbNameOf(extra.by)); e.s+=300; e.cap=(e.cap||0)+1; if(extra.by===pv.id){ message('夺旗得分 +300',1.6); rkAdd(300,'cap'); msnAdd('cap') } }
+ if(extra&&extra.cb&&extra.cb.length)pvCapAward(extra.cb,200)
  if(c==='score'){tone(660,.12,0,.12);tone(990,.16,0,.1,.1)}
 }
 function pvSb(id,name){
@@ -15803,7 +15813,8 @@ function pvDie(killerId,head){
  kfPush(killerId?'<b>'+sbEsc(kn)+'</b> 击倒 <b>'+sbEsc(pv.me.name)+'</b>'+(head?'<span class="hs">爆头</span>':''):'<b>'+sbEsc(pv.me.name)+'</b> 倒下了',false)
  release(); nt.resetInput(); nt.enabled=false
  message(kn?'你被 '+kn+' 击倒 · '+Math.ceil(pv.respawnT)+' 秒后自动部署（可选重生点）':'你倒下了 · '+Math.ceil(pv.respawnT)+' 秒后自动部署',2.2)
- MP.relay({t:'dead',k:killerId||'',head:!!head,a:as})
+ const objF=pv.mode==='dom'&&pv.pts&&pv.pts.some(pt=>Math.hypot(P.x-pt.x,P.z-pt.z)<PV_DOMR26)?1:0
+ MP.relay({t:'dead',k:killerId||'',head:!!head,a:as,obj:objF})
  if(pv.isHost)pvHostDead(pv.id,killerId||'')
 }
 function pvRespawn(sel){
@@ -15972,14 +15983,14 @@ function pvHostDom(dt){
  if(!pv||pv.mode!=='dom'||!pv.pts)return
  pv.st[pv.id]=pv.dead?{x:P.x,z:P.z,alive:false}:{x:P.x,z:P.z,alive:true}
  for(const pt of pv.pts){
-  let cr=0,cb=0
+  let cr=0,cb=0; const idsR=[],idsB=[]
   for(const r of pv.roster){
-   if(r.id===pv.id){ if(!pv.dead&&Math.hypot(P.x-pt.x,P.z-pt.z)<PV_DOMR26)cr++; continue }
+   if(r.id===pv.id){ if(!pv.dead&&Math.hypot(P.x-pt.x,P.z-pt.z)<PV_DOMR26){ if(r.team==='red'){cr++;idsR.push(r.id)} else if(r.team==='blue'){cb++;idsB.push(r.id)} } continue }
    const p=pv.peers.find(q=>q.id===r.id)
    if(!p||p.left)continue
    const pos=pvPos(r.id)
    if(!pos||!pos.alive)continue
-   if(Math.hypot(pos.x-pt.x,pos.z-pt.z)<PV_DOMR26){ if(r.team==='red')cr++; else if(r.team==='blue')cb++ }
+   if(Math.hypot(pos.x-pt.x,pos.z-pt.z)<PV_DOMR26){ if(r.team==='red'){cr++;idsR.push(r.id)} else if(r.team==='blue'){cb++;idsB.push(r.id)} }
   }
   const team=(cr>0&&cb===0)?'red':(cb>0&&cr===0)?'blue':''
   if(!team){
@@ -15996,7 +16007,8 @@ function pvHostDom(dt){
     pt.own=''; pt.p=0; pt.by=''
    } else {
     pt.own=team; pt.p=1; pt.by=team
-    pvEv((team==='red'?'红队':'蓝队')+'占领 '+pt.id+' 点 · '+pt.name,'score')
+    const capIds=team==='red'?idsR:idsB
+    pvEv((team==='red'?'红队':'蓝队')+'占领 '+pt.id+' 点 · '+pt.name,'score',capIds.length?{cb:capIds}:undefined)
    }
    pv.hostT=0
   }
@@ -16047,6 +16059,7 @@ function pvApplyFl(d){
   pv.evN=d.ev.n
   if(d.ev.s){ message(d.ev.s,1.8); if(d.ev.c==='score')kfPush('<b>'+sbEsc(d.ev.s)+'</b>',false) }
   if(d.ev.by&&d.ev.cap){ const e=pvSb(d.ev.by,pvSbNameOf(d.ev.by)); e.s+=300; e.cap=(e.cap||0)+1; if(d.ev.by===pv.id){ message('夺旗得分 +300',1.6); rkAdd(300,'cap'); msnAdd('cap') } }
+  if(Array.isArray(d.ev.cb)&&d.ev.cb.length)pvCapAward(d.ev.cb,200)
   if(d.ev.c==='score'){tone(660,.12,0,.12);tone(990,.16,0,.1,.1)}
  }
  if(pv.phase==='end'){ pvCheckWin(); pvShowEnd() }
@@ -16056,16 +16069,17 @@ function pvFeed(victim,d){
  const k=d.k||'', head=!!d.head
  const btyOk=!!(pv.bty&&pv.bty.id===victim&&pv.timeLeft>pv.bty.until)
  const btyHit=!!(btyOk&&k&&k!==victim)
+ const objHit=!!(pv.mode==='dom'&&pv.pts&&k&&k!==victim&&(d.obj!==undefined?d.obj:(function(vp){ return !!vp&&pv.pts.some(pt=>Math.hypot(vp.x-pt.x,vp.z-pt.z)<PV_DOMR26) })(pvPos(victim))))
  const vname=pvSbNameOf(victim)||'玩家'
  const vic=pvSb(victim,vname); vic.d++; vic.st=0
  if(k&&k!==victim){
   const kname=pvSbNameOf(k)
-  const pts=100+(head?25:0)+(btyHit?150:0)
+  const pts=100+(head?25:0)+(btyHit?150:0)+(objHit?50:0)
   pvAwardKill(k,kname,pts,head)
   if(Array.isArray(d.a))for(const aid of d.a){ if(!aid||aid===k||aid===victim)continue; const ae=pvSb(aid,pvSbNameOf(aid)); ae.a++; ae.s+=40; if(aid===pv.id){ message('助攻 '+kname+' 击倒 '+vname+' +40',1.3); rkAdd(40,'a'); msnAdd('a') } }
-  kfPush('<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(btyHit?' · ★悬赏 +150':''),k===pv.id)
-  if(k===pv.id)message('击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀 +150':''),1.6)
-  else if(victim!==pv.id)message(kname+' 击倒了 '+vname+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀':''),1.4)
+  kfPush('<b>'+sbEsc(kname)+'</b> 击倒 '+sbEsc(vname)+(head?'<span class="hs">爆头</span>':'')+(btyHit?' · ★悬赏 +150':'')+(objHit?' · 据点 +50':''),k===pv.id)
+  if(k===pv.id)message('击倒 '+vname+' +'+pts+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀 +150':'')+(objHit?' · 据点击杀 +50':''),1.6)
+  else if(victim!==pv.id)message(kname+' 击倒了 '+vname+(head?' · 爆头':'')+(btyHit?' · 悬赏击杀':'')+(objHit?' · 据点击杀':''),1.4)
  } else {
   kfPush('<b>'+sbEsc(vname)+'</b> 倒下了',false)
  }
@@ -16302,7 +16316,7 @@ function pvBoardSpec(){
   sub:'<span>'+sbEsc(info+btyTxt)+'</span><span>你的战绩：击倒 '+me.k+' · 阵亡 '+me.d+' · 助攻 '+me.a+' · 得分 '+me.s+'</span>',
   cols:['击倒','阵亡','助攻','连杀','得分'],
   rows:rowsO.map(o=>({me:o.r.id===pv.id,tm:o.r.team==='red'?'r':o.r.team==='blue'?'b':'f',tmLbl:pv.mode==='gun'?'混':(o.r.team==='red'?'红':'蓝'),name:o.r.name,cells:[o.e.k,o.e.d,o.e.a,o.e.st,o.e.s]})),
-  foot:'击倒 +100 · 爆头 +25 · 助攻 +40 · 夺旗 +300 · 悬赏击杀 +150<br>'+sbEsc(rkLine())+'<br>今日任务：'+msnFoot()}
+  foot:'击倒 +100 · 爆头 +25 · 助攻 +40 · 夺旗 +300 · 悬赏 +150 · 占点 +200 · 据点击倒 +50<br>'+sbEsc(rkLine())+'<br>今日任务：'+msnFoot()}
 }
 function pvStats(){
  if(!pv)return null
