@@ -8426,15 +8426,16 @@ function shareSky(shader){
 async function loadPhotographs(){
   const ids=["concrete_pavement_02","asphalt_02","tree_bark_03","leafy_grass","concrete_wall_004","grey_plaster"];
   const tasks=["sky","foliage","campus-cats","campus-birds","campus-quarry","campus-sakura","portraits26","tailor27","drape29",...ids,...(recoveryMode?[]:ids.map(n=>n+"_n"))];
-  const hdJob=activeQuality==="cine"&&!recoveryMode?loadHD23():null;
+  let hdJob=null;
   await Promise.all(tasks.map(async name=>{
     const im=new Image();
     const critical=name==="campus-quarry"||name==="campus-sakura";
-    if(critical)im.fetchPriority="high";
+    const keep=critical||name==="sky"||name==="portraits26"||name==="tailor27"||name==="drape29";
+    if(keep)im.fetchPriority="high";
     im.src="./art/"+name+((name==="portraits26"||name==="tailor27"||name==="drape29"||name.startsWith("campus-"))?".png":".webp");
     try{
       const ready=im.decode();
-      await Promise.race([ready,la(8500)]);
+      await Promise.race([ready,la(keep?26000:8500)]);
       if(!im.naturalWidth||!im.complete)throw Error(name);
       const tex=new ge(shrinkPhoto23(name,im));
       if(!name.endsWith("_n"))tex.colorSpace=ne;
@@ -8443,6 +8444,22 @@ async function loadPhotographs(){
       tex.needsUpdate=true;
       photographs.set(name,tex);
     }catch{
+      if(keep&&!critical){
+        // 人群与天空的关键图：首轮超时后再重试一轮，避免被同批 4K 贴图挤占带宽后退回低配外观
+        try{
+          const im2=new Image();im2.fetchPriority="high";
+          im2.src="./art/"+name+((name==="portraits26"||name==="tailor27"||name==="drape29")?".png":".webp");
+          await Promise.race([im2.decode(),la(15000)]);
+          if(im2.naturalWidth&&im2.complete){
+            const tex=new ge(shrinkPhoto23(name,im2));
+            if(!name.endsWith("_n"))tex.colorSpace=ne;
+            if(name!=="foliage")tex.wrapS=tex.wrapT=Le;
+            tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:activeQuality==="cine"?16:8);
+            tex.needsUpdate=true;photographs.set(name,tex);
+          }
+        }catch{}
+        return;
+      }
       if(!critical)return;
       const [fallback,ctx]=Ys(256),rng=ka(217);
       if(name==="campus-quarry"){
@@ -8472,6 +8489,8 @@ async function loadPhotographs(){
       })();
     }
   }));
+  // 电影档 4K 贴图包改到常规贴图（含人群/天空图集）完成后再下载，避免同批抢占带宽导致人群贴图超时
+  if(activeQuality==="cine"&&!recoveryMode)hdJob=loadHD23();
   if(hdJob)await hdJob;
   skyMap.value=photographs.get("sky");
   if(!skyMap.value)return;
