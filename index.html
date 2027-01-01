@@ -19942,16 +19942,19 @@ function advancePlayer19(player,seconds){
 }
 // ===== 元旦跨年活动（ny39）：元旦联欢 · 跨年倒计时 · 零点烟花 =====
 const ny39Signs=[["下笔有神","期末的每一道题，都像见过的老朋友。"],["林荫道很长","慢慢走，春天会自己追上来。"],["猫在等你","乌云今天也会蹲在老地方，记得带一小块面包。"],["铃声正好","该来的课一节都不会落下，该到的运气也是。"],["雪落无声","今年的第一场雪，会落在你摊开的手心里。"],["体育课不占","难得的运气，记得去操场跑两圈。"],["食堂加鸡腿","阿姨手不抖，好运自然来。"],["旗开得胜","新一年，所念皆如愿，所行皆坦途。"]];
-const ny39Pal=[[1,.08,.05],[1,.26,.04],[1,.5,.08],[1,.72,.16],[.1,1,.24],[.04,.92,.58],[.04,.68,1],[.06,.34,1],[.48,.14,1],[1,.1,.52],[1,.36,.54],[.82,.9,1]],ny39Gold=[[1,.64,.16],[1,.74,.28],[1,.84,.42]];
+const ny39Pal=[[1,.06,.04],[1,.18,.03],[1,.36,.04],[1,.55,.06],[1,.78,.12],[.72,1,.14],[.08,1,.32],[.02,.95,.66],[.03,.78,1],[.05,.45,1],[.12,.2,1],[.42,.12,1],[.72,.1,1],[1,.08,.55],[1,.25,.62],[1,.45,.75]],ny39Gold=[[1,.64,.16],[1,.74,.28],[1,.84,.42]];
+const NY39_WHEEL=[[1,.06,.04],[1,.4,.03],[1,.82,.1],[.35,1,.15],[.04,.95,.55],[.02,.72,1],[.1,.3,1],[.5,.14,1],[1,.1,.62]];
 const ny39Schemes=[
-  {a:[1,.08,.05],b:[1,.72,.16],c:[.82,.9,1]},
-  {a:[.06,.34,1],b:[.82,.9,1],c:[1,.72,.16]},
-  {a:[.1,1,.24],b:[1,.72,.16],c:[1,.26,.04]},
-  {a:[.48,.14,1],b:[.82,.9,1],c:[1,.36,.54]},
-  {a:[1,.1,.52],b:[.04,.68,1],c:[.82,.9,1]},
-  {a:[1,.5,.08],b:[1,.08,.05],c:[.1,1,.24]},
-  {a:[.04,.92,.58],b:[.48,.14,1],c:[.82,.9,1]},
-  {a:[.08,.28,1],b:[1,.72,.16],c:[.82,.9,1]}
+  {a:[1,.06,.04],b:[1,.78,.12],c:[.82,.9,1]},
+  {a:[.05,.45,1],b:[.82,.9,1],c:[1,.78,.12]},
+  {a:[.08,1,.32],b:[1,.78,.12],c:[1,.18,.03]},
+  {a:[.42,.12,1],b:[.82,.9,1],c:[1,.25,.62]},
+  {a:[1,.08,.55],b:[.03,.78,1],c:[.82,.9,1]},
+  {a:[1,.36,.04],b:[1,.06,.04],c:[.72,1,.14]},
+  {a:[.02,.95,.66],b:[.42,.12,1],c:[.82,.9,1]},
+  {a:[.12,.2,1],b:[1,.78,.12],c:[.82,.9,1]},
+  {a:[1,.45,.75],b:[1,.78,.12],c:[.82,.9,1]},
+  {a:[1,.06,.04],b:[1,.55,.06],c:[1,.78,.12]}
 ];
 function ny39Pad(n){return String(n).padStart(2,"0")}
 function ny39HMS(s){s=Math.max(0,Math.round(s));return`${ny39Pad(Math.floor(s/3600))}:${ny39Pad(Math.floor(s%3600/60))}:${ny39Pad(s%60)}`}
@@ -19997,36 +20000,35 @@ function ny39SmokeTex(){
 }
 const NY39_PT_VS=`attribute vec3 aColor;attribute float aSize;uniform float uScale;varying vec3 vCol;
 void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;
-gl_PointSize=clamp(aSize*uScale/max(1.0,-mv.z),1.0,360.0);vCol=aColor;}`;
+gl_PointSize=clamp(aSize*uScale/max(1.0,-mv.z),1.0,320.0);vCol=aColor;}`;
 const NY39_PT_FS=`varying vec3 vCol;
 void main(){vec2 q=gl_PointCoord-0.5;float r=length(q)*2.0;if(r>1.0)discard;
-float halo=pow(1.0-r,2.6);float core=pow(max(0.0,1.0-r*2.4),3.2);
-float a=halo*0.92+core*1.65;vec3 c=vCol*a*1.4;
 float lum=max(vCol.r,max(vCol.g,vCol.b));
-c+=vec3(1.0,0.95,0.86)*core*core*smoothstep(0.4,1.2,lum)*1.25;
+float core=smoothstep(0.56,0.34,r);float halo=pow(max(0.0,1.0-r),3.4);
+float a=core+halo*0.30;vec3 c=vCol*a*1.6;
+float hot=smoothstep(0.34,0.0,r);
+c+=vec3(1.0,0.95,0.88)*hot*hot*smoothstep(0.5,1.1,lum)*0.55;
 gl_FragColor=vec4(c,1.0);}`;
 const NY39_PT_FS_FL=`varying vec3 vCol;
 void main(){vec2 q=gl_PointCoord-0.5;float r=length(q)*2.0;if(r>1.0)discard;
-float halo=pow(1.0-r,2.3);float core=pow(max(0.0,1.0-r*2.2),3.0);
-float a=halo*0.9+core*1.45;vec3 c=vCol*a*1.45;
+float halo=pow(max(0.0,1.0-r),2.8);float core=pow(max(0.0,1.0-r*2.6),2.4);
+float a=halo*0.5+core*1.05;vec3 c=vCol*a*1.5;
 float ax=abs(q.x),ay=abs(q.y);
-float fx=pow(max(0.0,1.0-ax*9.0),3.0)*pow(max(0.0,1.0-ay*1.7),2.5);
-float fy=pow(max(0.0,1.0-ay*9.0),3.0)*pow(max(0.0,1.0-ax*1.7),2.5);
-float fd=pow(max(0.0,1.0-(ax+ay)*4.4),2.5)*.5;
-float flare=(fx+fy+fd)*smoothstep(0.55,0.12,r);
-c+=vec3(1.0,0.95,0.86)*flare*(0.5+0.5*max(vCol.r,max(vCol.g,vCol.b)))*0.85;
-float lum=max(vCol.r,max(vCol.g,vCol.b));
-c+=vec3(1.0,0.95,0.86)*core*core*smoothstep(0.4,1.2,lum)*1.2;
+float fx=pow(max(0.0,1.0-ax*10.0),3.5)*pow(max(0.0,1.0-ay*1.9),2.2);
+float fy=pow(max(0.0,1.0-ay*10.0),3.5)*pow(max(0.0,1.0-ax*1.9),2.2);
+float fd=pow(max(0.0,1.0-(ax+ay)*5.0),3.0)*.4;
+float flare=(fx+fy+fd)*smoothstep(0.62,0.15,r);
+c+=vec3(1.0,0.97,0.92)*flare*(0.4+0.4*max(vCol.r,max(vCol.g,vCol.b)));
 gl_FragColor=vec4(c,1.0);}`;
 const NY39_RB_VS=`attribute vec3 aDir;attribute vec3 aColor;attribute vec2 aMeta;uniform float uScale;varying vec3 vCol;varying float vSide;
 void main(){vCol=aColor;vSide=aMeta.x;vec4 mv=modelViewMatrix*vec4(position,1.0);
 vec3 dv=mat3(modelViewMatrix)*aDir;vec3 toCam=normalize(-mv.xyz);vec3 nm=cross(dv,toCam);float nl=length(nm);nm=nl>1e-5?nm/nl:vec3(1.0,0.0,0.0);
-float dist=max(1.0,-mv.z);float hw=max(aMeta.y,0.7*dist/uScale);
+float dist=max(1.0,-mv.z);float hw=max(aMeta.y,0.8*dist/uScale);
 mv.xyz+=nm*(aMeta.x*hw);gl_Position=projectionMatrix*mv;}`;
 const NY39_RB_FS=`varying vec3 vCol;varying float vSide;
-void main(){float s=abs(vSide);float edge=1.0-smoothstep(0.5,1.0,s);
-float soft=exp(-s*s*2.6)*edge;float line=pow(max(0.0,1.0-s),4.0)*0.5;
-float a=soft*1.0+line*1.15;gl_FragColor=vec4(vCol*a*1.3,1.0);}`;
+void main(){float s=abs(vSide);float edge=1.0-smoothstep(0.62,1.0,s);
+float core=exp(-s*s*20.0);float soft=exp(-s*s*4.2)*edge*0.28;
+float a=(core+soft)*edge;gl_FragColor=vec4(vCol*a*1.55,1.0);}`;
 const NY39_SM_VS=`attribute vec3 aColor;attribute float aSize;attribute float aAlpha;uniform float uScale;varying vec3 vCol;varying float vAl;
 void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;
 gl_PointSize=clamp(aSize*uScale/max(1.0,-mv.z),1.0,460.0);vCol=aColor;vAl=aAlpha;}`;
@@ -20068,7 +20070,7 @@ class Ny39Pool{
     p.crackle=o.crackle||0;
     p.s0=o.s0??.62;p.s1=o.s1??(p.s0*.55);p.szp=o.szp??1;
     p.tr=o.tr||0;p.hs=o.hs||.03;p.w0=o.w0??.1;
-    p.splitAt=o.splitAt||0;p.splitDone=false;p.splitN=o.splitN||0;p.splitSpd=o.splitSpd||0;p.sr=o.sr||.9;p.sg=o.sg||.9;p.sb=o.sb||.9;
+    p.splitAt=o.splitAt||0;p.splitDone=false;p.splitN=o.splitN||0;p.splitSpd=o.splitSpd||0;p.sr=o.sr||.9;p.sg=o.sg||.9;p.sb=o.sb||.9;p.sw=o.sw||null;p.swAt=o.swAt||0;
     if(p.tr>0){if(!p.hp)p.hp=new Float32Array(this.tMax*3);p.tn=0;p.ht=0}
     return!0;
   }
@@ -20105,6 +20107,7 @@ class Ny39Pool{
       let a=fi*Math.pow(fo,p.pw);
       let r=p.r,g=p.g,b=p.b;
       if(p.hot>0&&p.age<p.hot){const h=(1-p.age/p.hot)*(p.hw||.85);r+=(1-r)*h;g+=(.96-g)*h;b+=(.86-b)*h}
+      if(p.sw&&k>=p.swAt){const q=Math.min(1,(k-p.swAt)/.07),w=p.sw;r+=(w[0]-r)*q;g+=(w[1]-g)*q;b+=(w[2]-b)*q}
       if(p.em>0&&k>1-p.em){
         const ek=(k-(1-p.em))/p.em,m=ek*.52;
         r+=(1-r)*m;g+=(.34-g)*m;b+=(.08-b)*m;
@@ -21307,10 +21310,10 @@ class Ny39{
     this.bannerYear=this.elBanner.querySelector("b");
   }
   _buildFx(){
-    this.main=new Ny39Pool(this.scene,2600,{trailCap:28000,trailMax:12});
-    this.small=new Ny39Pool(this.scene,1700,{trailCap:2400,trailMax:8,name:"ny39fireworksSmall"});
+    this.main=new Ny39Pool(this.scene,3400,{trailCap:46000,trailMax:14});
+    this.small=new Ny39Pool(this.scene,2400,{trailCap:9000,trailMax:7,name:"ny39fireworksSmall"});
     this.flash=new Ny39Pool(this.scene,128,{name:"ny39flash",flare:!0});
-    this.smoke=new Ny39SmokePool(this.scene,200);
+    this.smoke=new Ny39SmokePool(this.scene,220);
     this.pending=[];this.lq=[];
     try{this.flashLight=new qu(0xffffff,0,170,1.8);this.flashLight.position.set(40,58,20);this.scene.add(this.flashLight)}catch(e){this.flashLight=null}
   }
@@ -21394,31 +21397,38 @@ class Ny39{
     const volley=(finale&&Math.random()<.55)||(hot&&Math.random()<.28)?2:1;
     for(let j=0;j<volley;j++)this._launch(hot);
   }
-  _roll(){const r=Math.random();return r<.2?0:r<.38?1:r<.54?2:r<.67?3:r<.78?4:r<.89?5:6}
+  _roll(){const r=Math.random();return r<.16?0:r<.3?1:r<.42?2:r<.52?3:r<.63?4:r<.73?5:r<.83?6:r<.92?7:r<.96?8:9}
   _pick(){
-    if(!this._bag||!this._bag.length){const b=[0,1,2,3,4,5,6];for(let i=b.length-1;i>0;i--){const j=(Math.random()*(i+1))|0,t=b[i];b[i]=b[j];b[j]=t}this._bag=b}
+    if(!this._bag||!this._bag.length){const b=[0,1,2,3,4,5,6,7,8,9];for(let i=b.length-1;i>0;i--){const j=(Math.random()*(i+1))|0,t=b[i];b[i]=b[j];b[j]=t}this._bag=b}
     return this._bag.pop();
   }
   _launch(hot){
-    const x=-12+Math.random()*98,z=-42+Math.random()*104;
-    const y0=Math.max(Oe?Oe.floorAt(x,z):0,.3)+.4,ty=48+Math.random()*38,dur=1.05+Math.random()*.55;
-    const pat=this._roll();
+    const pat=this._roll(),tall=pat===3||pat===4;
+    const src=(we&&we.active)||nt;let x,z,ty;
+    const camY=(this.camera&&this.camera.position&&Number.isFinite(this.camera.position.y))?this.camera.position.y:2;
+    if(src&&src.position&&Number.isFinite(src.position.x)){
+      const yaw=(we&&we.active&&we.active.yaw)??nt?.yaw??0;
+      const a=yaw+(Math.random()-.5)*2.1,D=28+Math.random()*28;
+      x=src.position.x-Math.sin(a)*D+(Math.random()-.5)*4;z=src.position.z-Math.cos(a)*D+(Math.random()-.5)*4;
+      ty=Math.max(tall?46:50,camY+D*Math.tan((tall?.6:.74)+Math.random()*(tall?.16:.24))+Math.random()*4-2);
+    }else{x=-12+Math.random()*98;z=-42+Math.random()*104;ty=(tall?46:50)+Math.random()*28}
+    const y0=Math.max(Oe?Oe.floorAt(x,z):0,.3)+.4,dur=1.05+Math.random()*.55;
     const sc=ny39Schemes[(Math.random()*ny39Schemes.length)|0],gold=ny39Gold[(Math.random()*ny39Gold.length)|0];
-    const base=pat===4?56:pat===2?62:pat===3?62:pat===6?54:pat===5?72:92+Math.random()*24+(hot?12:0);
-    const boost=(hot?1.2:1.08)*(this.reduced?.62:1);
-    this.rockets.push({x,y:y0,z,px:x,py:y0,pz:z,vx:(Math.random()-.5)*2.2,vy:(ty-y0)/dur,vz:(Math.random()-.5)*2.2,t:0,dur,pat,c1:sc.a,c2:sc.b,gold,ac:sc.c,count:Math.max(20,Math.round(base*boost)),hot:!!hot,trail:0,sm:0,boost:hot?1.18:1.06});
+    const base=pat===4?62:pat===2?66:pat===3?62:pat===6?54:pat===5?84:(pat===8||pat===9)?122:pat===7?104+Math.random()*18:104+Math.random()*26+(hot?10:0);
+    const boost=(hot?1.16:1.06)*(this.reduced?.62:1);
+    this.rockets.push({x,y:y0,z,px:x,py:y0,pz:z,vx:(Math.random()-.5)*2.2,vy:(ty-y0)/dur,vz:(Math.random()-.5)*2.2,t:0,dur,pat,c1:sc.a,c2:sc.b,gold,ac:sc.c,count:Math.max(20,Math.round(base*boost)),hot:!!hot,trail:0,sm:0,boost:hot?1.16:1.05});
     this.launched+=1;
-    this._puff(x,y0+.2,z,0,0,0,{life:2.2,r:.42,g:.44,b:.5,a:.18,s0:2,s1:9,drag:1.2,rise:.4});
+    this._puff(x,y0+.2,z,0,0,0,{life:2.2,r:.42,g:.44,b:.5,a:.12,s0:2,s1:9,drag:1.2,rise:.4});
     Je.sfx("fwlaunch");
   }
   _flash(x,y,z,c,S){
     const f=this.flash,k=S||1;
-    f.add(x,y,z,0,0,0,{life:.16,r:1,g:.97,b:.9,grav:0,drag:0,pw:2,hold:.001,s0:5*k,s1:26*k,br:1.8});
-    f.add(x,y,z,0,0,0,{life:.34,r:.6+c[0]*.4,g:.6+c[1]*.4,b:.6+c[2]*.4,grav:0,drag:0,pw:2.3,hold:.001,s0:8*k,s1:44*k,br:.62});
-    f.add(x,y,z,0,0,0,{life:.62,r:.35+c[0]*.4,g:.35+c[1]*.4,b:.35+c[2]*.4,grav:0,drag:0,pw:2.6,hold:.001,s0:12*k,s1:66*k,br:.2});
-    for(let i=0;i<6;i++){const d=ny39Dir(),sp=2.4+Math.random()*3.6;this.small.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:.26+Math.random()*.24,r:1,g:.92,b:.75,grav:2,drag:1.6,pw:1.0,hold:.05,s0:.95,s1:.42,br:1.5,em:.5,fl:.7})}
+    f.add(x,y,z,0,0,0,{life:.12,r:1,g:.97,b:.9,grav:0,drag:0,pw:1.8,hold:.001,s0:1.6*k,s1:5.5*k,br:2.0});
+    f.add(x,y,z,0,0,0,{life:.24,r:.55+c[0]*.45,g:.55+c[1]*.45,b:.55+c[2]*.45,grav:0,drag:0,pw:2.1,hold:.001,s0:2.6*k,s1:11*k,br:.8});
+    f.add(x,y,z,0,0,0,{life:.42,r:.38+c[0]*.42,g:.38+c[1]*.42,b:.38+c[2]*.42,grav:0,drag:0,pw:2.6,hold:.001,s0:4*k,s1:19*k,br:.22});
+    for(let i=0;i<8;i++){const d=ny39Dir(),sp=2.6+Math.random()*4.2;this.small.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:.24+Math.random()*.22,r:1,g:.92,b:.75,grav:2,drag:1.6,pw:1.0,hold:.05,s0:.8,s1:.32,br:1.8,em:.5,fl:.7})}
     if(this.flashLight){
-      this.lq.push({x,y,z,r:Math.min(1,.5+c[0]*.5),g:Math.min(1,.5+c[1]*.5),b:Math.min(1,.5+c[2]*.5),i:(this.reduced?1200:1900)*k,t:0,dur:.42+.12*Math.random()});
+      this.lq.push({x,y,z,r:Math.min(1,.5+c[0]*.5),g:Math.min(1,.5+c[1]*.5),b:Math.min(1,.5+c[2]*.5),i:(this.reduced?1300:2300)*k,t:0,dur:.38+.1*Math.random()});
       if(this.lq.length>5)this.lq.shift();
     }
   }
@@ -21426,119 +21436,184 @@ class Ny39{
   _burst(r){
     const main=this.main,flash=this.flash,x=r.x,y=r.y,z=r.z,rd=this.reduced?.58:1,S=r.boost||1;
     const c1=r.c1,c2=r.c2,gc=r.gold,ac=r.ac||[.82,.9,1];
-    const silver=[.82,.9,1];
+    const silver=[.86,.93,1];
     this._flash(x,y,z,c1,1);
     const nSm=this.reduced?2:3+((Math.random()*2)|0);
     for(let i=0;i<nSm;i++){
       const a=Math.random()*6.283,d=1.5+Math.random()*3.5;
       this._puff(x+Math.cos(a)*d,y+(Math.random()-.5)*2,z+Math.sin(a)*d,(Math.random()-.5)*1.5,(Math.random()-.5)*1+.3,(Math.random()-.5)*1.5,
-        {life:2.8+Math.random()*2.2,r:.42+c1[0]*.12,g:.44+c1[1]*.12,b:.5+c1[2]*.14,a:.2,s0:4+Math.random()*2,s1:24+Math.random()*8,drag:.45,rise:.32});
+        {life:2.8+Math.random()*2.2,r:.36+c1[0]*.1,g:.38+c1[1]*.1,b:.45+c1[2]*.12,a:.13,s0:3+Math.random()*2,s1:17+Math.random()*7,drag:.45,rise:.3});
     }
     const ringDir=(a,tl,yw)=>{const st=Math.sin(tl),ct=Math.cos(tl),cx=Math.cos(yw),sx=Math.sin(yw),ux=Math.cos(a),uy=Math.sin(a)*st,uz=Math.cos(a)*ct;return{x:ux*cx-uz*sx,y:uy,z:ux*sx+uz*cx}};
+    const wheel=(t)=>{const w=NY39_WHEEL,n=w.length,f=((t%1)+1)%1*n,i=f|0,q=f-i,u=w[i],v=w[(i+1)%n];return[u[0]+(v[0]-u[0])*q,u[1]+(v[1]-u[1])*q,u[2]+(v[2]-u[2])*q]};
     if(r.pat===0){
-      const R=(15.5+Math.random()*6.5)*S,cnt=r.count;
+      const R=(16.5+Math.random()*6.5)*S,cnt=r.count;
       for(let i=0;i<cnt;i++){
-        const d=ny39Dir(),sp=R*(.93+.07*Math.random()),m=i%13,cv=.9+Math.random()*.22;
-        let c=c1;if(m===0)c=silver;else if(m===7)c=ac;
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.7+Math.random()*.65,r:c[0]*cv,g:c[1]*cv,b:c[2]*cv,grav:3.2,drag:1.0,pw:.82,hold:.014,hot:.14,hw:1.0,em:.4,fl:.55,br:1.3,tr:1,hs:.024,w0:.15,s0:1.05+(m===0?.25:0),s1:.72,tw:m===0?.45:0,tf:24});
+        const d=ny39Dir(),sp=R*(.94+.06*Math.random()),m=i%11,cv=.9+Math.random()*.2;
+        let c=c1;if(m===0)c=silver;else if(m===5)c=c2;
+        const o={life:1.85+Math.random()*.65,r:c[0]*cv,g:c[1]*cv,b:c[2]*cv,grav:3.3,drag:1.02,pw:.74,hold:.012,hot:.14,hw:1.0,em:.42,fl:.6,br:1.36,tr:1,hs:.02,w0:.2,s0:.92,s1:.46};
+        if(m===3){o.sw=ac;o.swAt=.56+Math.random()*.08;o.tw=.3;o.tf=22}
+        if(m===0){o.s0+=.18;o.tw=.45;o.tf=24}
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,o);
       }
-      const inner=Math.round(cnt*.4*rd);
+      const inner=Math.round(cnt*.42*rd);
       for(let i=0;i<inner;i++){
-        const d=ny39Dir(),sp=R*.45*(.9+.12*Math.random()),cv=.9+Math.random()*.2;
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.3+Math.random()*.55,r:c2[0]*cv,g:c2[1]*cv,b:c2[2]*cv,grav:2.7,drag:1.06,pw:.9,hold:.014,hot:.12,hw:.95,em:.36,fl:.5,br:1.3,tr:1,hs:.022,w0:.115,s0:.92,s1:.6});
+        const d=ny39Dir(),sp=R*.46*(.88+.14*Math.random()),cv=.9+Math.random()*.2;
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.35+Math.random()*.55,r:c2[0]*cv,g:c2[1]*cv,b:c2[2]*cv,grav:2.8,drag:1.06,pw:.9,hold:.012,hot:.12,hw:.95,em:.36,fl:.55,br:1.36,tr:1,hs:.018,w0:.155,s0:.8,s1:.4});
       }
-      const glit=Math.round(18*rd);
+      const glit=Math.round(30*rd);
       for(let i=0;i<glit;i++){
-        const d=ny39Dir(),sp=R*.68*(.85+.2*Math.random());
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.45+Math.random()*.7,r:silver[0],g:silver[1],b:silver[2],grav:2.9,drag:1.1,pw:.55,hold:.012,hot:.07,hw:.7,em:.2,fl:.9,tw:.88,tf:26,br:1.55,tr:0,s0:.78,s1:.46});
+        const d=ny39Dir(),sp=R*.66*(.8+.25*Math.random());
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.4+Math.random()*.75,r:silver[0],g:silver[1],b:silver[2],grav:2.9,drag:1.1,pw:.5,hold:.01,hot:.05,hw:.7,em:.15,fl:.9,tw:.92,tf:26+Math.random()*8,br:1.9,tr:0,s0:.66,s1:.34});
+      }
+      for(let i=0;i<Math.round(16*rd);i++){
+        const d=ny39Dir(),sp=R*.2*(.7+.5*Math.random());
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.1+Math.random()*.5,r:gc[0],g:gc[1],b:gc[2],grav:2.6,drag:1.1,pw:.9,hold:.012,hot:.12,hw:.9,em:.4,fl:.6,br:1.45,tr:0,s0:.74,s1:.36});
       }
     }else if(r.pat===1){
-      const R=(16.5+Math.random()*6.5)*S,cnt=Math.round(r.count*1.15);
+      const R=(17.5+Math.random()*6.5)*S,cnt=Math.round(r.count*1.15);
       for(let i=0;i<cnt;i++){
-        const d=ny39Dir(),sp=R*(.9+.1*Math.sqrt(Math.random())),c=((i/6|0)&1)?c2:c1,cv=.9+Math.random()*.2;
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:2.35+Math.random()*.8,r:c[0]*cv,g:c[1]*cv,b:c[2]*cv,grav:3.8,drag:1.1,pw:.7,hold:.014,hot:.13,hw:.95,em:.5,fl:.5,br:1.3,tr:1,hs:.042,w0:.165,s0:1.0,s1:.68});
+        const d=ny39Dir(),sp=R*(.9+.1*Math.sqrt(Math.random())),sec=((i/6|0)&1),c=sec?c2:c1,cv=.9+Math.random()*.2;
+        const o={life:2.4+Math.random()*.8,r:c[0]*cv,g:c[1]*cv,b:c[2]*cv,grav:3.9,drag:1.1,pw:.7,hold:.012,hot:.13,hw:.95,em:.5,fl:.55,br:1.34,tr:1,hs:.034,w0:.235,s0:.9,s1:.44};
+        if(i%5<3){o.sw=sec?c1:c2;o.swAt=.58+Math.random()*.1}
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,o);
       }
-      const inner=Math.round(30*rd);
+      const inner=Math.round(32*rd);
       for(let i=0;i<inner;i++){
-        const d=ny39Dir(),sp=R*.35*(.85+.25*Math.random());
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.6+Math.random()*.55,r:gc[0],g:gc[1],b:gc[2],grav:3,drag:1.1,pw:.82,hold:.014,hot:.11,hw:.9,em:.42,fl:.55,tw:i%4===0?.55:0,tf:22,br:1.3,tr:1,hs:.035,w0:.12,s0:.9,s1:.58});
+        const d=ny39Dir(),sp=R*.34*(.84+.26*Math.random());
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.6+Math.random()*.55,r:gc[0],g:gc[1],b:gc[2],grav:3,drag:1.1,pw:.82,hold:.012,hot:.11,hw:.9,em:.42,fl:.6,tw:i%4===0?.55:0,tf:22,br:1.4,tr:1,hs:.03,w0:.16,s0:.76,s1:.38});
       }
     }else if(r.pat===2){
-      const tilt=(Math.random()<.5?1:-1)*(.28+Math.random()*.6),yaw=Math.random()*6.283,R=(14.5+Math.random()*6)*S;
-      const nA=Math.round(84*rd);
+      const tilt=(Math.random()<.5?1:-1)*(.28+Math.random()*.6),yaw=Math.random()*6.283,R=(15+Math.random()*6)*S;
+      const nA=Math.round(104*rd);
       for(let i=0;i<nA;i++){
-        const d=ringDir(i/nA*6.283,tilt,yaw),sp=R*(.985+Math.random()*.015);
-        main.add(x,y,z,d.x*sp,d.y*sp+.25,d.z*sp,{life:1.9+Math.random()*.65,r:c1[0],g:c1[1],b:c1[2],grav:2.35,drag:.8,pw:.78,hold:.014,hot:.13,hw:1.0,em:.4,fl:.5,br:1.35,tr:1,hs:.026,w0:.15,s0:1.0,s1:.66});
+        const d=ringDir(i/nA*6.283,tilt,yaw),sp=R*(.985+Math.random()*.015),c=wheel(i/nA+.12);
+        main.add(x,y,z,d.x*sp,d.y*sp+.25,d.z*sp,{life:1.95+Math.random()*.65,r:c[0],g:c[1],b:c[2],grav:2.4,drag:.8,pw:.78,hold:.012,hot:.12,hw:1.0,em:.42,fl:.55,br:1.42,tr:1,hs:.02,w0:.21,s0:.9,s1:.44});
       }
-      const nB=Math.round(52*rd);
+      const nB=Math.round(56*rd);
       for(let i=0;i<nB;i++){
         const d=ringDir(i/nB*6.283,-tilt*1.18,yaw+.9),sp=R*.57*(.985+Math.random()*.015);
-        main.add(x,y,z,d.x*sp,d.y*sp+.25,d.z*sp,{life:1.75+Math.random()*.55,r:c2[0],g:c2[1],b:c2[2],grav:2.3,drag:.86,pw:.8,hold:.014,hot:.12,hw:.95,em:.4,fl:.5,br:1.3,tr:1,hs:.025,w0:.135,s0:.92,s1:.58});
+        main.add(x,y,z,d.x*sp,d.y*sp+.25,d.z*sp,{life:1.8+Math.random()*.55,r:c2[0],g:c2[1],b:c2[2],grav:2.3,drag:.86,pw:.8,hold:.012,hot:.12,hw:.95,em:.4,fl:.55,br:1.34,tr:1,hs:.02,w0:.185,s0:.84,s1:.4});
       }
-      const nC=Math.round(38*rd);
+      const nC=Math.round(42*rd);
       for(let i=0;i<nC;i++){
-        const d=ringDir(i/nC*6.283,tilt*1.02,yaw+.04),sp=R*1.075*(.995+Math.random()*.005);
-        main.add(x,y,z,d.x*sp,d.y*sp+.25,d.z*sp,{life:1.7+Math.random()*.5,r:ac[0],g:ac[1],b:ac[2],grav:2.3,drag:.74,pw:.8,hold:.014,hot:.1,hw:.95,em:.32,fl:.5,tw:.45,tf:20,br:1.3,tr:1,hs:.022,w0:.1,s0:.86,s1:.54});
+        const d=ringDir(i/nC*6.283,tilt*1.02,yaw+.04),sp=R*1.08*(.995+Math.random()*.005);
+        main.add(x,y,z,d.x*sp,d.y*sp+.25,d.z*sp,{life:1.75+Math.random()*.5,r:silver[0],g:silver[1],b:silver[2],grav:2.3,drag:.74,pw:.8,hold:.012,hot:.1,hw:.95,em:.3,fl:.55,tw:.5,tf:20,br:1.5,tr:1,hs:.018,w0:.15,s0:.76,s1:.36});
       }
-      const nD=Math.round(28*rd);
+      const nD=Math.round(30*rd);
       for(let i=0;i<nD;i++){
         const d=ny39Dir(),sp=R*.27*(.8+.3*Math.random());
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.3+Math.random()*.45,r:gc[0],g:gc[1],b:gc[2],grav:2.2,drag:1.1,pw:.88,hold:.014,hot:.1,hw:.9,em:.38,fl:.5,br:1.25,tr:1,hs:.02,w0:.11,s0:.82,s1:.5});
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.3+Math.random()*.45,r:gc[0],g:gc[1],b:gc[2],grav:2.2,drag:1.1,pw:.88,hold:.012,hot:.1,hw:.9,em:.38,fl:.55,br:1.36,tr:1,hs:.018,w0:.15,s0:.76,s1:.36});
       }
     }else if(r.pat===3){
-      const R=(13+Math.random()*5.5)*S,cnt=Math.round(r.count*1.15);
+      const R=(13.5+Math.random()*5.5)*S,cnt=Math.round(r.count*1.15);
       for(let i=0;i<cnt;i++){
         const d=ny39Dir(),sp=R*(.78+.22*Math.sqrt(Math.random())),tip=i%9===0,c=tip?silver:gc,cv=.92+Math.random()*.15;
-        main.add(x,y,z,d.x*sp,d.y*sp*1.02+.55,d.z*sp,{life:3.0+Math.random()*1.0,r:c[0]*cv,g:c[1]*cv,b:c[2]*cv,grav:6.6,drag:1.32,pw:.6,hold:.016,hot:.1,hw:.88,em:.55,fl:.55,br:1.28,tr:1,hs:.075,w0:.34,s0:1.15,s1:.8});
+        main.add(x,y,z,d.x*sp,d.y*sp*1.02+.55,d.z*sp,{life:3.0+Math.random()*1.0,r:c[0]*cv,g:c[1]*cv,b:c[2]*cv,grav:6.6,drag:1.32,pw:.6,hold:.014,hot:.1,hw:.88,em:.55,fl:.55,br:1.38,tr:1,hs:.062,w0:.46,s0:.96,s1:.42,crackle:i%3===0?9:0});
       }
-      const inner=Math.round(20*rd);
+      const inner=Math.round(22*rd);
       for(let i=0;i<inner;i++){
         const d=ny39Dir(),sp=R*.32*(.8+.3*Math.random());
-        main.add(x,y,z,d.x*sp,d.y*sp+.3,d.z*sp,{life:1.45+Math.random()*.5,r:c2[0],g:c2[1],b:c2[2],grav:3,drag:1.1,pw:.85,hold:.014,hot:.1,hw:.9,em:.4,fl:.5,br:1.25,tr:1,hs:.028,w0:.12,s0:.88,s1:.55});
+        main.add(x,y,z,d.x*sp,d.y*sp+.3,d.z*sp,{life:1.45+Math.random()*.5,r:c2[0],g:c2[1],b:c2[2],grav:3,drag:1.1,pw:.85,hold:.012,hot:.1,hw:.9,em:.4,fl:.55,br:1.32,tr:1,hs:.024,w0:.16,s0:.78,s1:.38});
       }
     }else if(r.pat===4){
-      const R=(17.5+Math.random()*6)*S,fr=Math.round((this.reduced?8:12)*(r.hot?1.15:1)),rot=Math.random()*6.283;
+      const R=(19+Math.random()*6)*S,fr=Math.round((this.reduced?8:13)*(r.hot?1.15:1)),rot=Math.random()*6.283;
       for(let i=0;i<fr;i++){
         const a=rot+i/fr*6.283+(Math.random()-.5)*.22,el=.32+Math.random()*.75,ce=Math.cos(el),se=Math.sin(el);
         const dx=Math.cos(a)*ce,dy=se,dz=Math.sin(a)*ce,sp=R*(.72+.28*Math.random()),c=(i%4===0)?silver:gc;
-        main.add(x+dx*.5,y+dy*.5,z+dz*.5,dx*sp,dy*sp+.6,dz*sp,{life:1.42+Math.random()*.42,r:c[0],g:c[1],b:c[2],grav:5.2,drag:.8,pw:.62,hold:.014,hot:.11,hw:1.0,em:.48,fl:.5,br:1.55,tr:1,hs:.03,w0:.42,s0:1.35,s1:.95,crackle:34});
+        main.add(x+dx*.5,y+dy*.5,z+dz*.5,dx*sp,dy*sp+.6,dz*sp,{life:1.78+Math.random()*.45,r:c[0],g:c[1],b:c[2],grav:4.6,drag:.8,pw:.55,hold:.012,hot:.11,hw:1.0,em:.42,fl:.55,br:1.72,tr:1,hs:.042,w0:.66,s0:1.22,s1:.6,crackle:38});
       }
-      const inner=Math.round(38*rd);
+      const inner=Math.round(40*rd);
       for(let i=0;i<inner;i++){
         const d=ny39Dir(),sp=R*.34*(.8+.3*Math.random());
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.3+Math.random()*.45,r:c1[0],g:c1[1],b:c1[2],grav:2.9,drag:1.08,pw:.86,hold:.014,hot:.11,hw:.9,em:.4,fl:.5,br:1.25,tr:1,hs:.022,w0:.115,s0:.88,s1:.55});
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.3+Math.random()*.45,r:c1[0],g:c1[1],b:c1[2],grav:2.9,drag:1.08,pw:.86,hold:.012,hot:.11,hw:.9,em:.4,fl:.55,br:1.32,tr:1,hs:.018,w0:.155,s0:.78,s1:.38});
       }
     }else if(r.pat===5){
-      const R=(14.5+Math.random()*5.5)*S,tilt=(Math.random()<.5?1:-1)*(.2+Math.random()*.5),yaw=Math.random()*6.283;
-      const n1=Math.round(100*rd);
+      const R=(15+Math.random()*5.5)*S,tilt=(Math.random()<.5?1:-1)*(.2+Math.random()*.5),yaw=Math.random()*6.283;
+      const n1=Math.round(108*rd);
       for(let i=0;i<n1;i++){
-        const d=ringDir(i/n1*6.283,tilt,yaw),sp=R*(.97+Math.random()*.03),gold=i%6===0,c=gold?gc:silver;
-        main.add(x,y,z,d.x*sp,d.y*sp+.3,d.z*sp,{life:1.9+Math.random()*.9,r:c[0],g:c[1],b:c[2],grav:2.6,drag:.98,pw:.4,hold:.014,hot:.08,hw:.85,em:.25,fl:.95,tw:.86,tf:33,ph:(i&1)*.5+(Math.random()-.5)*.6,br:1.55,tr:1,hs:.03,w0:.075,s0:1.06,s1:.56});
+        const d=ringDir(i/n1*6.283,tilt,yaw),sp=R*(.97+Math.random()*.03),gold=i%5===0,c=gold?gc:silver;
+        main.add(x,y,z,d.x*sp,d.y*sp+.3,d.z*sp,{life:1.9+Math.random()*.9,r:c[0],g:c[1],b:c[2],grav:2.6,drag:.98,pw:.4,hold:.012,hot:.08,hw:.85,em:.25,fl:.95,tw:.8,tf:33,ph:(i&1)*.5+(Math.random()-.5)*.6,br:1.75,tr:1,hs:.026,w0:.125,s0:.98,s1:.46});
       }
-      const n2=Math.round(80*rd);
+      const n2=Math.round(86*rd);
       for(let i=0;i<n2;i++){
         const d=ny39Dir(),sp=R*.5*(.75+.35*Math.random()),c=(i%4===0)?ac:c1;
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.65+Math.random()*.7,r:c[0],g:c[1],b:c[2],grav:2.6,drag:1.05,pw:.8,hold:.014,hot:.11,hw:.9,em:.4,fl:.7,tw:.42,tf:20,br:1.3,tr:1,hs:.024,w0:.11,s0:.95,s1:.55});
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.65+Math.random()*.7,r:c[0],g:c[1],b:c[2],grav:2.6,drag:1.05,pw:.8,hold:.012,hot:.11,hw:.9,em:.4,fl:.7,tw:.42,tf:20,br:1.36,tr:1,hs:.02,w0:.155,s0:.84,s1:.4});
       }
-      const n3=Math.round(16*rd);
+      const n3=Math.round(18*rd);
       for(let i=0;i<n3;i++){
         const d=ny39Dir(),sp=R*.62*(.9+Math.random()*.2);
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.9+Math.random()*.5,r:1,g:.97,b:.9,grav:2.8,drag:1.0,pw:.5,hold:.012,hot:.06,em:.25,fl:.95,tw:.9,tf:33,ph:(i&1)*.5+(Math.random()-.5)*.3,br:1.85,tr:0,s0:1.4,s1:.66});
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.9+Math.random()*.5,r:1,g:.97,b:.9,grav:2.8,drag:1.0,pw:.5,hold:.01,hot:.06,em:.25,fl:.95,tw:.9,tf:33,ph:(i&1)*.5+(Math.random()-.5)*.3,br:2.05,tr:0,s0:1.3,s1:.56});
       }
-    }else{
-      const R=(15.5+Math.random()*6)*S,nC=this.reduced?9:Math.round(14+Math.random()*4),rot=Math.random()*6.283;
+    }else if(r.pat===6){
+      const R=(16+Math.random()*6)*S,nC=this.reduced?9:Math.round(14+Math.random()*4),rot=Math.random()*6.283;
       for(let i=0;i<nC;i++){
         const a=rot+i/nC*6.283+(Math.random()-.5)*.3,el=(Math.random()-.5)*2.2;
         let dx=Math.cos(a)*Math.cos(el),dy=Math.sin(el),dz=Math.sin(a)*Math.cos(el);
         if(dy<-.25)dy=-.25;
         const dl=Math.hypot(dx,dy,dz)||1;dx/=dl;dy/=dl;dz/=dl;
         const sp=R*(.8+.18*Math.random()),cc=(i%2)?c2:c1;
-        main.add(x+dx*.4,y+dy*.4,z+dz*.4,dx*sp,dy*sp+.3,dz*sp,{life:1.18+Math.random()*.14,r:cc[0],g:cc[1],b:cc[2],grav:2.3,drag:1.05,pw:.72,hold:.014,hot:.11,hw:1.0,em:.3,fl:.4,br:1.45,tr:1,hs:.022,w0:.22,s0:1.4,s1:.92,splitAt:.5,splitN:4,splitSpd:3.3+Math.random()*1.1,sr:ac[0],sg:ac[1],sb:ac[2]});
+        main.add(x+dx*.4,y+dy*.4,z+dz*.4,dx*sp,dy*sp+.3,dz*sp,{life:1.26+Math.random()*.14,r:cc[0],g:cc[1],b:cc[2],grav:2.3,drag:1.05,pw:.72,hold:.012,hot:.11,hw:1.0,em:.3,fl:.4,br:1.58,tr:1,hs:.02,w0:.3,s0:1.2,s1:.66,splitAt:.46,splitN:4,splitSpd:3.4+Math.random()*1.1,sr:ac[0],sg:ac[1],sb:ac[2]});
       }
-      const inner=Math.round(34*rd);
+      const inner=Math.round(36*rd);
       for(let i=0;i<inner;i++){
         const d=ny39Dir(),sp=R*.3*(.85+.25*Math.random());
-        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.2+Math.random()*.45,r:gc[0],g:gc[1],b:gc[2],grav:2.8,drag:1.1,pw:.86,hold:.014,hot:.11,hw:.9,em:.4,fl:.5,br:1.25,tr:1,hs:.02,w0:.11,s0:.9,s1:.55});
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.2+Math.random()*.45,r:gc[0],g:gc[1],b:gc[2],grav:2.8,drag:1.1,pw:.86,hold:.012,hot:.11,hw:.9,em:.4,fl:.55,br:1.34,tr:1,hs:.018,w0:.155,s0:.78,s1:.38});
+      }
+    }else if(r.pat===7){
+      const R=(17+Math.random()*6.5)*S,cnt=r.count,ph=Math.random()*6.283;
+      for(let i=0;i<cnt;i++){
+        const d=ny39Dir(),sp=R*(.94+.06*Math.random()),c=wheel(Math.atan2(d.z,d.x)/6.283+ph),cv=.92+Math.random()*.16;
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.95+Math.random()*.65,r:c[0]*cv,g:c[1]*cv,b:c[2]*cv,grav:3.3,drag:1.0,pw:.72,hold:.012,hot:.12,hw:.95,em:.4,fl:.55,br:1.42,tr:1,hs:.02,w0:.2,s0:.9,s1:.44});
+      }
+      const inner=Math.round(cnt*.3*rd);
+      for(let i=0;i<inner;i++){
+        const d=ny39Dir(),sp=R*.42*(.85+.2*Math.random());
+        main.add(x,y,z,d.x*sp,d.y*sp,d.z*sp,{life:1.3+Math.random()*.5,r:silver[0],g:silver[1],b:silver[2],grav:2.8,drag:1.05,pw:.88,hold:.012,hot:.08,hw:.9,tw:.8,tf:24,em:.25,fl:.8,br:1.7,tr:0,s0:.8,s1:.38});
+      }
+    }else{
+      const cp=this.camera&&this.camera.position;
+      let nx=0,ny=0,nz=1;
+      if(cp){nx=(cp.x-x)||0;ny=(cp.y-y)||0;nz=(cp.z-z)||1;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l}
+      let rx=nz,rz=-nx;let rl=Math.hypot(rx,rz);
+      if(rl<1e-3){rx=1;rz=0;rl=1}
+      rx/=rl;rz/=rl;
+      const ux=ny*rz,uy=nz*rx-nx*rz,uz=-ny*rx;
+      const R=(14.5+Math.random()*4.5)*S,vK=R*1.3;
+      const emit=(sx,sy,o)=>{const dz=(Math.random()-.5)*1.1;main.add(x,y,z,(rx*sx+ux*sy)*vK+nx*dz,uy*sy*vK+ny*dz,(rz*sx+uz*sy)*vK+nz*dz,o)};
+      if(r.pat===8){
+        const nO=Math.round(88*rd),nF=Math.round(58*rd),off=Math.random()*.6;
+        for(let i=0;i<nO;i++){
+          const t=(i+off)/nO*6.283,j=(Math.random()-.5)*.07,t2=t+j,st=Math.sin(t2);
+          const sx=st*st*st*.95,sy=(13*Math.cos(t2)-5*Math.cos(2*t2)-2*Math.cos(3*t2)-Math.cos(4*t2)+2.5)/15;
+          const c=(i%5===0)?silver:gc;
+          emit(sx,sy,{life:2.1+Math.random()*.6,r:c[0],g:c[1],b:c[2],grav:1.3,drag:.9,pw:.72,hold:.012,hot:.12,hw:.95,em:.34,fl:.55,br:1.55,tr:1,hs:.02,w0:.185,s0:.9,s1:.42});
+        }
+        for(let i=0;i<nF;i++){
+          const t=Math.random()*6.283,st=Math.sin(t),f=.28+.64*Math.sqrt(Math.random());
+          const sx=f*st*st*st*.95,sy=f*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+2.5)/15;
+          const c=i%6===0?c2:c1,cv=.9+Math.random()*.2;
+          emit(sx,sy,{life:2.0+Math.random()*.6,r:c[0]*cv,g:c[1]*cv,b:c[2]*cv,grav:1.3,drag:.9,pw:.74,hold:.012,hot:.14,hw:.95,em:.38,fl:.55,br:1.45,tr:1,hs:.02,w0:.175,s0:.86,s1:.4});
+        }
+      }else{
+        const V=[];for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?.44:1;V.push([Math.cos(a)*rr,Math.sin(a)*rr])}
+        const seg=[];let per=0;for(let k=0;k<10;k++){const a=V[k],b=V[(k+1)%10],l=Math.hypot(b[0]-a[0],b[1]-a[1]);seg.push({a,b,l,acc:per});per+=l}
+        const onEdge=(u)=>{u=((u%1)+1)%1*per;let k=0;while(k<9&&seg[k].acc+seg[k].l<u)k++;const g=seg[k],q=(u-g.acc)/g.l;return[g.a[0]+(g.b[0]-g.a[0])*q,g.a[1]+(g.b[1]-g.a[1])*q]};
+        const nO=Math.round(88*rd),nF=Math.round(54*rd);
+        for(let i=0;i<nO;i++){
+          const p2=onEdge(i/nO+(Math.random()-.5)*.01),sx=p2[0]*.95,sy=-p2[1]*.95;
+          const c=(i%5===0)?silver:gc;
+          emit(sx,sy,{life:2.1+Math.random()*.6,r:c[0],g:c[1],b:c[2],grav:1.2,drag:.9,pw:.72,hold:.012,hot:.12,hw:.95,em:.34,fl:.55,br:1.6,tr:1,hs:.02,w0:.185,s0:.9,s1:.42});
+        }
+        for(let i=0;i<nF;i++){
+          const p2=onEdge(Math.random()),f=.25+.68*Math.sqrt(Math.random()),sx=p2[0]*f*.95,sy=-p2[1]*f*.95;
+          const c=i%5===0?c1:ac,cv=.92+Math.random()*.16;
+          emit(sx,sy,{life:2.0+Math.random()*.55,r:c[0]*cv,g:c[1]*cv,b:c[2]*cv,grav:1.2,drag:.9,pw:.76,hold:.012,hot:.14,hw:.95,em:.38,fl:.55,br:1.45,tr:1,hs:.02,w0:.175,s0:.86,s1:.4});
+        }
+        for(let i=0;i<Math.round(18*rd);i++){
+          const t=Math.random()*6.283,f=.08+.3*Math.sqrt(Math.random()),sx=Math.cos(t)*f,sy=Math.sin(t)*f;
+          emit(sx,sy,{life:1.5+Math.random()*.4,r:1,g:.96,b:.88,grav:1.2,drag:1.0,pw:.6,hold:.012,hot:.08,hw:.9,tw:.8,tf:24,em:.3,fl:.7,br:1.8,tr:0,s0:.8,s1:.38});
+        }
       }
     }
     this.bursts+=1;
@@ -21550,17 +21625,17 @@ class Ny39{
       const r=this.rockets[i];
       r.px=r.x;r.py=r.y;r.pz=r.z;
       r.t+=dt;r.x+=r.vx*dt;r.y+=r.vy*dt;r.z+=r.vz*dt;r.trail-=dt;r.sm-=dt;
-      this.small.add(r.x,r.y,r.z,0,0,0,{life:.055,r:1,g:.86,b:.58,grav:0,drag:0,pw:1.2,hold:.001,s0:2.6,s1:1.2,br:1.0});
-      this.small.add(r.x,r.y,r.z,0,0,0,{life:.05,r:1,g:.96,b:.82,grav:0,drag:0,pw:1,hold:.001,s0:1.5,s1:.9,br:2.0});
+      this.small.add(r.x,r.y,r.z,0,0,0,{life:.05,r:1,g:.8,b:.5,grav:0,drag:0,pw:1.2,hold:.001,s0:2.4,s1:.9,br:.85});
+      this.small.add(r.x,r.y,r.z,0,0,0,{life:.045,r:1,g:.97,b:.86,grav:0,drag:0,pw:1,hold:.001,s0:1.15,s1:.5,br:2.3});
       if(r.trail<=0){
-        r.trail=.012+Math.random()*.011;
+        r.trail=.009+Math.random()*.009;
         const back=.1+Math.random()*.2;
         this.small.add(r.x+(Math.random()-.5)*.24,r.y+(Math.random()-.5)*.24,r.z+(Math.random()-.5)*.24,-r.vx*back+(Math.random()-.5)*1.3,-r.vy*.1+(Math.random()-.5)*1.5,-r.vz*back+(Math.random()-.5)*1.3,
-          {life:.22+Math.random()*.36,r:1,g:.72+Math.random()*.2,b:.34+Math.random()*.18,grav:2.3,drag:1.45,pw:.95,hold:.05,hot:.05,hw:.65,em:.5,fl:.7,tw:.3,tf:24,br:1.5,tr:0,s0:.68,s1:.28});
+          {life:.22+Math.random()*.36,r:1,g:.72+Math.random()*.2,b:.34+Math.random()*.18,grav:2.3,drag:1.45,pw:.95,hold:.05,hot:.05,hw:.65,em:.5,fl:.7,tw:.25,tf:24,br:1.75,tr:1,hs:.02,w0:.05,s0:.62,s1:.22,crackle:Math.random()<.22?3:0});
       }
       if(r.sm<=0){
         r.sm=.1+Math.random()*.07;
-        this._puff(r.x+(Math.random()-.5)*.3,r.y,r.z+(Math.random()-.5)*.3,(Math.random()-.5)*.5,.3+Math.random()*.4,(Math.random()-.5)*.5,{life:1.6+Math.random()*1.3,r:.48,g:.49,b:.55,a:.11,s0:1.0,s1:5.8,drag:.7,rise:.22});
+        this._puff(r.x+(Math.random()-.5)*.3,r.y,r.z+(Math.random()-.5)*.3,(Math.random()-.5)*.5,.3+Math.random()*.4,(Math.random()-.5)*.5,{life:1.6+Math.random()*1.3,r:.46,g:.47,b:.53,a:.075,s0:.9,s1:4.8,drag:.7,rise:.22});
       }
       if(r.t>=r.dur){this.rockets.splice(i,1);this._burst(r)}
     }
@@ -21582,9 +21657,9 @@ class Ny39{
         for(let j=0;j<nn;j++){
           const ang=j/nn*6.283+Math.random()*.3,ca=Math.cos(ang)*spd*(.85+.25*Math.random()),sa=Math.sin(ang)*spd*(.85+.25*Math.random());
           const vx=fx*vl*.3+ux*ca+wx*sa,vy=fy*vl*.3+uy*ca+wy*sa,vz=fz*vl*.3+uz*ca+wz*sa;
-          this.main.add(e.x,e.y,e.z,vx,vy,vz,{life:.72+Math.random()*.42,r:e.r,g:e.g,b:e.b,grav:2.5,drag:1.25,pw:.78,hold:.01,hot:.08,hw:.95,em:.35,fl:.7,tw:.4,tf:24,br:1.65,tr:1,hs:.016,w0:.115,s0:1.0,s1:.58});
+          this.main.add(e.x,e.y,e.z,vx,vy,vz,{life:.95+Math.random()*.4,r:e.r,g:e.g,b:e.b,grav:2.5,drag:1.2,pw:.66,hold:.01,hot:.1,hw:.95,em:.35,fl:.7,tw:.35,tf:24,br:1.85,tr:1,hs:.016,w0:.17,s0:.94,s1:.42});
         }
-        this.flash.add(e.x,e.y,e.z,0,0,0,{life:.12,r:1,g:.95,b:.82,grav:0,drag:0,pw:2,hold:.001,s0:2.0,s1:7,br:.6});
+        this.flash.add(e.x,e.y,e.z,0,0,0,{life:.1,r:1,g:.95,b:.82,grav:0,drag:0,pw:2,hold:.001,s0:1.6,s1:5,br:.9});
       }
       sp.length=0;
     }
@@ -21595,7 +21670,7 @@ class Ny39{
         const n=e.ck|0;
         for(let j=0;j<n;j++){
           const d=ny39Dir(),spd=2.2+Math.random()*4.4;
-          this.small.add(e.x,e.y,e.z,d.x*spd,d.y*spd,d.z*spd,{life:.36+Math.random()*.52,r:1,g:.88+Math.random()*.08,b:.62+Math.random()*.16,grav:2.4,drag:1.85,pw:.8,hold:.01,tw:.86,tf:26+Math.random()*10,em:.3,fl:.9,br:1.85,tr:0,s0:1.0,s1:.5});
+          this.small.add(e.x,e.y,e.z,d.x*spd,d.y*spd,d.z*spd,{life:.36+Math.random()*.52,r:1,g:.88+Math.random()*.08,b:.62+Math.random()*.16,grav:2.4,drag:1.85,pw:.8,hold:.01,tw:.86,tf:26+Math.random()*10,em:.3,fl:.9,br:2.05,tr:0,s0:.86,s1:.38});
         }
         this.flash.add(e.x,e.y,e.z,0,0,0,{life:.1,r:1,g:.9,b:.7,grav:0,drag:0,pw:2,hold:.001,s0:1.2,s1:4.0,br:.6});
       }
@@ -21618,13 +21693,12 @@ class Ny39{
     this.lastManual=now;
     const src=we?.active||nt;if(!src)return;
     const p=src.position,yaw=we?.active?.yaw??nt?.yaw??0,fx=-Math.sin(yaw),fz=-Math.cos(yaw);
-    const pit=(typeof nt!=='undefined'&&nt&&+nt.pitch)||0;
-    const D=25+Math.random()*12,H=15+Math.max(0,Math.min(.95,pit))*15+Math.random()*7,dur=1.05+Math.random()*.4;
+    const pit=(typeof nt!=='undefined'&&nt&&+nt.pitch)||0,pat=this._pick(),tall=pat===3||pat===4;
+    const camY=(this.camera&&this.camera.position&&Number.isFinite(this.camera.position.y))?this.camera.position.y:2,el=Math.max(tall?.62:.72,Math.min(tall?1.02:1.12,pit+(tall?.14:.28)+Math.random()*(tall?.1:.12))),D=26+Math.random()*10,H=camY+D*Math.tan(el)+Math.random()*2,dur=1.05+Math.random()*.4;
     const x=p.x+fx*1.8+(Math.random()-.5)*1.2,z=p.z+fz*1.8+(Math.random()-.5)*1.2;
     const y0=Math.max(Oe?Oe.floorAt(x,z):0,.3)+.35;
-    const pat=this._pick();
     const sc=ny39Schemes[(Math.random()*ny39Schemes.length)|0],gold=ny39Gold[(Math.random()*ny39Gold.length)|0];
-    const base=pat===4?58:pat===2?64:pat===3?64:pat===6?56:pat===5?76:98+Math.random()*22;
+    const base=pat===4?62:pat===2?68:pat===3?64:pat===6?56:pat===5?88:(pat===8||pat===9)?128:pat===7?108+Math.random()*18:108+Math.random()*24;
     this.rockets.push({x,y:y0,z,px:x,py:y0,pz:z,vx:(fx*D+(Math.random()-.5)*3)/dur,vy:H/dur,vz:(fz*D+(Math.random()-.5)*3)/dur,t:0,dur,pat,c1:sc.a,c2:sc.b,gold,ac:sc.c,count:Math.max(22,Math.round(base*(this.reduced?.6:1))),hot:!0,trail:0,sm:0,boost:1.18});
     this.launched+=1;this.manualCount+=1;
     Je.sfx("fwlaunch");
