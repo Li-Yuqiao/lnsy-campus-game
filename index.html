@@ -8411,6 +8411,7 @@ function loadHD23(){
   return hdTask23;
 }
 const skyMap={value:null}, solar={value:1}, skySpin={value:0};
+const leafDir23={value:new k(0,1,0)}, leafCol23={value:new dt(1,1,1)}, leafAmt23={value:0};
 const panoramaGLSL=`
   uniform sampler2D panorama;
   uniform float sunlight, skyRotation;
@@ -8657,6 +8658,50 @@ varying float vSnowH;
 
 // Different parts of the transparent atlas are distributed around each trunk.
 // A shared instance matrix keeps the visible leaves, wind and snow in register.
+function addLeafGlow23(mat,strength){
+  const prev=mat.onBeforeCompile;
+  mat.onBeforeCompile=shader=>{
+    prev(shader);
+    shader.uniforms.leafDir23=leafDir23;shader.uniforms.leafCol23=leafCol23;shader.uniforms.leafAmt23=leafAmt23;
+    shader.vertexShader="varying vec3 vLeafW23;\n"+shader.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\n vLeafW23=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;");
+    shader.fragmentShader="uniform vec3 leafDir23,leafCol23;uniform float leafAmt23;varying vec3 vLeafW23;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`{
+      vec3 vd23=normalize(vLeafW23-cameraPosition);
+      float fw23=max(dot(vd23,leafDir23),0.), lum23=dot(outgoingLight,vec3(.299,.587,.114));
+      outgoingLight+=leafCol23*(leafAmt23*${strength.toFixed(3)})*smoothstep(.015,.2,lum23)*(.08+.44*fw23+.72*fw23*fw23)*(.55+.45*min(1.,lum23));
+    }
+    #include <opaque_fragment>`);
+  };
+}
+function makeDust23(){
+  const N=260,pos=new Float32Array(N*3),seed=new Float32Array(N),rnd=ka(91731);
+  for(let i=0;i<N;i++){pos[i*3]=rnd();pos[i*3+1]=rnd();pos[i*3+2]=rnd();seed[i]=rnd();}
+  const geo=new ze();
+  geo.setAttribute("position",new rn(pos,3));geo.setAttribute("seed",new rn(seed,1));
+  const mat=new es({
+    uniforms:{uTime:air38.time,uDir:leafDir23,uCol:leafCol23,uAmt:leafAmt23},
+    transparent:true,depthWrite:false,blending:ui,
+    vertexShader:`uniform float uTime,uAmt;uniform vec3 uDir,uCol;attribute float seed;varying float vA23;
+      void main(){
+        vec3 rel=fract(position+vec3(uTime*.011,sin(uTime*.17+seed*6.28)*.03+uTime*.003,uTime*.007))-.5;
+        vec3 wp=cameraPosition+rel*20.;
+        vec4 mv=viewMatrix*vec4(wp,1.);
+        float dist=length(rel*20.);
+        float fw=max(dot(normalize(wp-cameraPosition),uDir),0.);
+        float tw=.55+.45*sin(uTime*(1.3+seed*2.1)+seed*31.4);
+        gl_Position=projectionMatrix*mv;
+        gl_PointSize=clamp((.008+.014*seed)*(1.+fw*fw*1.5)*900./max(.6,-mv.z),1.,9.);
+        vA23=uAmt*(.12+.88*fw*fw)*(.22+.78*tw)*smoothstep(1.2,3.2,dist)*(1.-smoothstep(8.,17.,dist));
+      }`,
+    fragmentShader:`uniform vec3 uCol;varying float vA23;
+      void main(){
+        vec2 q=gl_PointCoord-.5;float a=exp(-dot(q,q)*14.)*vA23;
+        if(a<.004)discard;
+        gl_FragColor=vec4(uCol*1.2,a);
+      }`
+  });
+  const pts=new Ur(geo,mat);pts.frustumCulled=false;pts.renderOrder=4;pts.visible=false;
+  return pts;
+}
 function photoCrown(world,type,tree,atlas){
   const random=ka(type==="pine"?236:type==="round"?893:314);
   const pos=[],uv=[],tints=[],idx=[];
@@ -8761,6 +8806,7 @@ function photoCrown(world,type,tree,atlas){
     `);
   };
   mat.customProgramCacheKey=()=>"photo-crown-"+type;
+  addLeafGlow23(mat,pine?.7:1.2);
   // The first eight crossed planes give the distant canopy its full silhouette.
   const branchGeo=geo.clone();branchGeo.setDrawRange(48,idx.length-48);
   geo.setDrawRange(0,48);
@@ -8833,6 +8879,7 @@ function gardenSprays(world,type,tree){
   const mat=new se({map:tex,side:qt,alphaTest:.46,vertexColors:true});
   world.enableCanopyWind(mat,pine?.045:type==="round"?.085:.065);
   mat.customProgramCacheKey=()=>"sprays-"+type;
+  addLeafGlow23(mat,pine?.7:1.2);
   const layer=new Se(geo,mat,tree.count);
   layer.castShadow=true;layer.instanceMatrix=tree.instanceMatrix;layer.instanceColor=tree.instanceColor;
   world.group.add(layer);
@@ -8961,10 +9008,10 @@ function gardenFloor(world){
       if(road||facade)shareSky(shader);
       shader.uniforms.campusWet=world.surfaceWet;shader.uniforms.seasonDry=world.seasonDry23??(world.seasonDry23={value:0});shader.uniforms.rainTime34=air38.time;shader.uniforms.drops38=air38.rain;shader.uniforms.fxDetail=fxDetail23;
       if(road){shader.uniforms.groundPV=world.wetRefl23.pv;shader.uniforms.groundTex=world.wetRefl23.tex;shader.uniforms.groundWeight=world.wetRefl23.weight;shader.uniforms.groundKind={value:mat===world.roadMat?0:1};}
-      shader.uniforms.campusSky=$t.skyMat.uniforms.bottomColor;
+      shader.uniforms.campusSky=$t.skyMat.uniforms.bottomColor;shader.uniforms.leafDir23=leafDir23;shader.uniforms.leafCol23=leafCol23;shader.uniforms.leafAmt23=leafAmt23;
       shader.vertexShader="varying vec3 sitePt;\n"+shader.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\n sitePt=(modelMatrix*vec4(position,1.)).xyz;");
-      shader.fragmentShader=("varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38,fxDetail,seasonDry;uniform vec3 campusSky;uniform sampler2D groundTex;uniform mat4 groundPV;uniform float groundWeight;uniform float groundKind;\nfloat gH(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+47.13);return fract(p.x*p.y);}\nfloat gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1.,0.)),f.x),mix(gH(i+vec2(0.,1.)),gH(i+vec2(1.,1.)),f.x),f.y);}\nfloat gTone=1.,gDust=0.,gDamp=0.,gFn=.5,gJT=0.,gPatch=0.,gSeam=0.;vec2 gId=vec2(0.),gTf=vec2(0.),gNuv=vec2(0.);\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+      shader.fragmentShader=("varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38,fxDetail,seasonDry;uniform vec3 campusSky;uniform vec3 leafDir23,leafCol23;uniform float leafAmt23;uniform sampler2D groundTex;uniform mat4 groundPV;uniform float groundWeight;uniform float groundKind;\nfloat gH(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+47.13);return fract(p.x*p.y);}\nfloat gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1.,0.)),f.x),mix(gH(i+vec2(0.,1.)),gH(i+vec2(1.,1.)),f.x),f.y);}\nfloat gTone=1.,gDust=0.,gDamp=0.,gFn=.5,gJT=0.,gPatch=0.,gSeam=0.;vec2 gId=vec2(0.),gTf=vec2(0.),gNuv=vec2(0.);\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
         float occ=texture2D(campusAO,(sitePt.xz*2.5+vec2(512.,570.))/1024.).r;
         outgoingLight*=mix(vec3(.08,.12,.17),vec3(1.),mix(occ,1.,smoothstep(0.,4.,sitePt.y)));
         ${lawn?`vec2 plot17=sitePt.xz;
@@ -8974,14 +9021,21 @@ function gardenFloor(world){
           outgoingLight*=mix(vec3(.59,.89,.92),vec3(1.04,1.04,.96),dry17)*(.79+.91*grain17);outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.3,.56,.14))*vec3(1.32,1.1,.66)+vec3(.012,.01,.004)*grain17,seasonDry*.86);
           outgoingLight+=vec3(.006,.014,.005)*max(0.,campusSky.g)*occ;
           outgoingLight*=mix(vec3(.81,1.,.86),vec3(1.06,.96,.79),smoothstep(.07,.27,grain17));`:""}
-        ${road?`float ripple=sin(sitePt.x*1.8+sin(sitePt.z*3.1))*.15+sin(sitePt.z*.91)*.15;
+        ${road?`float ripple=sin(sitePt.x*1.8+sin(sitePt.z*3.1))*.15+sin(sitePt.z*.91)*.15+sin(rainTime34*1.15+sitePt.x*.63+sitePt.z*.47)*.06;
           float sheen=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),3.);
           if(campusWet>.01){
             vec3 rd33=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+            float wn23=clamp(campusWet,0.,1.2);
             float patch33=texture2D(map,sitePt.xz*.071).r;
-            float patchB33=texture2D(map,sitePt.xz*.173+vec2(.37,.61)).r;
-            float puddle=campusWet*smoothstep(.15,.41,patch33*.72+patchB33*.28+.15*ripple);
-            outgoingLight*=1.-.26*puddle;
+            float nA23=gN(sitePt.xz*.19+vec2(41.3,7.1));
+            float nB23=gN(sitePt.xz*.53+vec2(13.7,29.4));
+            float nC23=gN(sitePt.xz*1.47+vec2(5.2,11.8));
+            float nD23=gN(sitePt.xz*.09+vec2(3.3,17.9));
+            float pool33=nA23*.5+nB23*.26+nC23*.08+nD23*.16+ripple*.05+(patch33-.5)*.08;
+            float thr33=mix(.84,.43,clamp(wn23,0.,1.));
+            float puddle=smoothstep(thr33-.035,thr33+.05,pool33)*min(1.,wn23*1.4);
+            float wetEdge=smoothstep(.15,.85,puddle);
+            outgoingLight*=1.-(.34*puddle+.12*wn23*(1.-puddle));
             float near34=1.-smoothstep(4.,13.,length(vViewPosition));
             if(near34>.0&&drops38>.015){
               vec2 grid34=mat2(.81,.59,-.59,.81)*sitePt.xz*2.32;
@@ -8996,7 +9050,26 @@ function gardenFloor(world){
               rd33.xz+=delta34*wave34*.74;
               outgoingLight+=puddle*occ*wave34*(vec3(.014,.021,.028)+campusSky*.14);
             }
-            if(fxDetail>.45){vec3 skyR23=cameraSky(rd33),refl23=skyR23;if(groundWeight>.001){vec4 gp23=groundPV*vec4(sitePt,1.);vec2 guv23=.5+.5*gp23.xy/max(.01,gp23.w);float gw23=groundWeight*step(.0,gp23.w)*smoothstep(0.,.04,min(min(guv23.x,1.-guv23.x),min(guv23.y,1.-guv23.y)));refl23=mix(skyR23,texture2D(groundTex,clamp(guv23,.002,.998)).rgb,gw23);}float lum23=dot(refl23,vec3(.299,.587,.114));refl23=mix(vec3(lum23*1.05,lum23*.99,lum23*.9),refl23,.4)*mix(.55,1.,smoothstep(.08,.8,lum23));outgoingLight+=refl23*sunlight*sheen*puddle*.5*occ;outgoingLight+=(refl23-skyR23)*campusWet*sheen*(.07+ripple*.18)*occ;}
+            if(fxDetail>.45){
+              vec2 jit23=(vec2(gN(sitePt.xz*2.7+vec2(2.1+rainTime34*.31,9.7)),gN(sitePt.xz*2.5+vec2(17.4,3.6+rainTime34*.27)))-.5)*(.008+.032*wetEdge);
+              rd33=normalize(rd33+vec3(jit23.x,0.,jit23.y));
+              vec3 skyR23=cameraSky(rd33),pl23=skyR23*sunlight;float gw23=0.;
+              if(groundWeight>.001){
+                vec4 gp23=groundPV*vec4(sitePt,1.);vec2 guv23=.5+.5*gp23.xy/max(.01,gp23.w);
+                gw23=groundWeight*step(.0,gp23.w)*smoothstep(0.,.04,min(min(guv23.x,1.-guv23.x),min(guv23.y,1.-guv23.y)));
+                pl23=mix(skyR23*sunlight,texture2D(groundTex,clamp(guv23,.002,.998)).rgb,gw23);
+              }
+              vec3 refl23=pl23*(1.3+1.05*gw23)+skyR23*sunlight*(.3+.45*gw23);
+              float lum23=dot(refl23,vec3(.299,.587,.114));
+              refl23=mix(vec3(lum23*1.05,lum23*.99,lum23*.9),refl23,.55);
+              float ndv23=max(0.,dot(normal,normalize(vViewPosition)));
+              float rf23=.1+.9*pow(1.-ndv23,1.55);
+              outgoingLight=mix(outgoingLight,refl23,clamp(puddle*rf23*(.6+.4*gw23),0.,.93)*occ);
+              outgoingLight+=(skyR23*sunlight)*(wn23*(1.-puddle)+puddle*.3)*(.09+.07*ripple)*(.15+.85*pow(1.-ndv23,1.6))*occ;
+              float sdot23=max(dot(rd33,normalize(leafDir23)),0.);
+              float glint23=(pow(sdot23,220.)*1.35+pow(sdot23,28.)*.3)*puddle*(.55+.45*ripple);
+              outgoingLight+=leafCol23*leafAmt23*glint23*(.3+.7*rf23)*occ;
+            }
           }
           outgoingLight+=campusSky*campusWet*(.012+sheen*(.06+ripple*.2))*occ;`:""}
         ${facade?`float pane=(1.-smoothstep(.07,.195,diffuseColor.r))*smoothstep(.002,.037,diffuseColor.b-diffuseColor.r);
@@ -9380,7 +9453,7 @@ function reflectWet23(){
   const u=Oe?.wetRefl23;if(!u)return;
   const pos=Ke.position,e=Ke.matrixWorld.elements,wet=$t.puddles38||0,fy=-e[9];
   if(activeQuality!=="cine"||relief23||recoveryMode||software23||wet<.03||pos.y<.2||pos.y>9||fy>-.06){u.weight.value=0;return}
-  u.weight.value=Math.min(1,wet*1.3)*Math.min(1,(-fy-.05)*3.5);
+  u.weight.value=Math.min(1,wet*1.3)*Math.min(1,(-fy-.03)*6.);
   const now=performance.now();
   const moved=wetR23.px===undefined?0:Math.hypot(pos.x-wetR23.px,pos.y-wetR23.py,pos.z-wetR23.pz);
   const moving=moved>.004||nt?.velocity.lengthSq()>1;
@@ -10540,9 +10613,9 @@ function turf17(world,ao){
   mat.customProgramCacheKey=()=>"meadow20";
   mat.onBeforeCompile=shader=>{
     shader.uniforms.lampA20=lightA20;shader.uniforms.lampB20=lightB20;
-    shader.uniforms.radius18=radius18;shader.uniforms.lawnTime=world.turfTime;shader.uniforms.gust38=air38.gust;
+    shader.uniforms.radius18=radius18;shader.uniforms.lawnTime=world.turfTime;shader.uniforms.gust38=air38.gust;shader.uniforms.leafDir23=leafDir23;shader.uniforms.leafCol23=leafCol23;shader.uniforms.leafAmt23=leafAmt23;
     shader.uniforms.contact17={value:ao};
-    shader.vertexShader="uniform vec3 lampA20,lampB20;uniform float lawnTime,radius18,gust38;attribute float detail;varying vec2 tip17;\n"+shader.vertexShader.replace("#include <begin_vertex>",`
+    shader.vertexShader="uniform vec3 lampA20,lampB20;uniform float lawnTime,radius18,gust38;attribute float detail;varying vec2 tip17;varying vec3 vLeafW23;varying float vH23;\n"+shader.vertexShader.replace("#include <begin_vertex>",`
       #include <begin_vertex>
       vec3 root17=instanceMatrix[3].xyz;
       tip17=(root17.xz*2.5+vec2(512.,570.))/1024.;
@@ -10562,10 +10635,12 @@ function turf17(world,ao){
       float w18=.14*sin(lawnTime*1.72+root17.x*1.27+root17.z*.63)+.052*sin(lawnTime*2.3+root17.z*3.7);
       vec2 breeze18=vec2(instanceMatrix[0].x,instanceMatrix[2].x);
       transformed.xz+=breeze18*max(0.,transformed.y)*(w18*min(1.65,gust38)+.075*gust38);
+      vLeafW23=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vH23=clamp(transformed.y*4.6,0.,1.);
     `);
-    shader.fragmentShader="uniform sampler2D contact17;varying vec2 tip17;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+    shader.fragmentShader="uniform sampler2D contact17;varying vec2 tip17;uniform vec3 leafDir23,leafCol23;uniform float leafAmt23;varying vec3 vLeafW23;varying float vH23;\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
       outgoingLight*=.16+.84*texture2D(contact17,tip17).r;
       outgoingLight*=vec3(.86,.84,.94);
+      {vec3 vd23=normalize(vLeafW23-cameraPosition);float fw23=max(dot(vd23,leafDir23),0.),lum23=dot(outgoingLight,vec3(.299,.587,.114));outgoingLight+=leafCol23*leafAmt23*fw23*fw23*(.24+.76*fw23)*(.3+.7*vH23)*smoothstep(.01,.1,lum23)*(.45+.55*min(1.,lum23))*.82;}
       #include <opaque_fragment>`);
   };
   function tuft(species,cap,range){
@@ -12625,7 +12700,7 @@ function campusDetail(world){
     world.enableCanopyWind(shadow,material.windAmplitude38);
     crown.customDepthMaterial=shadow;
   }
-  world.blades=gardenFloor(world);prepareCloseDetails(world);sight20(world);
+  world.blades=gardenFloor(world);prepareCloseDetails(world);sight20(world);world.dust23=makeDust23();world.group.add(world.dust23);
   const panes=new Set();
   world.group.traverse(mesh=>{
     const m=mesh.material;
@@ -12697,6 +12772,9 @@ function campusDetail(world){
 function gardenLight(world,cover){
   if(!world?.sprays)return;
   const su=$t.skyMat.uniforms;
+  const sdL23=$t.sunDir;
+  leafDir23.value.copy(sdL23);leafCol23.value.copy(su.sunColor.value);
+  leafAmt23.value=cover?0:(sdL23.y>.012?Math.min(1,sdL23.y*16)*Math.max(0,1-Math.max(0,(sdL23.y-.03)*1.85)):0)*(1-$t.night*.92)*(1-su.uOvercast.value*.88)*(1-$t.snowCover*.7);
   if(world.shoreNight)world.shoreNight.value=cover?0:$t.night;
   if(world.sakuraMat)world.sakuraMat.emissiveIntensity=cover?.34:.34-.29*$t.night;
   solar.value=cover?1:Math.pow(1-$t.night,2)*Math.min(1,su.bottomColor.value.b*1.8);
@@ -12725,6 +12803,7 @@ function gardenLight(world,cover){
     if(l)u.value.set(l.position.x,cover?0:l.intensity*.273,l.position.z);
   }
   world.surfaceWet.value=cover?0:($t.puddles38||0);
+  if(world.dust23)world.dust23.visible=!cover&&activeQuality==="cine"&&!relief23&&leafAmt23.value>.04&&load25<2;
 }
 
 
@@ -13177,7 +13256,7 @@ function newCine23(){
      col+=acc/ws*uSunAmt*uSunCol*2.05;
      col+=uSunCol*uSunAmt*(exp(-sd2*8.5)*.36+exp(-sd2*2.4)*.13);
      float hz=smoothstep(26.,240.,zc)*uSunAmt;
-     col+=uSunCol*hz*(.02+exp(-sd2*1.7)*.2);
+     col+=uSunCol*hz*(.026+exp(-sd2*1.6)*.24);
      col*=mix(vec3(1.),vec3(1.055,1.005,.94),uSunAmt*.55);
    }
    float ao=texture2D(tAO,uv).r;
