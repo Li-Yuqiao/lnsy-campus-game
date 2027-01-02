@@ -43,6 +43,7 @@ function newCine23(){
  const volRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
  const volTmpRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
  const volBlurRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const volWideRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
  const ssrRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
  const ssrTmpRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
  const ssrBlurRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
@@ -216,7 +217,7 @@ function newCine23(){
    float dt=maxD/44.,jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
    float mu=dot(dir,uSunDir),g=.66;
    float hg=(1.-g*g)/(12.566*pow(max(.02,1.+g*g-2.*g*mu),1.5));
-   float phase=.18+hg;
+   float phase=.03+hg;
    float acc=0.,T=1.;
    for(int i=0;i<44;i++){
      float t=(float(i)+jit)*dt;
@@ -229,21 +230,23 @@ function newCine23(){
        float l2=step(s3.z-.0016,unpackD(texture2D(uShadowMap,s3.xy+vec2(.00042,-.0003))));
        lit=(l1+l2)*.5*inB;
      }
-     float hFall=exp(-max(0.,wp.y-uGroundY)*.052);
+     float hFall=exp(-max(0.,wp.y-uGroundY)*.075);
      float mist=.74+.26*sin(wp.x*.23+uTime*.16+wp.z*.17)*sin(wp.z*.27-uTime*.13+wp.y*.65);
      acc+=T*lit*phase*hFall*mist*dt;
      T*=exp(-dt*.0035);
    }
+   float skyFade=(1.-smoothstep(110.,260.,sceneD))*(d<.99995?1.:0.);
+   acc*=skyFade;
    gl_FragColor=vec4(acc,acc,acc,1.);
  }`})
- const vbU={tVol:{value:null},tDepth:{value:depth},uPix:{value:new bt()},uDir:{value:new bt(1,0)},uNear:{value:.1},uFar:{value:2600}}
+ const vbU={tVol:{value:null},tDepth:{value:depth},uPix:{value:new bt()},uDir:{value:new bt(1,0)},uNear:{value:.1},uFar:{value:2600},uSpread:{value:1}}
  const vBlurMat=new es({depthTest:false,depthWrite:false,uniforms:vbU,vertexShader:fullVS,fragmentShader:`
- varying vec2 c33;uniform sampler2D tVol,tDepth;uniform vec2 uPix,uDir;uniform float uNear,uFar;
+ varying vec2 c33;uniform sampler2D tVol,tDepth;uniform vec2 uPix,uDir;uniform float uNear,uFar,uSpread;
  float lin(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
  void main(){
    float z=lin(texture2D(tDepth,c33).x),acc=0.,ws=0.;
    for(int i=-5;i<=5;i++){
-     vec2 suv=c33+uDir*float(i)*uPix*1.0;
+     vec2 suv=c33+uDir*float(i)*uPix*uSpread;
      float zs=lin(texture2D(tDepth,clamp(suv,.001,.999)).x);
      float w=exp(-float(i*i)*.13)*exp(-abs(zs-z)*.18/(1.+z*.03));
      acc+=texture2D(tVol,clamp(suv,.001,.999)).r*w;ws+=w;
@@ -318,7 +321,7 @@ function newCine23(){
    gl_FragColor=acc/max(ws,.001);
  }`})
  const temporal=temporal45(pass,fullVS,sceneRT,depth);let sample=0;
- const compU={cameraPosition45:{value:Ke.position},wet45:{value:0},inv45:{value:new ae()},proj45:{value:new ae()},tScene:{value:sceneRT.texture},tAO:{value:aoBlurRT.texture},tBloom:{value:bloomRTs[0].texture},tDepth:{value:depth},uPix:{value:new bt()},uExposure:{value:1},uBloom:{value:.055},uAO:{value:.68},uVig:{value:.17},uSat:{value:1.04},uGrain:{value:.022},uCA:{value:.00045},uTime:{value:0},uNear:{value:.1},uFar:{value:2600},uDofPx:{value:2},uSunUV:{value:new bt(.5,.5)},uSunAmt:{value:0},uSunCol:{value:new k(1,.8,.6)},tSSR:{value:ssrBlurRT.texture},uSSRW:{value:0},tVol:{value:volBlurRT.texture},uVolGain:{value:0},uVolTint:{value:new k(1,.8,.5)},uShaftMul:{value:1}}
+ const compU={cameraPosition45:{value:Ke.position},wet45:{value:0},inv45:{value:new ae()},proj45:{value:new ae()},tScene:{value:sceneRT.texture},tAO:{value:aoBlurRT.texture},tBloom:{value:bloomRTs[0].texture},tDepth:{value:depth},uPix:{value:new bt()},uExposure:{value:1},uBloom:{value:.055},uAO:{value:.68},uVig:{value:.17},uSat:{value:1.04},uGrain:{value:.022},uCA:{value:.00045},uTime:{value:0},uNear:{value:.1},uFar:{value:2600},uDofPx:{value:2},uSunUV:{value:new bt(.5,.5)},uSunAmt:{value:0},uSunCol:{value:new k(1,.8,.6)},tSSR:{value:ssrBlurRT.texture},uSSRW:{value:0},tVol:{value:volBlurRT.texture},tVolWide:{value:volWideRT.texture},uVolGain:{value:0},uVolTint:{value:new k(1,.8,.5)},uShaftMul:{value:1}}
  const compMat=new es({depthTest:false,depthWrite:false,toneMapped:false,uniforms:compU,vertexShader:fullVS,fragmentShader:`
  varying vec2 c33;
  uniform sampler2D tScene,tAO,tBloom,tDepth;
@@ -326,7 +329,7 @@ function newCine23(){
  uniform vec2 uPix,uSunUV;
  uniform float uExposure,uBloom,uAO,uVig,uSat,uGrain,uCA,uTime,uNear,uFar,uDofPx,uSunAmt;
  uniform vec3 uSunCol;
- uniform sampler2D tSSR,tVol;
+ uniform sampler2D tSSR,tVol,tVolWide;
  uniform float uSSRW,uVolGain,uShaftMul;
  uniform vec3 uVolTint;
  float linD(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
@@ -411,7 +414,7 @@ function newCine23(){
    col*=mix(vec3(.985,1.,1.012),vec3(1.02,1.,.98),smoothstep(.015,.55,lum));
    col*=mix(1.,ao,uAO);
    col+=bloom*uBloom;
-   if(uVolGain>.00001)col+=texture2D(tVol,uv).r*uVolTint*uVolGain;
+   if(uVolGain>.00001){float vr=texture2D(tVol,uv).r,vb=texture2D(tVolWide,uv).r;col+=max(0.,vr-vb*1.05)*1.5*uVolTint*uVolGain;}
    col=aces(col);
    col=srgb(col);
    col=mix(col,col*col*(3.-2.*col),.085);
@@ -434,7 +437,7 @@ function newCine23(){
      sceneRT.setSize(w,h);preU.uTexel.value.set(1/w,1/h);compU.uPix.value.set(1/w,1/h);compU.uDofPx.value=2.6*h/900
      const aw=Math.max(1,w>>1),ah=Math.max(1,h>>1)
      aoRT.setSize(aw,ah);aoBlurRT.setSize(aw,ah);aoTmpRT.setSize(aw,ah);aoU.uPix.value.set(1/aw,1/ah);blurU.uPix.value.set(1/aw,1/ah)
-     for(const rt of [volRT,volTmpRT,volBlurRT,ssrRT,ssrTmpRT,ssrBlurRT])rt.setSize(aw,ah)
+     for(const rt of [volRT,volTmpRT,volBlurRT,volWideRT,ssrRT,ssrTmpRT,ssrBlurRT])rt.setSize(aw,ah)
      gtaoU.uPix.value.set(1/aw,1/ah);gtaoU.dTexel.value.set(1/w,1/h);ssrU.uPix.value.set(1/aw,1/ah);ssrU.dTexel.value.set(1/w,1/h);gbU.uPix.value.set(1/aw,1/ah);vbU.uPix.value.set(1/aw,1/ah);sbU.uPix.value.set(1/aw,1/ah)
      let bw=aw,bh=ah
      bloomRTs.forEach(rt=>{rt.setSize(bw,bh);bw=Math.max(1,bw>>1);bh=Math.max(1,bh>>1)})
@@ -500,8 +503,10 @@ function newCine23(){
        volU.uNear.value=Ke.near;volU.uFar.value=Ke.far;volU.uShadowMap.value=smTex;volU.uShadowMat.value.copy($t.sun.shadow.matrix);volU.uSunDir.value.copy(sdV)
        volU.uGroundY.value=Oe&&Oe.surfaceAt?Oe.surfaceAt(Ke.position.x,Ke.position.z):Ke.position.y-1.6
        an.setRenderTarget(volRT);an.render(vPass,camera)
-       vbU.tVol.value=volRT.texture;vbU.uDir.value.set(1,0);vbU.uNear.value=Ke.near;vbU.uFar.value=Ke.far;an.setRenderTarget(volTmpRT);an.render(vbPass,camera)
+       vbU.uNear.value=Ke.near;vbU.uFar.value=Ke.far;vbU.uSpread.value=1;vbU.tVol.value=volRT.texture;vbU.uDir.value.set(1,0);an.setRenderTarget(volTmpRT);an.render(vbPass,camera)
        vbU.tVol.value=volTmpRT.texture;vbU.uDir.value.set(0,1);an.setRenderTarget(volBlurRT);an.render(vbPass,camera)
+      vbU.uSpread.value=16;vbU.tVol.value=volRT.texture;vbU.uDir.value.set(1,0);an.setRenderTarget(volTmpRT);an.render(vbPass,camera)
+      vbU.tVol.value=volTmpRT.texture;vbU.uDir.value.set(0,1);an.setRenderTarget(volWideRT);an.render(vbPass,camera)
        compU.uVolGain.value=volGain;compU.uVolTint.value.set($t.cur.sunColor.r,$t.cur.sunColor.g,$t.cur.sunColor.b)
      }else compU.uVolGain.value=0
      compU.uShaftMul.value=volGain>.00002?.5:1
@@ -523,7 +528,7 @@ function newCine23(){
  }
  run.dispose=()=>{
    temporal.dispose();for(const p of [...passes,gPass,gbPass,vPass,vbPass,sPass,sbPass])p.children[0].geometry.dispose();
-   for(const rt of [sceneRT,aoRT,aoBlurRT,aoTmpRT,volRT,volTmpRT,volBlurRT,ssrRT,ssrTmpRT,ssrBlurRT,...bloomRTs])rt.dispose()
+   for(const rt of [sceneRT,aoRT,aoBlurRT,aoTmpRT,volRT,volTmpRT,volBlurRT,volWideRT,ssrRT,ssrTmpRT,ssrBlurRT,...bloomRTs])rt.dispose()
    for(const m of [aoMat,blurMat,preMat,downMat,upMat,compMat,gtaoMat,gBlurMat,volMat,vBlurMat,ssrMat,sBlurMat])m.dispose()
    if(hn.environment===cineEnv23){hn.environment=null;hn.environmentIntensity=1}
  }
