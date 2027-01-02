@@ -6596,18 +6596,24 @@ function coatRows23(staff=false,refined=true){
   [-.376,.19,.147,.008],[-.344,.189,.146,.007],[-.315,.186,.143,.005],
   [-.286,.181,.137,.004],[-.252,.175,.13,.004],[-.219,.17,.125,.003],[-.187,.165,.12,.003]
  ]:[
-  [-.358,.078,.069,.008],[-.354,.173,.132,.006],[-.349,.18,.138,.006],
-  [-.333,.18,.138,.006],[-.318,.18,.138,.007],[-.311,.186,.142,.007],
-  [-.297,.19,.143,.006],[-.284,.188,.142,.006],[-.266,.181,.138,.004],
-  [-.248,.18,.135,.004],[-.229,.176,.129,.004],[-.208,.169,.122,.005],[-.186,.165,.119,.006]
+  [-.352,.088,.072,.006],[-.348,.168,.122,.006],[-.344,.173,.125,.006],
+  [-.333,.174,.126,.006],[-.308,.176,.127,.006],[-.304,.183,.132,.006],
+  [-.296,.186,.134,.006],[-.284,.188,.135,.006],[-.268,.187,.134,.006],
+  [-.25,.183,.131,.006],[-.23,.176,.127,.006],[-.21,.17,.123,.006],[-.19,.166,.12,.006]
  ]
- const body=[[-.156,.161,.116,.006],[-.127,.158,.114,.006],[-.104,.158,.115,.007],
+ const body=staff?[[-.156,.161,.116,.006],[-.127,.158,.114,.006],[-.104,.158,.115,.007],
   [-.08,.161,.117,.008],[-.056,.164,.119,.008],[-.032,.168,.12,.007],
   [-.008,.17,.121,.006],[.018,.173,.124,.005],[.043,.177,.126,.003],
   [.068,.18,.128,.002],[.095,.182,.13],[.122,.183,.13],[.149,.183,.128],
   [.169,.185,.123],[.186,.19,.118],[.198,.193,.113],[.207,.19,.108],
   [.216,.182,.103],[.225,.172,.098],[.234,.158,.092],[.243,.142,.087],
-  [.252,.124,.082],[.26,.108,.077,-.004],[.267,.094,.073,-.008],[.271,.083,.068,-.01]]
+  [.252,.124,.082],[.26,.108,.077,-.004],[.267,.094,.073,-.008],[.271,.083,.068,-.01]]:[[-.156,.16,.115,.006],[-.127,.16,.114,.006],[-.104,.163,.115,.007],
+  [-.08,.165,.117,.008],[-.056,.168,.119,.008],[-.032,.171,.121,.007],
+  [-.008,.173,.122,.006],[.018,.175,.124,.005],[.043,.177,.126,.003],
+  [.068,.18,.128,.002],[.095,.182,.129],[.122,.183,.129],[.149,.183,.127],
+  [.169,.185,.124],[.188,.187,.12],[.204,.189,.115],[.219,.182,.11],
+  [.232,.168,.104],[.244,.146,.097],[.253,.115,.088,-.003],[.263,.099,.082,-.006],
+  [.272,.088,.077,-.008],[.28,.082,.073,-.01],[.284,.078,.069,-.011]]
  const legacy=[[-.156,.161,.116,.006],[-.127,.158,.114,.006],[-.104,.158,.115,.007],
   [-.08,.161,.117,.008],[-.056,.164,.119,.008],[-.032,.168,.12,.007],
   [-.008,.17,.121,.006],[.018,.173,.124,.005],[.043,.177,.126,.003],
@@ -6616,6 +6622,11 @@ function coatRows23(staff=false,refined=true){
   [.227,.185,.098],[.237,.164,.093],[.246,.142,.089],[.255,.117,.085],
   [.265,.098,.08],[.277,.078,.068],[.29,.04,.039]]
  return [...hem,...(refined?body:legacy)]
+}
+function standRows42(){
+ return [[.242,.098,.0685,-.0085],[.260,.088,.067,-.009],[.274,.082,.065,-.009],
+  [.290,.078,.065,-.008],[.306,.074,.0645,-.0075],[.319,.072,.0635,-.0075],
+  [.320,.066,.0605,-.0065],[.306,.069,.0605,-.0065],[.278,.078,.063,-.0065]]
 }
 function coat23(staff=false,refined=true){
  return tailored27(coatRows23(staff,refined),40,0,staff)
@@ -6653,56 +6664,50 @@ function coatSurface23(rows,y,t,out=0){
 // Keep cuffs, calf and knee independent of the upper-leg taper.
 function trouser38(staff){
  const rows=[
- [-.814,.043,.046,.003],[-.809,.048,.051,.003],[-.801,.05,.054,.002],
- [-.792,.049,.053,.002],[-.782,.052,.056,.002],[-.77,.056,.06,.003],
- [-.757,.061,.065,.004],[-.744,.061,.066,.005],[-.732,.064,.066,.004],
- [-.709,.06,.061,.003],[-.676,.059,.062,.004],[-.633,.06,.065,.005],
- [-.591,.063,.07,.009],[-.555,.065,.072,.01],[-.521,.065,.072,.009],
- [-.49,.063,.069,.006],[-.47,.062,.066,.001],[-.452,.061,.066,-.003],
- [-.435,.062,.068,-.006],[-.42,.063,.07,-.008],[-.408,.064,.072,-.007],
- [-.394,.064,.072,-.005],[-.38,.066,.073,-.003],[-.365,.068,.075,-.003],
- [-.345,.069,.076,-.004],[-.317,.071,.081,-.006],[-.282,.075,.086,-.006],
- [-.248,.078,.091,-.005],[-.215,.081,.096,-.002],[-.186,.084,.103,.001],
- [-.161,.085,.107,.003],[-.14,.086,.111,.005],[-.109,.087,.116,.006],
- [-.075,.088,.123,.007],[-.045,.088,.127,.007],[-.015,.085,.122,.006],
- [.03,.084,.114,.005],[.074,.081,.105,.005]]
- const sections41=panels41(rows,.016)
+ [-.826,.076,.079,.004],[-.822,.079,.082,.004],[-.814,.081,.083,.004],
+ [-.804,.082,.084,.004],[-.792,.082,.085,.003],[-.78,.083,.085,.003],
+ [-.766,.083,.086,.004],[-.748,.082,.086,.004],[-.73,.081,.085,.004],
+ [-.708,.08,.084,.004],[-.676,.08,.084,.004],[-.633,.081,.085,.004],
+ [-.591,.082,.085,.005],[-.555,.082,.085,.005],[-.521,.082,.085,.004],
+ [-.49,.081,.084,.003],[-.47,.081,.084,.001],[-.452,.08,.083,-.002],
+ [-.435,.08,.083,-.004],[-.42,.08,.084,-.005],[-.408,.08,.084,-.005],
+ [-.394,.08,.084,-.004],[-.38,.081,.085,-.003],[-.365,.081,.086,-.003],
+ [-.345,.082,.087,-.004],[-.317,.084,.09,-.006],[-.282,.085,.094,-.005],
+ [-.248,.086,.098,-.004],[-.215,.087,.102,-.001],[-.186,.088,.106,.002],
+ [-.161,.088,.108,.003],[-.14,.088,.108,.004],[-.109,.088,.109,.005],
+ [-.075,.088,.111,.006],[-.045,.087,.114,.006],[-.015,.086,.11,.005],
+ [.03,.084,.104,.005],[.074,.08,.096,.004]]
+ const sections41=panels41(rows,.015)
  const n=24,g=garment(sections41,n),p=g.attributes.position
+ const gauss=x=>Math.exp(-x*x)
  for(let j=0;j<p.count;j++){
    const [h,w,d,z]=sections41[Math.floor(j/n)],a=2*Math.PI*(j%n)/n,u=Math.sin(a),v=Math.cos(a)
-   const gauss=x=>Math.exp(-x*x)
-   const fold=gauss((h+.756)/.043),knee=gauss((h+.415)/.051)
-   const taper=staff?gauss((h+.801)/.105):0
-   const wrinkle=fold*(staff?.0016:.0042)*Math.cos(5*a+91*h)+knee*.0016*Math.sin(6*a-40*h)
-   const pleat=(staff?.0034:.0013)*gauss(u/.19)*(1-.65*knee)
-   const radius=(staff?.0011:.0019)*Math.sin(5*a+14*h)+wrinkle+pleat
-     +.0042*gauss((h+.31)/.086)*gauss((v+.94)/.38)
-     +.0048*gauss((h+.546)/.064)*gauss((v-.76)/.42)
-     -.003*gauss((h+.438)/.049)*gauss((v-.91)/.47)
-   // Front of the patella leads the shin. Calf mass sits high, behind the tibia.
-   const quad=gauss((h+.211)/.134),calf=gauss((h+.535)/.078)
-   const achilles=gauss((h+.675)/.092),patella=gauss((h+.403)/.044)
-   const outer=gauss((h+.28)/.078)*u*u
-   const flex=gauss((h+.43)/.041)
-   const front=Math.max(0,-v),rear=Math.max(0,v)
-   const ease=staff?.65:1
-   const hem=fold*ease*(.0037*Math.sin(3*a+107*h)+.0021*Math.cos(139*h-2*a))
-   const crease=radius+hem+.0034*outer+.004*quad-.003*flex+.0018*fold
-   const X=u*(w+.009*taper+crease+.003*calf-.003*achilles)
-   const Z=z+.002*calf-.0045*quad+.0018*achilles+v*(d+.008*taper+crease
-      +rear*(.005*calf-.005*flex-.004*achilles)+front*(.004*patella+.002*quad-.006*calf))
-   p.setXYZ(j,X,h+.007*fold*Math.sin(2*a+h*34)+.002*knee*Math.sin(4*a+29*h),Z)
+   const knee=gauss((h+.414)/.055),hem=gauss((h+.795)/.036),thigh=gauss((h+.22)/.13)
+   const ease=staff?.6:1
+   const drape=.0022*Math.sin(4*a+3.5*h)+.0014*Math.sin(7*a-5.2*h+1.3)
+   const kneeBreak=knee*(.0019*Math.sin(5*a+38*h+2*u)+.0012*Math.cos(3*a-52*h))
+   const hemBreak=hem*(.0022*Math.sin(6*a+95*h)+.0013*Math.cos(9*a-120*h))
+   const seat=.003*thigh*gauss((v-.85)/.5)
+   const frontCrease=.0012*gauss(u/.16)*(1-.4*knee)
+   const r=drape*ease+kneeBreak+hemBreak*ease+seat+frontCrease
+   const X=u*(w+r),Z=z+v*(d+r*.9)-.002*thigh*Math.max(0,-v)
+   p.setXYZ(j,X,h+.0025*hem*Math.sin(3*a)+.0018*knee*Math.cos(4*a),Z)
  }
  g.computeVertexNormals()
  return g
 }
+
 function limb27(leg,staff){
  if(leg)return trouser38(staff)
  const cuff=staff?[[-.558,.025,.028],[-.556,.041,.043],[-.548,.042,.044],[-.518,.043,.046],[-.484,.045,.049],[-.45,.046,.05],[-.42,.047,.051]]:[
   [-.542,.024,.026],[-.538,.027,.029],[-.53,.031,.033],[-.514,.031,.033],[-.504,.031,.033],[-.496,.036,.038],[-.487,.039,.042],[-.474,.04,.043],[-.464,.04,.043],[-.45,.04,.044],[-.436,.041,.045],[-.42,.042,.046]]
- const sleeve=[...cuff,[-.393,.044,.049],[-.371,.047,.051],[-.349,.049,.053],[-.33,.05,.055],[-.315,.049,.054],
+ const sleeve=staff?([...cuff,[-.393,.044,.049],[-.371,.047,.051],[-.349,.049,.053],[-.33,.05,.055],[-.315,.049,.054],
   [-.303,.048,.053],[-.292,.047,.052],[-.281,.047,.052],[-.27,.048,.053],[-.258,.05,.055],[-.247,.051,.056],[-.231,.052,.058],
-  [-.21,.052,.059],[-.183,.054,.061],[-.158,.056,.063],[-.13,.057,.065],[-.108,.057,.066],[-.083,.057,.067],[-.059,.057,.068],[-.036,.057,.069],[-.017,.056,.068],[.004,.054,.065],[.019,.049,.059],[.031,.042,.051],[.04,.031,.04],[.047,.021,.029],[.05,.011,.018],[.051,.002,.004]]
+  [-.21,.052,.059],[-.183,.054,.061],[-.158,.056,.063],[-.13,.057,.065],[-.108,.057,.066],[-.083,.057,.067],[-.059,.057,.068],[-.036,.057,.069],[-.017,.056,.068],[.004,.054,.065],[.019,.049,.059],[.031,.042,.051],[.04,.031,.04],[.047,.021,.029],[.05,.011,.018],[.051,.002,.004]]):([...cuff,[-.39,.047,.05],[-.36,.049,.052],
+  [-.33,.049,.052],[-.305,.048,.051],[-.281,.048,.05],[-.258,.05,.052],[-.232,.051,.054],
+  [-.208,.051,.054],[-.183,.051,.054],[-.158,.05,.053],[-.13,.05,.053],[-.108,.05,.053],
+  [-.083,.05,.053],[-.059,.051,.054],[-.036,.051,.054],[-.017,.051,.054],[.004,.05,.052],
+  [.019,.047,.049],[.033,.042,.044],[.044,.034,.036],[.051,.024,.026],[.055,.013,.014],[.056,.003,.004]])
 
  return tailored27(sleeve,24,1,staff)
 }
@@ -7187,7 +7192,7 @@ function badge27(){
 // Continuous cloth in bind space. The lower joint rotates around the elbow or knee.
 function clothPanel25(mesh,kind,staff,side=0,woman=false){
  const torso=kind==='chest',leg=kind==='leg',bend=!!mesh.geometry.attributes.bone27,spine40=torso&&!!mesh.isInstancedMesh
- const m=mesh.material=new L({roughness:staff?.79:.87})
+ const m=mesh.material=new L({roughness:staff?.84:.94})
  const tex=photographs.get("tailor27")
  if(!tex){m.color.set("#ffffff");return}
  m.customProgramCacheKey=()=>['tailor41',staff,kind,side,bend,woman,spine40].join('/')
@@ -7265,7 +7270,7 @@ function clothPanel25(mesh,kind,staff,side=0,woman=false){
     // The fold ridges travel through the cloth. Printed insignia remain in rest UV space.
     float drift41=${leg?'inertia41.x':'inertia41.z'};
     float curl41=${leg?'inertia41.y':'inertia41.w'};
-    float cuff41=${leg?'1.-smoothstep(.014,.144,abs(position.y+.747))':'1.-smoothstep(.008,.075,abs(position.y+.478))'};
+    float cuff41=${leg?'1.-smoothstep(.014,.144,abs(position.y+.765))':'1.-smoothstep(.008,.075,abs(position.y+.495))'};
     float elbow41=1.-smoothstep(.023,.135,abs(d40));
     float bend41=sqrt(max(0.,flex40));
     float gather41=elbow41*(.14+.77*inner40)*(.32+.74*bend41);
@@ -7283,17 +7288,12 @@ function clothPanel25(mesh,kind,staff,side=0,woman=false){
     ${torso?'':`float side29=${side?side+'.0':'((gl_InstanceID%2)==0?1.:-1.)'};
     ${leg?(bend?`
     transformed=mix(transformed,(anchorLocal*vec4(pelLocal,1.)).xyz,bind29);`:
-    `float lzc=mix(.004,.007,smoothstep(-.15,-.02,position.y));
-    float lu=position.x*side29,ldz=position.z-lzc;
-    float lth=atan(ldz,lu)*.5764;
-    float lr=clamp(length(vec2(lu/.085,ldz/.118))-1.,-.45,.55)*.055;
-    float lxp=(.162+lr)*cos(lth),lzp=.005+(.104+lr)*sin(lth);
-    float lw=smoothstep(-.205,-.11,position.y);
-    vec3 legTarget=vec3(side29*lxp-.084*side29,position.y,lzp);
-    transformed=mix(position,legTarget,lw);`):`
+    `float uxN=position.x*side29,lwc=smoothstep(-.22,-.115,position.y);
+    vec3 legTarget=vec3(side29*(uxN*.99-.014),position.y,position.z*1.02);
+    transformed=mix(position,legTarget,lwc);`):`
     ${bend?`
     vec3 sockT=(inverse(anchor29)*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;
-    vec3 capT=vec3(sockT.x+position.x,sockT.y+.5*position.y+.004-.52*panel27.x,sockT.z+position.z);
+    vec3 capT=vec3(sockT.x+position.x*.94,sockT.y+.8*position.y+.008-.2*panel27.x,sockT.z+position.z);
     transformed=mix(transformed,(anchorLocal*vec4(capT,1.)).xyz,bind29);`:
     `float capW=smoothstep(-.095,.028,position.y);
     float capY=mix(position.y,.46*position.y-.002-.5*panel27.x,capW);
@@ -7313,17 +7313,15 @@ function clothPanel25(mesh,kind,staff,side=0,woman=false){
     joint41[0].w=0.;joint41[1].w=0.;joint41[2].w=0.;joint41[3].w=1.;
     mat4 rel27=inv29*joint41;
     mat4 anchorLocal=inv29*anchor29;
-    float bind29=${leg?'smoothstep(-.205,-.11,position.y)':'smoothstep(-.088,.028,position.y)'};
+    float bind29=${leg?'smoothstep(-.23,-.105,position.y)':'smoothstep(-.078,.034,position.y)'};
     ${leg?`
     float sidePel=${side?side+'.0':'((gl_InstanceID%2)==0?1.:-1.)'};
-    float lzcP=mix(.004,.007,smoothstep(-.15,-.02,position.y));
-    float uPel=position.x*sidePel,dzPel=position.z-lzcP;
-    float thPel=atan(dzPel,uPel)*.5764;
-    float rPel=clamp(length(vec2(uPel/.085,dzPel/.118))-1.,-.45,.55)*.055;
-    vec3 pelLocal=vec3(sidePel*(.162+rPel)*cos(thPel),position.y,.005+(.104+rPel)*sin(thPel));
-    vec3 pelN=normalize(mat3(anchorLocal)*normalize(vec3(sidePel*cos(thPel)/.162,0.,sin(thPel)/.104)));
-    objectNormal=normalize(mix(objectNormal,pelN,bind29));`:
-    `vec3 capN=normalize(vec3(.5*objectNormal.x+.52*objectNormal.y*(${side?side+'.0':'((gl_InstanceID%2)==0?1.:-1.)'}),objectNormal.y,objectNormal.z));
+    vec3 legOrgPel=(inverse(anchor29)*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;
+    float bxP=legOrgPel.x+position.x,bzP=legOrgPel.z+position.z,sP=legOrgPel.x>=0.?.999:-.999;
+    vec3 pelLocal=vec3(bxP-sP*.012,position.y,bzP*.93);
+    vec3 pelN=normalize(vec3(objectNormal.x,objectNormal.y,objectNormal.z*.93));
+    objectNormal=normalize(mix(objectNormal,normalize(mat3(anchorLocal)*pelN),bind29));`:
+    `vec3 capN=normalize(vec3(.8*objectNormal.x+.24*objectNormal.y*(${side?side+'.0':'((gl_InstanceID%2)==0?1.:-1.)'}),objectNormal.y,objectNormal.z));
     objectNormal=normalize(mix(objectNormal,normalize(mat3(anchorLocal)*capN),bind29));`}
     float jointWeight27=1.-smoothstep(-${bone}-${leg?".059":".078"},-${bone}+${leg?".059":".078"},position.y);
     objectNormal=normalize(mix(objectNormal,mat3(rel27)*objectNormal,jointWeight27));
@@ -7331,10 +7329,7 @@ function clothPanel25(mesh,kind,staff,side=0,woman=false){
    if(!bend&&!torso)shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',`
     #include <beginnormal_vertex>
     ${leg?`float sideNL=${side?side+'.0':'1.'};
-    float lzcN=mix(.004,.007,smoothstep(-.15,-.02,position.y));
-    float thN=atan(position.z-lzcN,position.x*sideNL)*.5764;
-    vec3 pelNN=normalize(vec3(sideNL*cos(thN)/.162,0.,sin(thN)/.104));
-    objectNormal=normalize(mix(objectNormal,pelNN,smoothstep(-.205,-.11,position.y)));`:
+    objectNormal=normalize(mix(objectNormal,vec3(sideNL*objectNormal.x*.99,objectNormal.y,objectNormal.z),smoothstep(-.22,-.115,position.y)));`:
     `float capWN=smoothstep(-.095,.028,position.y);
     vec3 capNN=normalize(vec3(.46*objectNormal.x+.5*objectNormal.y*${side?side+'.0':'1.'},objectNormal.y,objectNormal.z));
     objectNormal=normalize(mix(objectNormal,capNN,capWN));`}
@@ -7344,120 +7339,128 @@ function clothPanel25(mesh,kind,staff,side=0,woman=false){
     const bool studio=${atlas?'true':'false'};
     float across=clamp(p.x/max(.01,fit29),-1.,1.);
     const bool staff27=${staff?"true":"false"};
-    vec3 ivory=vec3(.82,.835,.885),violet=vec3(.175,.043,.33),ink=vec3(.01,.013,.024);
-    vec3 navy=staff27?vec3(.031,.044,.079):vec3(.044,.031,.098);
-    float u=abs(p.x),h=p.y+.31*p.x*p.x;
+    vec3 ivory=vec3(.742,.722,.829),violet=vec3(.168,.082,.365),ink=vec3(.01,.013,.024);
+    vec3 navy=staff27?vec3(.031,.044,.079):vec3(.024,.0275,.053);
+    float u=abs(p.x),h=p.y+.52*p.x*p.x;
+    vec2 tmA=abs(fract(vec2(p.x*3.1+p.z*.7,p.y*1.35)*.5)*2.-1.);
+    vec2 tmB=abs(fract(vec2(p.z*3.1-p.x*.7,p.y*1.35)*.5)*2.-1.);
+    float wFA=abs(p.z)/(abs(p.z)+abs(p.x)+.0001);
+    float foldT=texture2D(cloth27,vec2(.03+.43*tmA.x,.035+.43*tmA.y)).g*wFA
+      +texture2D(cloth27,vec2(.03+.43*tmB.x,.035+.43*tmB.y)).g*(1.-wFA);
+    float fLumT=clamp((foldT-.2534)*3.1,-.23,.28);
+    vec2 tmL=abs(fract(vec2(p.x*5.5+p.z*2.,p.y*2.2)*.5)*2.-1.);
+    float fLumL=clamp((texture2D(cloth27,vec2(.03+.43*tmL.x,.035+.43*tmL.y)).g-.2534)*3.2,-.25,.3);
+    vec2 tmS=abs(fract(vec2(p.z*7.5+p.x*5.,p.y*2.8+p.z*2.)*.5)*2.-1.);
+    float fLumS=clamp((texture2D(cloth27,vec2(.03+.43*tmS.x,.035+.43*tmS.y)).g-.2534)*3.2,-.24,.28);
+    float foldBumpH42=0.;
     vec3 dye=navy;
     if(${torso?"true":"false"}){
-      float y=staff27?(p.y+.374)/.504:h>.113?.782+(h-.113)*1.37:h>.069?.707+(h-.069)*1.705:(h+.31)*1.866;
-      vec2 f=clamp(vec2(.5-p.x/(staff27?.34:.394),y),.004,.996);
-      vec3 front=texture2D(cloth27,(f+vec2(staff27?1.:0.,1.))*.5,-.45).rgb;
-      vec3 cloth=texture2D(cloth27,vec2(f.x*.49,.015+.463*(.5+p.y*1.33))).rgb;
-      if(studio){
-        float row=staff27?clamp(655.-(p.y+.393)*630.,259.,650.):clamp(h>.113?344.-(h-.113)*735.:h>.069?376.-(h-.069)*727.:376.+(.069-h)*562.,233.,609.);
-        float col=staff27?1093.-clamp(across*109.,-99.,99.):245.-clamp(across*111.,-96.,96.);
-        if(!staff27&&cut29.x>.5){
-          col=670.-clamp(across*94.,-76.,76.);
-          row=clamp(h>.113?400.-(h-.113)*693.:h>.069?430.-(h-.069)*682.:430.+(.069-h)*487.,298.,632.);
-        }
-        front=texture2D(drape29,vec2(col/1312.,1.-row/1199.),-.5).rgb;
-      }
-      float occlusion=1.-.28*smoothstep(.123,.197,u)*(1.-smoothstep(.115,.18,p.y));
-      occlusion*=1.-.24*smoothstep(.20,.278,p.y)*(1.-smoothstep(.061,.125,u));
-      if(!staff27)occlusion*=1.-.22*cut29.y*exp(-pow(abs(u-.146+.046*p.y)*48.,2.));
-      float amount=1.-smoothstep(-.073,-.031,p.z);
-      if(!staff27&&studio){
-        amount*=1.-smoothstep(.735,.949,abs(across));
-        float angle29=.113+.412*(.185-u);
-        float join41=p.z+.006;
-        float piping29=max(1.-smoothstep(.006,.008,abs(join41)),1.-smoothstep(.001,.003,abs(abs(join41)-.017)));
-        if(u>.072&&p.y>.196&&p.y>angle29)ivory=mix(ivory,violet,piping29);
-      }
       if(staff27){
-        dye=mix(navy*(.64+cloth.g),front*(studio?1.9:2.28),amount*(studio?1.:1.-smoothstep(.127,.159,p.y)));
+        float yStaff=(p.y+.374)/.504;
+        vec2 fStaff=clamp(vec2(.5-p.x/.34,yStaff),.004,.996);
+        vec3 clothStaff=texture2D(cloth27,vec2(fStaff.x*.49,.015+.463*(.5+p.y*1.33))).rgb;
+        vec3 frontStaff=texture2D(cloth27,(fStaff+vec2(1.,1.))*.5,-.45).rgb;
+        if(studio){
+          float rowS=clamp(655.-(p.y+.393)*630.,259.,650.);
+          float colS=1093.-clamp(across*109.,-99.,99.);
+          frontStaff=texture2D(drape29,vec2(colS/1312.,1.-rowS/1199.),-.5).rgb;
+        }
+        float occlStaff=1.-.28*smoothstep(.123,.197,u)*(1.-smoothstep(.115,.18,p.y));
+        float amountStaff=1.-smoothstep(-.073,-.031,p.z);
+        vec3 dyeS=mix(navy*(.64+clothStaff.g),frontStaff*(studio?1.9:2.28),amountStaff*(studio?1.:1.-smoothstep(.127,.159,p.y)));
         if(!studio&&p.z<0.&&p.y>.081){
           float opening=max(0.,(p.y-.089)*.34);
           float edge=u-opening;
           float notch=.052-.022*smoothstep(.195,.21,p.y)+.021*smoothstep(.217,.222,p.y);
           float panel=1.-smoothstep(notch,notch+.002,edge);
           panel*=smoothstep(.09,.143,p.y)*(1.-smoothstep(.23,.275,p.y));
-          dye=mix(dye,vec3(.054,.069,.111)*(.68+.97*cloth.g),panel);
-          dye*=1.-.56*exp(-abs(edge-notch)*440.)*panel;
-          dye+=vec3(.019)*exp(-abs(edge-notch+.004)*626.)*panel;
+          dyeS=mix(dyeS,vec3(.054,.069,.111)*(.68+.97*clothStaff.g),panel);
+          dyeS*=1.-.56*exp(-abs(edge-notch)*440.)*panel;
+          dyeS+=vec3(.019)*exp(-abs(edge-notch+.004)*626.)*panel;
           float tie=.013+.012*(.25-p.y)+.005*smoothstep(.215,.248,p.y);
           vec3 silk=vec3(.009,.012,.022)*(.89+.091*sin(605.*(p.y+.62*p.x))+.28*exp(-abs(u-.007)*260.));
-          vec3 shirt=vec3(.606,.651,.718)*(.77+.42*cloth.g);
+          vec3 shirt=vec3(.606,.651,.718)*(.77+.42*clothStaff.g);
           vec3 collar=mix(shirt,silk,1.-smoothstep(tie,tie+.0015,u));
-          dye=mix(dye,collar,1.-smoothstep(opening,opening+.002,u));
-          dye*=1.-.31*exp(-abs(edge)*307.);
+          dyeS=mix(dyeS,collar,1.-smoothstep(opening,opening+.002,u));
+          dyeS*=1.-.31*exp(-abs(edge)*307.);
         }
+        float seamS=p.y-.273+.43*u+.012*sin(u*16.);
+        float dartS=p.y-.166+.62*(u-.18);
+        float creaseS=(.18*exp(-abs(dartS)*150.)-.075*exp(-abs(dartS-.009)*120.))*smoothstep(.092,.175,u);
+        dye=dyeS*occlStaff*(1.-creaseS-.14*exp(-abs(seamS)*410.)*smoothstep(.057,.109,u));
       }else{
-        dye=mix(navy,violet,smoothstep(.067,.07,h));
-        dye=mix(dye,ivory,smoothstep(.11,.114,h));
-        dye=mix(dye*vec3(.8,.78,.86),dye,smoothstep(-.27,-.266,h));
-        vec3 gain=mix(vec3(2.04),vec3(1.29),smoothstep(.063,.074,h));
-        vec3 photoDye=mix(dye*(.66+.55*cloth.g),front*(studio?vec3(1.58-.48*smoothstep(.06,.115,h)):vec3(1.75,1.72,1.82)),amount*.82);
-        dye=mix(dye*(.88+.24*cloth.g),photoDye,.58);
-        if(p.z<0.){
-          vec2 uv=vec2(.5-(p.x+.083)/.059,.5+(p.y-.162)/.063);
-          vec4 patch27=texture2D(crest27,clamp(uv,.001,.999),-.65);
-          float rim28=texture2D(crest27,clamp(uv+vec2(.012,.023),.001,.999)).a;
-          dye*=1.-.42*rim28;
-          dye=mix(dye,patch27.rgb*(.82+.22*clamp(front.g,0.,1.)),patch27.a);
+        float fBandM=smoothstep(.0125,.0155,h)*(1.-smoothstep(.0625,.0655,h));
+        float whiteM=smoothstep(.0625,.0655,h);
+        vec3 flatBand=mix(mix(navy,violet,fBandM),ivory,whiteM);
+        vec3 bodyDye=flatBand*(1.+fLumT*1.05);
+        float hemM=(1.-smoothstep(-.305,-.301,h))*smoothstep(-.352,-.347,h);
+        float knitH=.92+.08*sin(atan(p.z,p.x)*150.);
+        bodyDye=mix(bodyDye,vec3(.0105,.0125,.024)*knitH*(1.+fLumT*.6),hemM*.9);
+        vec3 photoF=ivory;
+        float amountF=0.;
+        if(studio){
+          bool fem42=cut29.x>.5;
+          float rowP42;
+          if(h>.064){
+            float vW=clamp((h-.064)/(.278-.064),0.,1.);
+            rowP42=fem42?mix(405.,282.,vW):mix(345.,214.,vW);
+          }else if(h>.014){
+            float tB=(h-.014)/.05;
+            rowP42=fem42?mix(431.,405.,tB):mix(377.,345.,tB);
+          }else if(h>-.304){
+            float tN=(.014-h)/.318;
+            rowP42=fem42?mix(431.,595.,tN):mix(377.,584.,tN);
+          }else{
+            float tH=clamp((-.304-h)/.044,0.,1.);
+            rowP42=fem42?mix(595.,613.,tH):mix(584.,611.,tH);
+          }
+          float colF42=fem42?667.-clamp(p.x*475.,-92.,92.):244.5-clamp(p.x*500.,-94.,94.);
+          photoF=texture2D(drape29,vec2(colF42/1312.,1.-rowP42/1199.),-.45).rgb*vec3(1.03,1.03,1.05);
+          amountF=(1.-smoothstep(-.06,.035,p.z))*(1.-smoothstep(.115,.172,u));
         }
-        dye*=1.-.22*smoothstep(.22,.29,p.y);
-        if(!staff27&&p.z<-.03&&p.y<.295){
-          float tape=1.-smoothstep(.0058,.0076,u);
-          dye=mix(dye,vec3(.03,.028,.05),tape*.88);
-          float teeth=1.-smoothstep(.001,.0017,u);
-          float tooth=mix(step(.32,fract(p.y*270.)),.5,smoothstep(.0005,.0016,fwidth(p.y)));
-          dye=mix(dye,vec3(.14,.145,.17)*(.65+.55*tooth),teeth*.85);
-        }
-      }
-      float seam36=p.y-.273+.43*u+.012*sin(u*16.);
-      float dart36=p.y-.166+.62*(u-.18);
-      float crease36=(.18*exp(-abs(dart36)*150.)-.075*exp(-abs(dart36-.009)*120.))*smoothstep(.092,.175,u);
-      dye*=occlusion*(1.-crease36-.14*exp(-abs(seam36)*410.)*smoothstep(.057,.109,u));
-      if(!staff27&&!studio&&p.z<-.045){
-        float seam27=abs(h-.113);
-        dye*=1.-.29*(1.-smoothstep(.0009,.0022,seam27));
-        dye*=1.-.19*(1.-smoothstep(.0005,.0016,abs(h-.117)))*step(.35,fract(294.*p.x));
+        dye=mix(bodyDye,photoF,amountF*.93);
+        float zipLine=(1.-smoothstep(.0011,.0024,u))*(1.-smoothstep(.018,.042,p.z))
+          *(1.-smoothstep(.294,.303,p.y))*smoothstep(-.35,-.344,p.y);
+        dye=mix(dye,vec3(.016,.017,.028),zipLine*(.72-.35*amountF));
+        vec2 uvB42=clamp(vec2(.5-(p.x+.084)/.057,.5+(p.y-.118)/.061),.001,.999);
+        vec4 patch42=texture2D(crest27,uvB42,-.5);
+        float rim42=texture2D(crest27,clamp(uvB42+vec2(.012,.023),.001,.999)).a;
+        float badgeZone=1.-smoothstep(-.045,-.015,p.z);
+        dye*=1.-.32*rim42*badgeZone;
+        dye=mix(dye,patch42.rgb*(.88+.2*clamp(foldT*3.,0.,1.)),patch42.a*badgeZone);
+        float aoF42=1.-.08*smoothstep(.12,.192,u)*(1.-smoothstep(.11,.185,p.y));
+        aoF42*=1.-.08*smoothstep(.2,.28,p.y)*(1.-smoothstep(.06,.12,u));
+        aoF42*=1.-.2*cut29.y*exp(-pow(abs(u-.146+.046*p.y)*48.,2.));
+        dye*=aoF42;
+        foldBumpH42=.0042*fLumT*(1.-amountF*.55);
       }
     }else{
-      const bool pants27=${leg?"true":"false"};
-      float along=clamp((p.y+(pants27?.814:.54))/(pants27?.858:.603),.009,.991);
-      vec2 uv=vec2(.5-3.46*p.x+1.52*p.z,along);
-      float folds=texture2D(cloth27,(clamp(uv,.008,.992)+vec2(pants27?1.:0.,0.))*.5,-.38).g;
-      if(studio){
-        float t=clamp(-p.y/.81,0.,1.);
-        float col=pants27?(staff27?1020.-12.*t:184.-18.*t)-33.*across:(staff27?950.-17.*across:95.+24.*along-15.*across);
-        float row=pants27?(staff27?683.+395.*t:620.+452.*t):(staff27?316.+287.*(1.-along):287.+265.*(1.-along));
-        float channel=texture2D(drape29,vec2(col/1312.,1.-row/1199.),-.37).g;
-        folds=mix(folds,channel*(pants27?(staff27?8.1:7.3):staff27?18.:.69),.86);
-      }
-      if(pants27){
-        dye*=staff27?1.23:1.06;
-        if(p.x>.029){
-          float seam=abs(p.z-.004);
-          if(!staff27)dye=mix(dye,violet,.71*(1.-smoothstep(.003,.006,seam)));
-          dye*=1.-.42*(1.-smoothstep(.0007,.0024,abs(seam-.009)));
-        }
-        float calf38=smoothstep(-.83,-.627,p.y);
-        float crease38=exp(-abs(abs(p.z)-.054)*220.)*exp(-abs(p.x)*122.);
-        float seam38=exp(-abs(p.y+.797)*500.);
-        dye*=clamp(5.8*folds,.7,1.21)*(.87+.13*calf38)*(1.-.21*seam38+.094*crease38);
-        dye*=1.-.08*smoothstep(-.2,-.08,p.y);
-      }else{
-        if(!staff27){
-          float a=abs(p.z-.002+.004*sin(p.y*13.)+.004*smoothstep(-.051,.029,p.y));
-          dye=mix(ivory*vec3(.8,.8,.85),ivory,smoothstep(-.052,-.018,p.x));
-          if(p.x>=-.013&&p.y>-.512){
-            dye=mix(dye,violet,1.-smoothstep(.006,.008,a));
-            dye=mix(dye,violet,1.-smoothstep(.001,.003,abs(a-.017)));
+      if(staff27){
+        if(${leg?"true":"false"}){
+          float alongP2=clamp((p.y+.814)/.858,.009,.991);
+          vec2 uvP=vec2(.5-3.46*p.x+1.52*p.z,alongP2);
+          float foldsP=texture2D(cloth27,(clamp(uvP,.008,.992)+vec2(1.,0.))*.5,-.38).g;
+          if(studio){
+            float tP=clamp(-p.y/.81,0.,1.);
+            float colP2=1020.-12.*tP-33.*across;
+            float rowP2=683.+395.*tP;
+            foldsP=mix(foldsP,texture2D(drape29,vec2(colP2/1312.,1.-rowP2/1199.),-.37).g*8.1,.86);
           }
-          dye=mix(navy*.9,dye,smoothstep(-.514,-.51,p.y));
-        }
-        if(staff27)dye*=1.27;
+          dye*=1.23;
+          float calf38=smoothstep(-.83,-.627,p.y),seam38=exp(-abs(p.y+.797)*500.);
+          float crease38=exp(-abs(abs(p.z)-.054)*220.)*exp(-abs(p.x)*122.);
+          dye*=clamp(5.8*foldsP,.7,1.21)*(.87+.13*calf38)*(1.-.21*seam38+.094*crease38);
+          dye*=1.-.08*smoothstep(-.2,-.08,p.y);
+        }else{
+          float alongS=clamp((p.y+.54)/.603,.009,.991);
+          vec2 uvS=vec2(.5-3.46*p.x+1.52*p.z,alongS);
+          float foldsS=texture2D(cloth27,(clamp(uvS,.008,.992)+vec2(1.,0.))*.5,-.38).g;
+          if(studio){
+            float colS2=950.-17.*across;
+            float rowS2=316.+287.*(1.-alongS);
+            foldsS=mix(foldsS,texture2D(drape29,vec2(colS2/1312.,1.-rowS2/1199.),-.37).g*18.,.86);
+          }
+          dye*=1.27;
         if(staff27&&p.x>.034){
           vec2 shield=vec2(p.z/.038,(p.y+.125)/.048);
           float rim=max(abs(shield.x),max(shield.y,-shield.y+.46*abs(shield.x)));
@@ -7465,35 +7468,66 @@ function clothPanel25(mesh,kind,staff,side=0,woman=false){
           dye=mix(dye,ink,1.-smoothstep(.76,.85,rim));
           if(length(shield)<.31||abs(shield.y-.49)<.044&&abs(shield.x)<.48)dye=vec3(.63,.62,.48);
         }
-        dye*=staff27?clamp(1.65*folds,.62,1.28):clamp(mix(1.,2.06*folds,.36),.8,1.12);
-        float top28=smoothstep(.005,.048,p.y);
-        dye*=1.-.091*top28;
-        float compression36=p.y+.105+.43*p.x+.003*sin(49.*p.z);
-        float crease36=.17*exp(-abs(compression36)*113.)-.095*exp(-abs(compression36+.013)*101.);
-        dye*=1.-crease36*smoothstep(.005,.065,abs(p.z));
-        float stitch28=p.y-.018+.28*p.x;
-        dye*=1.-.17*exp(-abs(stitch28)*470.);
-        dye*=1.-.25*exp(-abs(p.y+.5)*510.);
-        dye*=1.-.23*(1.-smoothstep(-.067,-.017,p.x));
-        if(p.y<-.512)dye*=.93+.07*sin(780.*p.z);
+          dye*=clamp(1.65*foldsS,.62,1.28);
+          float top28=smoothstep(.005,.048,p.y);
+          dye*=1.-.091*top28;
+          float compression36=p.y+.105+.43*p.x+.003*sin(49.*p.z);
+          float crease36=.17*exp(-abs(compression36)*113.)-.095*exp(-abs(compression36+.013)*101.);
+          dye*=1.-crease36*smoothstep(.005,.065,abs(p.z));
+          float stitch28=p.y-.018+.28*p.x;
+          dye*=1.-.17*exp(-abs(stitch28)*470.);
+          dye*=1.-.25*exp(-abs(p.y+.5)*510.);
+          dye*=1.-.23*(1.-smoothstep(-.067,-.017,p.x));
+          if(p.y<-.512)dye*=.93+.07*sin(780.*p.z);
+        }
+      }else{
+        if(${leg?"true":"false"}){
+          vec3 pNavy=vec3(.024,.026,.047);
+          vec3 pDye=pNavy*(1.04+fLumL*1.55);
+          float uLegS=p.z+.3*p.x;
+          float stripeP=(1.-smoothstep(.0022,.0036,abs(uLegS+.022)))*smoothstep(.018,.036,p.x)*smoothstep(-.822,-.8,p.y);
+          pDye=mix(pDye,violet*(1.05+fLumL*.6),stripeP*.95);
+          float creaseF=exp(-pow(p.x/.009,2.))*(1.-smoothstep(-.06,-.025,p.z));
+          pDye*=1.+.08*creaseF;
+          pDye*=1.-.12*exp(-pow((p.y+.808)/.032,2.));
+          dye=pDye;
+          foldBumpH42=.005*fLumL;
+        }else{
+          float cuffTop42=-.512;
+          vec3 sl=ivory*(.97+fLumS*.9);
+          float uP=.7344*p.x+.6791*p.z;
+          float uD=.6026*p.x+.7977*p.z;
+          float outerM=smoothstep(.015,.028,p.x)*smoothstep(cuffTop42-.0015,cuffTop42+.0015,p.y);
+          float stP=(1.-smoothstep(.0028,.0036,abs(uP)))*outerM;
+          float stD=(1.-smoothstep(.0017,.0025,abs(uD)))*outerM;
+          sl=mix(sl,violet*(1.04+fLumS*.5),stP*.96);
+          sl=mix(sl,vec3(.017,.019,.036)*(1.+fLumS*.4),stD*.96);
+          float cuffM=1.-smoothstep(cuffTop42-.0015,cuffTop42+.0015,p.y);
+          float ribC=.92+.08*sin(atan(p.z,p.x)*52.);
+          vec3 cuffC=vec3(.02,.022,.04)*ribC*(1.+fLumS*.4);
+          sl=mix(sl,cuffC,cuffM);
+          dye=sl*(1.-.06*smoothstep(.005,.05,p.y));
+          foldBumpH42=.004*fLumS;
+        }
       }
     }
-    // 便装路人：按 outfit27 调色板把校服明暗层次重映射为各自的外套/条纹/内衬配色，0 号保留原校服。
     dye*=clamp(1.+tension40*.55,.8,1.15);
-    float spatial28=1.-smoothstep(.0005,.0024,length(fwidth(p)));
-    dye*=1.+spatial28*.046*sin(2940.*(p.y+.4*p.z))*sin(2842.*(p.x+p.z));
+    float spatial42=1.-smoothstep(.0005,.0024,length(fwidth(p)));
+    dye*=1.+spatial42*.018*sin(2940.*(p.y+.4*p.z))*sin(2842.*(p.x+p.z));
     diffuseColor.rgb=dye;
    `).replace('#include <normal_fragment_maps>', `
     #include <normal_fragment_maps>
-    // Derivatives of the animated displacement give the moving folds their highlights.
     vec3 dx41=dFdx(-vViewPosition),dy41=dFdy(-vViewPosition);
     vec3 sx41=cross(dy41,normal),sy41=cross(normal,dx41);
     float det41=dot(dx41,sx41);
     vec3 grad41=dFdx(relief41)*sx41+dFdy(relief41)*sy41;
-    normal=normalize(normal-.59*sign(det41)*grad41/max(abs(det41),.00000003));
+    vec2 fGrad42=vec2(dFdx(foldBumpH42),dFdy(foldBumpH42));
+    float fFade42=1.-smoothstep(.004,.014,length(fwidth(panel27)));
+    vec3 fGradV42=(fGrad42.x*sx41+fGrad42.y*sy41)*fFade42;
+    normal=normalize(normal-.65*sign(det41)*(grad41+fGradV42)/max(abs(det41),.00000003));
     float fibre28=dot(sqrt(max(diffuseColor.rgb,vec3(.00001))),vec3(.22,.57,.21));
     vec2 slope28=vec2(dFdx(fibre28),dFdy(fibre28));
-    float coefficient28=.22*(1.-smoothstep(.001,.007,length(fwidth(panel27))));
+    float coefficient28=.14*(1.-smoothstep(.001,.007,length(fwidth(panel27))));
     normal=normalize(normal-vec3(clamp(slope28,-.15,.15)*coefficient28,0.));
    `)
  }
@@ -7655,27 +7689,35 @@ function passerbyComponents(walk,useFabric){
       }
     }
     neck.computeVertexNormals()
-    const stand=garment([[.242,.106,.096],[.255,.101,.091],[.267,.096,.087],[.287,.086,.079],[.306,.073,.067],[.308,.069,.063],[.306,.063,.059],[.28,.06,.057]],36).translate(0,0,-.011)
-    Os(stand,walk.staff?"#7d8ba6":"#e6e5ee")
+    const stand=garment(walk.staff?[[.242,.106,.096],[.255,.101,.091],[.267,.096,.087],[.287,.086,.079],[.306,.073,.067],[.308,.069,.063],[.306,.063,.059],[.28,.06,.057]]:standRows42(),36).translate(0,0,walk.staff?-.011:-.012)
+    Os(stand,walk.staff?"#7d8ba6":"#e6e3f0")
     const sc=stand.attributes.color,sp=stand.attributes.position
     for(let i=0;i<sc.count;i++){
-      const band=i/36|0;let shade=[1.01,1.04,1.07,1.1,1.1,.96,.72,.5][band]
-      const x=sp.getX(i),z=sp.getZ(i)
-      const drop=walk.staff?0:.014*Math.exp(-((x/.035)**2))*Math.max(0,-z/.09)
-      sp.setY(i,sp.getY(i)+.109*z-.005*Math.cos(x*26)-drop+.0026*Math.sin(39*x+23*z))
-      const dart36=(.0017*Math.sin(78*x+32*z+band*.44)+.0014*Math.cos(128*x-band*.47))*Math.min(1,band*.55)
-      sp.setZ(i,z+.002*Math.cos(63*x)+dart36)
-      shade*=.963+.047*Math.sin(78*x+32*z+band*.44)+.029*Math.cos(128*x-band*.47)
+      const band=i/36|0,x=sp.getX(i),z=sp.getZ(i)
+      let shade=1
+      if(walk.staff){
+        shade=[1.01,1.04,1.07,1.1,1.1,.96,.72,.5][band]
+        const drop=0
+        sp.setY(i,sp.getY(i)+.109*z-.005*Math.cos(x*26)-drop+.0026*Math.sin(39*x+23*z))
+        const dart36=(.0017*Math.sin(78*x+32*z+band*.44)+.0014*Math.cos(128*x-band*.47))*Math.min(1,band*.55)
+        sp.setZ(i,z+.002*Math.cos(63*x)+dart36)
+        shade*=.963+.047*Math.sin(78*x+32*z+band*.44)+.029*Math.cos(128*x-band*.47)
+      }else{
+        shade=[1.02,1.03,1.03,1.03,1.02,1,.95,.87,.82][band]
+        const drop=.007*Math.exp(-((x/.02)**2))*Math.min(1,Math.max(0,-z/.06))
+        sp.setY(i,sp.getY(i)+.05*z-.0012*Math.cos(x*26)-drop)
+        sp.setZ(i,z+.0008*Math.cos(63*x))
+        shade*=.98+.025*Math.sin(78*x+32*z+band*.44)
+      }
       sc.setXYZ(i,sc.getX(i)*shade,sc.getY(i)*shade,sc.getZ(i)*shade)
     }
-    stand.computeVertexNormals()
     if(walk.staff){
       for(let i=0;i<sp.count;i++){
         const y=sp.getY(i),z=sp.getZ(i)
         sp.setY(i,y-.027*Math.max(0,-z/.1))
       }
-      stand.computeVertexNormals()
     }
+    stand.computeVertexNormals()
     const part=[neck,stand]
     if(walk.staff){
       const jacket="#3e485d",thread="#9aa7b5",nickel="#c5c9cf"
@@ -7746,7 +7788,7 @@ function passerbyComponents(walk,useFabric){
         return new k(.099*Math.sin(a),h,-.124*Math.cos(a)-.002)
       },22,.00105,"#5d687f")
     }else{
-      part.push($i(.009,.017,.006,"#8e9295",0,.237,-.099),Os(new dn(.0038,.0013,5,12).scale(1,1.9,1).rotateX(.18).translate(0,.224,-.103),"#bfc2c8"))
+      const pullPt41=[0,.298,-.0835];part.push($i(.007,.014,.0045,"#8e9295",0,pullPt41[1],pullPt41[2]),Os(new dn(.003,.0011,5,12).scale(1,1.8,1).rotateX(.18).translate(0,pullPt41[1]-.011,pullPt41[2]-.0025),"#bfc2c8"))
       const strapsAt=part.length,coatRowsC=coatRows23(false,true)
       for(const side of [-1,1]){
         const path=[[-.03,2.3],[.03,2.31],[.09,2.32],[.145,2.33],[.19,2.32],[.215,2.22],[.236,2.02],[.246,1.8],[.251,1.57],[.246,1.34],[.236,1.12],[.215,.92],[.19,.82],[.145,.81],[.09,.82],[.03,.83],[-.03,.84]]
@@ -8007,8 +8049,8 @@ buildAvatar(){const uniform25=this.style.outfit==="navy";const t=Kw[this.style.o
   const top25=d(new M(uniform25?coat23():jacket(),e));top25.position.y=1.249
   if(uniform25){
     clothPanel25(top25,'chest',false)
-    {const cg=Os(garment([[1.49,.102,.093,-.011],[1.501,.096,.088,-.011],[1.511,.089,.082,-.011],[1.525,.077,.072,-.011],[1.534,.068,.063,-.011],[1.535,.064,.06,-.011],[1.534,.058,.054,-.011],[1.512,.056,.052,-.011]],32),'#e8ebf2'),cc=cg.attributes.color,sb=[1,1.03,1.06,1.08,1.08,.95,.68,.45];for(let k=0;k<cc.count;k++){const f=sb[k/32|0];cc.setXYZ(k,cc.getX(k)*f,cc.getY(k)*f,cc.getZ(k)*f)}d(new M(cg,new L({vertexColors:true,roughness:.84})))}
-    p(.008,.022,.007,l,0,1.485,-.099)
+    {const sR=standRows42().map(r=>[r[0]+1.249,r[1],r[2],r[3]]),cg=Os(garment(sR,32).translate(0,0,-.012),'#e6e3f0'),cc=cg.attributes.color,sb=[1.02,1.03,1.03,1.03,1.02,1,.95,.87,.82],cp=cg.attributes.position;for(let k=0;k<cc.count;k++){const band=k/32|0,x=cp.getX(k),z=cp.getZ(k),drop=.007*Math.exp(-((x/.02)**2))*Math.min(1,Math.max(0,-z/.06));cp.setY(k,cp.getY(k)+.05*z-.0012*Math.cos(x*26)-drop);cp.setZ(k,z+.0008*Math.cos(63*x));const f=sb[band]*(.98+.025*Math.sin(78*x+32*z+band*.44));cc.setXYZ(k,cc.getX(k)*f,cc.getY(k)*f,cc.getZ(k)*f)}cg.computeVertexNormals();d(new M(cg,new L({vertexColors:true,roughness:.88})))}
+    {p(.007,.014,.0045,l,0,1.249+.298,-.0835)}
   }else{
     p(.348,.173,.225,n,0,.935,0);p(.084,.132,.012,i,0,1.47,-.113)
     p(.03,.297,.012,s,0,1.3,-.134);p(.066,.03,.014,h,-.086,1.382,-.124)
@@ -9438,13 +9480,16 @@ function Mx(o){
    const m=src.head.userData.finePart;add(skin,m.geometry,m.material,0,0,0);
    const b=src.torso.userData.finePart;add(jacket,b.geometry,b.material,0,0,0);
  }else{
-   {const ng=Os(garment([[.55,.086,.076,-.015],[.58,.074,.066,-.015],[.61,.061,.056,-.016],[.65,.054,.051,-.016],[.7,.052,.05,-.016],[.75,.054,.05,-.015]],28),"#bc8975"),nc=ng.attributes.color;
-    for(let j=0;j<nc.count;j++){const sh=.84+.16*Math.min(1,Math.max(0,(ng.attributes.position.getY(j)-.56)/.09));nc.setXYZ(j,nc.getX(j)*sh,nc.getY(j)*sh,nc.getZ(j)*sh)}
+   {const ng=Os(garment([[.55,.082,.073,-.015],[.58,.07,.063,-.015],[.61,.058,.052,-.016],[.65,.052,.048,-.016],[.7,.05,.047,-.016],[.75,.052,.048,-.015]],28),"#bc8975"),nc=ng.attributes.color;
+    for(let j=0;j<nc.count;j++){const sh=.86+.14*Math.min(1,Math.max(0,(ng.attributes.position.getY(j)-.56)/.09));nc.setXYZ(j,nc.getX(j)*sh,nc.getY(j)*sh,nc.getZ(j)*sh)}
     parts.push(ng)}
-   if(student){const cg=Os(garment([[.552,.092,.083,-.011],[.564,.085,.077,-.011],[.576,.078,.07,-.011],[.592,.07,.063,-.011],[.594,.067,.06,-.011],[.593,.061,.055,-.011],[.562,.059,.053,-.011]],28),"#e9ecf1"),cc=cg.attributes.color,sb=[1,1.04,1.07,1.08,.96,.72,.5];
-    for(let j=0;j<cc.count;j++){const f=sb[j/28|0];cc.setXYZ(j,cc.getX(j)*f,cc.getY(j)*f,cc.getZ(j)*f)}
-    parts.push(cg)}
- }
+   if(student){const sRows=standRows42().map(r=>[r[0]+.302,r[1],r[2],r[3]]);
+    const cg=Os(garment(sRows,28).translate(0,0,-.012),"#e6e3f0"),cc=cg.attributes.color,sb=[1.02,1.03,1.03,1.03,1.02,1,.95,.87,.82],cp=cg.attributes.position;
+    for(let j=0;j<cc.count;j++){const band=j/28|0,x=cp.getX(j),z=cp.getZ(j),drop=.007*Math.exp(-((x/.02)**2))*Math.min(1,Math.max(0,-z/.06));
+      cp.setY(j,cp.getY(j)+.05*z-.0012*Math.cos(x*26)-drop);
+      cp.setZ(j,z+.0008*Math.cos(63*x));
+      const f=sb[band]*(.98+.025*Math.sin(78*x+32*z+band*.44));cc.setXYZ(j,cc.getX(j)*f,cc.getY(j)*f,cc.getZ(j)*f)}
+    cg.computeVertexNormals();parts.push(cg)} }
  const arms=[],grips=[];
  for(const side of [-1,1]){
    const idx=side===-1?0:1;
@@ -11958,7 +12003,7 @@ function stepWalk16(w,dt16){
     const roll=.028*weight+.092*side24*recoil24+moc[5]*rate+.027*Math.sin(diff)*pivot
     const lean=.19*recoil24-.33*duck-(w.staff?.009:.016)*(1-rate)+(moc[6]-.015-.049*run)*rate
     const female40=!w.staff&&female29(i)
-    const buildStep41=Math.cos(i*2.7),hipWidth40=w.staff?.089:female40?.086:.083
+    const buildStep41=Math.cos(i*2.7),hipWidth40=w.staff?.098:female40?.093:.096
     const hipTurn40=pelvis37,hipRoll40=tilt37-.031*weight
     const hipPitch40=.018*rate+.062*run
     const feet37=n.feet37??=[{},{}]
@@ -11979,7 +12024,7 @@ function stepWalk16(w,dt16){
       foot.z=(.04*Math.cos(2.1*i)*rest+.025*(1-rate)+.129*duck)*side+(rawZ+shift)*rate
       foot.y=Math.max(floor,.073+rate*(moc[k+1]-.073)*(1-contact))+.039*pivot*(1-rate)*Math.max(0,-side*swing)**2
       foot.pitch=pitch
-      foot.x=side*((.081+.012*rest)*(1-rate)+rate*Math.max(.044,side*moc[k]*(1-contact)+(.059+.003*buildStep41-.006*run)*contact))
+      foot.x=side*((.094+.008*rest)*(1-rate)+rate*Math.max(.044,side*moc[k]*(1-contact)+(.059+.003*buildStep41-.006*run)*contact))
       foot.hipX=side*hipWidth40*Math.cos(hipTurn40)*Math.cos(hipRoll40)
       foot.hipZ=.004+.092*duck-side*hipWidth40*Math.sin(hipTurn40)*Math.cos(hipRoll40)
       foot.hipY=side*hipWidth40*Math.sin(hipRoll40)
@@ -12029,7 +12074,7 @@ function stepWalk16(w,dt16){
     const cl40=Math.cos(lean),sl40=Math.sin(lean)
     const upX40=st40*sl40*cr40-ct40*sr40,upY40=cl40*cr40,upZ40=ct40*sl40*cr40+st40*sr40
     const xX40=ct40*cr40+st40*sl40*sr40,xY40=cl40*sr40,xZ40=-st40*cr40+ct40*sl40*sr40
-    const armSpan40=(w.staff?.184:female26?.174:.181)*width
+    const armSpan40=(w.staff?.184:female26?.166:.172)*width
     const movement40=n.rig40??=new Float32Array(4)
     // Four angular drivers per side. Integrate a critically damped response in
     // closed form so a longer render frame cannot make fabric oscillate wildly.
@@ -12041,7 +12086,7 @@ function stepWalk16(w,dt16){
     set(w.torso,i,ribX40,ribY40,tz,lean,torsoTwist,roll)
     if(!w.staff&&!pack29(i))d.scale.setScalar(.0001*s)
     set(w.pack,i,ribX40+.151*st40,ribY40+.012+.006*rate*Math.sin(2*phase-.4),tz+.156*chest,lean-.026*rate,torsoTwist*.89,roll*.82)
-    d.scale.set(s*((w.staff?.99:female26?.947:.962)+.018*build28),s*(.964-.014*build28),s*.938)
+    d.scale.set(s*((w.staff?1.03:female26?.995:1.01)+.018*build28),s*(1.01-.014*build28),s*.985)
     set(w.head,i,ribX40+.316*upX40,ribY40+.312*upY40+.116-.009*run-.036*duck-.011*recoil24,tz+.318*upZ40-.022-.012*run,
       -.035-.22*duck+.15*recoil24-.034*run+.012*breath+moc[8]*rate,
       n.look28+.052*Math.sin(w.time*.71+i*3)+(.166+.081*rest)*Math.tanh(3.6*Math.sin(.63*w.time+i*4))*smooth(clamp(2.6*Math.cos(w.time*.54+i)-1.29))+moc[7]*rate+.28*Math.sin(diff),roll*.24+.009*breath)
@@ -12082,7 +12127,7 @@ function stepWalk16(w,dt16){
       const armScale41=(w.staff?1.033:female26?.987:1.021)+.008*build28
       d.scale.set(s*(.32+.68*width),s*armScale41,s*(.36+.64*chest))
       const aim24=n.angry>0&&duck<.08?1:0
-      const relax=(-.115+.01*breath+.016*Math.cos(2*i+side)+.045*weight*side+.012*Math.sin(w.time*1.95+i+side))*(1-rate)+moc[channel+6]*rate
+      const relax=(.038+.012*breath+.016*Math.cos(2*i+side)+.045*weight*side+.012*Math.sin(w.time*1.95+i+side))*(1-rate)+moc[channel+6]*rate
       const braced=aim24?1.09+.055*side:relax
       let arm=braced+(.19+.35*duck-braced)*duck+.38*side*recoil24
       let elbow=arm+(.235+.025*build28+.043*side*weight)*(1-rate)+rate*(moc[channel+8]-moc[channel+6])+.113*aim24+.48*recoil24+1.17*duck
@@ -12094,7 +12139,7 @@ function stepWalk16(w,dt16){
       const ax=ribX40+xX40*socket+upX40*lift40+st40*cl40*reach40
       const ay=ribY40+xY40*socket+upY40*lift40-sl40*reach40
       const az=tz+xZ40*socket+upZ40*lift40+ct40*cl40*reach40
-      let flare=side*((.131+.008*Math.cos(i)+.021*weight*side)*(1-rate)+Math.max(.122,side*moc[channel+7]*.86+.032)*rate-.249*aim24+.3*tip)
+      let flare=side*((.19+.008*Math.cos(i)+.021*weight*side)*(1-rate)+Math.max(.122,side*moc[channel+7]*.86+.032)*rate-.249*aim24+.3*tip)
       let wristRoll=(1-rate)*(-side*.037)+rate*(.86*moc[channel+9]+side*(.014-.064*run))-.112*side*aim24
       if(hands27>.001){
         // 举手投降：双臂抬到头的两侧，肘部微屈，轻轻发抖
