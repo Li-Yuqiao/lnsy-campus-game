@@ -8,11 +8,31 @@ const els={};global.window=global;global.__CAMPUS_WORLD__=world;global.location=
 Object.assign(global,{innerWidth:1000,innerHeight:650,devicePixelRatio:1,localStorage:{getItem:()=>null,setItem:fn},matchMedia:()=>({matches:false}),requestAnimationFrame:cb=>{if(cb.name!=='yf')queueMicrotask(()=>cb(10))},addEventListener:fn,removeEventListener:fn,document:{createElement:element,createElementNS:element,body:element(),head:element(),documentElement:element(),addEventListener:fn,querySelectorAll:()=>[],querySelector:()=>element(),getElementById:id=>els[id]??=element()},Image:class{constructor(){this.width=this.naturalWidth=512;this.height=this.naturalHeight=512;this.complete=true}decode(){return Promise.resolve()}},fetch:async()=>{throw Error("offline")},setTimeout:(cb)=>{queueMicrotask(cb);return 1},setInterval:()=>1,history:stub,HTMLElement:class{},HTMLCanvasElement:class{},getComputedStyle:()=>stub})
 global.mockRenderer=new Proxy({shadowMap:{},capabilities:{maxTextureSize:4096,getMaxAnisotropy:()=>4},extensions:{has:()=>false},getContext:()=>({getExtension:()=>null}),getRenderTarget:()=>null,domElement:element(),getPixelRatio:()=>1},{get:(o,k)=>o[k]??stub})
 let code=html.split('<script type="module">')[1].split('</script>')[0].replace(/const renderer=new O2\(\{canvas:Di,.*?\}\);/,'const renderer=mockRenderer;').replace('Yx();\n','await Yx();\n')
+code=code.replace('return {update,overlay,hand,release,mounted26,','return {probe48:{block,pvAimHit,cpAimHit},update,overlay,hand,release,mounted26,');
 code+='\nif(!va)throw Error("boot failed");console.log("loaded",hn.children.length,Vn.birds.length,tf.people.length);$e=true;nt.enabled=true;let tmTest39=performance.now()+2000;for(let w of ["clear","rain","snow","thunder","fog","overcast"]){Oe.setSeason("夏");$t.setWeather(w,true);for(let i=0;i<10;i++){nt.viewMode=i%2;lockedDelta34(nt,{movementX:15,movementY:i===2?-1300:2},.0022,.0022);renderCampusFrame(tmTest39+=34);if(!Number.isFinite(Ke.position.x+Ke.position.y+Ke.position.z+nt.pitch)||Math.abs(nt.pitch)>1)throw Error("camera")}console.log(w,tf.people.filter(p=>!p.away37).length,Ke.position.toArray(),air38.rain.value)}'
 
 code+='\n'+String.raw`
 {
  const check=(b,label)=>{if(!b)throw Error(label)};
+ Object.defineProperty(B,'paused',{value:false,configurable:true});Object.defineProperty(B,'photoOpen',{value:false,configurable:true});
+ check(sharedRooms48.length===6,'six shared physical rooms');
+ for(const r of sharedRooms48){
+  check(indoorRoom48(r.spawn.x,r.spawn.z)===r,'spawn location');
+  check(!Ji(r.spawn.x,r.spawn.z,.28,Oe.colliders).hit,'walkable shared spawn '+r.id);
+  check(!indoorRoom48(r.anchor.x,r.anchor.z)&&clear23(r.anchor.x,r.anchor.z),'valid exterior doorway '+r.id);
+  const wall=world48(r,9,0);
+  check(Ji(wall.x,wall.z,.24,Oe.colliders).hit,'physical room wall '+r.id);
+  const inside=roomSpawn48(r,r.spawn,4);
+  check(inside&&indoorRoom48(inside.x,inside.z)===r,'indoor opponent spawn');
+  nt.place(r.anchor.x,r.anchor.z,r.anchor.yaw);nt.enabled=true;
+  check(goIndoor48(r.id),'enter in free roam '+r.id+' '+JSON.stringify([nt.enabled,nt.onGround,nt.parachuting,!!we.active,!!Zn.active,B.paused,B.photoOpen,!!tag21]));
+  check(indoorRoom48(nt.position.x,nt.position.z)===r&&r.root.visible,'shared scene visible');
+  const startLocal=local48(r,nt.position.x,nt.position.z);
+  nt.keys.add('KeyW');for(let j=0;j<90;j++)advancePlayer19(nt,.018);nt.resetInput();
+  check(local48(r,nt.position.x,nt.position.z).z<startLocal.z-.3&&indoorRoom48(nt.position.x,nt.position.z)===r,'normal player walks indoors '+r.id);
+  check(exitIndoor48()&&Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z)<.02,'exit without teleport');
+ }
+ console.log('PASS six shared rooms, doors, walls, entry and exit',sharedRooms48.map(r=>[r.id,r.anchor.x,r.anchor.z,r.base]));
  {
   nt.place(-57,-37,0);nt.onGround=true;nt.wade=1;
   check(Oe.isWater(-57,-37)&&Oe.floorAt(-57,-37)<.05,'water position');
@@ -101,6 +121,46 @@ for(let i=0;i<220;i++){
 }
 if(!packets.some(x=>x.d?.t==="st"&&Number.isFinite(x.d.ammo46)))throw Error("sync");
 console.log("PASS battle",packets.length,packets.filter(x=>x.d?.t==="st").length,MP.cloud.miss46);
+}
+`;
+code+='\n'+String.raw`
+{
+ const ok=(c,msg)=>{if(!c)throw Error(msg)},r=sharedRooms48.find(q=>q.name===names45[5]),a=r.anchor;
+ const ps=[{id:'a',name:'A',team:'red'},{id:'b',name:'B',team:'blue'}],packets=[];
+ const start=(mode,energy=false)=>{
+  const pvp=['ctf','tdm','dom','hz','gun'].includes(mode),global=mode==='global',network=pvp||mode==='campus'||global;
+  Object.assign(MP,{id:'a',inGame:network&&!global,campusOn:global,host:network&&!global,players:ps,room:network?{players:ps,mode,started:true}:null,game:network&&!global?{mode,id:'a',host:'a',players:ps,code:'TEST',seed:12}:null,ws:{readyState:1,send(str){packets.push(JSON.parse(str))}},cloud:network?{connected:true,rtt:50}:null});
+  if(global)MP.campusNet=d=>{packets.push({d});return true};
+  tag21=startTag21(energy,pvp?'pvp':mode==='campus'||global?'coop':mode);
+  nt.enabled=true;nt.place(a.x+100,a.z,a.yaw);ok(!goIndoor48(r.id),'no cross-map teleport '+mode);nt.place(a.x,a.z,a.yaw);nt.viewMode=0;
+  ok(goIndoor48(r.id),'enter mode '+mode);
+  const probe=tag21.probe48,origin=world48(r,0,10.65),peer=world48(r,0,6.2),across=world48(r,0,13.2);
+  ok(probe.block(origin,peer)===1,'open interior line '+mode);
+  ok(probe.block(origin,across)<1,'room boundary blocks '+mode);
+  const before=tag21.stats.pvp?.timeLeft;
+  if(network){
+   tag21.mpMsg('b',{t:'st',x:peer.x,y:r.base,z:peer.z,yaw:0,hp:100,alive:true,gun:1,shots:0,seq46:1});
+   const dd=Math.hypot(peer.x-origin.x,peer.z-origin.z);
+   const hit=(pvp?probe.pvAimHit:probe.cpAimHit)({x:origin.x,y:r.base+1,z:origin.z},(peer.x-origin.x)/dd,0,(peer.z-origin.z)/dd,20);
+   ok(hit?.id==='b','same-room opponent targeting '+mode);
+   for(let i=0;i<150;i++){nt.update(.018);tag21.update(.018)}
+   const hp=tag21.stats.shield;
+   tag21.mpMsg('b',{t:'hit',to:'a',dmg:10,head:false});ok(tag21.stats.shield===hp-10,'normal damage '+mode);
+   tag21.mpMsg('b',{t:'st',x:a.x,y:0,z:a.z,yaw:0,hp:100,alive:true,gun:1,shots:0,seq46:2});
+   const old=tag21.stats.shield;tag21.mpMsg('b',{t:'hit',to:'a',dmg:10,head:false});ok(tag21.stats.shield===old,'cross-room state rejected '+mode);
+   if(pvp)ok(tag21.stats.pvp.timeLeft<before,'timer advances '+mode);
+   ok(packets.some(x=>x.d?.t==='st'&&indoorRoom48(x.d.x,x.d.z)===r),'shared position packet '+mode);
+  } else {
+   for(let i=0;i<(mode==='waves'?110:6);i++){nt.update(.018);tag21.update(.018)}
+   if(mode==='waves')ok(tag21.stats.mission.list.some(g=>indoorRoom48(g.x,g.z)===r),'wave NPC enters room');
+  }
+  ok(indoorRoom48(nt.position.x,nt.position.z)===r,'still in room '+mode);
+  nt.place(r.spawn.x,r.spawn.z,r.yaw);ok(exitIndoor48(),'exit mode '+mode);ok(!indoorRoom48(nt.position.x,nt.position.z),'outdoors '+mode);
+  console.log('PASS shared mode',mode,energy);
+  tag21.release();tag21=null;
+ };
+ for(const m of ['free','hold','waves','sprint','campus','global','ctf','tdm','dom','hz','gun'])start(m);
+ start('free',true);
 }
 `;
 new (Object.getPrototypeOf(async()=>{}).constructor)(code)().then(()=>process.exit(0)).catch(e=>{console.error(e.stack);process.exit(1)})

@@ -78,3 +78,105 @@ function drawRoom45(now){
  if(ok(a,pos.z))pos.x=a;if(ok(pos.x,b))pos.z=b;
  cam.rotation.set(r.pitch,yaw,0,'YXZ');cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();an.render(r.scene,cam)
 }
+
+// Shared interiors occupy real, non-overlapping coordinates within each building footprint.
+// The normal player, match, map and multiplayer state are used in every mode.
+var sharedRooms48=[],returnRoom48=null;
+const plans48=[
+ [838382382,23,86,1,1,.9],[838382386,-7,-131,1,.7,1],
+ [838382391,73,-14,1,1,1],[838382383,-59,69,1,.8,.9],
+ [838382387,-2,-175,0,1,1],[838382399,-84,109,0,1,1]
+];
+function world48(r,x,z){return r.rot?{x:r.x+z*r.sz,z:r.z-x*r.sx}:{x:r.x+x*r.sx,z:r.z+z*r.sz}}
+function local48(r,x,z){return r.rot?{x:(r.z-z)/r.sx,z:(x-r.x)/r.sz}:{x:(x-r.x)/r.sx,z:(z-r.z)/r.sz}}
+function indoorRoom48(x,z,pad=0){
+ for(const r of sharedRooms48||[]){const p=local48(r,x,z);if(Math.abs(p.x)<=9+pad&&Math.abs(p.z)<=12+pad)return r}
+ return null
+}
+function indoorCollider48(x,z,poly){
+ const r=indoorRoom48(x,z,.22);
+ return r?poly.indoor48===r.id:!poly.indoor48
+}
+function indoorAnchor48(r,b){
+ const safe=(x,z)=>!on(x,z,b.poly)&&!Oe.isWater(x,z)&&!Ji(x,z,.48,Oe.colliders).hit;
+ const known=(Oe.entrances||[]).filter(e=>String(e.name).includes(r.name)).sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z));
+ for(const e of known)if(safe(e.x,e.z))return {x:e.x,z:e.z,yaw:e.yaw||0};
+ let best=null;
+ for(let i=1;i<b.poly.length;i++){
+  const [ax,az]=b.poly[i-1],[bx,bz]=b.poly[i],d=Math.hypot(bx-ax,bz-az);
+  if(d<.1)continue;
+  for(const f of [.25,.5,.75])for(const sign of [-1,1])for(const k of [2.8,4.5,6.5]){
+   const x=ax+(bx-ax)*f+sign*(bz-az)/d*k,z=az+(bz-az)*f-sign*(bx-ax)/d*k;
+   if(!safe(x,z))continue;
+   const score=Math.hypot(x-r.x,z-r.z)+k*.3;
+   if(!best||score<best.score)best={x,z,yaw:Math.atan2(x-r.x,z-r.z),score}
+  }
+ }
+ return best
+}
+function initSharedRooms48(){
+ if(sharedRooms48.length||!Oe)return;
+ for(const [id,x,z,rot,sx,sz] of plans48){
+  const b=Oe.data.buildings.find(q=>q.id===id);
+  if(!b)continue;
+  const r={id,name:b.name,x,z,rot,sx,sz,base:Math.max(.125,Oe.floorAt(x,z)+.025)};
+  if(![-9,9].every(u=>[-12,12].every(v=>{const p=world48(r,u,v);return on(p.x,p.z,b.poly)})))continue;
+  r.anchor=indoorAnchor48(r,b);if(!r.anchor)continue;
+  const source=makeRoom45(r.name),root=new Mt();
+  root.name='shared-interior-'+r.id;root.position.set(x,r.base,z);root.rotation.y=rot?Math.PI/2:0;root.scale.set(sx,1,sz);
+  for(const o of [...source.scene.children])if(o.isMesh){
+   if(o.material?.emissive&&o.material.color){if(o.material.emissive.getHex()===0)o.material.emissive.copy(o.material.color);o.material.emissiveIntensity=.38}
+   o.castShadow=false;o.receiveShadow=false;root.add(o)
+  }
+  root.visible=false;hn.add(root);r.root=root;
+  const rect=(u,v,w,d)=>{
+   const pts=[[-w,-d],[w,-d],[w,d],[-w,d],[-w,-d]].map(([a,c])=>{const p=world48(r,u+a,v+c);return [p.x,p.z]});
+   pts.indoor48=id;Oe.colliders.push(pts);Oe.cameraBlockers.push(pts);
+   Oe.flightSolids.push({poly:pts,top:r.base+4.4})
+  };
+  for(const [u,v,w,d] of source.walls)rect(u,v,Math.max(.045,w-.28),Math.max(.045,d-.28));
+  rect(-9,0,.16,12.15);rect(9,0,.16,12.15);rect(0,-12,9.15,.16);rect(0,12,9.15,.16);
+  Oe.platforms.push({kind:'rect',x,z,hw:rot?12*sz:9*sx,hd:rot?9*sx:12*sz,y:r.base});
+  r.spawn=world48(r,0,10.65);r.yaw=rot?Math.PI/2:0;
+  sharedRooms48.push(r);
+ }
+ if(typeof cells23!=='undefined')cells23.clear()
+}
+function refreshSharedRooms48(){
+ if(!nt)return;
+ const r=indoorRoom48(nt.position.x,nt.position.z),c=indoorRoom48(Ke.position.x,Ke.position.z);
+ for(const p of sharedRooms48)p.root.visible=(p===r&&nt.position.y< p.base+9)||(p===c&&Ke.position.y<p.base+9);
+ if(returnRoom48&&returnRoom48.id!==r?.id)returnRoom48=null;
+}
+function indoorCanEnter48(){
+ return $e&&nt?.enabled&&nt.onGround&&!nt.sitting&&!nt.parachuting&&!we?.active&&!Zn?.active&&!B.paused&&!B.photoOpen&&(!tag21||tag21.indoorAllowed?.())
+}
+function goIndoor48(id){
+ const r=sharedRooms48.find(p=>p.id===+id);if(!r||!indoorCanEnter48())return false;
+ const current=indoorRoom48(nt.position.x,nt.position.z);
+ if(current)return false;
+ // Keep competitive entry tied to an actual nearby exterior doorway, never teleport across campus.
+ if(tag21&&Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z)>9){B.toast('请到建筑入口','距离 '+Math.round(Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z))+' 米；到门口再按 F2',2400);return false}
+ returnRoom48={id:r.id,x:nt.position.x,z:nt.position.z,yaw:nt.yaw};
+ tag21?.release?.();nt.resetInput();
+ nt.place(r.spawn.x,r.spawn.z,r.yaw);nt.pitch=0;nt.viewMode=0;
+ refreshSharedRooms48();tag21?.indoorArrived?.(r);
+ ns();B.toast(r.name,'室内 · 按 F2 选择返回校园',2100);return true
+}
+function exitIndoor48(){
+ const r=indoorRoom48(nt.position.x,nt.position.z);if(!r||!indoorCanEnter48())return false;
+ // In combat the exit is the corresponding real entrance, not an arbitrary old position.
+ const s=!tag21&&returnRoom48?.id===r.id?returnRoom48:r.anchor;
+ if(tag21&&Math.hypot(nt.position.x-r.spawn.x,nt.position.z-r.spawn.z)>3){B.toast('请回到室内入口','走到室内入口附近再退出',1900);return false}
+ tag21?.release?.();nt.resetInput();nt.place(s.x,s.z,s.yaw||0);nt.pitch=0;
+ returnRoom48=null;refreshSharedRooms48();ns();B.toast('已返回校园',r.name,1700);return true
+}
+function roomSpawn48(r,from,min=3){
+ if(!r)return null;
+ const candidates=[];
+ for(let z=-10;z<=10;z+=1)for(let x=-7;x<=7;x+=1){
+  const p=world48(r,x,z),dist=Math.hypot(p.x-from.x,p.z-from.z);
+  if(dist>=min&&dist<17&&clear23(p.x,p.z))candidates.push(p)
+ }
+ return candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:null
+}

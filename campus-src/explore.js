@@ -18,7 +18,7 @@ more45.textContent=Cn?"室内漫游 / 设置":"室内漫游 / 设置 · F2";more
 let frames45=0,last45=0;
 function stats45(now){
  frames45++;if(now-last45<500)return;
- more45.hidden=!$e||!!B?.photoOpen||!!tag21&&!Cn;
+ more45.hidden=!$e||!!B?.photoOpen;
  stat45.hidden=!opt45.stats||!$e||!!B?.photoOpen;
  if(!stat45.hidden){
   const ms=(now-last45)/frames45,rtt=MP.cloud?.rtt;
@@ -31,7 +31,7 @@ function open45(){
  nt.resetInput();nt.unlock();we?.resetInput();tag21?.release?.();
  const p=panel45=node45('dialog','opts45');
  p.innerHTML='<strong>实验园 · 探索设置</strong>'+
- '<p>室内漫游 · 非实景示意</p>'+(tag21||we?.active||Zn?.active?'请先结束活动、离开联机或下车。':names45.map(n=>'<button data-room="'+n+'">'+n+'</button>').join(''))+'<p>室内拖动转向，WASD 或屏幕方向键行走。退出回到原地。</p>'+
+ '<p>室内漫游 · 非实景示意</p>'+sharedMenu48()+'<p>同一室内的玩家可正常交互，模式目标、计时和状态不暂停。</p>'+
  '<p>画面与性能</p>'+fields45.map(([key,name,v,t])=>'<label>'+name+(v?'<select name="'+key+'">'+v.split(',').map((a,i)=>'<option value="'+a+'">'+(t||v).split(',')[i]+'</option>').join('')+'</select>':'<input type="checkbox" name="'+key+'">')+'</label>').join('')+
  '<button class="primary">保存设置</button><button id="back45">返回</button>';
  for(const [key,,v] of fields45)p.querySelector('[name="'+key+'"]')[v?'value':'checked']=opt45[key];
@@ -48,7 +48,8 @@ function open45(){
   try{localStorage.setItem('campus.options45',JSON.stringify(opt45))}catch{}
   version45++;next45=0;refreshMix46();motionScale46=1;if(old!==opt45.tex)releaseHD45();if(oldTaa!==opt45.taa&&cine33){cine33.dispose();cine33=null}Hr(ultra23?"ultra":activeQuality);p.close()
  };
- for(const b of p.querySelectorAll('[data-room]'))b.onclick=()=>{if(tag21||we?.active||Zn?.active)return;p.close();enter45(b.dataset.room)};
+ for(const b of p.querySelectorAll('[data-room]'))b.onclick=()=>{p.close();goIndoor48(b.dataset.room)};
+ const exit=p.querySelector('[data-exit-room]');if(exit)exit.onclick=()=>{p.close();exitIndoor48()};
  p.showModal()
 }
 more45.onclick=open45;
@@ -59,3 +60,11 @@ for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
  }else if(type==='keydown'&&e.code==='F2'&&!e.repeat&&!/INPUT|TEXTAREA/.test(e.target?.tagName)){e.preventDefault();e.stopImmediatePropagation();open45()}
 },true);
 window.addEventListener('blur',()=>{if(room45)room45.keys={}});
+
+// Portal-aware movement, with unchanged mode simulation and original network positions.
+function sharedMenu48(){
+ const r=nt&&indoorRoom48(nt.position.x,nt.position.z);
+ if(r)return '<p>\u5f53\u524d\u5ba4\u5185\uff1a'+r.name+'</p><button data-exit-room="1">\u8fd4\u56de\u6821\u56ed</button><p>\u5bf9\u6218\u65f6\u8bf7\u56de\u5230\u5ba4\u5185\u5165\u53e3\uff0c\u518d\u9000\u51fa\u3002</p>';
+ const p=nt.position;
+ return '<p>\u9009\u62e9\u5efa\u7b51\uff0c\u73b0\u6709\u6a21\u5f0f\u7ee7\u7eed\u8fd0\u884c\u3002\u5bf9\u6218\u4e2d\u9700\u9760\u8fd1\u5efa\u7b51\u5165\u53e3\uff0c\u4e0d\u8de8\u5730\u56fe\u4f20\u9001\u3002</p>'+sharedRooms48.map(q=>'<button data-room="'+q.id+'">'+q.name+(tag21?' ('+Math.round(Math.hypot(p.x-q.anchor.x,p.z-q.anchor.z))+'m)':'')+'</button>').join('');
+}
