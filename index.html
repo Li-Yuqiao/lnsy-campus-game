@@ -24229,6 +24229,10 @@ const AK_CSS=`
 #ak-layer input[type=range]{-webkit-appearance:none;appearance:none;height:18px;background:transparent;accent-color:#d4b26a;cursor:pointer}
 #ak-layer input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#3c454c;border:1px solid rgba(203,176,120,.28)}
 #ak-layer input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#d9b56c;border:2px solid #1d2328;margin-top:-6px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.ak-dish-card:hover{background:#f1e7d2}
+.ak-dish-card.on{background:#efe1c4;border-color:#9c3327;box-shadow:0 0 0 2px rgba(156,51,33,.2)}
+.ak-dish-card.hl{outline:2px dashed #c9a75e;outline-offset:2px}
+.lib-bk.sel{border-color:#9c3327;background:#f3e6cc;box-shadow:0 0 0 2px rgba(156,51,33,.15)}
 `;
 
 function AkNorm(o){
@@ -25865,6 +25869,7 @@ class ActivityKit {
       const k = Math.max(0, Math.min(1, (ph - 3.1) / 1.3)); return mixCol([214, 102, 66], [240, 206, 78], k);
     };
     g.setRound = () => { g.v = 0; g.hold = false; g.phase = 'run'; const sp = specs[g.r]; g.pH = calcPh(sp, 0); };
+    g._specs = specs;
     g.setRound();
     const addVol = dv => {
       if (g.phase !== 'run') return;
@@ -26017,6 +26022,7 @@ class ActivityKit {
     const nR = specs.length;
     const g = { kind: 'lab', sub: 'car', phase: 'run', r: 0, power: 0, pDir: 1, hold: false, holdPrimary: true, s: 0, v: 0, v0: 0, stopS: 0, wheelA: 0, scores: [], errs: [], pct: 0, detail: '', fbT: 0 };
     this.elStage.className = 'ak-stage';
+    g._specs = specs;
     this.elStage.innerHTML = `<div class="ak-lab"><canvas class="ak-lab-cv" width="700" height="224" style="height:206px"></canvas>
       <div class="ak-row"><button class="ak-tapbtn" style="margin:0;min-width:260px" data-ak="charge">按住蓄力给初速度 · 松开释放小车（空格）</button><span style="font-size:12px;color:#cbb078" class="car-read">v₀ = 0.00 m/s</span></div></div>`;
     const cv = this.elStage.querySelector('canvas'), ctx = cv.getContext('2d');
@@ -26110,7 +26116,7 @@ class ActivityKit {
     };
     g.hint = () => {
       if (g.phase !== 'run') return;
-      const sp = spNow(), vNeed = Math.sqrt(2 * accel(sp) * sp.target), pNeed = (vNeed - .8) / 4.5;
+      const sp = spNow(), vNeed = Math.sqrt(2 * accel(sp) * sp.target), pNeed = (vNeed - 1.2) / 5.2;
       g.power = Math.max(.05, Math.min(.99, pNeed + (Math.random() - .5) * .018)); g.hold = false; g.hintLock = .6;
     };
     g.update = (dt) => {
@@ -26183,6 +26189,7 @@ class ActivityKit {
       for (let i = 0; i < 7; i++) addItem('bubble', -35 + rnd() * 70, 5);
       g.items.sort(() => Math.random() - .5);
     };
+    g._slides = slides;
     mkSlide(0);
     g.onRange = (k, v) => { if (k === 'focus') g.focus = v; };
     const inspectAt = (fx, fy) => {
@@ -26340,6 +26347,7 @@ class ActivityKit {
           `<div style="display:grid;grid-template-columns:96px 1fr 56px;align-items:center;gap:10px;margin:3px 0"><span class="fp-lab" data-p="${key}">${label}</span><input type="range" data-rng="${key}" min="${mn}" max="${mx}" step="${stp}" value="0" style="width:100%"><b class="fp-v" data-p="${key}" style="font-family:monospace;color:#ecd08e">0.00</b></div>`).join('')}
         <div class="ak-row" style="justify-content:space-between;margin-top:5px"><span class="fp-err" style="color:#9fd4ba">拟合偏差 0.00</span><button class="ak-mini primary" data-ak="funcNext">锁定这组参数</button></div>
       </div></div>`;
+    g._targets = targets;
     const cv = this.elStage.querySelector('canvas'), ctx = cv.getContext('2d');
     const rmse = () => {
       const t = targets[g.tIdx]; let s = 0, n = 30;
@@ -27293,6 +27301,7 @@ class ActivityKit {
       <div class="ak-fb ak-c3-fb" style="margin-top:5px"></div></div>`;
     const host3 = this.elStage.querySelector('.ak-3d-host');
     const zoneEl = this.elStage.querySelector('.ak-c3-zone'), curEl = this.elStage.querySelector('.ak-c3-cur'), fbEl = this.elStage.querySelector('.ak-c3-fb');
+    g._specs = specs;
     const curSp = () => specs[Math.min(nR - 1, g.rIdx)];
     // 3D handles
     let s3ok = false, ladleG = null, lcdCtx = null, lcdTex = null, chunkPool = [], streamDots = [], steamList = [], committedM = [], moundMats = {}, ladleFood = null;
@@ -27664,6 +27673,18 @@ function AkDailiesHtml(){
   return `<div class="study-summary"><span>今日任务</span><span>${d.list.filter(x=>x.done).length} / ${d.list.length} 已完成</span></div><ul class="study-schedule">${d.list.map(it=>`<li class="${it.done?"done":""}"><b>${it.label}</b><span>${it.kind==="game"?"活动小游戏":it.kind==="hoop"?"篮球场":it.kind==="fish"?"校园水景":it.kind==="cat"?"撸猫":it.kind==="talk"?"校园人物":it.kind==="photo"?"拍照":"礼花"}</span><em>${it.done?"已完成":it.value+" / "+it.goal}</em></li>`).join("")}</ul><p class="act-note">${d.claimed?"今日任务已全部完成，额外奖励已发放。":"每完成一条奖励校园卡；三条全部完成还有额外奖励。每天 0 点刷新。"}</p>`;
 }
 /* ---------- 体育馆 / 校园 POI ---------- */
+function AkMkQ(q, rightText, wrongArr, tip) {
+  const opts = [String(rightText)].concat((wrongArr || []).map(String)).slice(0, 4);
+  const sh = opts.map(s => s).sort(() => Math.random() - .5);
+  return { q, a: sh, right: sh.indexOf(String(rightText)), tip: tip || '' };
+}
+function AkPoiBankPool(arr, n, seedExclude) {
+  const src = (arr || []).slice(), out = [], ex = seedExclude || new Set();
+  const avail = src.filter((it, idx) => !ex.has(it.q));
+  const pool = (avail.length >= n ? avail : src).slice().sort(() => Math.random() - .5);
+  for (let i = 0; i < Math.min(n, pool.length); i++) { out.push(pool[i]); ex.add(pool[i].q); }
+  return out;
+}
 function AkTryPoi(poi){
   if(!poi||!poi.id)return false;
   const id=poi.id;
@@ -27675,84 +27696,679 @@ function AkTryPoi(poi){
   if(id==="canteen")return AkPoiCanteen(poi);
   return false;
 }
+/* ---------- 公告栏：3 阶段信息检索 ---------- */
 function AkPoiBulletin(poi){
-  const d=AkDailyEnsure();
-  const items=["今日校园任务","失物招领：黑色保温杯","寻猫启事：橘猫「年糕」","食堂本周新菜投票","图书馆闭馆消杀通知","社团招新：天文社"];
-  const rounds=[
-    {prompt:"公告栏最上面贴着什么？点开看看。",ok:0,tip:"今日校园任务",items:items},
-    {prompt:"广播站说：有同学在水景边丢了东西，帮它找出来。",ok:1,tip:"失物招领：黑色保温杯",items:items},
-    {prompt:"猫协在找人：谁看见橘猫「年糕」了？",ok:2,tip:"寻猫启事：橘猫「年糕」",items:items}
+  const bank = [
+    AkMkQ('公告栏通知：周一升旗仪式若遇雨雪天气，改在哪里举行？', '体育馆', ['科技楼大厅', '食堂二层', '照常去田径场'], '通知原文：“周一 7:20 在田径场集合……若遇雨雪，改在体育馆举行。”'),
+    AkMkQ('本周「实验讲坛」的开讲地点是哪里？', '逸夫图书馆报告厅', ['高一高二教学楼教室', '礼堂后台', '体育馆看台'], '金色通知写着：周四 16:10，逸夫图书馆报告厅。'),
+    AkMkQ('本周实验讲坛分享的书目是下列哪一本？', '《平凡的世界》', ['《万历十五年》', '《时间简史》', '《小王子》'], '讲坛主题是“从《平凡的世界》谈普通人的坚持”。'),
+    AkMkQ('想报名天文社或合唱团招新，应该什么时候去哪里？', '周三中午 · 林荫道两侧', ['周一早上 · 田径场', '周四晚上 · 车库门口', '周五下午 · 食堂门口'], '社团招新通知：周三中午，林荫道两侧。')
   ];
-  return AkOpen({kind:"spot",key:"bulletin",eyebrow:"校园公告栏",title:"公告板速读",desc:"风把公告吹得哗哗响。按提示，在公告栏上找出对应的那一张。",rounds:rounds,limit:10,coin:15,daily:"bulletin",onFinish:()=>{try{if(!X.bulletinRead){X.bulletinRead=!0;Fe();Kr()}}catch(e){}},resultMsg:()=>AkDailiesHtml()},null);
+  const stages = [
+    { kind: 'pick', short: '海报速读', title: '第 1 站 · 本周通知速读', tag: '阅读理解', desc: '看清公告栏上的时间、地点与变更说明，回答三题。', items: AkPoiBankPool(bank, 3), limit: 18 },
+    { kind: 'sort', short: '分类归档', title: '第 2 站 · 通知分类归档', tag: '信息整理', desc: '宣传委员请你把一摞通知单按内容贴回对应的文件夹。', limit: 55, itemLimit: 7, groups: [
+      { name: '教学与教务', items: [{ label: '期中考试考场安排', tip: '教务考试属于教学事务' }, { label: '冬季作息时间表调整', tip: '作息调整属于教务通知' }, { label: '高一年级家长会邀请函', tip: '年级家校事务' }] },
+      { name: '社团与文体', items: [{ label: '天文社周三招新', tip: '社团活动' }, { label: '校园篮球联赛赛程', tip: '体育比赛属于文体活动' }, { label: '合唱团新年汇演海报', tip: '文艺汇演' }] },
+      { name: '生活与启事', items: [{ label: '失物招领：黑色保温杯', tip: '失物招领' }, { label: '寻猫启事：橘猫年糕', tip: '寻物寻宠启事' }, { label: '开水房晚间维修通知', tip: '后勤设施维修' }] }
+    ] },
+    { kind: 'spot', short: '广播寻单', title: '第 3 站 · 广播里找那张纸', tag: '检索核对', desc: '广播站念出一段线索，在公告板上点出对应的那张启事。', limit: 14, label: '线索', rounds: [
+      { prompt: '广播：“哪位同学在水景边捡到一个黑色的保温杯？”', ok: 1, tip: '失物招领 · 黑色保温杯', items: ['期末考场安排', '失物招领：黑色保温杯', '食堂新菜投票', '天文社招新', '心理讲座预告', '阅览室公约'] },
+      { prompt: '广播：“猫协急寻一只橘猫，名字叫年糕！”', ok: 2, tip: '寻猫启事：橘猫「年糕」', items: ['升旗仪式通知', '讲座：从平凡的世界谈起', '寻猫启事：橘猫「年糕」', '图书逾期提醒', '合唱排练时间', '失物招领：蓝围巾'] },
+      { prompt: '广播：“请参加机器人社面试的同学看周三招新海报。”', ok: 0, tip: '社团招新海报', items: ['社团招新：机器人社', '失物招领：校园卡', '冬季供暖通知', '体测补测名单', '图书馆闭馆消杀', '自行车棚整理'] }
+    ] }
+  ];
+  return AkOpen({
+    title: '公告栏 · 校园信息官', eyebrow: '校园公告栏', desc: '风把公告纸角吹得哗哗响。帮宣传委员把本周公告栏读明白、理整齐。',
+    stages, key: 'bulletin', daily: 'bulletin', coin: r => 14 + r.stars * 5, codex: 'map_bulletin', passScore: 45,
+    doneTitle: '本周公告已读透', sealText: '宣传委员<br>认证',
+    onFinish: () => { try { X.bulletinRead = true; Fe(); if (typeof Kr === 'function') Kr(); } catch (e) {} },
+    resultMsg: () => `<p style="margin:0 0 8px">宣传委员冲你比了个大拇指：“有你在，消息传得就是快。”</p>` + AkDailiesHtml()
+  }, null);
+}
+/* ---------- 校史讲解员：4 阶段闯关 ---------- */
+const AK_HIST_BANK = [
+  AkMkQ('辽宁省实验中学创建于哪一年？', '1949 年', ['1931 年', '1978 年', '1958 年'], '学校与新中国同龄，创建于 1949 年。'),
+  AkMkQ('辽宁省实验中学的校训是？', '明心知往，力行求至', ['自强不息，厚德载物', '勤奋严谨，求实创新', '博学笃志，切问近思'], '“明心知往，力行求至”八个字，来自老校长车向忱的教育理想。'),
+  AkMkQ('学校的首任校长、人民教育家是谁？', '车向忱', ['陶行知', '蔡元培', '张伯苓'], '车向忱（1898—1971）是学校创建者与首任校长。'),
+  AkMkQ('车向忱校长的生卒年份是？', '1898—1971 年', ['1879—1946 年', '1902—1985 年', '1919—1998 年'], '车向忱先生（1898—1971），人民教育家。'),
+  AkMkQ('车向忱校长一生主张的教育理念是？', '教劳结合、知行合一', ['死记硬背、应试为先', '闭门读书、不问世事', '尊师重道、因材施教'], '先生一生主张“教劳结合、知行合一”。'),
+  AkMkQ('校训中的“明心知往”说的是什么？', '知道自己要往哪里去', ['把古书背得滚瓜烂熟', '在考场上争取满分', '把教室打扫干净'], '讲解员常说：前一句“明心知往”说的是知道自己要往哪里去。'),
+  AkMkQ('校训中的“力行求至”强调的是什么？', '踏实去做', ['先把目标忘掉', '只靠别人帮助', '停在原地空想'], '后一句“力行求至”说的是踏实去做。'),
+  AkMkQ('学校正门所在的道路是？', '黄河南大街', ['长江北街', '崇山东路', '青年大街'], '学校位于黄河南大街 89 号。'),
+  AkMkQ('校园水景旁的亭子叫什么名字？', '明心亭', ['未名亭', '陶然亭', '爱晚亭'], '明心亭六角攒尖，亭名取自校训“明心知往”。'),
+  AkMkQ('「明心亭」的亭名取自哪里？', '校训「明心知往」', ['老校长的乳名', '亭子梁柱的木材名', '湖水的颜色'], '亭名取自校训“明心知往”。'),
+  AkMkQ('想在校园里「给未来的自己写一张明信片」，应该去哪个亭子？', '明心亭', ['湖心岛上的玻璃房', '车库旁的岗亭', '礼堂西门廊'], '明心亭亭柱上挂着旧信箱，可以封存写给未来的明信片。'),
+  AkMkQ('坐在明心亭里往「东」看，能看到什么景致？', '曲桥和长廊', ['假山瀑布', '田径跑道', '车库大门'], '明心亭里往东看是曲桥和长廊，往南是假山瀑布。'),
+  AkMkQ('坐在明心亭里往「南」看，能看到什么？', '假山瀑布', ['曲桥长廊', '高三教学楼正门', '操场主席台'], '原文：“往东看是曲桥和长廊，往南是假山瀑布。”'),
+  AkMkQ('讲解员回忆毕业照时常提起，主楼屋顶那排大字是什么颜色？', '蓝色', ['红色', '金色', '白色'], '“主楼屋顶那排蓝色大字，每年的毕业照里都会被拍进去。”'),
+  AkMkQ('学校里那座蓝色半圆拱窗，最常出现在哪栋楼上？', '高一高二教学楼', ['科技楼', '体育馆', '车库'], '它是主教学楼立面的标志，也是很多毕业照的背景。'),
+  AkMkQ('在实验园里，雷锋广场中央纪念的是谁？', '雷锋', ['郭明义', '焦裕禄', '钱学森'], '广场以雷锋命名，雕像与花坛围出一处安静的纪念空间。'),
+  AkMkQ('广场上老校长的铜像面向哪个方向，每天最早迎到晨光？', '东方', ['西方', '南方', '北方'], '铜像面向东方，每天最早迎到校园的晨光。'),
+  AkMkQ('早期建校时校园只有几间平房，后来怎样一步步变成今天的样子？', '一栋栋楼慢慢立起来', ['一夜之间建成', '从外地整体搬来', '全部改成操场'], '“最早只有几间平房，后来一栋栋楼慢慢立起来。”'),
+  AkMkQ('本周实验讲坛「从《平凡的世界》谈普通人的坚持」在哪里举行？', '逸夫图书馆报告厅', ['食堂二层', '室内训练场', '新疆部教室'], '周四 16:10，逸夫图书馆报告厅。'),
+  AkMkQ('《平凡的世界》的作者是谁？', '路遥', ['黄仁宇', '莫言', '余华'], '路遥笔下的孙少平、孙少安在黄土高原上咬牙生活。'),
+  AkMkQ('图书馆书架上的《万历十五年》是谁写的？', '黄仁宇', ['路遥', '霍金', '司马光'], '黄仁宇从一个平凡年份切入，解剖明代历史的深层结构。'),
+  AkMkQ('《时间简史》的作者是哪位物理学家？', '霍金', ['牛顿', '爱因斯坦', '黄仁宇'], '《时间简史》作者为史蒂芬·霍金。'),
+  AkMkQ('从图书馆借出的书，管理员提醒记得多少天内归还？', '30 天内', ['7 天内', '半年内', '不用归还'], '“刷校园卡就能借。挑一本带走吧，记得 30 天内归还。”'),
+  AkMkQ('《小王子》这本书的作者是？', '圣埃克苏佩里', ['安徒生', '格林兄弟', '雨果'], '法国作家圣埃克苏佩里写下的小王子与玫瑰、狐狸的故事。')
+];
+function AkQuizLandmarkRounds() {
+  const world = (typeof bs !== 'undefined' && bs) ? bs : (window.__CAMPUS_WORLD__ || { labels: [] });
+  const lm = {};
+  for (const l of (world.labels || [])) if (l && l.name && !lm[l.name]) lm[l.name] = l;
+  const wanted = [
+    ['图书馆', '在校园西侧，藏书与安静的自习灯所在'],
+    ['校园水景', '明心亭就在这片碧绿水景旁'],
+    ['礼堂', '在科技楼与高一高二教学楼之间偏南，毕业典礼的举办地'],
+    ['车向忱雕像', '位于校园广场区域，老校长铜像面向东方'],
+    ['田径场', '位于校园最南端的大操场'],
+    ['科技楼', '校园偏东北侧的大体量教学楼']
+  ];
+  const rounds = [];
+  for (const [nm, clue] of wanted) {
+    if (lm[nm] && rounds.length < 4) rounds.push({ name: nm, x: lm[nm].x, z: lm[nm].z, tol: 15, clue });
+  }
+  return rounds;
 }
 function AkPoiQuiz(poi){
-  const base=(typeof Xd!=="undefined"&&Array.isArray(Xd)?Xd:[{q:"辽宁省实验中学的校训是？",a:["明心知往，力行求至","自强不息，厚德载物","勤奋严谨，求实创新"],right:0,tip:"“明心知往，力行求至”八个字，来自老校长车向忱的教育理想。"}]).slice();
-  const more=[
-    {q:"校史讲解员说，学校创建于哪一年？",a:["1949 年","1938 年","1958 年"],right:0,tip:"学校与新中国同龄，创建于 1949 年。"},
-    {q:"校园水景旁的亭子为什么叫「明心亭」？",a:["取自校训「明心知往」","纪念一位老校长","亭里有一口明心钟"],right:0,tip:"亭名取自校训“明心知往”。"},
-    {q:"「明心知往，力行求至」的后半句是什么意思？",a:["踏实去做，直到抵达","知道自己要去哪里","牢记校史，不忘初心"],right:0,tip:"前半句“明心知往”是知道自己要往哪里去，后半句“力行求至”是踏实去做。"}
+  const used = new Set();
+  const stages = [
+    { kind: 'pick', short: '校训与初心', title: '第一关 · 校训与初心', tag: '校史问答', desc: '讲解员翻开随身小册子：“先答对这几道基本功，我再带你去认地方。”', items: AkPoiBankPool(AK_HIST_BANK, 4, used), limit: 18, codex: ['hist_motto', 'hist_che'] },
+    { kind: 'timeline', short: '时间长河', title: '第二关 · 放进时间长河', tag: '年代配对', mode: 'match', desc: '“一所学校的历史，也是一座城市、一个国家的历史。”把事件与年份配成对。', items: [
+      { t: '辽宁省实验中学创建', y: 1949, tip: '与新中国同龄' }, { t: '改革开放开启', y: 1978, tip: '十一届三中全会' }, { t: '香港回归祖国', y: 1997 }, { t: '北京举办夏季奥运会', y: 2008 }, { t: '中国共产党成立一百周年', y: 2021 }
+    ], codex: 'hist_1949' },
+    { kind: 'map', short: '跟着认地标', title: '第三关 · 校园风物地图', tag: '实地测绘', mode: 'locate', rounds: AkQuizLandmarkRounds(), roundCount: 4, desc: '“光背书不够，得知道故事发生在哪栋楼、哪座亭。”在平面图上点出它们的位置。', codex: ['hist_mingxin', 'hist_statue', 'map_lake'], paper: true },
+    { kind: 'pick', short: '校史通终试', title: '第四关 · 校史通快问快答', tag: '限时终试', desc: '讲解员合上小册子：“最后一关，节奏快一点，看看你记得多牢！”', items: AkPoiBankPool(AK_HIST_BANK, 5, used), limit: 13, codex: ['hist_address', 'hist_letters'] }
   ];
-  const pool=base.concat(more).sort(()=>Math.random()-.5).slice(0,3);
-  return AkOpen({kind:"pick",key:"quiz",eyebrow:"校史讲解员",title:"校史快问快答",desc:"讲解员笑着合上小册子：“三道题，考考你对实验园了解多少。”",items:pool,limit:14,coin:r=>20+r.correct*8,daily:"quiz",onFinish:r=>{try{const sc=r.correct*25;if(sc>X.quizBest){X.quizBest=sc;Fe()}}catch(e){}},resultMsg:(r)=>r.correct>=3?"讲解员鼓掌：“全对！你比我讲得还熟。”":r.correct>=2?"讲解员点点头：“不错，再逛逛校园，还有故事藏在楼里。”":"讲解员笑了笑：“记不住没关系，多来听听就会了。”"},null);
+  return AkOpen({
+    title: '校史讲解员 · 校史进阶闯关', eyebrow: '校史讲解员', desc: '“同学，想不想把实验园的过去真正装进心里？跟我过四关，我们再慢慢聊。”',
+    stages, key: 'quiz', daily: 'quiz', coin: r => 24 + r.stars * 8, passScore: 45,
+    codex: (r) => (r && r.pct >= 70) ? 'hist_badge' : [],
+    doneTitle: '校史闯关礼成', sealText: '校史通<br>纪念',
+    onFinish: r => { try { const sc = Math.round((r && r.pct != null) ? r.pct : (r && r.correct || 0) * 20); if (sc > (X.quizBest || 0)) X.quizBest = sc; Fe(); if (typeof Kr === 'function') Kr(); } catch (e) {} },
+    resultMsg: r => (r.pct >= 85 ? '讲解员由衷地鼓起掌：“讲得太好了，你比我还像半个讲解员！徽章收下。”' : r.pct >= 60 ? '讲解员笑着点头：“校史脉络已经理顺了。还想听故事的话，随时来找我聊聊。”' : '讲解员温和地说：“别急，校史是慢慢走出来的。没事去明心亭坐坐，再去书里翻翻。”')
+  }, null);
 }
+/* ---------- 图书馆：3 阶段借阅挑战 ---------- */
 function AkPoiLibrary(poi){
-  const calls=[["I247.5 · 3 排 2 层","文学"],["K928.6 · 5 排 1 层","地理"],["O1-49 · 2 排 4 层","数学"],["TP311 · 6 排 3 层","计算机"],["J120.9 · 4 排 1 层","艺术"],["H319.4 · 1 排 2 层","英语"],["N19-49 · 2 排 3 层","科普"],["Q-49 · 6 排 1 层","生物"]];
-  const rounds=[];
-  const pool=calls.slice().sort(()=>Math.random()-.5);
-  for(let i=0;i<3;i++){
-    const target=pool[i];
-    const uniq=[target];
-    for(const c of pool){if(uniq.length>=5)break;if(!uniq.includes(c))uniq.push(c)}
-    const sh=uniq.sort(()=>Math.random()-.5);
-    rounds.push({prompt:`借阅机吐出一张索书号：<b style="color:#ffd166">${pool[i][0]}</b>（${pool[i][1]}）。找到它！`,ok:sh.indexOf(pool[i]),tip:"索书号指向正确的那本书",items:sh.map(c=>`${c[0]}<small style="opacity:.6"> · ${c[1]}</small>`)});
-  }
-  return AkOpen({kind:"spot",key:"library",eyebrow:"逸夫图书馆 · 找书",title:"按索书号找书",desc:"书架间的灯一盏盏亮着。看清索书号，在书脊里找到它。",rounds:rounds,limit:12,coin:18,daily:"library",onFinish:r=>{
-    try{
-      let book=null;const bs=(typeof zl!=="undefined"&&Array.isArray(zl)?zl:[]);
-      if(bs.length){const left=bs.filter(b=>!X.books.includes(b.id));book=(left.length?left:bs)[(Math.random()*(left.length?left.length:bs.length))|0]}
-      if(book&&book.id){if(!X.books.includes(book.id))X.books.push(book.id);if(!X.booksRead.includes(book.id))X.booksRead.push(book.id);r.ex=book;}
-    }catch(e){}
-  },resultMsg:(r)=>r.ex?`借阅成功 · 《${r.ex.title||r.ex.name||"校园读物"}》已放进书包，记得 30 天内归还。`:"挑了一本好书，坐在窗边读一会儿。"},null);
+  const books = (typeof zl !== 'undefined' && Array.isArray(zl)) ? zl : [
+    { id: 'wuthering', title: '《平凡的世界》', author: '路遥', desc: '' }, { id: 'fortress', title: '《万历十五年》', author: '黄仁宇', desc: '' },
+    { id: 'little', title: '《小王子》', author: '圣埃克苏佩里', desc: '' }, { id: 'starry', title: '《时间简史》', author: '霍金', desc: '' }
+  ];
+  let chosenBookId = null, borrowedBook = null;
+  const stages = [
+    { kind: 'sort', short: '中图法归架', title: '第 1 站 · 索书号大类归架', tag: '图书分类', desc: '中图法首字母决定图书大类。把还书箱里的书先分到正确的大类推车。', limit: 55, itemLimit: 7.5, groups: [
+      { name: '文学 I', items: [{ label: 'I247.5 · 当代长篇小说', tip: 'I 开头为文学类' }, { label: 'I106 · 文学评论', tip: 'I 开头为文学类' }, { label: 'I565 · 外国文学作品', tip: 'I 开头为文学类' }] },
+      { name: '历史地理 K', items: [{ label: 'K248 · 明代史', tip: 'K 开头为历史地理类' }, { label: 'K928 · 中国历史地理', tip: 'K 开头为历史地理类' }, { label: 'K825 · 人物传记', tip: 'K 开头为历史地理类' }] },
+      { name: '数理科学 O', items: [{ label: 'O13 · 数学分析', tip: 'O 开头为数学类' }, { label: 'O4 · 物理学', tip: 'O 开头为数理科学类' }, { label: 'O1-49 · 数学科普', tip: 'O 开头为数学类' }] },
+      { name: '工业技术 T', items: [{ label: 'TP311 · 计算机程序设计', tip: 'TP 属于 T 工业技术类' }, { label: 'TN91 · 通信技术', tip: 'TN 属于 T 工业技术类' }, { label: 'TB47 · 工业造型设计', tip: 'TB 属于 T 工业技术类' }] }
+    ], paper: false },
+    { kind: 'pick', short: '排架推理', title: '第 2 站 · 书架排架规则', tag: '索书号推理', limit: 16, items: [
+      AkMkQ('书架按索书号由小到大排列，哪一本应该排在 I247.5 之后、I247.9 之前？', 'I247.6', ['I247.2', 'K247.6', 'I246.1'], '同一大类下按小数部分数值依次递增：I247.5 < I247.6 < I247.9。'),
+      AkMkQ('一排书按大类字母 A→Z 从左往右排列，最左边（最先）的一本应该是？', 'H319.4（语言）', ['I247.5（文学）', 'K928.6（地理）', 'TP311（计算机）'], '字母顺序 H 在 I、K、T 之前。'),
+      AkMkQ('检索机屏幕显示目标书「在架 · 3 排 2 层」，应该去哪里找？', '第 3 排书架的第 2 层', ['第 2 排书架的第 3 层', '阅览室第 3 张书桌', '管理员办公桌上'], '索书号提示的位置依次对应排号与层号。')
+    ] },
+    { kind: 'custom', short: '自助借阅', title: '第 3 站 · 挑一本书去借还机', tag: '动手借书', paper: true,
+      description: '挑一本最想读的，再按正确顺序操作自助借还机（刷校园卡 → 扫书脊条码 → 打印凭条）。',
+      setup: (api, g) => {
+          const sel = { id: books[0].id, step: 0, wrong: 0, locked: false };
+          let hintHold = 0;
+        const machineLabels = ['① 刷校园卡', '② 扫描书脊条码', '③ 打印借阅凭条'];
+        const draw = () => {
+          const ch = api.el.querySelectorAll('.lib-bk');
+          ch.forEach(b => b.classList.toggle('sel', b.getAttribute('data-id') === sel.id));
+          api.el.querySelectorAll('.ak-mini[data-ps]').forEach((btn, i) => {
+            btn.style.borderColor = sel.step > i ? '#5da87c' : sel.step === i ? '#c9a75e' : 'rgba(203,176,120,.25)';
+            btn.style.background = sel.step > i ? '#2a4d3b' : sel.step === i ? '#3a3222' : '';
+            btn.style.color = sel.step > i || sel.step === i ? '#f4ead0' : '#b8ad96';
+          });
+          const done = sel.step >= 3;
+          api.hud(`选书 <b>${books.find(b => b.id === sel.id).title}</b>`, `借还机步骤 <b>${Math.min(3, sel.step)}</b> / 3`);
+          api.el.querySelector('.lib-msg').textContent = done ? '凭条打印完毕，图书已写入借阅卡！' : sel.step === 0 ? '第一步：先刷校园卡确认身份' : sel.step === 1 ? '身份已确认，请扫描书脊条码' : '把书放到扫描区后，点击打印凭条';
+        };
+        const stepFn = i => {
+          if (g.phase !== 'run' || sel.locked) return;
+          if (sel.step >= 3) return;
+          if (i !== sel.step) { sel.wrong++; hintHold = 3.5; api.setHint('顺序不对，跟着机器高亮的下一步来（先刷卡，再扫码，最后打印）'); api.sfx('click'); return; }
+          sel.step++; api.sfx('click');
+          if (sel.step >= 3) {
+            sel.locked = true;
+            const bk = books.find(b => b.id === sel.id) || books[0];
+            draw();
+            const pct = Math.max(40, 100 - sel.wrong * 14);
+            g.bookId = bk.id;
+            const det = sel.wrong === 0 ? '借阅流程一气呵成 · 零差错' : ('借书手续完成 · 顺序失误 ' + sel.wrong + ' 次');
+            api.finish(pct, '已办理借阅 · ' + det, { bookId: bk.id });
+            return;
+          }
+          draw();
+        };
+        api.el.className = 'ak-stage ak-paper';
+        api.setDesc('点选左栏一本想读的书（再点右侧机器高亮的下一步），也可以按数字键 1-4 选书、Enter 执行下一步。');
+        api.el.innerHTML = `<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start">
+          <div>${books.map((b, i) => `<button class="lib-bk ak-tl-ev" data-id="${b.id}" data-ak="pickbk:${b.id}" style="display:block;width:100%;text-align:left;margin-bottom:6px;padding:8px 11px"><div style="display:flex;justify-content:space-between"><b style="font-size:13.5px">${b.title}</b><small style="color:#9c3327">键 ${i + 1}</small></div><div style="font-size:11px;color:#7a6a52;margin-top:3px">${b.author}${X.books && X.books.includes(b.id) ? ' · 借阅卡已有记录' : ' · 未借阅'}</div><div style="font-size:11px;color:#6b5e4b;margin-top:3px;line-height:1.45">${b.desc || ''}</div></button>`).join('')}</div>
+          <div class="ak-brief" style="margin:0">
+            <div class="ak-brief-k">自助借还终端 · SELF-SERVICE</div>
+            <div class="ak-brief-t" style="font-size:15px">请按亮灯顺序操作</div>
+            ${machineLabels.map((m, i) => `<button class="txt-btn ak-mini" style="display:block;width:100%;margin-top:6px;padding:8px;text-align:left" data-ak="step:${i}" data-ps="${i}">${m}</button>`).join('')}
+            <div class="lib-msg ak-fb good" style="margin-top:8px;font-size:12px"></div>
+          </div></div>`;
+        draw();
+        api.setHint('点选左侧书目（数字键 1-4 选书）· 依次点击右侧步骤或按 Enter 执行当前步');
+        g.bookId = null;
+        return {
+          onAct: a => {
+            if (g.phase !== 'run') return;
+            if (a.startsWith('pickbk:')) { sel.id = a.slice(7); draw(); api.sfx('click'); }
+            else if (a.startsWith('step:')) stepFn(+a.slice(5));
+            else if (a.startsWith('digit')) { const i = +a.slice(5); if (i < books.length) { sel.id = books[i].id; draw(); api.sfx('click'); } }
+            else if (a === 'primary') stepFn(sel.step);
+          },
+          mapKey: code => { if (code === 'Enter' || code === 'NumpadEnter') { stepFn(sel.step); return true; } return false; },
+          hint: () => { hintHold = 5; api.setHint('提示：跟着借还机上高亮的下一步按钮点击即可（顺序：刷卡 → 扫码 → 打印）'); },
+          update: (dt) => { hintHold = Math.max(0, hintHold - (dt || .016)); api.hud(`挑一本好书 <b>${books.find(b => b.id === sel.id).title}</b>`, `步骤 ${sel.step}/3`); if (hintHold <= 0) api.setHint('点选左侧书目（数字键 1-4 选书）· 依次点击右侧步骤或按 Enter 执行当前步'); }
+        };
+      },
+      onStageResult: (m, g) => { if (g && g.bookId) chosenBookId = g.bookId; }
+    }
+  ];
+  return AkOpen({
+    title: '逸夫图书馆 · 借阅通关', eyebrow: '逸夫图书馆', desc: '“今天想读点什么？先学会在书架间找路，最后去借还机办手续。”',
+    stages, key: 'library', daily: 'library', coin: r => 16 + r.stars * 5, passScore: 40, codex: 'map_lib',
+    doneTitle: '借书手续办妥', sealText: '逸夫图书<br>借阅章',
+    onStageResultHook: null,
+    onFinish: r => {
+      try {
+        let book = null;
+        if (chosenBookId) book = books.find(b => b.id === chosenBookId) || null;
+        if (!book) { const left = books.filter(b => !X.books.includes(b.id)); book = left[0] || books[0]; }
+        if (book && book.id) {
+          if (!Array.isArray(X.books)) X.books = [];
+          if (!Array.isArray(X.booksRead)) X.booksRead = [];
+          if (!X.books.includes(book.id)) X.books.push(book.id);
+          if (!X.booksRead.includes(book.id)) X.booksRead.push(book.id);
+          r.ex = book; borrowedBook = book;
+        }
+        Fe(); if (typeof Kr === 'function') Kr();
+      } catch (e) {}
+    },
+    resultMsg: r => {
+      const b = borrowedBook || r.ex;
+      const t = b ? (String(b.title).indexOf('《') === 0 ? b.title : '《' + b.title + '》') : '这本书';
+      return `借阅成功 · ${t}（${b ? b.author : ''}）已放进书包，记得 <b>30 天内</b>归还。<br><span style="font-size:12px;color:#7a6b52">小提示：每次来都可以自己挑一本不同的书，集齐四本借阅记录能点亮「读书人」成就。</span>`;
+    }
+  }, null);
+}
+/* ---------- 食堂：4 阶段明档全流程 ---------- */
+const AK_CANTEEN_C3_STYLE = {
+  guobaorou: { target: 150, tol: 15, rate: 54, color: '#c98c3a' },
+  jijia: { target: 120, tol: 13, rate: 50, color: '#6b4128' },
+  kaolengmian: { target: 140, tol: 14, rate: 52, color: '#d5a451' },
+  laobian: { target: 135, tol: 14, rate: 46, color: '#efe5cf' },
+  malaban: { target: 145, tol: 15, rate: 52, color: '#b9472f' },
+  tomato: { target: 120, tol: 13, rate: 50, color: '#d94c2b' },
+  rice: { target: 160, tol: 16, rate: 56, color: '#efece2' },
+  soup: { target: 180, tol: 20, rate: 62, color: '#d8bf74' }
+};
+function AkCanteenBillItems(dishObjs, soupObj) {
+  const arr = dishObjs.slice(0, 3);
+  while (arr.length < 3) arr.push(soupObj);
+  const sum = Math.round(arr.reduce((a, d) => a + (d.price || 0), 0) * 10) / 10;
+  const names = arr.map(d => d.name).join('、');
+  const fmt = v => (Math.round(v * 10) % 10 === 0 ? String(Math.round(v)) : v.toFixed(1)) + ' 元';
+  const w1 = [fmt(sum + 1.5), fmt(Math.max(1, sum - 2)), fmt(sum + 3)];
+  const bal = Math.round((100 - sum) * 10) / 10;
+  const soupP = (soupObj && soupObj.price) || 2;
+  return [
+    AkMkQ(`账单核对：这一餐打了 ${names}，合计应付多少？`, fmt(sum), w1, `${arr.map(d => fmt(d.price || 0)).join(' + ')} = ${fmt(sum)}`),
+    AkMkQ(`校园卡原有余额 100 元，支付这餐 ${fmt(sum)} 后，卡内还剩多少？`, fmt(bal), [fmt(bal + 2), fmt(Math.max(0, bal - 3)), fmt(bal + 5)], '100 − ' + sum + ' = ' + bal + '。'),
+    AkMkQ(`同桌请你帮忙再带两碗「${soupObj ? soupObj.name : '紫菜蛋花汤'}」（每碗 ${fmt(soupP)}），这两碗一共多少钱？`, fmt(soupP * 2), [fmt(soupP * 3), fmt(soupP * 2 + 1), fmt(soupP)], `${soupP} × 2 = ${soupP * 2}。`)
+  ];
 }
 function AkPoiCanteen(poi){
-  const rounds=[{label:"阿姨舀起一勺锅包肉——看准分量，刚好落进餐盘",zone:.24,speed:.9},{label:"第二勺：地三鲜，别让阿姨手抖",zone:.2,speed:1.0},{label:"最后浇一勺汤汁，别洒出来",zone:.16,speed:1.1}];
-  const g={kind:"timing",key:"canteen",eyebrow:"生活服务中心 · 打饭窗口",title:"窗口打饭",desc:"“同学想吃点啥？阿姨手稳得很。”盯着光标，在绿区按下，把每道菜稳稳装进餐盘。",rounds:3,zone:.22,speed:.95,shrink:.86,coin:16,daily:"canteen",onFinish:r=>{
-    try{
-      const ds=(typeof Tr!=="undefined"&&Array.isArray(Tr)?Tr:[]);
-      let dish=null;if(ds.length){const left=ds.filter(x=>!X.dishes.includes(x.id));dish=(left.length?left:ds)[(Math.random()*(left.length?left.length:ds.length))|0]}
-      if(dish&&dish.id){if(!X.dishes.includes(dish.id))X.dishes.push(dish.id);r.ex=dish;}
-      X.canteen+=1;
-    }catch(e){}
-  },resultMsg:(r)=>r.ex?`今日菜品 · ${r.ex.name}（${r.ex.tag||"招牌"}）已端上桌，趁热吃。`:"端着餐盘找了靠窗的位子，今天的饭格外香。"};
-  g.labels=rounds.map(x=>x.label);
-  return AkOpen(g,null);
+  const dishes = (typeof Tr !== 'undefined' && Array.isArray(Tr) && Tr.length) ? Tr : [{ id: 'guobaorou', name: '锅包肉', price: 12, tag: '酸甜', desc: '' }, { id: 'tomato', name: '西红柿炒蛋', price: 5, tag: '家常', desc: '' }, { id: 'rice', name: '米饭 / 花卷', price: 1.5, tag: '主食', desc: '' }, { id: 'soup', name: '紫菜蛋花汤', price: 2, tag: '热汤', desc: '' }];
+  const dMap = {}; dishes.forEach(d => { dMap[d.id] = d; });
+  const soupObj = dMap.soup || dishes[dishes.length - 1];
+  // choose 3 distinct tag needs from real Tr tags
+  const tagPool = dishes.map(d => d.tag).filter((v, i, a) => v && a.indexOf(v) === i);
+  const needTags = tagPool.slice().sort(() => Math.random() - .5).slice(0, 3);
+  while (needTags.length < 3) needTags.push(dishes[needTags.length].tag);
+  const targetDishes = needTags.map(t => dishes.find(d => d.tag === t)).filter(Boolean);
+  const baseCost = targetDishes.reduce((a, d) => a + (d.price || 0), 0);
+  const budget = Math.ceil((baseCost + 3) * 10) / 10;
+  let orderIds = [], servedIds = [];
+  const stages = [];
+  stages.push({
+    kind: 'custom', short: '需求点单', title: '第 1 站 · 看需求配好一餐', tag: '点单搭配', paper: true, budgetNeed: needTags, budgetLimit: budget,
+    desc: `窗口前小纸条写着：来点带「${needTags.join('」「')}」标签的菜各一份，预算不超过 ¥${budget}。`,
+    setup: (api, g) => {
+      const sel = new Set(); let kbIdx = 0, hintHold = 0;
+      const render = () => {
+        const chosen = dishes.filter(d => sel.has(d.id));
+        const sum = Math.round(chosen.reduce((a, d) => a + (d.price || 0), 0) * 10) / 10;
+        api.el.querySelectorAll('.ak-dish-card').forEach((el, i) => {
+          const id = el.getAttribute('data-dish');
+          el.classList.toggle('on', sel.has(id));
+          el.classList.toggle('hl', i === kbIdx);
+        });
+        const sumEl = api.el.querySelector('.od-sum');
+        if (sumEl) sumEl.innerHTML = `已选 <b>${chosen.length}</b> 份 · 合计 <b style="color:${sum <= budget ? '#2f6b48' : '#b3382a'}">¥${sum}</b> / 预算 ¥${budget}`;
+        api.hud(`已选 <b>${chosen.length}</b> 份`, `合计 <b>¥${sum}</b> / ¥${budget}`);
+      };
+      api.el.innerHTML = `<div class="ak-brief" style="margin-bottom:9px;padding:10px 14px">
+          <div class="ak-brief-k">今日点单需求单</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:5px;font-size:13.5px">
+            <span>需要标签：</span>${needTags.map(t => `<span style="background:#8d2d21;color:#fbf3e4;border-radius:4px;padding:2px 8px;font-size:12px">${t}</span>`).join('')}
+            <span style="margin-left:8px;color:#5d4d37">预算 ≤ <b>¥${budget}</b></span>
+          </div>
+        </div>
+        <div class="ak-order-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">
+          ${dishes.map((d, i) => `<button class="ak-dish-card" data-dish="${d.id}" data-ak="dish:${d.id}" style="border:1px solid rgba(130,105,65,.35);background:#f9f5ea;border-radius:7px;padding:8px 6px;text-align:center;cursor:pointer;color:#2d261c"><div style="font-weight:700;font-size:13px">${d.name}</div><div style="display:inline-block;margin-top:4px;font-size:10.5px;background:rgba(176,128,52,.15);color:#7a5322;border-radius:3px;padding:1px 6px">${d.tag}</div><div style="margin-top:4px;font-size:12px;color:#8d2d21;font-weight:700">¥${d.price}</div></button>`).join('')}
+        </div>
+        <div class="ak-row" style="justify-content:space-between;margin-top:9px;color:#3d3428"><span class="od-sum" style="font-size:12.5px"></span><button class="ak-btn primary" data-ak="confirmOrder">确认点单</button></div>`;
+      const toggle = id => { if (sel.has(id)) sel.delete(id); else sel.add(id); render(); api.sfx('click'); };
+      const confirmOrder = () => {
+        if (g.phase !== 'run') return;
+        const chosen = dishes.filter(d => sel.has(d.id));
+        const sum = Math.round(chosen.reduce((a, d) => a + (d.price || 0), 0) * 10) / 10;
+        const hits = needTags.filter(t => chosen.some(d => d.tag === t)).length;
+        const budOk = sum <= budget + 1e-6, cntOk = chosen.length >= 2 && chosen.length <= 4;
+        const pct = Math.min(100, hits * 22 + (budOk ? 20 : 0) + (cntOk ? 14 : 0));
+        const ids = chosen.map(d => d.id);
+        g.pickedIds = ids;
+        api.finish(pct, `满足标签需求 ${hits}/3 项 · 点单 ¥${sum}（${budOk ? '预算内' : '超预算'}）`, { pickedIds: ids });
+      };
+      g.needTags = needTags; g.budgetLimit = budget;
+      render();
+      api.setHint('点选菜品凑齐需求单上的标签且不超预算 · 点「确认点单」或按 Enter 提交 · E 查看搭配提示');
+      return {
+        onAct: a => {
+          if (g.phase !== 'run') return;
+          if (a.startsWith('dish:')) { toggle(a.slice(5)); const i = dishes.findIndex(d => d.id === a.slice(5)); if (i >= 0) kbIdx = i; render(); }
+          else if (a === 'confirmOrder') confirmOrder();
+          else if (a === 'left') { kbIdx = (kbIdx + dishes.length - 1) % dishes.length; render(); }
+          else if (a === 'right') { kbIdx = (kbIdx + 1) % dishes.length; render(); }
+          else if (a === 'up') { kbIdx = (kbIdx + dishes.length - 4) % dishes.length; render(); }
+          else if (a === 'down') { kbIdx = (kbIdx + 4) % dishes.length; render(); }
+          else if (a === 'primary') toggle(dishes[kbIdx].id);
+          else if (a.startsWith('digit')) { const i = +a.slice(5); if (i < dishes.length) { kbIdx = i; toggle(dishes[i].id); } }
+        },
+        mapKey: code => { if (code === 'Enter' || code === 'NumpadEnter') { confirmOrder(); return true; } return false; },
+        hint: () => {
+          hintHold = 5;
+          const exactIds = needTags.map(t => { const d = dishes.find(x => x.tag === t); return d && d.id; }).filter(Boolean);
+          if (exactIds.length) { sel.clear(); exactIds.forEach(id => sel.add(id)); render(); api.setHint('提示：已按需求单把三道对应标签的菜放进托盘，直接确认点单即可！'); }
+        },
+        update: (dt) => { hintHold = Math.max(0, hintHold - (dt || .016)); if (hintHold <= 0) api.setHint('点选菜品凑齐需求单上的标签且不超预算 · 点「确认点单」或按 Enter 提交 · E 查看搭配提示'); }
+      };
+    },
+    onStageResult: (m, g) => { if (g && Array.isArray(g.pickedIds)) orderIds = g.pickedIds.slice(); }
+  });
+
+  const c3SpecsBase = ['guobaorou', 'tomato', 'laobian'];
+  const buildC3Specs = ids => {
+    const chosen = (ids && ids.length ? ids : []).concat(c3SpecsBase).filter((v, i, a) => a.indexOf(v) === i).slice(0, 3);
+    return chosen.map(id => {
+      const d = dMap[id] || dishes[0], st = AK_CANTEEN_C3_STYLE[d.id] || { target: 135, tol: 14, rate: 50, color: '#c98c3a' };
+      return { id: d.id, name: d.name, target: st.target, tol: st.tol, rate: st.rate, color: st.color };
+    });
+  };
+  stages.push({
+    kind: 'canteen3d', short: '3D 掌勺', title: '第 2 站 · 明档掌勺克重', tag: '3D 实操', specs: buildC3Specs(c3SpecsBase),
+    onStageResult: (m, g) => {
+      if (g && Array.isArray(g.servedIds)) servedIds = g.servedIds.slice();
+      // populate bill stage based on actual served dishes
+      const objs = servedIds.map(id => dMap[id]).filter(Boolean);
+      if (!objs.length) objs.push(dMap.guobaorou || dishes[0], dMap.tomato || dishes[1 % dishes.length], soupObj);
+      if (stages[3]) { stages[3].items = AkCanteenBillItems(objs, soupObj); stages[3].desc = '小票打好了！核对本餐总价、校园卡余额与加购金额。'; }
+    }
+  });
+
+  stages.push({
+    kind: 'custom', short: '端盘防洒', title: '第 3 站 · 稳稳端盘到餐桌', tag: '平衡挑战', paper: false,
+    desc: '从取餐口端着满满一托盘走到靠窗餐桌。用左右方向键（或按住屏幕左右两侧）稳住托盘，尽量少洒汤。',
+    setup: (api, g) => {
+      api.paper(false);
+      api.el.innerHTML = '<canvas class="ak-lab-cv" width="700" height="226" style="height:222px"></canvas>';
+      const cv = api.el.querySelector('canvas'), ctx = cv.getContext('2d');
+      const s = { dist: 0, total: 40, tilt: 0, vel: 0, spill: 0, t: 0, lDir: 0, rDir: 0, pDir: 0, pulseL: 0, pulseR: 0, calmT: 0, ended: false };
+      const draw = () => {
+        const W = 700, H = 226;
+        ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#28353e'; ctx.fillRect(0, 0, W, H);
+        // scrolling floor tiles to convey walking forward
+        const tile = 34, off = (s.dist * 18) % tile;
+        ctx.fillStyle = '#32424c';
+        for (let y = -tile; y < H + tile; y += tile) for (let x = 120; x < W - 120; x += tile) {
+          if (((Math.floor((y + off) / tile) + Math.floor(x / tile)) % 2) === 0) ctx.fillRect(x, y + off, tile - 1, tile - 1);
+        }
+        // side tables sliding past
+        for (let y = -140; y < H + 160; y += 140) {
+          const yy = y + (s.dist * 18 % 140);
+          ctx.fillStyle = '#5e4833'; ctx.fillRect(18, yy, 74, 64); ctx.fillRect(W - 92, yy, 74, 64);
+          ctx.fillStyle = '#8f6f4d'; ctx.fillRect(22, yy + 4, 66, 56); ctx.fillRect(W - 88, yy + 4, 66, 56);
+        }
+        // destination banner at top
+        ctx.fillStyle = 'rgba(18,24,28,.78)'; ctx.fillRect(120, 10, 460, 34);
+        ctx.fillStyle = '#cbb078'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('取餐口', 132, 31);
+        ctx.fillStyle = '#3b4a53'; ctx.fillRect(176, 25, 340, 6);
+        ctx.fillStyle = '#7fd3a2'; ctx.fillRect(176, 25, Math.min(340, s.dist / s.total * 340), 6);
+        ctx.fillStyle = '#f3e6c6'; ctx.fillText('靠窗 6 号桌', 522, 31);
+        // tray
+        const cx = 350, cy = 132, ang = s.tilt * .28;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+        ctx.fillStyle = s.tilt * s.tilt > .3 ? '#6d3c2c' : '#7a5a3a'; ctx.fillRect(-112, -68, 224, 136);
+        ctx.strokeStyle = '#cbb078'; ctx.lineWidth = 2.5; ctx.strokeRect(-110, -66, 220, 132);
+        // side dishes on tray
+        const d1 = orderIds[0] && dMap[orderIds[0]] ? (AK_CANTEEN_C3_STYLE[orderIds[0]] || {}).color : '#c98c3a';
+        const d2 = orderIds[1] && dMap[orderIds[1]] ? (AK_CANTEEN_C3_STYLE[orderIds[1]] || {}).color : '#d94c2b';
+        ctx.fillStyle = '#f5f1e8'; ctx.beginPath(); ctx.ellipse(-54, -18, 38, 28, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = d1 || '#c98c3a'; ctx.beginPath(); ctx.ellipse(-54, -18, 27, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f5f1e8'; ctx.beginPath(); ctx.ellipse(-54, 30, 34, 24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = d2 || '#d94c2b'; ctx.beginPath(); ctx.ellipse(-54, 30, 23, 15, 0, 0, Math.PI * 2); ctx.fill();
+        // rice bowl
+        ctx.fillStyle = '#f5f1e8'; ctx.beginPath(); ctx.arc(38, 26, 27, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#efe9d8'; ctx.beginPath(); ctx.arc(38, 24, 21, 0, Math.PI * 2); ctx.fill();
+        // soup bowl with tilting liquid
+        const syOff = Math.sin(s.tilt) * 8;
+        ctx.fillStyle = '#f8f5ee'; ctx.beginPath(); ctx.arc(44, -22, 40, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#d5a84c'; ctx.beginPath(); ctx.arc(44 + s.tilt * 5, -22 + syOff * .4, 33, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(120,75,20,.65)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(44 - 28, -22 + s.tilt * 10); ctx.lineTo(44 + 28, -22 - s.tilt * 10); ctx.stroke();
+        // spilled droplets visual
+        const dropN = Math.min(20, Math.floor(s.spill / 4));
+        ctx.fillStyle = '#d5a84c';
+        for (let i = 0; i < dropN; i++) { const a = i * 2.3; ctx.beginPath(); ctx.arc(Math.cos(a) * (112 + (i % 3) * 6), Math.sin(a) * (68 + (i % 4) * 4), 2.5, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+        // tilt gauge bottom
+        ctx.fillStyle = 'rgba(18,24,28,.85)'; ctx.fillRect(180, H - 26, 340, 18);
+        ctx.fillStyle = 'rgba(110,205,150,.32)'; ctx.fillRect(180 + 115, H - 26, 110, 18);
+        const markerX = 350 + (s.tilt / 1.1) * 160;
+        ctx.fillStyle = Math.abs(s.tilt) > .5 ? '#e8735e' : '#f3d27a'; ctx.fillRect(markerX - 3, H - 28, 6, 22);
+        ctx.fillStyle = '#d6c7a2'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('洒出 ' + s.spill.toFixed(0) + ' ml', 24, H - 12);
+        if (s.lDir || s.rDir || s.pDir) { ctx.fillStyle = '#f3d27a'; ctx.fillText((s.lDir || (s.pDir < 0)) ? '◀ 向左压稳' : '向右压稳 ▶', 540, H - 12); }
+      };
+      g._bal = s;
+      draw();
+      return {
+        wantRepeat: false,
+        mapKey: (code, down) => {
+          if (code === 'ArrowLeft' || code === 'KeyA') { s.lDir = down ? 1 : 0; return true; }
+          if (code === 'ArrowRight' || code === 'KeyD') { s.rDir = down ? 1 : 0; return true; }
+          return false;
+        },
+        mapKeyUp: code => {
+          if (code === 'ArrowLeft' || code === 'KeyA') { s.lDir = 0; return true; }
+          if (code === 'ArrowRight' || code === 'KeyD') { s.rDir = 0; return true; }
+          return false;
+        },
+        onStageDown: e => { const r = cv.getBoundingClientRect(); s.pDir = e.clientX < r.left + r.width / 2 ? -1 : 1; },
+        onPointerUp: () => { s.pDir = 0; },
+        onAct: a => {
+          if (g.phase !== 'run') return;
+          if (a === 'left') { s.pulseL = .24; }
+          else if (a === 'right') { s.pulseR = .24; }
+        },
+        hint: () => { s.calmT = 3.5; s.tilt *= .3; s.vel *= .2; api.setHint('提示：已帮你稳住手臂，接下来 3.5 秒路面很平稳！'); },
+        update: dt => {
+          if (g.phase !== 'run') return;
+          s.t += dt;
+          const speed = 2.4 + Math.min(1, s.t / 18) * 1.1;
+          s.dist += speed * dt * (s.calmT > 0 ? .7 : 1);
+          if (s.calmT > 0) s.calmT -= dt;
+          if (s.pulseL > 0) s.pulseL = Math.max(0, s.pulseL - dt);
+          if (s.pulseR > 0) s.pulseR = Math.max(0, s.pulseR - dt);
+          const dir = Math.max(-1, Math.min(1, ((s.rDir || (s.pulseR > 0 ? 1 : 0)) - (s.lDir || (s.pulseL > 0 ? 1 : 0))) + s.pDir));
+          const noiseAmp = s.calmT > 0 ? .2 : 1;
+          const noise = (Math.sin(s.t * 2.4) * 1.35 + Math.sin(s.t * 5.3 + 1.2) * .85 + Math.sin(s.t * .9) * 1.1) * noiseAmp;
+          const acc = noise * 3.1 + dir * 5.6 - s.vel * 2.3 - s.tilt * 2.1;
+          s.vel += acc * dt; s.tilt += s.vel * dt;
+          if (s.tilt > 1.15) { s.tilt = 1.15; s.vel = Math.min(0, s.vel); }
+          if (s.tilt < -1.15) { s.tilt = -1.15; s.vel = Math.max(0, s.vel); }
+          if (Math.abs(s.tilt) > .5) s.spill += (Math.abs(s.tilt) - .5) * 34 * dt;
+          s.spill = Math.min(99, s.spill);
+          draw();
+          api.hud(`端盘进度 <b>${Math.min(100, Math.round(s.dist / s.total * 100))}%</b>`, `洒汤 <b>${s.spill.toFixed(0)}</b> ml`);
+          if (s.calmT <= 0) api.setHint('左右方向键（或 A/D）反向压稳托盘，也可按住屏幕左右两侧 · E 短暂稳住手臂');
+          if (s.dist >= s.total) {
+            const pct = Math.max(15, Math.round(100 - s.spill * .85));
+            api.finish(pct, `平安送到靠窗餐桌 · 共洒出汤汁 ${s.spill.toFixed(0)} ml`);
+          }
+        },
+        destroy: () => { s.lDir = 0; s.rDir = 0; s.pDir = 0; }
+      };
+    }
+  });
+  stages.push({ kind: 'pick', short: '账单核对', title: '第 4 站 · 收银核对小票', tag: '算账', limit: 20, items: AkCanteenBillItems([dMap.guobaorou, dMap.tomato, dMap.rice].filter(Boolean), soupObj) });
+
+  return AkOpen({
+    title: '生活服务中心 · 明档打饭全流程', eyebrow: '生活服务中心 · 食堂', desc: '“同学，今天自己来当一回窗口小当家：点单、掌勺、端盘、算账，一条龙体验！”',
+    stages, key: 'canteen', daily: 'canteen', coin: r => 18 + r.stars * 6, passScore: 40,
+    codex: () => {
+      const ids = (orderIds.concat(servedIds)).filter(id => dMap[id]);
+      const out = [];
+      for (const id of ids) { const cid = 'dish_' + id; if (!out.includes(cid)) out.push(cid); }
+      return out;
+    },
+    doneTitle: '这顿饭吃得有模有样', sealText: '明档掌勺<br>体验章',
+    onFinish: r => {
+      try {
+        if (!Array.isArray(X.dishes)) X.dishes = [];
+        const mealIds = [];
+        for (const id of orderIds.concat(servedIds)) if (dMap[id] && !mealIds.includes(id)) mealIds.push(id);
+        if (!mealIds.length) mealIds.push('guobaorou');
+        for (const id of mealIds) if (!X.dishes.includes(id)) X.dishes.push(id);
+        X.canteen = (X.canteen || 0) + 1;
+        r.dishIds = mealIds;
+        r.ex = dMap[mealIds[0]] || dishes[0];
+        Fe(); if (typeof Kr === 'function') Kr();
+      } catch (e) {}
+    },
+    resultMsg: r => {
+      const names = (r.dishIds || []).map(id => dMap[id] ? dMap[id].name : id).join('、');
+      return `今日打饭体验完成：${names || '热乎饭菜'}已上桌，找个靠窗的位置趁热吃吧。<br><span style="font-size:12px;color:#7a6b52">每次来点的菜都会记进校园菜谱（当前已尝 ${X.dishes.length} 种 · 累计打饭体验 ${X.canteen} 次）。</span>`;
+    }
+  }, null);
 }
 /* ---------- 校园猫 ---------- */
 function AkCat(cat,done){
   const name=(cat&&cat.name)||"校园猫";
-  return AkOpen({kind:"trace",key:"cat",eyebrow:"校园猫咪",title:`陪${name}玩一会儿`,desc:"按住鼠标或手指，绕着圈挥动逗猫棒（也可以交替按 A / D），把它的呼噜值逗满。",turns:2.2,limit:12,center:"猫",label:"呼噜值",coin:15,daily:"cat",resultMsg:`${name}眯起眼睛，呼噜呼噜…尾巴绕住了你的手腕。`},r=>{if(r&&typeof done==="function")try{done()}catch(e){}});
+  return AkOpen({kind:"trace",key:"cat",eyebrow:"校园猫咪",title:`陪${name}玩一会儿`,desc:"按住鼠标或手指，绕着圈挥动逗猫棒（也可以交替按 A / D），把它的呼噜值逗满。",turns:2.2,limit:12,center:"猫",label:"呼噜值",coin:15,daily:"cat",codex:"cat_all",resultMsg:`${name}眯起眼睛，呼噜呼噜…尾巴绕住了你的手腕。`},r=>{if(r&&typeof done==="function")try{done()}catch(e){}});
 }
-/* ---------- 课程随堂小游戏 ---------- */
+/* ---------- 课程随堂进阶挑战（8 科专属 2–3 阶段） ---------- */
 function AkCourseCfg(c,t){
   const id=(c&&c.id)||"math";
-  if(id==="math")return{kind:"order",title:"数学 · 排一排",desc:"把下面几个数按从小到大的顺序依次点出来。",prompt:"按从小到大的顺序排列",tiles:["-3","-1/2","0","√2","2.5"],hint:"从最小的负数开始点"};
-  if(id==="physics")return{kind:"charge",title:"物理 · 控力停车",desc:"给小车一个合适的初速度，让它刚好停在终点线。",rounds:2,zone:.15,speed:.8,labels:["第一辆小车：轻推，让它刚好停在终点线","第二辆小车：再稳一点，正中目标区"],hint:"按住蓄力，青蓝色能量停在金色区间时松开"};
-  if(id==="chemistry")return{kind:"timing",title:"化学 · 滴定实验",desc:"盯着液面，把滴定管滴到刻度线上。",rounds:3,zone:.2,speed:1.0,shrink:.86,labels:["滴入石蕊：刚好滴到刻度线","滴加酚酞：再来一次","最后一滴：颜色刚好褪去"],hint:"光标滑进绿区时按下"};
-  if(id==="biology")return{kind:"aim",title:"生物 · 显微镜找叶绿体",desc:"调节准焦螺旋，在视野里点中 5 个叶绿体。",hits:5,mark:"叶",label:"叶绿体",limit:16,hint:"点中移动的光点，准星要稳"};
-  if(id==="chinese")return{kind:"order",title:"语文 · 拼诗句",desc:"把词卡按正确顺序排成《登鹳雀楼》的名句。",prompt:"拼出诗句：____ ____ ____ ____",tiles:["白日","依山尽","黄河","入海流"],hint:"从上句的第一个词开始"};
-  if(id==="history")return{kind:"order",title:"历史 · 时间轴排序",desc:"把历史事件按时间先后依次点出来。",prompt:"按时间先后排序",tiles:["1949 新中国成立","1978 改革开放","1997 香港回归","2008 北京奥运"],hint:"从最早的事件开始"};
-  if(id==="pe")return{kind:"rhythm",title:"体育 · 跳绳节奏",desc:"跟着节拍完成 10 次跳绳，节奏稳，脚下轻。",beats:10,interval:.46,hint:"光圈缩到最小时踏准节拍"};
-  // english 及其它：限时选择题（沿用课本原题）
-  return{kind:"pick",title:`${c.name||"课堂"} · 随堂提问`,desc:"老师点了你的名字，快来回答。",items:[{q:c.q,a:c.a,right:c.right,tip:c.tip}],limit:15,hint:"点击选项，或按数字键 1-3 作答"};
+  return {kind:"pick",title:`${(c&&c.name)||"课堂"} · 随堂提问`,items:c&&c.q?[{q:c.q,a:c.a,right:c.right,tip:c.tip}]:[],limit:15};
+}
+const AK_COURSE_CODEX = { math: 'lab_math', physics: 'lab_phys', chemistry: 'lab_chem', biology: 'lab_bio', chinese: 'lab_chi', english: 'lab_eng', history: 'lab_his', pe: 'lab_pe' };
+function AkCourseListenStage(course) {
+  const vocab = [
+    { en: 'library', cn: '图书馆', w: ['体育馆', '实验室', '报告厅'] },
+    { en: 'laboratory', cn: '实验室', w: ['图书馆', '礼堂', '宿舍'] },
+    { en: 'diligent', cn: '勤奋的', w: ['懒惰的', '吵闹的', '胆小的'] },
+    { en: 'history', cn: '历史', w: ['地理', '化学', '物理'] },
+    { en: 'friendship', cn: '友谊', w: ['比赛', '假期', '礼貌'] },
+    { en: 'journey', cn: '旅程', w: ['礼物', '杂志', '判断'] }
+  ].sort(() => Math.random() - .5).slice(0, 3);
+  return {
+    kind: 'custom', short: '听音辨词', title: `${course.name} · 听音辨义`, tag: '听力词汇', paper: true,
+    desc: '点击「播放读音」听英文单词，选出正确的中文意思。若设备不支持语音，会自动切换为纯文本模式。',
+    setup: (api, g) => {
+      let idx = 0, scores = [], showEn = false, sel = 0, lastSpeak = -9, lastT = 0;
+      const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+      const cur = () => vocab[Math.min(vocab.length - 1, idx)];
+      // keep options fixed per round to avoid reshuffling on render
+      let opts = [];
+      const prepRound = () => { const w = cur(); opts = [w.cn].concat(w.w).sort(() => Math.random() - .5); sel = 0; showEn = !canSpeak; lastSpeak = -9; draw(); };
+      const speak = () => {
+        if (g.phase !== 'run') return;
+        const w = cur();
+        if (canSpeak) {
+          try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(w.en); u.lang = 'en-US'; u.rate = .85; window.speechSynthesis.speak(u); } catch (e) { showEn = true; }
+        } else showEn = true;
+        lastSpeak = lastT; draw();
+      };
+      const render = () => {
+        const btns = api.el.querySelectorAll('.eng-opt');
+        btns.forEach((b, i) => { b.classList.toggle('hl', i === sel); if (b.classList.contains('lockok')) b.classList.remove('lockok'); });
+        const lab = api.el.querySelector('.eng-word');
+        if (lab) lab.textContent = showEn ? `${cur().en}  ·  请选出它的中文意思` : '英文单词已隐藏（点击「播放读音」听词，或点「看文本」）';
+      };
+      const draw = () => {
+        api.el.innerHTML = `<div class="ak-brief" style="text-align:center;margin-bottom:10px">
+            <div class="ak-brief-k">第 ${idx + 1} / ${vocab.length} 题 · 听音辨义</div>
+            <div class="eng-word" style="font-size:16px;font-weight:700;margin:8px 0;color:#2d261c"></div>
+            <div class="ak-row" style="justify-content:center"><button class="ak-mini" data-ak="speak">▶ 播放读音</button><button class="ak-mini" data-ak="showEn">看文本</button></div>
+          </div>
+          <div class="ak-cards">${opts.map((o, i) => `<button class="ak-opt eng-opt" data-ak="opt:${i}"><b>${i + 1}</b> ${o}</button>`).join('')}</div>
+          <div class="ak-fb eng-fb" style="margin-top:6px">听清关键词，点击选项或按数字键 1-4</div>`;
+        render();
+      };
+      const answer = i => {
+        if (g.phase !== 'run') return;
+        const w = cur(), right = i === opts.indexOf(w.cn);
+        const pct = right ? 100 : 30;
+        scores.push(pct); if (right) api.score(true); else api.miss(12); api.sfx(right ? 'ok' : 'click');
+        const f = api.el.querySelector('.eng-fb'); if (f) { f.className = 'ak-fb eng-fb ' + (right ? 'good' : 'bad'); f.textContent = `${w.en} = ${w.cn}${right ? ' · 发音很标准，词义抓得准！' : ' · 正确意思是「' + w.cn + '」'}`; }
+        g.phaseLock = 1.0;
+        api.el.querySelectorAll('.eng-opt').forEach(b => { b.disabled = true; });
+        g._nextT = 1.05;
+        g._roundDone = true;
+      };
+      g.peek = () => ({ en: cur().en, cn: cur().cn, opts: opts.slice() });
+      draw(); prepRound(); speak();
+      api.hud(`第 <b>1</b> / ${vocab.length} 题`, '听音辨义');
+      api.setHint('点击「播放读音」听词（可反复播放）· 选择正确中文意思或按数字键 1-4');
+      return {
+        onAct: a => {
+          if (g.phase !== 'run') return;
+          if (a === 'speak') speak();
+          else if (a === 'showEn') { showEn = true; render(); api.el.querySelector('.eng-word').textContent = `${cur().en} · ${canSpeak ? '' : '（当前环境无语音，已自动显示文本）'}请选出中文意思`; }
+          else if (a.startsWith('opt:')) { if (!g._roundDone) answer(+a.slice(4)); }
+          else if (a.startsWith('digit')) { const i = +a.slice(5); if (!g._roundDone && i < 4) answer(i); }
+          else if (a === 'left' || a === 'up') { if (!g._roundDone) { sel = (sel + 3) % 4; render(); } }
+          else if (a === 'right' || a === 'down') { if (!g._roundDone) { sel = (sel + 1) % 4; render(); } }
+          else if (a === 'primary' && !g._roundDone) answer(sel);
+        },
+        hint: () => { showEn = true; speak(); api.setHint('提示：已为你展示英文文本并再播一遍读音，选出对应中文即可'); },
+        update: dt => {
+          lastT += dt;
+          api.hud(`第 <b>${Math.min(vocab.length, idx + 1)}</b> / ${vocab.length} 题`, `已答对 <b>${scores.filter(x => x === 100).length}</b> 题`);
+          if (!g._roundDone) api.setHint('点击「播放读音」听词（可反复播放）· 选择正确中文意思或按数字键 1-4');
+          if (g._roundDone) {
+            g._nextT -= dt;
+            if (g._nextT <= 0) {
+              g._roundDone = false; g._nextT = 0; idx++;
+              if (idx >= vocab.length) {
+                const pct = Math.round(scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length));
+                api.finish(pct, `听音辨义 ${scores.filter(x => x === 100).length} / ${vocab.length} 全对`);
+                return;
+              }
+              prepRound(); speak();
+            }
+          }
+        },
+        destroy: () => { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {} }
+      };
+    }
+  };
+}
+function AkSportRounds() {
+  const world = (typeof bs !== 'undefined' && bs) ? bs : (window.__CAMPUS_WORLD__ || { labels: [] });
+  const lm = {};
+  for (const l of (world.labels || [])) if (l && l.name && !lm[l.name]) lm[l.name] = l;
+  const out = [];
+  for (const nm of ['田径场', '体育馆', '室内训练场', '健身中心']) {
+    if (lm[nm]) out.push({ name: nm, x: lm[nm].x, z: lm[nm].z, tol: 14, clue: nm === '田径场' ? '校园最南端的标准塑胶跑道与绿茵场' : nm === '体育馆' ? '靠近田径场一侧的室内比赛馆' : nm === '室内训练场' ? '田径场附近的室内训练场馆' : '学生健身锻炼的室内场馆' });
+  }
+  return out.length >= 3 ? out : AkQuizLandmarkRounds();
 }
 function AkCourse(course,cb){
-  const cfg=AkCourseCfg(course);
-  cfg.key="class_"+((course&&course.id)||"x");
-  cfg.eyebrow=`${course&&course.name?course.name:"课堂"} · ${course&&course.room?course.room:"随堂"}`;
-  cfg.desc=(course&&course.line?course.line+"　":"")+(cfg.desc||"");
-  cfg.coin=20;cfg.daily="class";
-  cfg.resultMsg=(r)=>{const t=(course&&typeof course.tip==="string")?course.tip:"";return r.stars>=2?"老师满意地点了点头，把要点又圈了一遍。":t?("老师把要点又讲了一遍："+t):"老师把要点又讲了一遍。"};
-  return AkOpen(cfg,r=>{if(typeof cb==="function")try{cb(r||null)}catch(e){}});
+  const c = course || { id: 'math', name: '课堂', teacher: '老师', room: '教室', q: '', a: [], right: 0, tip: '' };
+  const id = c.id || 'math';
+  const origQ = (c.q && Array.isArray(c.a) && c.a.length) ? AkMkQ(c.q, c.a[c.right], c.a.filter((_, i) => i !== c.right), c.tip) : null;
+  const withOrig = extra => {
+    const list = origQ ? [origQ].concat(extra) : extra.slice();
+    return list.sort(() => Math.random() - .5);
+  };
+  let stages = [];
+  if (id === 'math') {
+    stages = [
+      { kind: 'lab', sub: 'func', short: '抛物线拟合', title: '数学 · 实验室拟合二次函数', tag: '函数图象', targets: [{ a: .8, h: -1.2, k: 1.5 }, { a: -.6, h: 1.4, k: .8 }, { a: 1.2, h: .6, k: -1.4 }], desc: '王老师：“别急着套公式，先看清对称轴和开口方向，把参数调准。”' },
+      { kind: 'pick', short: '函数随堂问', title: '数学 · 函数性质辨析', tag: '随堂问答', limit: 18, items: withOrig([
+        AkMkQ('函数 f(x)=x²-4x+3 的最小值是？', '-1', ['3', '2', '0'], '配方得 f(x)=(x-2)²-1，顶点纵坐标 -1 就是最小值。'),
+        AkMkQ('二次函数 y = (x-1)² + 2 的顶点坐标是？', '(1, 2)', ['(-1, 2)', '(1, -2)', '(-1, -2)'], '顶点式 y = a(x-h)² + k 的顶点是 (h, k)。')
+      ]) }
+    ];
+  } else if (id === 'physics') {
+    stages = [
+      { kind: 'lab', sub: 'car', short: '斜面小车', title: '物理 · 斜面小车运动学实验', tag: '力学仿真', desc: '李老师：“a = g(sinθ + μcosθ)，先算好需要的初速度，再稳稳释放小车。”' },
+      { kind: 'pick', short: '牛顿定律辨析', title: '物理 · 运动与力辨析', tag: '随堂问答', limit: 18, items: withOrig([
+        AkMkQ('物体的加速度方向与它受到的合外力方向是什么关系？', '方向相同', ['方向相反', '总是垂直', '没有关系'], '牛顿第二定律 F = ma：加速度与合外力同向。'),
+        AkMkQ('小明用 10 N 的水平推力推箱子沿水平地面做匀速直线运动，箱子受到的滑动摩擦力大小是？', '10 N', ['大于 10 N', '小于 10 N', '0 N'], '匀速直线运动受力平衡，推力与摩擦力大小相等。')
+      ]) }
+    ];
+  } else if (id === 'chemistry') {
+    stages = [
+      { kind: 'lab', sub: 'titration', short: '酸碱滴定', title: '化学 · 中和滴定实验', tag: '滴定仿真', desc: '赵老师：“盯紧锥形瓶里的颜色，微红不褪就是终点。差半滴，结果差千里。”' },
+      { kind: 'pick', short: '概念与读数', title: '化学 · 物质分类与实验规范', tag: '随堂问答', limit: 18, items: withOrig([
+        AkMkQ('用 pH 试纸测得某溶液 pH = 2，该溶液呈什么性？', '酸性', ['碱性', '中性', '无法判断'], '常温下 pH < 7 的溶液呈酸性，数值越小酸性越强。'),
+        AkMkQ('读取量筒内液体体积时，视线应与哪个位置保持水平？', '凹液面的最低处', ['凹液面的最高处', '量筒口刻度', '俯视液面'], '正确读数方法是平视凹液面最低处。')
+      ]) }
+    ];
+  } else if (id === 'biology') {
+    stages = [
+      { kind: 'lab', sub: 'micro', short: '显微观察', title: '生物 · 显微镜下的细胞世界', tag: '显微实操', desc: '周老师：“先调焦距让物像变清晰，再区分真正的细胞结构和气泡。”' },
+      { kind: 'pick', short: '细胞结构', title: '生物 · 细胞结构与观察', tag: '随堂问答', limit: 18, items: withOrig([
+        AkMkQ('植物细胞进行呼吸作用、释放能量的主要场所是？', '线粒体', ['叶绿体', '液泡', '细胞壁'], '线粒体是有氧呼吸的主要场所；叶绿体是光合作用场所。'),
+        AkMkQ('显微镜视野里的「气泡」通常长什么样？', '边缘粗黑发亮、中间透亮的圆环', ['绿色椭圆形小颗粒', '成对的肾形细胞', '不规则灰色碎屑'], '气泡边缘反光厚黑、内部空白，制片时盖玻片没盖好容易产生。')
+      ]) }
+    ];
+  } else if (id === 'chinese') {
+    stages = [
+      { kind: 'stk', short: '墨香描红', title: '语文 · 校训书法描红', tag: '书法', glyph: '明', sealChar: '文', limit: 55, desc: '陈老师：“校训第一个字是「明」。提笔描一描，体会一撇一捺里的端正。”', hint: '按住鼠标沿浅字描画，也可方向键推笔 · 描完点「落款盖章」，按 E 看示范笔法' },
+      { kind: 'pick', short: '诗文与名著', title: '语文 · 诗文与文学常识', tag: '随堂问答', limit: 18, items: withOrig([
+        AkMkQ('「欲穷千里目」的下一句是？', '更上一层楼', ['黄河入海流', '白日依山尽', '天涯若比邻'], '王之涣《登鹳雀楼》：欲穷千里目，更上一层楼。'),
+        AkMkQ('「春蚕到死丝方尽，蜡炬成灰泪始干」出自哪位诗人？', '李商隐', ['李白', '杜甫', '白居易'], '出自唐代李商隐《无题》。')
+      ]) }
+    ];
+  } else if (id === 'english') {
+    stages = [
+      AkCourseListenStage(c),
+      { kind: 'pick', short: '语法与表达', title: '英语 · 语法与表达辨析', tag: '随堂问答', limit: 20, items: withOrig([
+        AkMkQ('选出空格处正确的动词形式：She ___ reading after class every day. (like)', 'likes', ['like', 'liking', 'to liking'], 'every day 表习惯用一般现在时，主语 She 第三人称单数，动词用 likes。'),
+        AkMkQ('下面哪个单词拼写正确，意思是「图书馆」？', 'library', ['libary', 'librery', 'libray'], '正确拼写 l-i-b-r-a-r-y。')
+      ]) }
+    ];
+  } else if (id === 'history') {
+    stages = [
+      { kind: 'timeline', mode: 'order', short: '年代序列', title: '历史 · 近代史时间轴', tag: '时间轴', items: [
+        { t: '辛亥革命爆发', y: 1911, tip: '1911 年武昌起义' }, { t: '五四运动', y: 1919 }, { t: '中国共产党成立', y: 1921 }, { t: '中华人民共和国成立', y: 1949 }, { t: '改革开放开启', y: 1978 }
+      ], desc: '吴老师：“把事件放回时间长河，因果脉络就清楚了。”' },
+      { kind: 'pick', short: '史实辨析', title: '历史 · 史实与概念辨析', tag: '随堂问答', limit: 18, items: withOrig([
+        AkMkQ('新文化运动高举的两大旗帜是？', '民主与科学', ['自强与求富', '扶清与灭洋', '平均地权'], '新文化运动提倡民主（德先生）与科学（赛先生）。'),
+        AkMkQ('中国历史上第一个统一的中央集权封建王朝是？', '秦朝', ['汉朝', '唐朝', '商朝'], '公元前 221 年秦灭六国，建立统一的中央集权王朝。')
+      ]) }
+    ];
+  } else if (id === 'pe') {
+    stages = [
+      { kind: 'fall', short: '步伐节拍', title: '体育 · 跑操步伐节拍', tag: '节奏热身', beats: 14, interval: .45, pattern: 'stairs', desc: '郑老师吹响哨子：“一二一，脚步踩在点子上，别抢拍！”' },
+      { kind: 'map', mode: 'locate', short: '场馆定向', title: '体育 · 校园运动场馆定向', tag: '定向越野', rounds: AkSportRounds(), roundCount: 3, desc: '校园定向越野也是体育必修课：在图上点出学校的运动场馆在哪里。', codex: 'map_gym', paper: true },
+      { kind: 'pick', short: '运动常识', title: '体育 · 规则与健康常识', tag: '随堂问答', limit: 18, items: withOrig([
+        AkMkQ('中长跑开始前进行热身活动的主要作用是什么？', '提高肌肉温度、预防运动损伤', ['消耗完所有体力', '让心跳立刻停下', '代替正式比赛'], '热身让心肺和肌肉逐步进入状态，减少拉伤风险。')
+      ]) }
+    ];
+  }
+  return AkOpen({
+    title: `${c.name || '课堂'} · 随堂进阶课`, eyebrow: `${c.name || '课堂'} · ${c.teacher || '老师'} · ${c.room || '教室'}`,
+    desc: (c.line || '') + ' 完成课堂任务后由老师给出课堂评价。', campIntro: (c.desc || '') + ' 两个阶段连贯进行，凝神与提示次数共享。',
+    stages, key: 'class_' + id, daily: 'class', coin: 20, passScore: 45, codex: AK_COURSE_CODEX[id] || null,
+    doneTitle: '下课铃响了 · 本节完成', sealText: `${c.name || '课堂'}<br>修毕`,
+    resultMsg: r => {
+      const core = (typeof c.tip === 'string' && c.tip) ? `<br><span style="font-size:12px;color:#6d5d45">本节要点：${c.tip}</span>` : '';
+      return (r.ok && r.stars >= 2 ? `${c.teacher || '老师'}满意地点了点头：“不错，坐下吧。下课前把笔记补完。”` : `${c.teacher || '老师'}把要点又讲了一遍：“没关系，听我讲完就明白了。”`) + core;
+    }
+  }, r => { if (typeof cb === 'function') try { cb(r || null); } catch (e) {} });
 }
 /* ---------- 期末考试 ---------- */
 function AkExam(vm,queue){
@@ -27800,7 +28416,7 @@ function AkGala(cb){
   return AkOpen({kind:"rhythm",key:"gala",eyebrow:"礼堂 · 元旦联欢晚会",title:"走进晚会现场",desc:"灯光暗下来，鼓点响起来。跟着每个节目的节奏，为台上鼓掌和声。",beats:8,interval:.52,labels:["开场鼓 · 校鼓号队","合唱《森林之歌》","相声《期末总动员》","街舞《雪落实验园》","民乐合奏《赛马》","教师合唱《明天会更好》","全体合唱《难忘今宵》","掌声谢幕"],coin:r=>40+r.stars*10,daily:"gala",resultMsg:(r)=>r.stars>=3?"全场起立鼓掌，今年的联欢会太精彩了！":"晚会落幕，礼堂里还回荡着掌声。"},r=>{try{if(r&&typeof cb==="function")cb(r)}catch(e){}});
 }
 
-try{AkNorm(X);AkDailyEnsure();if(new URLSearchParams(location.search).has("debug"))window.__akTest={open:AkOpen,poi:AkTryPoi,cat:AkCat,course:AkCourse,fest:AkFest,gala:AkGala,daily:AkDaily,ensure:AkDailyEnsure,talk:AkTalk,fish:AkFishCatch,festCfg:AK_FEST_CFG,get inst(){return AkInst}};}catch(e){}
+try{AkNorm(X);AkDailyEnsure();if(new URLSearchParams(location.search).has("debug"))window.__akTest={open:AkOpen,poi:AkTryPoi,cat:AkCat,course:AkCourse,fest:AkFest,gala:AkGala,exam:AkExam,grad:AkGraduation,daily:AkDaily,ensure:AkDailyEnsure,talk:AkTalk,fish:AkFishCatch,festCfg:AK_FEST_CFG,courses:fs,fests:FEST39,get ny39(){return ny39},get inst(){return AkInst}};}catch(e){}
 
 let ny39=null;
 function renderCampusFrame(o=performance.now()){eyeTime25.value=o*.001;if($e)leaveCover();const t=jx();if(o-xr<t)return;const elapsed=(o-xr)*.001;xr=o;const e=elapsed>0&&elapsed<.65?elapsed:1/60,n=Math.min(.18,e);xgpFrame(n);if($e&&!wasIn23){wasIn23=!0;if(activeQuality==="cine"&&!recoveryMode)setCineEnv23(true);settle23=Math.max(settle23,performance.now()+4500);mr=0;$l=0}else if(!$e)wasIn23=!1;if(elapsed>.45){mr=0;$l=0;hitSum23+=elapsed;if(++hitRun23>=4){const i=hitRun23/hitSum23;hitRun23=0;hitSum23=0;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`)}}else{hitRun23=0;hitSum23=0;if(mr+=elapsed>0?elapsed:e,$l+=1,mr>=.5&&$l>=6){const i=$l/mr;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`),mr=0,$l=0}}const showingCover=va&&!$e&&!Br("start").classList.contains("hidden");if(va&&!$e&&!showingCover)Gs+=n*.018,Ke.position.set(Vs.x+Math.sin(Gs)*Aa,214+Math.sin(Gs*.8)*6,Vs.z+Math.cos(Gs)*Aa),Ke.lookAt(Vs);else if($e&&nt&&B){Xl+=n;daily45(n);const i=we?.active??null,s=B.paused||B.photoOpen;i?(we?.update(s?1e-4:n,Ke),nt&&i.kind!=="swallow"&&nt.rideOn(i.kind,i.position.x,i.position.y,i.position.z,i.yaw,(we?.viewMode??0)===0&&i.kind!=="car",s?1e-4:n)):s?(we?.updateIdle(1e-4),nt.update(1e-4)):(we?.updateIdle(n),advancePlayer19(nt,n)),tf?.update(s?0:n),patrol23?.update(s?0:n),Vn?.update(n,Xl),Gn?.update(n),Ws?.update(n),Vr?.update(n,nt.position.x,nt.position.z),Zn?.update(n),ny39?.update(n),B.setRiding(i?i.spec.name:null,we?.speedKmh??0,i?.flying??!1,i?.flying?i.position.y:null),Zn?.active||xf(),ql-=n,ql<=0&&(ql=1,ef());const a=i??nt;if(B.update(n),B.updateLabels(Ke,n),(mapTime25+=n,mapTime25>=(load25?.092:.05)&&(B.updateMap(a,mapTime25,we?.vehicles.filter(v=>!v.slot32||v===we.active)??[],Vn?Vn.remainingBadges:[]),mapTime25=0)),Wl-=n,Wl<=0&&(Wl=.3,Zx()),!s){if(Ca){const r=Math.hypot(a.position.x-jd,a.position.z-Jd);r<4&&(i?X.ride+=r:ya||(X.walk+=r))}if(jd=a.position.x,Jd=a.position.z,Ca=!0,Vn){const r=Vn.collectNear(a.position.x,a.position.z);r&&(X.badges.includes(r.id)||X.badges.push(r.id),B.toast("校徽印章 +1",`${r.name} · ${r.place}`,2800),Je.sfx("award"),Fe(),Hn());const l=Vn.sightingNear(a.position.x,a.position.z,X.birds);l&&!X.birds.includes(l.id)&&(X.birds.push(l.id),B.toast("校园鸟图鉴 +1",`${l.name} · ${l.desc}`,3200),Je.sfx("ok"),Fe(),Hn())}}Vl-=n,Vl<=0&&(Vl=1.2,Hn()),Hl-=n,Hl<=0&&(Hl=5,ns(),Fe())}$t.update(n,Ke.position),vf(n),un&&(Ar-=n,Ar<=0&&(Ar=30,$t.applyLiveTime(mpEnvDate()),Oe?.setNight($t.night),_i()),Cr-=n,Cr<=0&&(Cr=600,!mpEnvGuest&&Dx())),!un&&mpEnvGlobal&&mpEnvGlobalTick(n),Oe?.tickWind(Xl),Oe&&(Oe.setNight($t.night),Oe.setWet($t.wetness),Oe.setSnow($t.snowAmount),Oe.updateLampLights(Ke.position.x,Ke.position.z,$t.night)),we?.setNight($t.night),Je.update(n),B&&B.labelRenderer.render(hn,Ke);
