@@ -1,0 +1,9 @@
+{$CAMPUS_DOMAIN} {
+  @players {
+    path /mqtt
+    remote_ip {$CAMPUS_NETWORK:127.0.0.1/32}
+    header Origin https://li-yuqiao.github.io
+  }
+  reverse_proxy @players 127.0.0.1:9001
+  respond 403
+}

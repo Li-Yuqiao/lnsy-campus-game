@@ -1,0 +1,106 @@
+// Offline smoke tests with mock DOM, audio, timing, images and renderer. No network calls.
+const fs=require('fs'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8').replaceAll('\r\n','\n')
+const world=JSON.parse(html.split('window.__CAMPUS_WORLD__=')[1].split('</script>')[0].trim().replace(/;$/,''))
+const fn=()=>{},stub=new Proxy(fn,{get(t,k){if(k===Symbol.toPrimitive)return ()=>0;if(k===Symbol.iterator)return function*(){};if(k==='then')return;return stub},apply(){return stub}})
+function element(){return new Proxy({style:{setProperty:fn,removeProperty:fn},classList:stub,dataset:{},children:Array.from({length:14},()=>new Proxy({style:{setProperty:fn,removeProperty:fn},classList:stub,dataset:{}},{get:(t,k)=>t[k]??stub})),width:1,height:1,innerHTML:'',textContent:'',value:'',getContext:()=>ctx,querySelectorAll:()=>[],querySelector:()=>element(),getAttribute:()=>null,relList:{supports:()=>true}}, {get:(o,k)=>k in o?o[k]:stub})}
+const ctx=new Proxy({measureText:()=>({width:85}),getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(o,k)=>o[k]??stub})
+const els={};global.window=global;global.__CAMPUS_WORLD__=world;global.location=new URL('https://example.invalid/?debug&t=2')
+Object.assign(global,{innerWidth:1000,innerHeight:650,devicePixelRatio:1,localStorage:{getItem:()=>null,setItem:fn},matchMedia:()=>({matches:false}),requestAnimationFrame:cb=>{if(cb.name!=='yf')queueMicrotask(()=>cb(10))},addEventListener:fn,removeEventListener:fn,document:{createElement:element,createElementNS:element,body:element(),head:element(),documentElement:element(),addEventListener:fn,querySelectorAll:()=>[],querySelector:()=>element(),getElementById:id=>els[id]??=element()},Image:class{constructor(){this.width=this.naturalWidth=512;this.height=this.naturalHeight=512;this.complete=true}decode(){return Promise.resolve()}},fetch:async()=>{throw Error("offline")},setTimeout:(cb)=>{queueMicrotask(cb);return 1},setInterval:()=>1,history:stub,HTMLElement:class{},HTMLCanvasElement:class{},getComputedStyle:()=>stub})
+global.mockRenderer=new Proxy({shadowMap:{},capabilities:{maxTextureSize:4096,getMaxAnisotropy:()=>4},extensions:{has:()=>false},getContext:()=>({getExtension:()=>null}),getRenderTarget:()=>null,domElement:element(),getPixelRatio:()=>1},{get:(o,k)=>o[k]??stub})
+let code=html.split('<script type="module">')[1].split('</script>')[0].replace(/const renderer=new O2\(\{canvas:Di,.*?\}\);/,'const renderer=mockRenderer;').replace('Yx();\n','await Yx();\n')
+code+='\nif(!va)throw Error("boot failed");console.log("loaded",hn.children.length,Vn.birds.length,tf.people.length);$e=true;nt.enabled=true;let tmTest39=performance.now()+2000;for(let w of ["clear","rain","snow","thunder","fog","overcast"]){Oe.setSeason("夏");$t.setWeather(w,true);for(let i=0;i<10;i++){nt.viewMode=i%2;lockedDelta34(nt,{movementX:15,movementY:i===2?-1300:2},.0022,.0022);renderCampusFrame(tmTest39+=34);if(!Number.isFinite(Ke.position.x+Ke.position.y+Ke.position.z+nt.pitch)||Math.abs(nt.pitch)>1)throw Error("camera")}console.log(w,tf.people.filter(p=>!p.away37).length,Ke.position.toArray(),air38.rain.value)}'
+
+code+='\n'+String.raw`
+{
+ const check=(b,label)=>{if(!b)throw Error(label)};
+ {
+  nt.place(-57,-37,0);nt.onGround=true;nt.wade=1;
+  check(Oe.isWater(-57,-37)&&Oe.floorAt(-57,-37)<.05,'water position');
+  const counts=[];
+  for(const hz of [30,60,144]){
+   nt.place(-57,-37,0);nt.wade=1;nt.velocity.set(0,0,2);
+   let count=0;
+   for(let i=0;i<2*hz;i++){
+    Xl+=1/hz;nt.position.z+=2/hz;
+    const prev=nt.nextStep47;nt.stepWater47(1/hz);
+    if(nt.nextStep47!==prev)count++
+   }
+   counts.push(count);
+   const old=nt.steps47.slice();nt.velocity.set(0,0,0);
+   for(let j=0;j<hz*2;j++){Xl+=1/hz;nt.stepWater47(1/hz)}
+   check(nt.steps47.every((n,i)=>Number.isFinite(n)&&n===old[i]),'no spawn on idle');
+   check([0,1,2,3,4,5].every(i=>Xl-old[4*i+2]>1.36),'wake decay')
+  }
+  check(counts[0]>3&&Math.max(...counts)-Math.min(...counts)<=1,'distance cadence');
+  nt.place(-92,-1,0);nt.wade=0;nt.velocity.set(1,0,0);nt.position.x+=.1;nt.stepWater47(.05);
+  check(!nt.steps47.some(Boolean),'no land ripples');
+  const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <opaque_fragment>'};
+  Oe.waterMat.onBeforeCompile(shader);
+  check(shader.uniforms.steps47.value.length===24&&shader.fragmentShader.includes('wake47')&&shader.fragmentShader.includes('textureGrad(bed'),'water uniforms');
+  console.log('PASS pond 30/60/144 Hz',counts);
+ }
+ const inbox=[],host={id:'host',name:'A',team:'ffa'},peer={id:'peer',name:'B',team:'ffa'},now=Date.now();
+ const send=MP.cloudPubRoom;
+ Object.assign(MP,{id:'host',host:true,inGame:true,game:{players:[host],seed:12},room:{players:[host],mode:'campus',started:true},cloud:{code:'ABCD',hostId:'host',connected:true,seen:{},lastTick:now,lastRecv:now,tickN:0},cloudPubRoom(packet){inbox.push(packet)}});
+ const join=id=>MP.cloudBus(MP.roomTopic('ABCD'),JSON.stringify({t:'hi',from:id,name:id}));
+ join('peer');join('peer');
+ check(MP.room.players.length===2&&MP.game.players.length===2,'midgame join/rejoin');
+ MP.cloud.seen.peer=now-46000;MP.cloud.away46={peer:now-46000};MP.cloudTick();
+ check(MP.room.players.length===2,'background grace');
+ MP.cloud.away46.peer=0;MP.cloudTick();check(MP.room.players.length===1,'unresponsive peer');
+ MP.room.mode='ctf';join('ctf-new');check(MP.room.players.length===1,'closed match');
+ MP.room.mode='campus';for(let i=0;i<16;i++)join('late'+i);
+ check(MP.room.players.length===16&&inbox.at(-1).t==='error','room limit');
+ MP.cloudPubRoom=send;MP.cloud=null;MP.room=null;MP.inGame=false;
+ nt.pitch=0;nt.pendingPitch=0;ignoreUntil46=0;
+ for(let j=0;j<8;j++){lockedDelta34(nt,{movementX:10,movementY:-179},.0022,.0022);nt.applyPendingLook(.016)}
+ check(nt.pitch===0,'vertical discontinuity');
+ lockedDelta34(nt,{movementX:4,movementY:7},.0022,.0022);nt.applyPendingLook(.016);check(nt.pitch<0,'normal movement');
+ const decode=Image.prototype.decode;let peak=0,running=0;
+ Image.prototype.decode=async function(){peak=Math.max(peak,++running);await Promise.resolve();running--;return true};
+ releaseHD45();Hr('cine');check(settle23-performance.now()>18000,'settle');
+ await hdTask23;check(peak<=3&&hdPhotos23.size===18,'texture concurrency');
+ Hr('medium');check(!hdPhotos23.size&&!hdApplied23,'texture release');
+ Hr('cine');await hdTask23;check(hdPhotos23.size===18,'cine texture count');
+ Hr('ultra');await hdTask23;check(ultra23&&activeQuality==='cine'&&hdPhotos23.size===23&&peak<=3&&pomAmt23.value===1,'ultra maps and bounded concurrency');
+ opt45.taa=true;opt45.ssr=true;const ultraCine=newCine23();ultraCine();ultraCine();ultraCine.dispose();
+ Hr('medium');check(!ultra23&&!hdPhotos23.size&&pomAmt23.value===0&&!pomHAsphalt23.value&&!soilTex23.value,'ultra texture release');
+ Hr('ultra');const ultraLate=hdTask23;Hr('medium');await ultraLate;check(!hdPhotos23.size&&!pomAmt23.value,'ultra stale callback');
+ const late=loadHD23();releaseHD45();await late;check(!hdPhotos23.size,'stale texture callback');Image.prototype.decode=decode;
+ console.log('PASS ultra preset, TAA, texture concurrency and release');
+ opt45.taa=true;opt45.ssr=true;const cine=newCine23();cine();cine();cine.dispose();
+ for(const name of names45){room45=makeRoom45(name);room45.keys.KeyW=true;for(let j=0;j<90;j++)drawRoom45(1000+j*16);check(room45.cam.position.z<10,'room '+name);room45.dispose();room45=null}
+ const fx=new Ny39(hn,Ke);let seed=1,full=0,used=0;
+ Math.random=()=>((seed=seed*16807%2147483647)/2147483647);
+ for(let j=0;j<720;j++){
+  if(j<300&&j%10===0){fx._roll=()=>j/10%10;fx._launch(true)}
+  fx._step(1/60);
+  for(const pool of [fx.main,fx.small])if(pool.mesh.visible){
+   full+=pool.tCap*264;
+   for(const attr of [pool.aRPos,pool.aRDir,pool.aRCol,pool.aRMeta]){
+    check(attr.updateRanges.length===1&&attr.updateRanges[0].count===pool.tN*6*attr.itemSize,'trail range');
+    used+=attr.updateRanges[0].count*4;
+   }
+  }
+ }
+ check(fx.bursts===30&&!fx.main.n&&!fx.small.n&&!fx.pending.length&&used<full,'firework cleanup');
+ console.log('PASS rooms, controls, textures, interiors, trails',used,full);
+}
+{
+Object.defineProperty(B,"paused",{value:false,configurable:true});Object.defineProperty(B,"photoOpen",{value:false});
+const roster=[{id:"a",name:"A",team:"ffa"},{id:"b",name:"B",team:"ffa"}],packets=[];
+Object.assign(MP,{id:"a",inGame:true,host:true,players:roster,room:{players:roster,mode:"campus",started:true},game:{mode:"campus",id:"a",host:"a",players:roster,code:"TEST",seed:12},ws:{readyState:1,send(str){packets.push(JSON.parse(str))}},cloud:{connected:true,rtt:50}});
+nt.viewMode=0;tag21=startTag21(false,'coop');
+for(let i=0;i<220;i++){
+ if(i===45)MP.ws.readyState=0;if(i===105){MP.ws.readyState=1;tag21.mpSys("resumed")}
+ if(i===120)Object.defineProperty(B,'paused',{value:true,configurable:true});
+ if(i===150)Object.defineProperty(B,'paused',{value:false,configurable:true});
+ if(i%6===0&&MP.ws.readyState===1)tag21.mpMsg("b",{t:"st",x:nt.position.x+6,y:1,z:nt.position.z,yaw:.2,hp:100,alive:true,gun:1,shots:0,seq46:i/6+1});
+ nt.yaw+=.0005;nt.update(.016);tag21.update(.016);
+ if(!Number.isFinite(Ke.position.x+Ke.position.y+Ke.quaternion.x+Ke.zoom))throw Error("camera")
+}
+if(!packets.some(x=>x.d?.t==="st"&&Number.isFinite(x.d.ammo46)))throw Error("sync");
+console.log("PASS battle",packets.length,packets.filter(x=>x.d?.t==="st").length,MP.cloud.miss46);
+}
+`;
+new (Object.getPrototypeOf(async()=>{}).constructor)(code)().then(()=>process.exit(0)).catch(e=>{console.error(e.stack);process.exit(1)})
