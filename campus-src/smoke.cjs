@@ -13,6 +13,32 @@ code+='\nif(!va)throw Error("boot failed");console.log("loaded",hn.children.leng
 code+='\n'+String.raw`
 {
  const check=(b,label)=>{if(!b)throw Error(label)};
+ {
+  nt.place(-57,-37,0);nt.onGround=true;nt.wade=1;
+  check(Oe.isWater(-57,-37)&&Oe.floorAt(-57,-37)<.05,'water position');
+  const counts=[];
+  for(const hz of [30,60,144]){
+   nt.place(-57,-37,0);nt.wade=1;nt.velocity.set(0,0,2);
+   let count=0;
+   for(let i=0;i<2*hz;i++){
+    Xl+=1/hz;nt.position.z+=2/hz;
+    const prev=nt.nextStep47;nt.stepWater47(1/hz);
+    if(nt.nextStep47!==prev)count++
+   }
+   counts.push(count);
+   const old=nt.steps47.slice();nt.velocity.set(0,0,0);
+   for(let j=0;j<hz*2;j++){Xl+=1/hz;nt.stepWater47(1/hz)}
+   check(nt.steps47.every((n,i)=>Number.isFinite(n)&&n===old[i]),'no spawn on idle');
+   check([0,1,2,3,4,5].every(i=>Xl-old[4*i+2]>1.36),'wake decay')
+  }
+  check(counts[0]>3&&Math.max(...counts)-Math.min(...counts)<=1,'distance cadence');
+  nt.place(-92,-1,0);nt.wade=0;nt.velocity.set(1,0,0);nt.position.x+=.1;nt.stepWater47(.05);
+  check(!nt.steps47.some(Boolean),'no land ripples');
+  const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <opaque_fragment>'};
+  Oe.waterMat.onBeforeCompile(shader);
+  check(shader.uniforms.steps47.value.length===24&&shader.fragmentShader.includes('wake47')&&shader.fragmentShader.includes('textureGrad(bed'),'water uniforms');
+  console.log('PASS pond 30/60/144 Hz',counts);
+ }
  const inbox=[],host={id:'host',name:'A',team:'ffa'},peer={id:'peer',name:'B',team:'ffa'},now=Date.now();
  const send=MP.cloudPubRoom;
  Object.assign(MP,{id:'host',host:true,inGame:true,game:{players:[host],seed:12},room:{players:[host],mode:'campus',started:true},cloud:{code:'ABCD',hostId:'host',connected:true,seen:{},lastTick:now,lastRecv:now,tickN:0},cloudPubRoom(packet){inbox.push(packet)}});
