@@ -7856,6 +7856,7 @@ function splitCharacterHead(radius,segments,cut){
 const Fs={outfit:"navy",hair:"short",hat:"none",glasses:!0,pack:!0},Kw={navy:{main:"#3d546f",dark:"#2c3d52",shirt:"#e9e4d6",accent:"#a0332c"},white:{main:"#d8d2c3",dark:"#b6ae9d",shirt:"#f4f0e5",accent:"#315642"},red:{main:"#943d34",dark:"#6f2c26",shirt:"#eee4d2",accent:"#d5b978"},green:{main:"#405f49",dark:"#2e4635",shirt:"#e9e6d8",accent:"#c4a25e"},graphite:{main:"#3a3f45",dark:"#282c31",shirt:"#d9dad2",accent:"#b9893f"},gown:{main:"#23272d",dark:"#14171b",shirt:"#efe9db",accent:"#9b2f28"}};class jw{constructor(t,e,n,i,s,a,r,l,c){C(this,"position",new k);C(this,"velocity",new k);C(this,"yaw",0);C(this,"pitch",0);C(this,"eye",1.66);C(this,"onGround",!0);C(this,"enabled",!1);C(this,"lowSway",!1);C(this,"vy",0);C(this,"bobPhase",0);C(this,"bob",0);C(this,"keys",new Set);C(this,"touchInput",{active:!1,id:-1,ox:0,oy:0,dx:0,dy:0});C(this,"look",{id:-1,x:0,y:0});C(this,"drag",{id:-1,x:0,y:0});C(this,"stick",document.getElementById("stick"));C(this,"knob",document.querySelector("#stick i"));C(this,"isTouch",matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window);C(this,"jumpQueued",!1);C(this,"currentFov",62);C(this,"pendingYaw",0);C(this,"pendingPitch",0);C(this,"viewMode",0);C(this,"parachuting",!1);C(this,"onParachuteLand");C(this,"paraPrevView",0);C(this,"paraTime",0);C(this,"parachute",null);C(this,"cameraBlockers");C(this,"mounted",!1);C(this,"fill",new qu("#dbe4f2",4.2,8.5,1.7));C(this,"avatar",new Mt);C(this,"legL",new Mt);C(this,"legR",new Mt);C(this,"armL",new Mt);C(this,"armR",new Mt);C(this,"chestAnchor",new Mt);C(this,"handLAnchor",new Mt);C(this,"handRAnchor",new Mt);C(this,"avatarYaw",0);C(this,"walkAmp",0);C(this,"style",{...Fs});C(this,"glassesMesh",null);C(this,"packGroup",null);C(this,"torchGroup",null);C(this,"torchVisible",!1);C(this,"hatCap",null);C(this,"hatBeanie",null);C(this,"tossCap",null);C(this,"hairLong",null);C(this,"emoteName","");C(this,"emoteTime",0);C(this,"emoteDuration",0);C(this,"tossTime",0);C(this,"actionPose","");C(this,"actionTime",0);C(this,"actionPrevView",0);C(this,"cameraLocked",!1);C(this,"rodGroup",null);C(this,"rodTipObj",null);C(this,"rodVisible",!1);C(this,"sitting",!1);C(this,"shoulder",1);C(this,"crouchAmt",0);C(this,"cover",null);C(this,"peekHeld",!1);C(this,"touchCrouch",!1);C(this,"peek26",null);C(this,"wade",0);C(this,"swim",0);C(this,"swimPhase",0);C(this,"swimMove",0);C(this,"swimBob",0);C(this,"rippleClock",0);C(this,"waterAt");C(this,"floorAt");C(this,"obstacleTop");this.camera=t,this.colliders=e,this.dom=n,this.scene=s,this.cameraBlockers=a??e,this.waterAt=r,this.floorAt=l,this.obstacleTop=c,this.position.set(i.x,0,i.z),this.yaw=Math.atan2(-i.dirX,-i.dirZ),this.avatarYaw=this.yaw,this.camera.rotation.order="YXZ",this.avatar.rotation.order="YXZ",this.buildAvatar(),s.add(this.avatar),this.avatar.visible=!1,this.fill.visible=!1,s.add(this.fill),this.buildRipples(),this.buildParachute(),this.bind(),this.updateCamera(0)}startParachute(t,e,n,i,s=0,a=0){this.parachute||this.buildParachute();const r=this.floorAt?this.floorAt(t,n):0;this.position.set(t,Math.max(r,e),n),this.velocity.set(s,0,a),this.vy=-1.1,this.onGround=!1,this.cover=null,this.peek26=null,this.crouchAmt=0,this.parachuting=!0,this.paraTime=0,this.paraPrevView=this.viewMode,this.viewMode=1,this.yaw=i,this.avatarYaw=i,this.mounted=!1,this.setAvatarPose(0,.016),this.parachute&&(this.parachute.visible=!0,this.parachute.position.set(t,this.position.y,n),this.parachute.rotation.set(0,i,0)),this.updateCamera(0)}buildParachute(){const t=new Mt,e=document.createElement("canvas");e.width=512,e.height=256;const n=e.getContext("2d"),i=12;for(let u=0;u<i;u++)n.fillStyle=u%2===0?"#df5f2c":"#f2efe4",n.fillRect(u/i*512,0,512/i+1,256),n.fillStyle="rgba(40,20,12,0.13)",n.fillRect(u/i*512,0,2,256);const s=n.createLinearGradient(0,0,0,256);s.addColorStop(0,"rgba(255,255,255,0.2)"),s.addColorStop(.62,"rgba(255,255,255,0)"),s.addColorStop(1,"rgba(30,18,12,0.26)"),n.fillStyle=s,n.fillRect(0,0,512,256);const a=new ge(e);a.colorSpace=ne;const r=new M(new Vt(1.9,24,10,0,Math.PI*2,0,Math.PI*.5),new L({map:a,roughness:.82,metalness:.02,side:qt}));r.position.y=3.12,r.scale.y=.62,r.castShadow=!0,t.add(r);const l=new M(new dn(1.9,.018,6,36),new L({color:"#d8d2c4",roughness:.8}));l.rotation.x=Math.PI/2,l.position.y=3.12,t.add(l);const c=new L({color:"#e9e3d5",roughness:.7}),h=new k(0,1,0);for(let u=0;u<8;u++){const f=u/8*Math.PI*2,d=new k(Math.cos(f)*1.88,3.12,Math.sin(f)*1.88),p=new k(Math.cos(f)*.24,1.42,Math.sin(f)*.24),w=p.clone().sub(d),g=w.length(),m=new M(new ot(.008,.008,g,4),c);m.position.copy(d).add(p).multiplyScalar(.5),m.quaternion.setFromUnitVectors(h,w.normalize()),t.add(m)}t.visible=!1,this.scene.add(t),this.parachute=t}buildRipples(){
  // Entries are world-space impacts (x,z,start time,amplitude), never transparent geometry.
  this.steps47=new Float32Array(6*4);this.nextStep47=0;this.side47=1;
+ this.swimW47=new Float32Array(24*4);this.swimNext47=0;this.swimClock47=0;this.swimBobClock47=.4;this.swimLastPh47=0;this.swimDX=0;this.swimDZ=-1;this.swimInfo47=new Float32Array(8);
  this.lastFoot47=new k().copy(this.position);
 }
 spawnRipple(speed){
@@ -7869,14 +7870,55 @@ spawnRipple(speed){
  this.steps47[j+3]=Math.min(1,(.22+speed*.19+this.swim*.4)*this.wade);
  this.nextStep47=(this.nextStep47+1)%6;this.side47*=-1;
 }
+spawnSwimRipple(x,z,strength){
+ if(!this.waterAt(x,z))return;
+ const j=4*this.swimNext47;
+ this.swimW47[j]=x;this.swimW47[j+1]=z;this.swimW47[j+2]=Xl;this.swimW47[j+3]=strength;
+ this.swimNext47=(this.swimNext47+1)%24;
+}
 stepWater47(dt){
  const p=this.position,last=this.lastFoot47,ds=Math.hypot(p.x-last.x,p.z-last.z);
  last.copy(p);
- if(ds>1.5){this.steps47.fill(0);this.rippleClock=0;return}
+ if(ds>1.5){
+  this.steps47.fill(0);this.swimW47.fill(0);this.rippleClock=0;this.swimClock47=0;this.swimBobClock47=.4;this.swimLastPh47=this.swimPhase;this.swimInfo47.fill(0);
+  return;
+ }
+ const speed=ds/Math.max(dt,.0001),inWater=!!(this.waterAt&&this.waterAt(p.x,p.z)&&(!this.floorAt||this.floorAt(p.x,p.z)<.05));
+ if(this.swim>.3&&inWater){
+  this.rippleClock=0;
+  const vx=this.velocity.x,vz=this.velocity.z,vl=Math.hypot(vx,vz);
+  let dx,dz;
+  if(vl>.2){dx=vx/vl;dz=vz/vl;this.swimDX=dx;this.swimDZ=dz}
+  else{dx=this.swimDX;dz=this.swimDZ;if(Math.hypot(dx,dz)<.5){dx=-Math.sin(this.yaw);dz=-Math.cos(this.yaw);this.swimDX=dx;this.swimDZ=dz}}
+  const mv=Math.min(1,Math.max(this.swimMove||0,Math.min(1,speed/1.8))),sw=this.swim;
+  this.swimClock47-=ds;
+  if(this.swimClock47<=0&&speed>.2){
+   const off=.18*this.side47;
+   this.spawnSwimRipple(p.x-dz*off-dx*.08,p.z+dx*off-dz*.08,(.22+.12*mv)*sw);
+   this.side47*=-1;this.swimClock47+=1.15;
+  }
+  const ph=this.swimPhase,lp=this.swimLastPh47;
+  if(Math.floor(ph/Math.PI)!==Math.floor(lp/Math.PI)||ph-lp>Math.PI){
+   this.spawnSwimRipple(p.x+dx*.12,p.z+dz*.12,(.82+.32*mv)*sw);
+   this.spawnSwimRipple(p.x+dx*.28-dz*.3,p.z+dz*.28+dx*.3,(.42+.24*mv)*sw);
+   this.spawnSwimRipple(p.x+dx*.28+dz*.3,p.z+dz*.28-dx*.3,(.42+.24*mv)*sw);
+  }
+  this.swimLastPh47=ph;
+  this.swimBobClock47-=dt;
+  if(this.swimBobClock47<=0){
+   this.spawnSwimRipple(p.x+Math.cos(ph*3.1)*.1,p.z+Math.sin(ph*2.7)*.1,(.34+.16*(1-mv))*sw);
+   this.swimBobClock47=1.05;
+  }
+  const info=this.swimInfo47;
+  info[0]=p.x;info[1]=p.z;info[2]=Math.max(speed,vl*.8);info[3]=sw;
+  info[4]=dx;info[5]=dz;info[6]=ph;info[7]=mv;
+  return;
+ }
+ if(this.swimInfo47[3]!==0||this.swimInfo47[0]!==0)this.swimInfo47.fill(0);
+ this.swimClock47=0;this.swimBobClock47=.4;this.swimLastPh47=this.swimPhase;
  if(!this.onGround||this.wade<.24||!this.waterAt(p.x,p.z)||this.floorAt(p.x,p.z)>=.05){
    this.rippleClock=0;return
  }
- const speed=ds/Math.max(dt,.0001);
  if(speed<.13)return;
  this.rippleClock-=ds;
  if(this.rippleClock<=0){
@@ -7968,7 +8010,7 @@ this.packGroup=new Mt;const b=new M(uniformPart(.308,.412,.158),c);b.position.se
     limitLook35(this);
     this.yaw+=this.pendingYaw;this.pitch=Math.max(-1.25,Math.min(1.25,this.pitch+this.pendingPitch));
     this.pendingYaw=this.pendingPitch=0;
-  }bind(){window.addEventListener("keydown",n=>{n.code==="Space"&&n.preventDefault(),this.enabled&&(this.keys.add(n.code),n.code==="Space"&&this.onGround&&(this.jumpQueued=!0))}),window.addEventListener("keyup",n=>this.keys.delete(n.code)),window.addEventListener("blur",()=>this.keys.clear()),document.addEventListener("mousemove",n=>{if(!this.enabled)return;if(document.pointerLockElement===this.dom){const rate=.0022*(this.lookScale||1);lockedDelta34(this,n,rate,rate);return}if(n.buttons&2){this.queueLook(n.movementX||0,n.movementY||0,.003);this.dom.classList.add("dragging")}}),window.addEventListener("mouseup",n=>{if(!n.buttons)this.dom.classList.remove("dragging")}),this.dom.addEventListener("click",n=>{if(n.button===0&&!this.isTouch&&document.pointerLockElement!==this.dom)try{this.dom.requestPointerLock?.()?.catch?.(()=>{})}catch{}}),this.dom.addEventListener("contextmenu",n=>{this.enabled&&n.preventDefault()}),document.getElementById("btn-jump")?.addEventListener("pointerdown",n=>{n.preventDefault(),this.enabled&&this.onGround&&(this.jumpQueued=!0)}),this.dom.addEventListener("pointerdown",n=>{if(!this.enabled)return;if(n.pointerType==="mouse")return;if(!this.isTouch)return;const i=n.clientX<window.innerWidth*.5;i&&this.touchInput.id===-1?(this.touchInput.id=n.pointerId,this.touchInput.active=!0,this.touchInput.ox=n.clientX,this.touchInput.oy=n.clientY,this.touchInput.dx=0,this.touchInput.dy=0,this.dom.setPointerCapture(n.pointerId),this.showStick(n.clientX,n.clientY,0,0)):!i&&this.look.id===-1&&(this.look.id=n.pointerId,this.look.x=n.clientX,this.look.y=n.clientY,this.dom.setPointerCapture(n.pointerId))}),this.dom.addEventListener("pointermove",n=>{if(n.pointerId===this.touchInput.id){let s=n.clientX-this.touchInput.ox,a=n.clientY-this.touchInput.oy;const r=Math.hypot(s,a);r>52&&(s=s/r*52,a=a/r*52),this.touchInput.dx=s/52,this.touchInput.dy=a/52,this.showStick(this.touchInput.ox,this.touchInput.oy,s,a)}else if(n.pointerId===this.look.id){const i=n.clientX-this.look.x,s=n.clientY-this.look.y;this.look.x=n.clientX,this.look.y=n.clientY,this.queueLook(i,s,.0042),this.pitch=Math.max(-1.25,Math.min(1.25,this.pitch))}});const e=n=>{n.pointerId===this.touchInput.id&&(this.touchInput.id=-1,this.touchInput.active=!1,this.touchInput.dx=0,this.touchInput.dy=0,this.hideStick()),n.pointerId===this.look.id&&(this.look.id=-1)};this.dom.addEventListener("pointerup",e),this.dom.addEventListener("pointercancel",e)}showStick(t,e,n,i){this.stick&&(this.stick.classList.remove("hidden"),this.stick.style.left=`${t-56}px`,this.stick.style.top=`${e-56}px`,this.stick.style.bottom="auto",this.knob&&(this.knob.style.transform=`translate(${n}px, ${i}px)`))}hideStick(){this.stick&&(this.stick.classList.add("hidden"),this.knob&&(this.knob.style.transform="translate(0, 0)"))}unlock(){document.pointerLockElement===this.dom&&document.exitPointerLock()}resetInput(){this.keys.clear(),this.touchInput.active=!1,this.touchInput.id=-1,this.touchInput.dx=0,this.touchInput.dy=0,this.drag.id=-1,this.dom.classList.remove("dragging"),this.pendingYaw=0,this.pendingPitch=0,this.hideStick(),this.jumpQueued=!1,this.cover=null,this.peek26=null,this.peekHeld=!1,this.touchCrouch=!1}place(t,e,n){this.parachuting=!1,this.parachute&&(this.parachute.visible=!1),this.cover=null,this.peek26=null,this.crouchAmt=0;const i=this.floorAt?this.floorAt(t,e):0;this.position.set(t,i,e),this.velocity.set(0,0,0),this.vy=0,this.onGround=!0,this.bob=0,this.wade=0,this.swim=0,this.swimPhase=0,this.swimMove=0,this.swimBob=0,this.rippleClock=0,this.steps47?.fill(0),this.lastFoot47?.copy(this.position),n!==void 0&&(this.yaw=n),this.pendingYaw=0,this.pendingPitch=0,this.avatarYaw=this.yaw,this.updateCamera(0)}
+  }bind(){window.addEventListener("keydown",n=>{n.code==="Space"&&n.preventDefault(),this.enabled&&(this.keys.add(n.code),n.code==="Space"&&this.onGround&&(this.jumpQueued=!0))}),window.addEventListener("keyup",n=>this.keys.delete(n.code)),window.addEventListener("blur",()=>this.keys.clear()),document.addEventListener("mousemove",n=>{if(!this.enabled)return;if(document.pointerLockElement===this.dom){const rate=.0022*(this.lookScale||1);lockedDelta34(this,n,rate,rate);return}if(n.buttons&2){this.queueLook(n.movementX||0,n.movementY||0,.003);this.dom.classList.add("dragging")}}),window.addEventListener("mouseup",n=>{if(!n.buttons)this.dom.classList.remove("dragging")}),this.dom.addEventListener("click",n=>{if(n.button===0&&!this.isTouch&&document.pointerLockElement!==this.dom)try{this.dom.requestPointerLock?.()?.catch?.(()=>{})}catch{}}),this.dom.addEventListener("contextmenu",n=>{this.enabled&&n.preventDefault()}),document.getElementById("btn-jump")?.addEventListener("pointerdown",n=>{n.preventDefault(),this.enabled&&this.onGround&&(this.jumpQueued=!0)}),this.dom.addEventListener("pointerdown",n=>{if(!this.enabled)return;if(n.pointerType==="mouse")return;if(!this.isTouch)return;const i=n.clientX<window.innerWidth*.5;i&&this.touchInput.id===-1?(this.touchInput.id=n.pointerId,this.touchInput.active=!0,this.touchInput.ox=n.clientX,this.touchInput.oy=n.clientY,this.touchInput.dx=0,this.touchInput.dy=0,this.dom.setPointerCapture(n.pointerId),this.showStick(n.clientX,n.clientY,0,0)):!i&&this.look.id===-1&&(this.look.id=n.pointerId,this.look.x=n.clientX,this.look.y=n.clientY,this.dom.setPointerCapture(n.pointerId))}),this.dom.addEventListener("pointermove",n=>{if(n.pointerId===this.touchInput.id){let s=n.clientX-this.touchInput.ox,a=n.clientY-this.touchInput.oy;const r=Math.hypot(s,a);r>52&&(s=s/r*52,a=a/r*52),this.touchInput.dx=s/52,this.touchInput.dy=a/52,this.showStick(this.touchInput.ox,this.touchInput.oy,s,a)}else if(n.pointerId===this.look.id){const i=n.clientX-this.look.x,s=n.clientY-this.look.y;this.look.x=n.clientX,this.look.y=n.clientY,this.queueLook(i,s,.0042),this.pitch=Math.max(-1.25,Math.min(1.25,this.pitch))}});const e=n=>{n.pointerId===this.touchInput.id&&(this.touchInput.id=-1,this.touchInput.active=!1,this.touchInput.dx=0,this.touchInput.dy=0,this.hideStick()),n.pointerId===this.look.id&&(this.look.id=-1)};this.dom.addEventListener("pointerup",e),this.dom.addEventListener("pointercancel",e)}showStick(t,e,n,i){this.stick&&(this.stick.classList.remove("hidden"),this.stick.style.left=`${t-56}px`,this.stick.style.top=`${e-56}px`,this.stick.style.bottom="auto",this.knob&&(this.knob.style.transform=`translate(${n}px, ${i}px)`))}hideStick(){this.stick&&(this.stick.classList.add("hidden"),this.knob&&(this.knob.style.transform="translate(0, 0)"))}unlock(){document.pointerLockElement===this.dom&&document.exitPointerLock()}resetInput(){this.keys.clear(),this.touchInput.active=!1,this.touchInput.id=-1,this.touchInput.dx=0,this.touchInput.dy=0,this.drag.id=-1,this.dom.classList.remove("dragging"),this.pendingYaw=0,this.pendingPitch=0,this.hideStick(),this.jumpQueued=!1,this.cover=null,this.peek26=null,this.peekHeld=!1,this.touchCrouch=!1}place(t,e,n){this.parachuting=!1,this.parachute&&(this.parachute.visible=!1),this.cover=null,this.peek26=null,this.crouchAmt=0;const i=this.floorAt?this.floorAt(t,e):0;this.position.set(t,i,e),this.velocity.set(0,0,0),this.vy=0,this.onGround=!0,this.bob=0,this.wade=0,this.swim=0,this.swimPhase=0,this.swimMove=0,this.swimBob=0,this.rippleClock=0,this.steps47?.fill(0),this.swimW47?.fill(0),this.swimClock47=0,this.swimBobClock47=.4,this.swimLastPh47=this.swimPhase||0,this.swimInfo47?.fill(0),this.lastFoot47?.copy(this.position),n!==void 0&&(this.yaw=n),this.pendingYaw=0,this.pendingPitch=0,this.avatarYaw=this.yaw,this.updateCamera(0)}
 bound26(p){let r=p.bounds19;if(!r){r=p.bounds19=[1e9,1e9,-1e9,-1e9];for(const q of p){q[0]<r[0]&&(r[0]=q[0]),q[1]<r[1]&&(r[1]=q[1]),q[0]>r[2]&&(r[2]=q[0]),q[1]>r[3]&&(r[3]=q[1])}}return r}
 tryCover26(){
  let px=this.position.x,pz=this.position.z,best=null,bd=.98
@@ -10727,14 +10769,16 @@ function refreshCampusView(now){
 
 function pondMaterial16(world){
   const mat=new se({side:qt});
-  const uniforms=world.pond16={steps47:{value:new Float32Array(24)},pondRain38:air38.rain,uWaterTime:{value:0},reflectionPV:{value:new ae()},mirrorTex:{value:null},
+  const uniforms=world.pond16={steps47:{value:new Float32Array(24)},swimW47:{value:new Float32Array(96)},swimInfo:{value:new Float32Array(8)},pondRain38:air38.rain,uWaterTime:{value:0},reflectionPV:{value:new ae()},mirrorTex:{value:null},
     mirrorWeight:{value:0},bed:{value:photographs.get('campus-quarry')},lightDir:$t.skyMat.uniforms.sunDir};
-  mat.customProgramCacheKey=()=>"lake47";
+  mat.customProgramCacheKey=()=>"lake48";
   mat.onBeforeCompile=shader=>{
     shareSky(shader);Object.assign(shader.uniforms,uniforms);world.waterShader=shader;
     shader.vertexShader="varying vec4 koiProj;varying vec3 pondPt;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\npondPt=(modelMatrix*vec4(position,1.)).xyz;koiProj=projectionMatrix*viewMatrix*vec4(pondPt,1.);");
     shader.fragmentShader=`varying vec4 koiProj;uniform float koiView;varying vec3 pondPt; uniform sampler2D mirrorTex,bed,koiBuffer;
       uniform vec4 steps47[6];
+      uniform vec4 swimW47[24];
+      uniform vec4 swimInfo[2];
       uniform mat4 reflectionPV; uniform vec3 lightDir; uniform float mirrorWeight,uWaterTime,pondRain38;
       // 水体高度场：多方向波列（sin(x+.55sin x) 近似 Gerstner 尖峰）+ 风纹 value noise + 落水扰动涟漪
       float pn16(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -10781,39 +10825,113 @@ function pondMaterial16(world){
       }
       // Footsteps scatter reflected light through a moving surface normal.
       // A young pulse has a narrow crest; the trailing oscillation disperses as it expands.
-      vec2 wake47=vec2(0.);
-      if(far16<20.){
+      vec2 wake47=vec2(0.),swimGrad=vec2(0.);
+      float crest47=0.,swimFoam47=0.,ringBand=0.;
+      if(far16<32.){
+        float farFade=1.-smoothstep(14.,32.,far16);
         for(int j=0;j<6;j++){
           vec4 foot=steps47[j];
           float age=time16-foot.z;
-          if(foot.w<=0.||age<=0.||age>=1.36)continue;
+          if(foot.w<=0.||age<=0.||age>=1.8)continue;
           vec2 dp=p-foot.xy;
           float rr=dot(dp,dp);
-          if(rr>2.56)continue;
+          if(rr>5.76)continue;
           float radius=sqrt(rr+.0001);
           vec2 dir=dp/radius;
-          float bend=.012*sin(5.*dir.x+3.*dir.y+foot.x)+.009*sin(7.*dir.y+foot.y);
-          float delta=radius-(.062+age*(1.10-.17*age))*(1.+bend);
-          float u=delta/(.048+.057*age);
-          float weight=foot.w*smoothstep(0.,.065,age)*(1.-smoothstep(.55,1.36,age));
-          float slope=u*exp(-u*u*.85)-.29*sin(u*2.65)*exp(-.26*(u+2.)*(u+2.));
-          wake47+=dir*(weight*slope/(.45+age));
+          float bend=.025*sin(5.*dir.x+3.*dir.y+foot.x*4.)+.018*sin(7.*dir.y+foot.y*3.);
+          float delta=radius-(.06+age*(1.25-.24*age))*(1.+bend);
+          float pw=.15+age*.075;
+          float env=foot.w*smoothstep(0.,.05,age)*(1.-smoothstep(.6,1.8,age))*farFade;
+          float packet=exp(-delta*delta/(pw*pw));
+          wake47+=dir*(-sin(delta*26.)*packet*env*1.6);
+          ringBand+=env*cos(delta*26.)*packet*.7;
+          crest47+=env*max(0.,cos(delta*26.))*packet*.18;
+        }
+        for(int j=0;j<24;j++){
+          vec4 sw=swimW47[j];
+          float age=time16-sw.z;
+          if(sw.w<=0.||age<=0.||age>=2.85)continue;
+          vec2 dp=p-sw.xy;
+          float rr=dot(dp,dp);
+          if(rr>11.56)continue;
+          float radius=sqrt(rr+.0001);
+          vec2 dir=dp/radius;
+          float bend=.085*sin(4.*dir.x+2.*dir.y+sw.x*3.1)+.06*sin(7.*dir.y-3.*dir.x+sw.y*2.3+age*.9)+.035*cos(6.*dir.x-4.*dir.y+sw.x*1.7);
+          float R=.16+age*(1.38-.15*age);
+          float delta=radius-R*(1.+bend);
+          float pw=.17+age*.075;
+          float amp=sw.w*(.38+.62*sw.w);
+          float env=amp*smoothstep(0.,.05,age)*(1.-smoothstep(1.1,2.85,age))/(1.+.28*R)*farFade;
+          float packet=exp(-delta*delta/(pw*pw));
+          float cb=cos(delta*21.)*packet;
+          swimGrad+=dir*(-sin(delta*21.)*packet*env*2.5);
+          ringBand+=env*cb*1.25;
+          crest47+=env*max(0.,cb)*.2;
+          float fresh=max(0.,1.-age*1.85);
+          float churn=exp(-rr/(.015+age*.075))*fresh*fresh*fresh*sw.w*farFade;
+          if(churn>.002){
+            float cn=pn16(p*36.+vec2(time16*5.,-time16*4.));
+            swimFoam47+=churn*(.4+.6*cn)*.62;
+            vec2 cj=vec2(pn16(p*24.+time16*6.5),pn16(p.yx*24.-time16*5.8))-.5;
+            swimGrad+=cj*(churn*3.5);
+          }
+          float fleckAge=1.-smoothstep(.2,1.35,age);
+          if(fleckAge>0.&&sw.w>.5){
+            float fl=smoothstep(.62,.86,pn16(p*21.+vec2(age*2.1,-age*1.6)));
+            swimFoam47+=env*fl*fl*max(0.,cb)*.5*fleckAge*farFade;
+          }
         }
       }
-      wake47*=1.-smoothstep(8.,20.,far16);
-      grad16+=wake47*3.7;
-      vec2 wave16=grad16*.55+rpush*.6;
-      vec3 normal16=normalize(vec3(-(grad16.x*.03+rpush.x*.021),1.,-(grad16.y*.03+rpush.y*.021)));
+      if(swimInfo[0].w>.01&&far16<30.){
+        float swA=swimInfo[0].w;
+        vec2 spC=swimInfo[0].xy,fwd=swimInfo[1].xy,sideD=vec2(-fwd.y,fwd.x);
+        vec2 rel=p-spC;
+        float rS=length(rel);
+        if(rS<5.4){
+          float distFade=(1.-smoothstep(2.2,5.,rS))*swA*smoothstep(26.,12.,far16);
+          float ph=swimInfo[1].z,mv=swimInfo[1].w;
+          float along=dot(rel,fwd),lat=dot(rel,sideD);
+          float back=max(0.,-along);
+          vec2 radDir=rel/max(rS,.001);
+          float rWob=rS+.08*(pn16(p*5.+time16*1.3)-.5);
+          float rgFall=exp(-rWob*1.5)*smoothstep(.14,.3,rWob);
+          float idleAmp=.88+.28*(1.-min(1.,mv));
+          ringBand+=sin(rWob*20.-time16*10.5)*rgFall*idleAmp*.55*distFade;
+          swimGrad+=radDir*(cos(rWob*20.-time16*10.5)*rgFall*idleAmp*1.5*distFade);
+          if(mv>.02){
+            float pull=.7+.3*sin(ph*2.);
+            float bowR=length(rel-fwd*.26);
+            float bowU=(bowR-.32)/.085;
+            swimGrad+=normalize(rel-fwd*.26+vec2(.001,0.))*(bowU*exp(-bowU*bowU)*pull*2.6*mv)*distFade;
+            float shD=abs(lat)-.25,shA=(along+.02)/.32;
+            float shExp=exp(-shD*shD/.013)*exp(-shA*shA);
+            swimGrad+=sideD*(sign(lat)*shD*shExp*20.*mv*pull)*distFade;
+            float armW=.045+back*.038;
+            float armU=(abs(lat)-back*.34)/armW;
+            float armFade=smoothstep(.05,.32,back)*exp(-back*1.05)*mv;
+            swimGrad+=sideD*(sign(lat)*armU*exp(-armU*armU)*2.4)*armFade*distFade;
+            float kickPulse=.65+.35*sin(ph*4.-.8);
+            float kickLat=lat/(.1+back*.07),kickAlong=(back-.58)/.42;
+            float kickMask=exp(-kickLat*kickLat)*exp(-kickAlong*kickAlong)*smoothstep(-.05,.22,back)*mv*pull;
+            float foamTex=pn16(p*28.-fwd*time16*5.)*.6+pn16(p*52.+time16*3.)*.4;
+            swimFoam47+=kickMask*kickPulse*smoothstep(.42,.8,foamTex+kickMask*.2)*.36*distFade;
+            swimFoam47+=shExp*smoothstep(.48,.85,pn16(p*30.-time16*4.))*.16*mv*distFade;
+            swimGrad+=(vec2(pn16(p*22.+time16*7.5),pn16(p.yx*22.-time16*6.8))-.5)*kickMask*kickPulse*3.*distFade;
+          }
+        }
+      }
+      vec2 wave16=grad16*.36+rpush*.6+wake47*1.3+swimGrad*1.15;
+      vec3 normal16=normalize(vec3(-(grad16.x*.026+rpush.x*.032+wake47.x*.12+swimGrad.x*.105),1.,-(grad16.y*.026+rpush.y*.032+wake47.y*.12+swimGrad.y*.105)));
       vec3 reflected16=reflect(-eye16,normal16);
       vec4 proj16=reflectionPV*vec4(pondPt,1.);
-      vec2 uv16=.5+.5*proj16.xy/max(.01,proj16.w)+vec2(wave16.x*.0036+wave16.y*.0009,wave16.y*.0062+wave16.x*.0011);
+      vec2 uv16=.5+.5*proj16.xy/max(.01,proj16.w)+vec2(wave16.x*.0072+wave16.y*.0015,wave16.y*.009+wave16.x*.0016);
       vec2 edge16=smoothstep(vec2(.008),vec2(.13),min(uv16,1.-uv16));
       vec3 sky16=cameraSky(reflected16)*(.07+.78*sunlight);
       vec3 refl16=mix(sky16,texture2D(mirrorTex,uv16).rgb,mirrorWeight*edge16.x*edge16.y*step(.0,proj16.w));
       float bank16=min(min(p.x+62.95-(p.y+54.)*.049,-53.95+(p.y+54.78)*.072-p.x),min(p.y+54.4,-20.3-p.y));
       float deep16=smoothstep(-.1,2.8,bank16+.07*h16+.16*sin(p.y*2.3));
       // Keep sampling within the bed quadrant. Mirror repeat removes tile breaks.
-      vec2 dirt47=p*.41+wave16*.007;
+      vec2 dirt47=p*.41+wave16*.011;
       vec2 tile47=1.-abs(mod(dirt47,2.)-1.);
       vec3 silt16=textureGrad(bed,vec2(.014,.514)+.472*tile47,.472*dFdx(dirt47),.472*dFdy(dirt47)).rgb;
       vec3 pool16=mix(vec3(.047,.106,.071)+silt16*vec3(.49,.46,.32),vec3(.018,.095,.092),deep16);
@@ -10827,10 +10945,21 @@ function pondMaterial16(world){
       float shadeK=texture2D(koiBuffer,fishUV47+vec2(.004,.01)).a*koiView*fishFade47.x*fishFade47.y;
       pool16*=1.-.22*shadeK;
       pool16=mix(pool16,fish.rgb*vec3(.93,1.,.89)*(.082+sunlight)+vec3(.003,.023,.029),.82*seenFish);
-      float facing16=clamp(dot(normal16,eye16),0.,1.);
-      float fres16=(.25+.65*pow(1.-facing16,2.9))*(1.-.15*seenFish);
+      pool16*=1.+clamp(ringBand,-.9,.9)*.42;
+      float facing16=clamp(dot(normalize(mix(vec3(0.,1.,0.),normal16,.42)),eye16),0.,1.);
+      float fres16=(.024+.94*pow(1.-facing16,5.))*(1.-.12*seenFish);
       float sparkle16=pow(max(dot(lightDir,reflected16),.0),420.)*sunlight;
-      outgoingLight=mix(pool16,refl16*vec3(.87,.98,.96),fres16)+sparkle16*vec3(1.5,1.36,1.1);
+      float flank16=clamp((dot(normal16,normalize(lightDir))-lightDir.y)*3.4,-.3,.4);
+      vec3 half16=normalize(normalize(lightDir)+eye16);
+      float nh16=max(dot(normal16,half16),0.);
+      float sheen16=(pow(nh16,140.)*.55+pow(nh16,36.)*.03)*sunlight;
+      outgoingLight=mix(pool16*(1.+flank16*.55),refl16*vec3(.84,.95,.92),fres16)+sparkle16*vec3(1.5,1.36,1.1)+sheen16*vec3(1.25,1.22,1.1);
+      outgoingLight*=1.+clamp(ringBand,-1.2,1.2)*.12;
+      float crestL=clamp(crest47,0.,.8);
+      outgoingLight+=vec3(.34,.46,.44)*crestL*(.04+.42*sunlight);
+      float bub=pn16(p*46.+vec2(time16*4.2,-time16*3.4));
+      float foamS=clamp(swimFoam47*(.5+.5*bub),0.,.32);
+      outgoingLight=mix(outgoingLight,vec3(.8,.88,.86)*(.1+.9*sunlight),foamS);
       vec2 fp16=p-vec2(-56.45,-23.96);
       vec2 fw16=fp16+vec2(pn16(fp16*3.1+vec2(time16*.9,0.))-.5,pn16(fp16*3.1-vec2(0.,time16*.85))-.5)*.62;
       float fdist16=length(fw16*vec2(.86,1.16));
@@ -24649,7 +24778,7 @@ if(Oe?.facade46)for(const m of Oe.facade46){
 }
 refreshCampusView(o);
 if(showingCover)coverFrame(n);else leaveCover();gardenLight(Oe,coverActive);
-if(nt?.steps47&&Oe?.pond16)Oe.pond16.steps47.value=nt.steps47;
+if(nt?.steps47&&Oe?.pond16){Oe.pond16.steps47.value=nt.steps47;if(nt.swimW47){Oe.pond16.swimW47.value=nt.swimW47;Oe.pond16.swimInfo.value=nt.swimInfo47;}}
 if(nt?.contact){
   nt.contact.visible=nt.wade<.05&&!Oe.isWater(nt.position.x,nt.position.z)&&nt.avatar.visible&&nt.onGround&&!we?.active&&!nt.sitting&&$e;
   if(nt.contact.visible){
