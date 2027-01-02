@@ -36,10 +36,8 @@ function scenery45(l,x,z){
   if(Math.hypot(x-e.x,z-e.z)>55*opt45.distance+e.len*.5)continue;
   const c=Math.cos(e.a),s=Math.sin(e.a);
   const add=(u,y,v,w,h,d,col,b=trim)=>b.put(e.x+c*u+s*v,y,e.z-s*u+c*v,w,h,d,col,e.a);
-  add(e.len*.45,e.h*.48,.18,.12,e.h*.95,.13,0xa09b91);
   for(let y=3.45;y<e.h-1;y+=3.55){
    add(0,y,.12,e.len-.8,.09,.38,0xc5bcaa);
-   if(y>4){add(-e.len*.35,y+.42,.38,.98,.58,.48,0xd1d0c7);add(-e.len*.35,y+.42,.63,.73,.35,.03,0x636963)}
   }
   if(e.light) add(0,2.99,.48,2.4,.13,.65,0xffedbb,lamps)
  }

@@ -14,7 +14,7 @@ const css45=document.createElement('style');css45.textContent=`
 `;document.head.appendChild(css45);
 function node45(tag,id){let el=document.createElement(tag);el.id=id;document.body.appendChild(el);return el}
 const more45=node45('button','more45'),stat45=node45('output','stat45');
-more45.textContent=Cn?'探索设置':'探索设置 · F2';more45.hidden=stat45.hidden=true;
+more45.textContent=Cn?"室内漫游 / 设置":"室内漫游 / 设置 · F2";more45.hidden=stat45.hidden=true;
 let frames45=0,last45=0;
 function stats45(now){
  frames45++;if(now-last45<500)return;
@@ -30,8 +30,10 @@ function open45(){
  if(!$e||room45||panel45?.open||B.photoOpen||ni)return;
  nt.resetInput();nt.unlock();we?.resetInput();tag21?.release?.();
  const p=panel45=node45('dialog','opts45');
- p.innerHTML='<strong>实验园 · 探索设置</strong><p>画面与性能</p>'+fields45.map(([key,name,v,t])=>'<label>'+name+(v?'<select name="'+key+'">'+v.split(',').map((a,i)=>'<option value="'+a+'">'+(t||v).split(',')[i]+'</option>').join('')+'</select>':'<input type="checkbox" name="'+key+'">')+'</label>').join('')+
- '<p>室内漫游 · 非实景示意</p>'+(tag21||we?.active||Zn?.active?'请先结束活动、离开联机或下车。':names45.map(n=>'<button data-room="'+n+'">'+n+'</button>').join(''))+'<p>室内拖动转向，WASD 或屏幕方向键行走。退出回到原地。</p><button class="primary">保存设置</button><button id="back45">返回</button>';
+ p.innerHTML='<strong>实验园 · 探索设置</strong>'+
+ '<p>室内漫游 · 非实景示意</p>'+(tag21||we?.active||Zn?.active?'请先结束活动、离开联机或下车。':names45.map(n=>'<button data-room="'+n+'">'+n+'</button>').join(''))+'<p>室内拖动转向，WASD 或屏幕方向键行走。退出回到原地。</p>'+
+ '<p>画面与性能</p>'+fields45.map(([key,name,v,t])=>'<label>'+name+(v?'<select name="'+key+'">'+v.split(',').map((a,i)=>'<option value="'+a+'">'+(t||v).split(',')[i]+'</option>').join('')+'</select>':'<input type="checkbox" name="'+key+'">')+'</label>').join('')+
+ '<button class="primary">保存设置</button><button id="back45">返回</button>';
  for(const [key,,v] of fields45)p.querySelector('[name="'+key+'"]')[v?'value':'checked']=opt45[key];
  if(previous46){
   const note=document.createElement('p');note.style.fontSize='12px';
