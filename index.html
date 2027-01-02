@@ -22885,8 +22885,7 @@ function daily45(dt){
  for(const n of tf.people){
   if(n.away37||n.down||!near(n.x,n.z))continue;
   const h=n.scale||1,y=n.ground||0;
-  if(cold)block.put(n.x,y+1.11*h,n.z,.47*h,.67*h,.34*h,0x243952,n.yaw||0);
-  else if(p.wet){
+  if(p.wet){
    sphere.put(n.x,y+1.98*h,n.z,.69,.2,.69,n.dir>0?0x994737:0x33588e);
    block.put(n.x+.2,y+1.63*h,n.z,.02,.68,.02,0x353535)
   }
