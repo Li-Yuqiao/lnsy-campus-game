@@ -6694,8 +6694,39 @@ const look29=i=>((i*7+Math.floor(i/4))%looks29.length+looks29.length)%looks29.le
 const female29=i=>{const v=looks29[look29(i)][2];return v===1||v===5}
 const outfits29=[0,2,1,4,8,3,6,1,0,5,7,2,3,8,1,6,0,4,2,5,7,1,3,8,6,2]
 const outfit29=i=>outfits29[i%outfits29.length]
+const crowdWalks24=[],dressed24=new WeakSet();
 function dress24(walk,atlas){
+ dressed24.add(walk);
  for(const [key,kind] of Object.entries({torso:"chest",arms:"arm",legs:"leg"}))clothPanel25(walk[key],kind,walk.staff)
+}
+function applyLateTailor24(tex){
+ if(!tex)return;
+ for(const walk of crowdWalks24){
+  if(dressed24.has(walk))continue;
+  dress24(walk,tex);
+  const put=(name,j,vals)=>{
+   const m=walk[name],ic=m?.instanceColor;if(!ic)return;
+   const snap=walk.crowdGroups24?.find(g=>g.mesh===m)?.colors;
+   for(let q=0;q<3;q++){ic.array[j*3+q]=vals[q];if(snap)snap[j*3+q]=vals[q]}
+   ic.needsUpdate=true;
+  };
+  if(walk.staff){
+   for(let j=0;j<walk.people.length;j++)put("torso",j,[1,1,1]);
+   continue;
+  }
+  for(let j=0;j<walk.people.length;j++)put("torso",j,[female29(j)?1:0,pack29(j)?1:0,outfit29(j)/16]);
+  if(walk.torso.userData.finePart)walk.torso.userData.finePart.geometry.setAttribute("cut29",walk.torso.instanceColor);
+  for(const key of ["arms","legs"]){
+   const m=walk[key];if(!m?.instanceColor)continue;
+   for(let j=0;j<walk.people.length;j++){const o=outfit29(j)/16;put(key,j*2,[o,0,0]);put(key,j*2+1,[o,0,0])}
+  }
+  for(const [dst,src] of [[walk.shins,walk.legs],[walk.forearms,walk.arms]]){
+   if(!dst?.instanceColor||!src?.instanceColor||dst.instanceColor.array.length!==src.instanceColor.array.length)continue;
+   dst.instanceColor.array.set(src.instanceColor.array);dst.instanceColor.needsUpdate=true;
+   const snap=walk.crowdGroups24?.find(g=>g.mesh===dst)?.colors;
+   if(snap)snap.set(dst.instanceColor.array);
+  }
+ }
 }
 // Local +X is the outside of the hand. The digits bend towards the palm.
 function hand27(skin,grip=false){
@@ -6735,6 +6766,7 @@ function hand27(skin,grip=false){
  return parts
 }
 function passerbyDetails(walk,scene,count){
+  if(!crowdWalks24.includes(walk))crowdWalks24.push(walk);
   walk.contact=new Se(new Pt(.85,.65).rotateX(-Math.PI/2),footContact(),count);
   walk.contact.frustumCulled=false;scene.add(walk.contact);
   walk.sole27=new Se(new Pt(.272,.445).rotateX(-Math.PI/2),footContact(),count*2)
@@ -8755,44 +8787,61 @@ function shareSky(shader){
   Object.assign(shader.uniforms,{panorama:skyMap,sunlight:solar,skyRotation:skySpin});
   shader.fragmentShader=panoramaGLSL+shader.fragmentShader;
 }
+const peopleTexNames24=["tailor27","drape29","portraits26"];
+const photoExt24=name=>(name==="portraits26"||name==="tailor27"||name==="drape29"||name.startsWith("campus-"))?".png":".webp";
+function makePhotoTex24(name,im){
+  const tex=new ge(shrinkPhoto23(name,im));
+  if(!name.endsWith("_n"))tex.colorSpace=ne;
+  if(name!=="foliage")tex.wrapS=tex.wrapT=Le;
+  tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:activeQuality==="cine"?16:8);
+  tex.needsUpdate=true;return tex;
+}
+async function fetchPhoto24(name,timeoutMs,bust=false){
+  const im=new Image();
+  if(name==="sky"||peopleTexNames24.includes(name))im.fetchPriority="high";
+  im.src="./art/"+name+photoExt24(name)+(bust?"?r="+Math.round(performance.now()):"");
+  await Promise.race([im.decode(),la(timeoutMs)]);
+  if(!im.naturalWidth||!im.complete)throw Error(name);
+  return makePhotoTex24(name,im);
+}
+let recoveringPeople24=false;
+async function recoverPeopleTex24(){
+  if(recoveringPeople24)return;
+  recoveringPeople24=true;
+  try{
+    for(let round=0;round<14;round++){
+      const missing=peopleTexNames24.filter(n=>!photographs.has(n));
+      if(!missing.length)break;
+      await Promise.all(missing.map(async name=>{
+        try{
+          const tex=await fetchPhoto24(name,20000,true);
+          if(!photographs.has(name)){
+            photographs.set(name,tex);
+            if(name==="tailor27")applyLateTailor24(tex);
+            if(name==="sky"&&!skyMap.value)skyMap.value=tex;
+          }
+        }catch{}
+      }));
+      if(peopleTexNames24.some(n=>!photographs.has(n)))await la(3500+round*1500);
+    }
+  }finally{recoveringPeople24=false}
+}
 async function loadPhotographs(){
   const ids=["concrete_pavement_02","asphalt_02","tree_bark_03","leafy_grass","concrete_wall_004","grey_plaster"];
   const tasks=["sky","foliage","campus-cats","campus-birds","campus-quarry","campus-sakura","portraits26","tailor27","drape29",...ids,...(recoveryMode?[]:ids.map(n=>n+"_n"))];
 
-  await Promise.all(tasks.map(async name=>{
-    const im=new Image();
+  const runTask=async name=>{
     const critical=name==="campus-quarry"||name==="campus-sakura";
-    const keep=critical||name==="sky"||name==="portraits26"||name==="tailor27"||name==="drape29";
-    if(keep)im.fetchPriority="high";
-    im.src="./art/"+name+((name==="portraits26"||name==="tailor27"||name==="drape29"||name.startsWith("campus-"))?".png":".webp");
+    const keep=critical||name==="sky"||peopleTexNames24.includes(name);
     try{
-      const ready=im.decode();
-      await Promise.race([ready,la(keep?26000:8500)]);
-      if(!im.naturalWidth||!im.complete)throw Error(name);
-      const tex=new ge(shrinkPhoto23(name,im));
-      if(!name.endsWith("_n"))tex.colorSpace=ne;
-      if(name!=="foliage")tex.wrapS=tex.wrapT=Le;
-      tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:activeQuality==="cine"?16:8);
-      tex.needsUpdate=true;
-      photographs.set(name,tex);
+      photographs.set(name,await fetchPhoto24(name,keep?26000:8500));
     }catch{
       if(keep&&!critical){
-        // 人群与天空的关键图：首轮超时后再重试一轮，避免被同批 4K 贴图挤占带宽后退回低配外观
-        try{
-          const im2=new Image();im2.fetchPriority="high";
-          im2.src="./art/"+name+((name==="portraits26"||name==="tailor27"||name==="drape29")?".png":".webp");
-          await Promise.race([im2.decode(),la(15000)]);
-          if(im2.naturalWidth&&im2.complete){
-            const tex=new ge(shrinkPhoto23(name,im2));
-            if(!name.endsWith("_n"))tex.colorSpace=ne;
-            if(name!=="foliage")tex.wrapS=tex.wrapT=Le;
-            tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:activeQuality==="cine"?16:8);
-            tex.needsUpdate=true;photographs.set(name,tex);
-          }
-        }catch{}
+        try{photographs.set(name,await fetchPhoto24(name,18000,true))}catch{}
         return;
       }
       if(!critical)return;
+      const baseUrl="./art/"+name+photoExt24(name);
       const [fallback,ctx]=Ys(256),rng=ka(217);
       if(name==="campus-quarry"){
         const data=photographs.get("concrete_wall_004")?.image;
@@ -8811,8 +8860,8 @@ async function loadPhotographs(){
       void (async()=>{
         for(let retry=0;retry<3;retry++){
           try{
-            let img=im;
-            if(retry){await la(800*retry);img=new Image();img.src=im.src+"?retry="+retry}
+            const img=new Image(),src=retry?baseUrl+"?retry="+retry:baseUrl;
+            img.src=src;
             const ready=await Promise.race([img.decode().then(()=>true),la(16000).then(()=>false)]);
             if(!ready||!img.naturalWidth)continue;
             live.image=img;live.needsUpdate=true;return;
@@ -8820,7 +8869,16 @@ async function loadPhotographs(){
         }
       })();
     }
-  }));
+  };
+  // 人物衣服/五官图集先行下载：其余大图最多让行 2.5s，避免 quarry/sakura 等大 PNG 抢占连接导致人群贴图超时
+  const firstWave=peopleTexNames24.map(n=>runTask(n));
+  const restTasks=tasks.filter(n=>!peopleTexNames24.includes(n)).map(async name=>{
+    await Promise.race([Promise.all(firstWave),la(2500)]);
+    await runTask(name);
+  });
+  await Promise.all([...firstWave,...restTasks]);
+  skyMap.value=photographs.get("sky")||skyMap.value;
+  if(peopleTexNames24.some(n=>!photographs.has(n)))void recoverPeopleTex24();
   // 电影档 4K 贴图包改到常规贴图（含人群/天空图集）完成后再下载，避免同批抢占带宽导致人群贴图超时
   // HD streaming starts once the scene and its materials exist.
   skyMap.value=photographs.get("sky");
@@ -9619,6 +9677,7 @@ function prepareCrowd(walk){
     return {mesh,double:["arms","legs","feet","shins","forearms","sole27"].includes(name),detail:mesh.userData.finePart,
       matrices:mesh.instanceMatrix.array.slice(),colors:mesh.instanceColor?.array.slice()};
   });
+  walk.crowdGroups24=groups;
   const close=[],middle=[];
   walk.compact=cam=>{
     const forward=cam.matrixWorld.elements;
