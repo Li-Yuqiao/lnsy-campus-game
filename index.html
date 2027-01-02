@@ -8248,7 +8248,7 @@ function Mx(o){
  }
  return root
 }
-function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high","cine"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={nick:"",cidDone:!1,style:{...Fs},weather:"clear",season:"夏",quality:autoQuality23(),badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1,newyear:!1,newyearSign:"",festsSeen:[],festSigns:{}};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{nick:typeof t.nick=="string"?t.nick.replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,10):"",cidDone:t.cidDone===!0,style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,newyear:t.newyear===!0,newyearSign:typeof t.newyearSign=="string"?t.newyearSign.slice(0,24):"",festsSeen:Array.isArray(t.festsSeen)?t.festsSeen.filter(e=>typeof e=="string").slice(0,40):[],festSigns:t.festSigns&&typeof t.festSigns=="object"?t.festSigns:{},study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
+function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high","cine","ultra"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={nick:"",cidDone:!1,style:{...Fs},weather:"clear",season:"夏",quality:autoQuality23(),badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1,newyear:!1,newyearSign:"",festsSeen:[],festSigns:{}};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{nick:typeof t.nick=="string"?t.nick.replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,10):"",cidDone:t.cidDone===!0,style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,newyear:t.newyear===!0,newyearSign:typeof t.newyearSign=="string"?t.newyearSign.slice(0,24):"",festsSeen:Array.isArray(t.festsSeen)?t.festsSeen.filter(e=>typeof e=="string").slice(0,40):[],festSigns:t.festSigns&&typeof t.festSigns=="object"?t.festSigns:{},study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
   low:    { mobileRatio: 1.0,  mobilePixels: 520000,  desktopRatio: 1.0,  desktopPixels: 1050000 },
   medium: { mobileRatio: 1.35, mobilePixels: 900000,  desktopRatio: 1.15, desktopPixels: 1500000 },
   high:   { mobileRatio: 1.85, mobilePixels: 1700000, desktopRatio: 1.45, desktopPixels: 2850000 },
@@ -8286,7 +8286,7 @@ function autoQuality23(){
   if(/Android|iPhone|iPad|iPod|Mobile/i.test(ua))return "low";
   return detectGpu23();
 }
-const qualityOrder23=["low","medium","high","cine"],qualityLabel23={low:"流畅",medium:"均衡",high:"精细",cine:"电影"};
+const qualityOrder23=["low","medium","high","cine"],qualityLabel23={low:"流畅",medium:"均衡",high:"精细",cine:"电影",ultra:"极致"};
 // Shared shader detail gate: 1 = full high effects, 0.7 = medium, 0.3 = low.
 const fxDetail23={value:1};
 function photoCap23(name){
@@ -8362,7 +8362,9 @@ window.addEventListener('focusin',e=>{
 },true)
 let software23=false,relief23=0,stable23=0,patrol23=null;
 let load25=0,mapTime25=0;
-let activeQuality = recoveryMode ? "low" : X.quality;
+let ultra23 = !recoveryMode && X.quality === "ultra";
+let activeQuality = recoveryMode ? "low" : (ultra23 ? "cine" : X.quality);
+const pomAmt23={value:ultra23?1:0},pomHAsphalt23={value:null},pomHWalk23={value:null},soilTex23={value:null},soilN23={value:null},soilH23={value:null};
 
 // Leaf sprays share the trunk transforms and seasonal instance colours.
 
@@ -8371,6 +8373,7 @@ const photographs=new Map();
 // Film-tier texture pack: 2K/4K diffuse + normal + 1K roughness from Poly Haven (CC0), loaded only for cine.
 const hdIds23=["asphalt_02","concrete_pavement_02","concrete_wall_004","grey_plaster","leafy_grass","tree_bark_03"];
 const hdPhotos23=new Map(),hdMean23=new Map(),scanList23=new Map(),masonryList23=[];
+function syncPomTex23(){pomHAsphalt23.value=hdPhotos23.get("asphalt_02_disp")||null;pomHWalk23.value=hdPhotos23.get("concrete_pavement_02_disp")||null;soilTex23.value=hdPhotos23.get("forest_floor")||null;soilN23.value=hdPhotos23.get("forest_floor_n")||null;soilH23.value=hdPhotos23.get("forest_floor_disp")||null;}
 let hdTask23=null,hdApplied23=!1;
 function photoTex23(name){return hdPhotos23.has(name)&&activeQuality==="cine"?hdPhotos23.get(name):photographs.get(name)}
 function loadHD23(){
@@ -8407,6 +8410,18 @@ function loadHD23(){
       })());
     }
     await Promise.all(jobs);
+    const extra23=[["asphalt_02_disp",false],["concrete_pavement_02_disp",false],["forest_floor",true],["forest_floor_n",false],["forest_floor_disp",false]];
+    await Promise.all(extra23.map(async ([name,srgb])=>{
+      const im=new Image();im.decoding="async";im.src="./art/hd/"+name+".webp";
+      try{
+        await Promise.race([im.decode(),la(14000)]);
+        if(!im.naturalWidth)return;
+        const tex=new ge(im);if(srgb)tex.colorSpace=ne;
+        tex.wrapS=tex.wrapT=Le;tex.anisotropy=Math.min(an.capabilities.getMaxAnisotropy(),Cn?4:8);tex.needsUpdate=true;
+        hdPhotos23.set(name,tex);
+      }catch{}
+    }));
+    syncPomTex23();
   })();
   return hdTask23;
 }
@@ -8539,6 +8554,7 @@ function scanMaterial(m,id,x,y,strength=1){
   bindScan23(m,rec);
 }
 function applyHD23(){
+  syncPomTex23();
   const on=activeQuality==="cine"&&hdPhotos23.size>0;
   for(const [m,rec] of scanList23)if(m.map)bindScan23(m,rec);
   for(const u of masonryList23){
@@ -9003,17 +9019,38 @@ function gardenFloor(world){
           vec3 turf18=texture2D(map,vMapUv+vec2(.13,.17)*variation18).rgb;
           vec3 fine18=texture2D(map,mat2(.61,.79,-.79,.61)*lawn18*.84).rgb;
           diffuseColor.rgb*=mix(turf18,fine18,smoothstep(.01,.29,variation18)) * vec3(.68,.82,.89);
+          if(pomAmt>.5){
+            float aoS23=texture2D(campusAO,(sitePt.xz*2.5+vec2(512.,570.))/1024.).r;
+            float distS23=length(cameraPosition-sitePt);
+            float bareS23=clamp(smoothstep(.78,.32,aoS23)*(.35+.65*n2G23(sitePt.xz*.43))+smoothstep(.54,.82,n2G23(sitePt.xz*.12+vec2(7.3,2.1)))*.78,0.,.86)*(1.-smoothstep(26.,58.,distS23))*(1.-clamp(campusWet,0.,1.)*.35);
+            vec2 uvS0=sitePt.xz/2.7;
+            vec2 gxS=dFdx(uvS0),gyS=dFdy(uvS0);
+            if(bareS23>.015){
+              vec3 VwS=normalize(cameraPosition-sitePt);
+              float dTotS=.026*mix(1.,.3,clamp(campusWet,0.,1.));
+              vec2 exWS=-VwS.xz/max(VwS.y,.24)/2.7;
+              vec2 rS=pomRun23(soilH,uvS0,exWS,dTotS,gxS,gyS);
+              float dFinS=rS.x;
+              vec2 uvFinS=uvS0+exWS*dFinS;
+              vec3 soilCol=texture2D(soilT,uvFinS).rgb;
+              diffuseColor.rgb=mix(diffuseColor.rgb,soilCol*vec3(1.45,1.3,1.1)*mix(.7,1.12,rS.y),bareS23);
+              gPomAO23=mix(1.,mix(.76,1.04,rS.y),bareS23);
+              gPomWN23=pomNormW23(soilH,uvFinS,vec2(.012/2.7,0.),vec2(0.,.012/2.7),gxS,gyS,dTotS,.012,1.4);
+              gPomW23=bareS23*.8;gPomWet23=clamp(campusWet,0.,1.);
+            }
+          }
         #endif`);
 
       if(road||facade)shareSky(shader);
       shader.uniforms.campusWet=world.surfaceWet;shader.uniforms.seasonDry=world.seasonDry23??(world.seasonDry23={value:0});shader.uniforms.rainTime34=air38.time;shader.uniforms.drops38=air38.rain;shader.uniforms.fxDetail=fxDetail23;
       if(road){shader.uniforms.groundPV=world.wetRefl23.pv;shader.uniforms.groundTex=world.wetRefl23.tex;shader.uniforms.groundWeight=world.wetRefl23.weight;shader.uniforms.groundKind={value:mat===world.roadMat?0:1};}
       shader.uniforms.campusSky=$t.skyMat.uniforms.bottomColor;shader.uniforms.leafDir23=leafDir23;shader.uniforms.leafCol23=leafCol23;shader.uniforms.leafAmt23=leafAmt23;
+      shader.uniforms.pomAmt=pomAmt23;shader.uniforms.pomHA=pomHAsphalt23;shader.uniforms.pomHW=pomHWalk23;shader.uniforms.soilT=soilTex23;shader.uniforms.soilN=soilN23;shader.uniforms.soilH=soilH23;
       shader.vertexShader="varying vec3 sitePt;\n"+shader.vertexShader.replace("#include <begin_vertex>",
         "#include <begin_vertex>\n sitePt=(modelMatrix*vec4(position,1.)).xyz;");
-      shader.fragmentShader=("varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38,fxDetail,seasonDry;uniform vec3 campusSky;uniform vec3 leafDir23,leafCol23;uniform float leafAmt23;uniform sampler2D groundTex;uniform mat4 groundPV;uniform float groundWeight;uniform float groundKind;\nfloat gH(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+47.13);return fract(p.x*p.y);}\nfloat gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1.,0.)),f.x),mix(gH(i+vec2(0.,1.)),gH(i+vec2(1.,1.)),f.x),f.y);}\nfloat gTone=1.,gDust=0.,gDamp=0.,gFn=.5,gJT=0.,gPatch=0.,gSeam=0.;vec2 gId=vec2(0.),gTf=vec2(0.),gNuv=vec2(0.);\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
+      shader.fragmentShader=("varying vec3 sitePt; uniform sampler2D campusAO;uniform float campusWet,rainTime34,drops38,fxDetail,seasonDry;uniform vec3 campusSky;uniform vec3 leafDir23,leafCol23;uniform float leafAmt23;uniform sampler2D groundTex;uniform mat4 groundPV;uniform float groundWeight;uniform float groundKind;\nuniform float pomAmt;uniform sampler2D pomHA,pomHW,soilT,soilN,soilH;\nfloat gPomAO23=1.,gPomW23=0.,gPomWet23=0.,gPudM23=0.;vec3 gPomWN23=vec3(0.,1.,0.);\nfloat pH23(sampler2D t,vec2 uv,vec2 gx,vec2 gy){return textureGrad(t,uv,gx,gy).r;}\nfloat h2G23(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+47.13);return fract(p.x*p.y);}\nfloat n2G23(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2G23(i),h2G23(i+vec2(1.,0.)),f.x),mix(h2G23(i+vec2(0.,1.)),h2G23(i+vec2(1.,1.)),f.x),f.y);}\nvec2 worldToUv23(vec2 gx,vec2 gy,vec2 wx,vec2 wy,vec2 offW){float det=gx.x*gy.y-gy.x*gx.y;if(abs(det)<1e-8)return vec2(0.);float s1=(offW.x*gy.y-gy.x*offW.y)/det,s2=(gx.x*offW.y-offW.x*gx.y)/det;vec2 r=wx*s1+wy*s2;float l=length(r);return l>.5?r*(.5/l):r;}\nvec2 pomRun23(sampler2D hT,vec2 hUv0,vec2 exW,float dTotM,vec2 gx,vec2 gy){\n  vec2 uvCur=hUv0;\n  float dL=dTotM/18.,curD=0.,prevD=0.,prevTD=0.,finalD=dTotM;\n  for(int i=0;i<19;i++){\n    float h=pH23(hT,uvCur,gx,gy),td=(1.-h)*dTotM;\n    if(curD>=td){float w=clamp((curD-td)/max(1e-5,(curD-td)+(prevTD-prevD)),0.,1.);finalD=mix(prevD,curD,w);break;}\n    prevD=curD;prevTD=td;curD+=dL;uvCur=hUv0+exW*curD;\n  }\n  return vec2(finalD,clamp(1.-finalD/max(dTotM,.001),.06,1.));\n}\nvec3 pomNormW23(sampler2D hT,vec2 hUvFin,vec2 exX,vec2 ezX,vec2 gx,vec2 gy,float dTotM,float epsW,float gain){\n  float sx=(pH23(hT,hUvFin+exX,gx,gy)-pH23(hT,hUvFin-exX,gx,gy))*dTotM/(2.*epsW)*gain;\n  float sz=(pH23(hT,hUvFin+ezX,gx,gy)-pH23(hT,hUvFin-ezX,gx,gy))*dTotM/(2.*epsW)*gain;\n  return normalize(vec3(-sx,1.,-sz));\n}\nvec3 applyPomNormal23(vec3 nrm){\n  if(gPomW23>.001){\n    vec3 cw=(viewMatrix*vec4(nrm,0.)).xyz;\n    cw=normalize(cw+(gPomWN23-vec3(0.,1.,0.))*gPomW23*mix(1.,.25,gPomWet23));\n    return normalize((viewMatrix*vec4(cw,0.)).xyz);\n  }\n  return nrm;\n}\nfloat gH(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+47.13);return fract(p.x*p.y);}\nfloat gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1.,0.)),f.x),mix(gH(i+vec2(0.,1.)),gH(i+vec2(1.,1.)),f.x),f.y);}\nfloat gTone=1.,gDust=0.,gDamp=0.,gFn=.5,gJT=0.,gPatch=0.,gSeam=0.;vec2 gId=vec2(0.),gTf=vec2(0.),gNuv=vec2(0.);\n"+shader.fragmentShader.replace("#include <opaque_fragment>",`
         float occ=texture2D(campusAO,(sitePt.xz*2.5+vec2(512.,570.))/1024.).r;
-        outgoingLight*=mix(vec3(.08,.12,.17),vec3(1.),mix(occ,1.,smoothstep(0.,4.,sitePt.y)));
+        outgoingLight*=mix(vec3(.08,.12,.17),vec3(1.),mix(occ,1.,smoothstep(0.,4.,sitePt.y)))*gPomAO23;
         ${lawn?`vec2 plot17=sitePt.xz;
           float clump17=texture2D(map,plot17*.059+vec2(.36,.29)).g;
           float grain17=texture2D(map,mat2(.88,.48,-.48,.88)*plot17*1.09).g;
@@ -9023,6 +9060,7 @@ function gardenFloor(world){
           outgoingLight*=mix(vec3(.81,1.,.86),vec3(1.06,.96,.79),smoothstep(.07,.27,grain17));`:""}
         ${road?`float ripple=sin(sitePt.x*1.8+sin(sitePt.z*3.1))*.15+sin(sitePt.z*.91)*.15+sin(rainTime34*1.15+sitePt.x*.63+sitePt.z*.47)*.06;
           float sheen=pow(max(0.,1.-abs(dot(normal,normalize(vViewPosition)))),3.);
+          gPudM23=0.;
           if(campusWet>.01){
             vec3 rd33=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
             float wn23=clamp(campusWet,0.,1.2);
@@ -9033,7 +9071,7 @@ function gardenFloor(world){
             float nD23=gN(sitePt.xz*.09+vec2(3.3,17.9));
             float pool33=nA23*.5+nB23*.26+nC23*.08+nD23*.16+ripple*.05+(patch33-.5)*.08;
             float thr33=mix(.84,.43,clamp(wn23,0.,1.));
-            float puddle=smoothstep(thr33-.035,thr33+.05,pool33)*min(1.,wn23*1.4);
+            float puddle=smoothstep(thr33-.035,thr33+.05,pool33)*min(1.,wn23*1.4);gPudM23=puddle;
             float wetEdge=smoothstep(.15,.85,puddle);
             outgoingLight*=1.-(.34*puddle+.12*wn23*(1.-puddle));
             float near34=1.-smoothstep(4.,13.,length(vViewPosition));
@@ -9082,7 +9120,8 @@ function gardenFloor(world){
           outgoingLight+=sky33*pane*sunlight*(.119+.28*fresnel33)*(.52+.48*offset33)*smoothstep(-.12,.215,reflection33.y);
           outgoingLight*=1.-pane*.16*offset33;
           outgoingLight+=pane*campusSky*(.035+.16*smoothstep(2.,17.,sitePt.y))*vec3(.52,.79,1.);`:""}
-        #include <opaque_fragment>`)).replace("#include <map_fragment>",road?`#ifdef USE_MAP
+        #include <opaque_fragment>
+        gl_FragColor.a=pomAmt>.5?1.-.5*gPudM23:1.;`)).replace("#include <map_fragment>",road?`#ifdef USE_MAP
   vec2 gq=sitePt.xz;
   vec2 gT=vMapUv*6.;
   gId=floor(gT);gTf=fract(gT);
@@ -9090,7 +9129,28 @@ function gardenFloor(world){
   #ifdef USE_NORMALMAP_TANGENTSPACE
     gNuv=groundKind>.5?(gPick+gTf)/6.:vNormalMapUv;
   #endif
-  diffuseColor*=groundKind>.5?textureGrad(map,(gPick+gTf)/6.,dFdx(vMapUv),dFdy(vMapUv)):texture2D(map,vMapUv);
+  vec2 pomOffUv23=vec2(0.);
+  if(pomAmt>.5){
+    float dCamP=length(cameraPosition-sitePt),nearP=1.-smoothstep(20.,44.,dCamP);
+    if(nearP>.02){
+      vec3 VwP=normalize(cameraPosition-sitePt);
+      float depthP=groundKind>.5?.028:.042,dTotP=depthP*mix(1.,.24,clamp(campusWet,0.,1.2));
+      vec2 perMP=-VwP.xz/max(VwP.y,.22);
+      vec2 gxV=dFdx(sitePt.xz),gyV=dFdy(sitePt.xz),wxV=dFdx(vMapUv),wyV=dFdy(vMapUv);
+      vec2 exW=worldToUv23(gxV,gyV,wxV,wyV,perMP*nearP);
+      vec2 hUv0=groundKind>.5?(gPick+gTf)/6.:vMapUv;
+      vec2 rP=groundKind>.5?pomRun23(pomHW,hUv0,exW,dTotP,wxV,wyV):pomRun23(pomHA,hUv0,exW,dTotP,wxV,wyV);
+      float dFinP=rP.x;
+      pomOffUv23=exW*dFinP;
+      vec2 uvFinP=hUv0+pomOffUv23;
+      vec2 exX=worldToUv23(gxV,gyV,wxV,wyV,vec2(.011,0.)),ezX=worldToUv23(gxV,gyV,wxV,wyV,vec2(0.,.011));
+      vec3 nP=groundKind>.5?pomNormW23(pomHW,uvFinP,exX,ezX,wxV,wyV,dTotP,.011,1.75):pomNormW23(pomHA,uvFinP,exX,ezX,wxV,wyV,dTotP,.011,1.75);
+      gPomWN23=normalize(vec3(nP.x,1.,nP.z));gPomW23=nearP*.95;gPomWet23=clamp(campusWet,0.,1.);
+      gPomAO23=mix(1.,mix(.78,1.03,rP.y),nearP);
+    }
+  }
+  gNuv+=pomOffUv23;
+  diffuseColor*=groundKind>.5?textureGrad(map,(gPick+gTf)/6.+pomOffUv23,dFdx(vMapUv),dFdy(vMapUv)):texture2D(map,vMapUv+pomOffUv23);
   vec3 gA=texture2D(map,mat2(.799,.602,-.602,.799)*gq*.047+.371).rgb;
   vec3 gB=texture2D(map,mat2(.407,.914,-.914,.407)*gq*.131+.719).rgb;
   float gDiff=clamp(.5+dot(gA-gB,vec3(.36))*1.9,0.,1.);
@@ -9149,7 +9209,8 @@ ${road?`#ifdef USE_MAP
     if(groundKind>.5)gWn.xz+=vec2(gH(gId+.53)-.5,gH(gId+.17)-.5)*.075;
     normal=normalize((viewMatrix*vec4(gWn,0.)).xyz);
   }
-#endif`:"#include <normal_fragment_maps>");
+#endif
+normal=applyPomNormal23(normal);`:(lawn?"#include <normal_fragment_maps>\nnormal=applyPomNormal23(normal);":"#include <normal_fragment_maps>"));
     if(road&&shader.fragmentShader.indexOf("gNuv, dFdx")<0)console.warn("ground-normal-uv-miss");
     };
   }
@@ -12863,7 +12924,9 @@ function holdCompile23(){
 }
 function Hr(preset) {
   relief23=software23&&preset==="low"?2:0;stable23=0;load25=software23?2:0;
-  activeQuality = recoveryMode ? "low" : preset;
+  ultra23 = !recoveryMode && preset === "ultra";
+  pomAmt23.value = ultra23 ? 1 : 0;
+  activeQuality = recoveryMode ? "low" : (ultra23 ? "cine" : preset);
   ps = 1;
   slowSamples = fastSamples = 0;
   const shadows = !software23 && activeQuality !== "low";
@@ -12894,7 +12957,7 @@ function Hr(preset) {
     });
   }
   setCineEnv23(activeQuality === "cine");
-  B?.setQualityState(activeQuality);
+  B?.setQualityState(ultra23 ? "ultra" : activeQuality);
   settle23=performance.now()+2500;
   holdCompile23();
 }
@@ -12910,7 +12973,7 @@ function adaptCampusGraphics(fps) {
     if(fps<42&&ps>floor+.001){ps=Math.max(floor,ps-.06);Gr();return}
     const idx=qualityOrder23.indexOf(activeQuality)
     if(fps<38&&idx>0){
-      const next=qualityOrder23[idx-1]
+      const next=ultra23?"cine":qualityOrder23[idx-1]
       Hr(next)
       B?.toast?.(`已自动切换到「${qualityLabel23[next]}」画质`,"检测到帧率偏低，已为你降低画质；可在设置中手动调整。",3600)
     }
@@ -13130,6 +13193,13 @@ function newCine23(){
  const sceneRT=new qs(1,1,{type:Ra,depthTexture:depth,generateMipmaps:false,stencilBuffer:false,samples:maxSamples>=8?8:maxSamples>=4?4:maxSamples>=2?2:0})
  const aoRT=new qs(1,1,{type:ts,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
  const aoBlurRT=new qs(1,1,{type:ts,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const aoTmpRT=new qs(1,1,{type:ts,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const volRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const volTmpRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const volBlurRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const ssrRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const ssrTmpRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
+ const ssrBlurRT=new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false})
  const bloomRTs=[0,1,2,3,4].map(()=>new qs(1,1,{type:Ra,depthBuffer:false,stencilBuffer:false,generateMipmaps:false}))
  const aoU={tDepth:{value:depth},uProj:{value:new ae()},uProjInv:{value:new ae()},uPix:{value:new bt()},uNear:{value:.1},uFar:{value:2600},uRadius:{value:1.35},uStrength:{value:1.2}}
  const aoMat=new es({depthTest:false,depthWrite:false,uniforms:aoU,vertexShader:fullVS,fragmentShader:`
@@ -13203,13 +13273,214 @@ function newCine23(){
         D=texture2D(tLow,c33+t*vec2(-1.,0.)).rgb,E=texture2D(tLow,c33).rgb,F=texture2D(tLow,c33+t*vec2(1.,0.)).rgb,
         G=texture2D(tLow,c33+t*vec2(-1.,-1.)).rgb,H=texture2D(tLow,c33+t*vec2(0.,-1.)).rgb,I=texture2D(tLow,c33+t*vec2(1.,-1.)).rgb;
    gl_FragColor=vec4((E*.25+(B+D+F+H)*.125+(A+C+G+I)*.0625)*uWeight,1.);}`})
- const compU={tScene:{value:sceneRT.texture},tAO:{value:aoBlurRT.texture},tBloom:{value:bloomRTs[0].texture},tDepth:{value:depth},uPix:{value:new bt()},uExposure:{value:1},uBloom:{value:.055},uAO:{value:.68},uVig:{value:.17},uSat:{value:1.04},uGrain:{value:.022},uCA:{value:.00045},uTime:{value:0},uNear:{value:.1},uFar:{value:2600},uDofPx:{value:2},uSunUV:{value:new bt(.5,.5)},uSunAmt:{value:0},uSunCol:{value:new k(1,.8,.6)}}
+ const commonDepGLSL=`
+ uniform sampler2D tDepth;uniform mat4 uProj,uProjInv;uniform float uNear,uFar;uniform vec2 dTexel;
+ vec3 viewPos(vec2 uv,float d){vec4 p=uProjInv*vec4(uv*2.-1.,d*2.-1.,1.);return p.xyz/p.w;}
+ float linD(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
+ vec3 depNormal(vec2 uv,vec3 P){
+   vec2 rx=vec2(dTexel.x*1.5,0.),ry=vec2(0.,dTexel.y*1.5);
+   float dR=texture2D(tDepth,uv+rx).x,dL=texture2D(tDepth,uv-rx).x,dU=texture2D(tDepth,uv+ry).x,dD=texture2D(tDepth,uv-ry).x;
+   vec3 pR=dR>=.99999?P:viewPos(uv+rx,dR),pL=dL>=.99999?P:viewPos(uv-rx,dL);
+   vec3 pU=dU>=.99999?P:viewPos(uv+ry,dU),pD=dD>=.99999?P:viewPos(uv-ry,dD);
+   vec3 dX=abs(pR.z-P.z)<abs(pL.z-P.z)?(pR-P):(P-pL);
+   vec3 dY=abs(pU.z-P.z)<abs(pD.z-P.z)?(pU-P):(P-pD);
+   if(length(dX)<1e-5||length(dY)<1e-5)dX=cross(vec3(0.,1.,0.),P),dY=cross(dX,vec3(0.,1.,0.));
+   vec3 N=normalize(cross(dX,dY));if(dot(N,P)>0.)N=-N;return N;
+ }`
+ const gtaoU={tDepth:{value:depth},uProj:{value:new ae()},uProjInv:{value:new ae()},uPix:{value:new bt()},dTexel:{value:new bt()},uNear:{value:.1},uFar:{value:2600},uRadius:{value:1.85},uStrength:{value:1.22}}
+ const gtaoMat=new es({depthTest:false,depthWrite:false,uniforms:gtaoU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;
+ ${commonDepGLSL}
+ uniform vec2 uPix;uniform float uRadius,uStrength;
+ void main(){
+   float d=texture2D(tDepth,c33).x;
+   if(d>=.99999){gl_FragColor=vec4(1.);return;}
+   vec3 P=viewPos(c33,d);float z=-P.z;
+   float fade=1.-smoothstep(24.,78.,z);
+   if(fade<=.002){gl_FragColor=vec4(1.);return;}
+   vec3 N=depNormal(c33,P),V=normalize(-P);
+   vec3 axisN0=cross(V,vec3(1.,0.,0.));
+   float ign=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+   float pxStep=clamp(uRadius*uProj[0][0]*.5/max(z,.2)/uPix.x,3.,90.);
+   float sumV=0.,wS=0.;
+   for(int s=0;s<5;s++){
+     float phi=(float(s)+ign)*3.14159265/5.;
+     vec2 dir2=vec2(cos(phi),sin(phi));
+     vec3 T=omegaTan(V,dir2);
+     vec3 ax=normalize(cross(T,V));
+     float nT=dot(N,T),nV=max(.05,dot(N,V));
+     float psiN=atan(nV,-nT);
+     float lowL=max(.02,psiN-1.5707963),highL=min(3.12159,psiN+1.5707963);
+     float hNeg=lowL,hPos=highL;
+     for(int side=0;side<2;side++){
+       float sgn=side==0?-1.:1.;
+       vec2 sd2=dir2*sgn;
+       for(int k=0;k<6;k++){
+         float st=pxStep*pow(float(k+1)/6.,1.2)*(.55+.45*ign)*sgn;
+         vec2 suv=c33+dir2*st*uPix;
+         if(suv.x<.002||suv.x>.998||suv.y<.002||suv.y>.998)continue;
+         float sd=texture2D(tDepth,suv).x;
+         if(sd>=.99999)continue;
+         vec3 D=viewPos(suv,sd)-P;
+         float r2=dot(D,D);
+         if(r2<1e-5)continue;
+         D-=ax*dot(D,ax);
+         float dist=length(D);
+         float rw=1.-smoothstep(uRadius*.65,uRadius*1.45,dist);
+         float psi=atan(dot(D,V),-dot(D,T));
+         psi=clamp(psi,.0,3.14159);
+         if(side==0)hNeg=max(hNeg,mix(lowL,psi-.05,rw));
+         else hPos=min(hPos,mix(highL,psi+.05,rw));
+       }
+     }
+     float bNeg=clamp(hNeg,lowL,psiN),bPos=clamp(hPos,psiN,highL);
+     float wI=sin(bPos-psiN)-sin(bNeg-psiN);
+     float wF=sin(highL-psiN)-sin(lowL-psiN);
+     sumV+=clamp(wI/max(wF,.06),0.,1.);wS+=1.;
+   }
+   float ao=pow(clamp(sumV/wS,0.,1.),uStrength);
+   ao=mix(1.,ao,fade);
+   gl_FragColor=vec4(ao,ao,ao,1.);
+ }`.replace('omegaTan(V,dir2)','normalize(vec3(dir2,0.)-V*dot(vec3(dir2,0.),V))').replace('psi-.055*0.','psi-.055')})
+ const gbU={tAO:{value:null},tDepth:{value:depth},uPix:{value:new bt()},uDir:{value:new bt(1,0)},uNear:{value:.1},uFar:{value:2600}}
+ const gBlurMat=new es({depthTest:false,depthWrite:false,uniforms:gbU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;uniform sampler2D tAO,tDepth;uniform vec2 uPix,uDir;uniform float uNear,uFar;
+ float lin(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
+ void main(){
+   float z=lin(texture2D(tDepth,c33).x),acc=0.,ws=0.;
+   for(int i=-4;i<=4;i++){
+     vec2 suv=c33+uDir*float(i)*uPix*1.4;
+     float zs=lin(texture2D(tDepth,clamp(suv,.001,.999)).x);
+     float w=exp(-float(i*i)*.18)*exp(-abs(zs-z)*1.1);
+     acc+=texture2D(tAO,clamp(suv,.001,.999)).r*w;ws+=w;
+   }
+   float a=acc/max(ws,.001);gl_FragColor=vec4(a,a,a,1.);
+ }`})
+ const volU={tDepth:{value:depth},uProjInv:{value:new ae()},uCamW:{value:new ae()},uCamPos:{value:new k()},uGroundY:{value:0},uNear:{value:.1},uFar:{value:2600},uShadowMap:{value:null},uShadowMat:{value:new ae()},uSunDir:{value:new k()},uTime:air38.time}
+ const volMat=new es({depthTest:false,depthWrite:false,uniforms:volU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;
+ uniform sampler2D tDepth,uShadowMap;uniform mat4 uProjInv,uShadowMat,uCamW;uniform vec3 uCamPos,uSunDir;uniform float uGroundY,uNear,uFar,uTime;
+ float unpackD(vec4 v){const float U=255./256.;return dot(v,vec4(U,U/256.,U/65536.,1./16777216.));}
+ void main(){
+   float d=texture2D(tDepth,c33).x;
+   vec4 pv4=uProjInv*vec4(c33*2.-1.,d*2.-1.,1.);vec3 pv=pv4.xyz/pv4.w;
+   float sceneD=length(pv);
+   vec3 dir=normalize((uCamW*vec4(pv,0.)).xyz);
+   float maxD=min(sceneD,95.);if(maxD<.4){gl_FragColor=vec4(0.);return;}
+   float dt=maxD/44.,jit=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+   float mu=dot(dir,uSunDir),g=.66;
+   float hg=(1.-g*g)/(12.566*pow(max(.02,1.+g*g-2.*g*mu),1.5));
+   float phase=.18+hg;
+   float acc=0.,T=1.;
+   for(int i=0;i<44;i++){
+     float t=(float(i)+jit)*dt;
+     vec3 wp=uCamPos+dir*t;
+     vec4 sc=uShadowMat*vec4(wp,1.);vec3 s3=sc.xyz/sc.w;
+     float inB=smoothstep(.0,.06,s3.x)*(1.-smoothstep(.94,1.,s3.x))*smoothstep(.0,.06,s3.y)*(1.-smoothstep(.94,1.,s3.y))*smoothstep(.0,.02,s3.z)*(1.-smoothstep(.98,1.,s3.z));
+     float lit=0.;
+     if(inB>.001){
+       float l1=step(s3.z-.0016,unpackD(texture2D(uShadowMap,s3.xy)));
+       float l2=step(s3.z-.0016,unpackD(texture2D(uShadowMap,s3.xy+vec2(.00042,-.0003))));
+       lit=(l1+l2)*.5*inB;
+     }
+     float hFall=exp(-max(0.,wp.y-uGroundY)*.052);
+     float mist=.74+.26*sin(wp.x*.23+uTime*.16+wp.z*.17)*sin(wp.z*.27-uTime*.13+wp.y*.65);
+     acc+=T*lit*phase*hFall*mist*dt;
+     T*=exp(-dt*.0035);
+   }
+   gl_FragColor=vec4(acc,acc,acc,1.);
+ }`})
+ const vbU={tVol:{value:null},tDepth:{value:depth},uPix:{value:new bt()},uDir:{value:new bt(1,0)},uNear:{value:.1},uFar:{value:2600}}
+ const vBlurMat=new es({depthTest:false,depthWrite:false,uniforms:vbU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;uniform sampler2D tVol,tDepth;uniform vec2 uPix,uDir;uniform float uNear,uFar;
+ float lin(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
+ void main(){
+   float z=lin(texture2D(tDepth,c33).x),acc=0.,ws=0.;
+   for(int i=-5;i<=5;i++){
+     vec2 suv=c33+uDir*float(i)*uPix*1.0;
+     float zs=lin(texture2D(tDepth,clamp(suv,.001,.999)).x);
+     float w=exp(-float(i*i)*.13)*exp(-abs(zs-z)*.18/(1.+z*.03));
+     acc+=texture2D(tVol,clamp(suv,.001,.999)).r*w;ws+=w;
+   }
+   float a=acc/max(ws,.001);gl_FragColor=vec4(a,a,a,1.);
+ }`})
+ const ssrU={tDepth:{value:depth},tScene:{value:sceneRT.texture},tMap:{value:null},uProj:{value:new ae()},uProjInv:{value:new ae()},uCamW:{value:new ae()},uNear:{value:.1},uFar:{value:2600},uPix:{value:new bt()},dTexel:{value:new bt()},uWet:{value:0},uTime:air38.time,uGain:{value:1}}
+ const ssrMat=new es({depthTest:false,depthWrite:false,uniforms:ssrU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;
+ ${commonDepGLSL}
+ uniform sampler2D tScene,tMap;uniform mat4 uCamW;uniform vec2 uPix;uniform float uWet,uTime,uGain;
+ float sH(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+47.13);return fract(p.x*p.y);}
+ float sN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sH(i),sH(i+vec2(1.,0.)),f.x),mix(sH(i+vec2(0.,1.)),sH(i+vec2(1.,1.)),f.x),f.y);}
+ void main(){
+   float d=texture2D(tDepth,c33).x;
+   if(d>=.99999){gl_FragColor=vec4(0.);return;}
+   vec3 P=viewPos(c33,d);
+   if(-P.z>72.||-P.z<.6){gl_FragColor=vec4(0.);return;}
+   vec3 N=depNormal(c33,P);
+   vec3 Wn=normalize((uCamW*vec4(N,0.)).xyz);
+   if(Wn.y<.55){gl_FragColor=vec4(0.);return;}
+   float mA23=texture2D(tScene,c33).a;
+   float cover=smoothstep(.06,.85,clamp((1.-mA23)*2.,0.,1.));
+   if(cover<.02){gl_FragColor=vec4(0.);return;}
+   vec3 R=normalize(reflect(normalize(P),N));
+   if(R.z>-.015){gl_FragColor=vec4(0.);return;}
+   float t=.16,dt=.15,prevT=.04,hit=0.,dzB=0.,thB=1.;
+   vec2 hitUV=vec2(0.);
+   for(int i=0;i<38;i++){
+     vec3 Q=P+R*t;
+     if(Q.z>-.12)break;
+     vec4 cp=uProj*vec4(Q,1.);vec2 suv=cp.xy/cp.w*.5+.5;
+     if(suv.x<0.||suv.x>1.||suv.y<0.||suv.y>1.)break;
+     float sd=texture2D(tDepth,suv).x;
+     if(sd<.99999){
+       float sz=-viewPos(suv,sd).z,dz=-Q.z-sz,th=max(.45,t*.055);
+       if(dz>.04&&dz<th){
+         float lo=prevT,hi=t;
+         for(int j=0;j<5;j++){
+           float tm=.5*(lo+hi);vec3 Qm=P+R*tm;vec4 cm=uProj*vec4(Qm,1.);vec2 smuv=clamp(cm.xy/cm.w*.5+.5,.001,.999);
+           float sdm=texture2D(tDepth,smuv).x,szm=sdm>=.99999?1e5:-viewPos(smuv,sdm).z;
+           if(-Qm.z>szm+.03)hi=tm;else lo=tm;
+         }
+         vec3 Qh=P+R*hi;vec4 ch=uProj*vec4(Qh,1.);hitUV=ch.xy/ch.w*.5+.5;
+         hit=1.;dzB=dz;thB=th;break;
+       }
+     }
+     prevT=t;t+=dt;dt*=1.115;
+     if(t>85.)break;
+   }
+   if(hit<.5){gl_FragColor=vec4(0.);return;}
+   vec2 ed=min(hitUV,1.-hitUV);
+   float edgeF=smoothstep(0.,.08,min(ed.x,ed.y));
+   float ndv=max(0.,dot(N,normalize(-P))),fres=.14+.86*pow(1.-ndv,1.45);
+   float alpha=clamp(edgeF*cover*pow(.5+.5*fres,1.-smoothstep(.35,1.,dzB/thB)),0.,.9);
+   vec3 hc=min(texture2D(tScene,clamp(hitUV,.002,.998)).rgb,vec3(8.));
+   alpha*=1.-smoothstep(35.,70.,-P.z);
+   gl_FragColor=vec4(hc*alpha*uGain,alpha);
+ }`})
+ const sbU={tSrc:{value:null},tDepth:{value:depth},uPix:{value:new bt()},uDir:{value:new bt(1,0)},uNear:{value:.1},uFar:{value:2600}}
+ const sBlurMat=new es({depthTest:false,depthWrite:false,uniforms:sbU,vertexShader:fullVS,fragmentShader:`
+ varying vec2 c33;uniform sampler2D tSrc,tDepth;uniform vec2 uPix,uDir;uniform float uNear,uFar;
+ float lin(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
+ void main(){
+   float z=lin(texture2D(tDepth,c33).x);vec4 acc=vec4(0.);float ws=0.;
+   for(int i=-3;i<=3;i++){
+     vec2 suv=c33+uDir*float(i)*uPix;
+     float zs=lin(texture2D(tDepth,clamp(suv,.001,.999)).x);
+     float w=exp(-float(i*i)*.35)*exp(-abs(zs-z)*2.2/(1.+z*.04));
+     acc+=texture2D(tSrc,clamp(suv,.001,.999))*w;ws+=w;
+   }
+   gl_FragColor=acc/max(ws,.001);
+ }`})
+ const compU={tScene:{value:sceneRT.texture},tAO:{value:aoBlurRT.texture},tBloom:{value:bloomRTs[0].texture},tDepth:{value:depth},uPix:{value:new bt()},uExposure:{value:1},uBloom:{value:.055},uAO:{value:.68},uVig:{value:.17},uSat:{value:1.04},uGrain:{value:.022},uCA:{value:.00045},uTime:{value:0},uNear:{value:.1},uFar:{value:2600},uDofPx:{value:2},uSunUV:{value:new bt(.5,.5)},uSunAmt:{value:0},uSunCol:{value:new k(1,.8,.6)},tSSR:{value:ssrBlurRT.texture},uSSRW:{value:0},tVol:{value:volBlurRT.texture},uVolGain:{value:0},uVolTint:{value:new k(1,.8,.5)},uShaftMul:{value:1}}
  const compMat=new es({depthTest:false,depthWrite:false,toneMapped:false,uniforms:compU,vertexShader:fullVS,fragmentShader:`
  varying vec2 c33;
  uniform sampler2D tScene,tAO,tBloom,tDepth;
  uniform vec2 uPix,uSunUV;
  uniform float uExposure,uBloom,uAO,uVig,uSat,uGrain,uCA,uTime,uNear,uFar,uDofPx,uSunAmt;
  uniform vec3 uSunCol;
+ uniform sampler2D tSSR,tVol;
+ uniform float uSSRW,uVolGain,uShaftMul;
+ uniform vec3 uVolTint;
  float linD(float d){return uNear*uFar/(uFar-d*(uFar-uNear));}
  vec3 rrt(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
  vec3 aces(vec3 color){
@@ -13239,6 +13510,11 @@ function newCine23(){
      }
      col=mix(col,acc/ws,coc);
    }
+   if(uSSRW>.001){
+     vec4 ssr23=texture2D(tSSR,uv);
+     float a23=clamp(ssr23.a,0.,.92)*uSSRW;
+     col=col*(1.-a23)+ssr23.rgb*uSSRW;
+   }
    // Sun shafts and hazy sun halo: radial march toward the sun through bright sky gaps, plus distance-weighted warm veil.
    if(uSunAmt>.002){
      vec2 delta=(uSunUV-uv)*.1,p=uv;float w=1.,ws=0.;vec3 acc=vec3(0.);
@@ -13253,7 +13529,7 @@ function newCine23(){
      }
      float asp=uPix.y/uPix.x;
      float sd2=length((uv-uSunUV)*vec2(asp,1.));
-     col+=acc/ws*uSunAmt*uSunCol*2.05;
+     col+=acc/ws*uSunAmt*uSunCol*2.05*uShaftMul;
      col+=uSunCol*uSunAmt*(exp(-sd2*8.5)*.36+exp(-sd2*2.4)*.13);
      float hz=smoothstep(26.,240.,zc)*uSunAmt;
      col+=uSunCol*hz*(.026+exp(-sd2*1.6)*.24);
@@ -13268,6 +13544,7 @@ function newCine23(){
    col*=mix(vec3(.985,1.,1.012),vec3(1.02,1.,.98),smoothstep(.015,.55,lum));
    col*=mix(1.,ao,uAO);
    col+=bloom*uBloom;
+   if(uVolGain>.00001)col+=texture2D(tVol,uv).r*uVolTint*uVolGain;
    col=aces(col);
    col=srgb(col);
    col=mix(col,col*col*(3.-2.*col),.085);
@@ -13279,6 +13556,9 @@ function newCine23(){
    gl_FragColor=vec4(clamp(col,0.,1.),1.);
  }`})
  const passes=[pass(aoMat),pass(blurMat),pass(preMat),pass(downMat),pass(upMat),pass(compMat)]
+ const gPass=pass(gtaoMat),gbPass=pass(gBlurMat),vPass=pass(volMat),vbPass=pass(vBlurMat),sPass=pass(ssrMat),sbPass=pass(sBlurMat)
+ const oldAOu=compU.uAO.value
+ 
  const sunV23=new k(),sunW23=new k()
  function run(){
    an.getDrawingBufferSize(size)
@@ -13286,12 +13566,15 @@ function newCine23(){
    if(sceneRT.width!==w||sceneRT.height!==h){
      sceneRT.setSize(w,h);preU.uTexel.value.set(1/w,1/h);compU.uPix.value.set(1/w,1/h);compU.uDofPx.value=2.6*h/900
      const aw=Math.max(1,w>>1),ah=Math.max(1,h>>1)
-     aoRT.setSize(aw,ah);aoBlurRT.setSize(aw,ah);aoU.uPix.value.set(1/aw,1/ah);blurU.uPix.value.set(1/aw,1/ah)
+     aoRT.setSize(aw,ah);aoBlurRT.setSize(aw,ah);aoTmpRT.setSize(aw,ah);aoU.uPix.value.set(1/aw,1/ah);blurU.uPix.value.set(1/aw,1/ah)
+     for(const rt of [volRT,volTmpRT,volBlurRT,ssrRT,ssrTmpRT,ssrBlurRT])rt.setSize(aw,ah)
+     gtaoU.uPix.value.set(1/aw,1/ah);gtaoU.dTexel.value.set(1/w,1/h);ssrU.uPix.value.set(1/aw,1/ah);ssrU.dTexel.value.set(1/w,1/h);gbU.uPix.value.set(1/aw,1/ah);vbU.uPix.value.set(1/aw,1/ah);sbU.uPix.value.set(1/aw,1/ah)
      let bw=aw,bh=ah
      bloomRTs.forEach(rt=>{rt.setSize(bw,bh);bw=Math.max(1,bw>>1);bh=Math.max(1,bh>>1)})
    }
    aoU.uProj.value.copy(Ke.projectionMatrix);aoU.uProjInv.value.copy(Ke.projectionMatrixInverse)
    aoU.uNear.value=blurU.uNear.value=compU.uNear.value=Ke.near;aoU.uFar.value=blurU.uFar.value=compU.uFar.value=Ke.far
+   for(const u of [gtaoU,ssrU]){u.uProj.value.copy(Ke.projectionMatrix);u.uProjInv.value.copy(Ke.projectionMatrixInverse);u.uNear.value=Ke.near;u.uFar.value=Ke.far}
    preU.uThresh.value=1.12-.3*$t.night;preU.uKnee.value=.26
    compU.uExposure.value=an.toneMappingExposure*1.05;compU.uTime.value=performance.now()*.001
    const sd=$t.sunDir,e=Ke.matrixWorldInverse.elements,p=Ke.projectionMatrix.elements;let sunAmt=0;
@@ -13315,8 +13598,44 @@ function newCine23(){
    try{an.render(hn,Ke)}finally{an.setRenderTarget(null)}
    an.autoClear=false
    try{
-     an.setRenderTarget(aoRT);an.render(passes[0],camera)
-     an.setRenderTarget(aoBlurRT);an.render(passes[1],camera)
+     if(ultra23){
+       an.setRenderTarget(aoRT);an.render(gPass,camera)
+       gbU.tAO.value=aoRT.texture;gbU.uDir.value.set(1,0);an.setRenderTarget(aoBlurRT);an.render(gbPass,camera)
+       gbU.tAO.value=aoBlurRT.texture;gbU.uDir.value.set(0,1);an.setRenderTarget(aoTmpRT);an.render(gbPass,camera)
+       compU.tAO.value=aoTmpRT.texture;compU.uAO.value=.72
+     }else{
+       an.setRenderTarget(aoRT);an.render(passes[0],camera)
+       an.setRenderTarget(aoBlurRT);an.render(passes[1],camera)
+       compU.tAO.value=aoBlurRT.texture;compU.uAO.value=oldAOu
+     }
+     // True volumetric sun shafts via raymarched sun shadow map (ultra only)
+     let volGain=0,smTex=null
+     const smObj=$t.sun.shadow&&$t.sun.shadow.map
+     if(smObj)smTex=smObj.texture
+     const sdV=$t.sunDir,overV=Math.max(($t.wet.rain||0)*.55,($t.wet.snow||0)*.5,($t.wet.fog||0)*.35,Math.min(1,($t.cloud||0)*.8))
+     if(ultra23&&smTex&&sdV.y>.035&&$t.night<.75){
+       const lowS=1-Math.min(1,Math.max(0,(sdV.y-.035)*2.1))
+       volGain=(.22+.78*lowS)*Math.max(0,1-$t.night*1.25)*Math.max(0,1-overV*.86)*(1+($t.wet.fog||0)*.9)*.14
+     }
+     if(volGain>.00002){
+       volU.uProjInv.value.copy(Ke.projectionMatrixInverse);volU.uCamW.value.copy(Ke.matrixWorld);volU.uCamPos.value.copy(Ke.position)
+       volU.uNear.value=Ke.near;volU.uFar.value=Ke.far;volU.uShadowMap.value=smTex;volU.uShadowMat.value.copy($t.sun.shadow.matrix);volU.uSunDir.value.copy(sdV)
+       volU.uGroundY.value=Oe&&Oe.surfaceAt?Oe.surfaceAt(Ke.position.x,Ke.position.z):Ke.position.y-1.6
+       an.setRenderTarget(volRT);an.render(vPass,camera)
+       vbU.tVol.value=volRT.texture;vbU.uDir.value.set(1,0);vbU.uNear.value=Ke.near;vbU.uFar.value=Ke.far;an.setRenderTarget(volTmpRT);an.render(vbPass,camera)
+       vbU.tVol.value=volTmpRT.texture;vbU.uDir.value.set(0,1);an.setRenderTarget(volBlurRT);an.render(vbPass,camera)
+       compU.uVolGain.value=volGain;compU.uVolTint.value.set($t.cur.sunColor.r,$t.cur.sunColor.g,$t.cur.sunColor.b)
+     }else compU.uVolGain.value=0
+     compU.uShaftMul.value=volGain>.00002?.5:1
+     // Screen-space reflections on wet ground (ultra only, skipped on dry ground)
+     const wetNow=Oe&&Oe.surfaceWet?Oe.surfaceWet.value:($t.puddles38||0)
+     if(ultra23&&wetNow>.025&&Ke.position.y<14&&Ke.position.y>.2){
+       ssrU.uCamW.value.copy(Ke.matrixWorld);ssrU.uWet.value=wetNow;ssrU.tMap.value=(Oe&&Oe.roadMat&&Oe.roadMat.map)?Oe.roadMat.map:null;ssrU.uNear.value=Ke.near;ssrU.uFar.value=Ke.far
+       an.setRenderTarget(ssrRT);an.render(sPass,camera)
+       sbU.tSrc.value=ssrRT.texture;sbU.uDir.value.set(1,0);sbU.uNear.value=Ke.near;sbU.uFar.value=Ke.far;an.setRenderTarget(ssrTmpRT);an.render(sbPass,camera)
+       sbU.tSrc.value=ssrTmpRT.texture;sbU.uDir.value.set(0,1);an.setRenderTarget(ssrBlurRT);an.render(sbPass,camera)
+       compU.uSSRW.value=1
+     }else compU.uSSRW.value=0
      an.setRenderTarget(bloomRTs[0]);an.render(passes[2],camera)
      for(let i=1;i<5;i++){downU.tSrc.value=bloomRTs[i-1].texture;downU.uTexel.value.set(1/bloomRTs[i-1].width,1/bloomRTs[i-1].height);an.setRenderTarget(bloomRTs[i]);an.render(passes[3],camera)}
      const wUp=[.9,.85,.8,.75]
@@ -13325,8 +13644,8 @@ function newCine23(){
    }finally{an.setRenderTarget(null);an.autoClear=auto}
  }
  run.dispose=()=>{
-   for(const rt of [sceneRT,aoRT,aoBlurRT,...bloomRTs])rt.dispose()
-   for(const m of [aoMat,blurMat,preMat,downMat,upMat,compMat])m.dispose()
+   for(const rt of [sceneRT,aoRT,aoBlurRT,aoTmpRT,volRT,volTmpRT,volBlurRT,ssrRT,ssrTmpRT,ssrBlurRT,...bloomRTs])rt.dispose()
+   for(const m of [aoMat,blurMat,preMat,downMat,upMat,compMat,gtaoMat,gBlurMat,volMat,vBlurMat,ssrMat,sBlurMat])m.dispose()
    if(hn.environment===cineEnv23){hn.environment=null;hn.environmentIntensity=1}
  }
  return run
@@ -19537,7 +19856,7 @@ function mpEnvAdopt(e){
  mpEnvGuest=!1;mpEnvGlobal=!0;mpEnvSkew=0;
  if(un){Ar=30;Cr=600}
 }
-function Bx(){if(mpEnvLock())return;if(!$e||!B)return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回手动时间"),B.setWeatherState(X.weather,X.season)),X.timeManual=!0;const o=$t.cycle();B.setLightState($t.index),Oe?.setNight($t.night),_i(),Pa(),B.toast(o,"光线已切换，按 T 继续循环",1800),Fe(),ns()}function Gx(o){if(mpEnvLock())return;!$e||!B||(un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回固定天色"),B.setWeatherState(X.weather,X.season)),o==="now"?(X.timeManual=!1,$t.applyClockNow(new Date),B.setLightState("now"),B.toast("天亮在此刻",`${Zu()} · 天色固定，不再随时间变化`,2400)):(X.timeManual=!0,$t.setPreset(o),B.setLightState($t.index),B.toast($t.label,"光线已切换",1600)),Oe?.setNight($t.night),_i(),Pa(),Fe(),ns())}function af(){!$e||!B||(X.sound=!X.sound,Je.setEnabled(X.sound),B.setSoundState(X.sound),Fe(),X.sound&&(Je.unlock(),Je.sfx("ok")),B.toast(X.sound?"声音已开启":"声音已关闭",X.sound?"轻音乐、风声与鸟鸣":"按 N 或点顶栏「声」恢复",1800))}function rf(){!$e||!B||!nt||(X.lowSway=!X.lowSway,nt.lowSway=X.lowSway,B.setSwayState(X.lowSway),Fe(),B.toast(X.lowSway?"低晃动已开启":"低晃动已关闭",X.lowSway?"走路时画面更稳，仍保留慢速微调":"恢复默认步行晃动",1800))}function lf(){if(!B||!$e||B.paused||B.photoOpen)return;if(we?.active){const t=we.cycleView();B.toast(t===1?"第一人称":"第三人称","载具视角已切换",1200);return}if(!nt)return;const o=nt.toggleView();document.body.classList.toggle("third-person",o===1),B.toast(o===1?"第三人称":"第一人称","按 V 或点眼睛图标切换视角",1500)}function cf(){const o=new Set(X.badges).size,t=new Set(X.talked).size;return[{id:"walk500",title:"初次漫步",desc:"步行累计 500 米",done:X.walk>=500},{id:"ride800",title:"校园骑手",desc:"骑行或驾驶累计 800 米",done:X.ride>=800},{id:"photo3",title:"取景框",desc:"保存 3 张照片",done:X.photos>=3},{id:"snow10",title:"雪仗好手",desc:"在下雪时投出 10 个雪球",done:X.snowballs>=10},{id:"badge3",title:"寻章者",desc:"收集 3 枚校徽印章",done:o>=3},{id:"badgeAll",title:"走遍实验园",desc:"集齐 6 枚校徽印章",done:o>=6},{id:"cat1",title:"猫之友",desc:"在校园里撸一次猫",done:X.cats.length>=1},{id:"season4",title:"四季流年",desc:"在实验园里看过春夏秋冬",done:(X.seasons&15)===15},{id:"firstSnow",title:"初雪",desc:"在实验园迎来第一场雪",done:X.firstSnow},{id:"emote1",title:"放松一下",desc:"使用一次表情动作",done:X.emoteUsed},{id:"bulletin",title:"消息灵通",desc:"在公告栏读一次本周校园新闻",done:X.bulletinRead},{id:"quiz30",title:"校史通",desc:"校史问答拿到 30 分",done:X.quizBest>=30},{id:"book1",title:"开卷",desc:"从逸夫图书馆借一本书",done:X.books.length>=1},{id:"bookAll",title:"读书人",desc:"把图书馆的四本书都借一遍",done:X.books.length>=4},{id:"hoop3",title:"手感来了",desc:"在室外球场投中 3 球",done:X.hoops>=3},{id:"fish2",title:"水畔垂钓",desc:"在校园水景钓到 2 条鱼",done:X.fish>=2},{id:"canteen3",title:"食堂常客",desc:"在生活服务中心吃 3 顿饭",done:X.canteen>=3},{id:"dish5",title:"食堂菜谱",desc:"在食堂尝过 5 道菜",done:X.dishes.length>=5},{id:"letter1",title:"写给未来",desc:"在明心亭封存一张明信片",done:X.letters.length>=1},{id:"bird3",title:"观鸟人",desc:"在校园里记录 3 种鸟",done:X.birds.length>=3},{id:"birdAll",title:"实验园鸟谱",desc:"记录校园里的 5 种鸟",done:X.birds.length>=5},{id:"pick5",title:"五门梦中情课",desc:"一次选上 5 门课",done:X.study.picked.length>=5},{id:"credit3",title:"按时上课",desc:"修满 3 个学分",done:X.study.credits>=3},{id:"exam60",title:"及格万岁",desc:"期末考试达到 60 分",done:X.study.exam>=60},{id:"exam90",title:"学有余力",desc:"期末考试达到 90 分",done:X.study.exam>=90},{id:"graduate",title:"毕业了",desc:"在礼堂参加毕业典礼",done:X.study.graduated},{id:"newyear",title:"新年快乐",desc:"参加礼堂元旦联欢，或看一场跨年烟花",done:X.newyear},{id:"festival",title:"四季同庆",desc:"在 4 个不同的节日里参加校园庆祝活动",done:(X.festsSeen||[]).length>=4},{id:"talk3",title:"校园熟人",desc:"和 3 位校园人物聊过天",done:t>=3},{id:"talkAll",title:"走街串巷",desc:"和全部 6 位人物打过照面",done:t>=6},{id:"questAll",title:"任务达人",desc:"完成全部校园任务",done:Bo.every(e=>X.quests.includes(e.id))}]}function fh(){return{talked:new Set(X.talked).size,bulletin:X.bulletinRead,books:X.books.length,canteen:X.canteen,hoops:X.hoops,fish:X.fish,quizBest:X.quizBest,badges:new Set(X.badges).size}}function Kr(){if(!B)return;const o=fh(),t=`${o.talked}|${o.bulletin?1:0}|${o.books}|${o.canteen}|${o.hoops}|${o.badges}|${X.quests.length}`;if(t===Yd)return;Yd=t;const e=Bo.map(i=>({title:i.title,desc:i.desc,goal:i.goal,value:Math.min(i.goal,i.value(o)),done:X.quests.includes(i.id)})),n=e.filter(i=>!i.done);B.setQuests(n.slice(0,3).map(({title:i,desc:s,goal:a,value:r})=>({title:i,desc:s,goal:a,value:r})),e.length-n.length,e.length)}function Hx(o=!1){if(!B||B.talkOpen)return;const t=fh();let e=!1;for(const n of Bo)if(!X.quests.includes(n.id)&&!(n.value(t)<n.goal)&&(X.quests.push(n.id),X.wallet+=n.reward,e=!0,!o)){const i=Bo.length-X.quests.length;B.toast(`任务完成 · ${n.title}`,i>0?`校园卡 +${n.reward} 元 · 还剩 ${i} 个任务`:`校园卡 +${n.reward} 元 · 全部任务完成`,3400),Je.sfx("coin")}e&&(Fe(),Kr(),B.anySheetOpen&&B.setJournal(ph()))}function ph(){const o=cf(),t=fh();return{stats:{walk:X.walk,ride:X.ride,photos:X.photos,snowballs:X.snowballs,badges:new Set(X.badges).size,cats:new Set(X.cats).size,seasons:(X.seasons&15).toString(2).replace(/0/g,"").length,books:X.books.length,quiz:X.quizBest,hoops:X.hoops,fish:X.fish,credits:X.study.credits,exam:X.study.exam},quests:Bo.map(e=>({title:e.title,desc:e.desc,goal:e.goal,value:Math.min(e.goal,e.value(t)),reward:e.reward,done:X.quests.includes(e.id)})),people:Object.values(zs).map(e=>({name:e.name,role:e.role,done:X.talked.includes(e.id)})),achievements:o.map(({title:e,desc:n,done:i})=>({title:e,desc:n,done:i})),badges:Oc.map(e=>({name:e.name,place:e.place,done:X.badges.includes(e.id)})),catCards:Ku.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.cats.includes(e.id)})),birdCards:Bc.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.birds.includes(e.id)})),dishCards:hx.map(e=>({name:e.name,desc:e.desc,done:X.dishes.includes(e.id)})),study:{picked:X.study.picked.map(e=>{const n=gx.find(i=>i.id===e);return n?`${n.name} · ${n.time}`:e}),credits:X.study.credits,exam:X.study.exam,gpa:Er(X.study.exam),graduated:X.study.graduated},album:X.album.map(e=>({src:e.src,date:e.date,place:e.place}))}}function Hn(o=!1){if(!B)return;Hx(o);let t=!1;for(const e of cf())!e.done||X.achv.includes(e.id)||(X.achv.push(e.id),t=!0,o||(B.toast(`成就 · ${e.title}`,e.desc,3e3),Je.sfx("award")));t&&(Fe(),B.anySheetOpen&&B.setJournal(ph()))}function hf(){if(!bs||!nt)return null;let o=null,t=2.1;for(const e of Oe.seats20){const n=Math.hypot(e.x-nt.position.x,e.z-nt.position.z);n<t&&(t=n,o=e)}return o}function Vx(o){!nt||!B||(nt.sitAt(o.x+Math.sin(o.rot)*.064,o.z+Math.cos(o.rot)*.064,o.rot+Math.PI,o.y),nt.resetInput(),ya=o,B.setVehiclePrompt(null),B.toast("坐下歇一会",Cn?"点右下角提示或按 E 起身":"按 E 起身 · 再按 V 换视角",2200))}function Wx(){if(nt){if(ya){const o=ya;nt.place(o.x+Math.sin(o.rot)*.9,o.z+Math.cos(o.rot)*.9,o.rot+Math.PI)}nt.standUp(),ya=null}}function Xx(){if(!we||!nt||!B)return;const o=we.nearestTo(nt.position.x,nt.position.z);o&&(Zs={x:nt.position.x,z:nt.position.z,yaw:nt.yaw,pitch:nt.pitch},we.enter(o),tag21?.mounted26(),nt.enabled=!1,nt.setMounted(!0),nt.resetInput(),Ca=!1,B.setRiding(o.spec.name,0,o.flying),B.setVehiclePrompt(null),B.toast(o.spec.name,tag21?.ridingAim?(Cn?"左侧骑行 · 按住开火并滑动瞄准":"W 骑行 · A D 转向 · 鼠标瞄准 · 空格刹车 · E 下车"):o.flying?Cn?"摇杆前进转向 · 「升」「降」控制高度 · 点「下车」落地":"W 前进 · A D 转向 · 空格上升 · Shift 下降 · V 视角 · E 下车":Cn?"左侧摇杆加速转向 · 右侧滑动看四周 · 右下角刹车":"W 加速 · A D 转向 · Shift 加速 · 空格刹车 · V 视角 · E 下车",4200))}function qx(){if(!we||!nt||!B)return;const o=we.active;if(o?.flying&&o.position.y>2.4){const e=o.position.y,n=o.yaw,i=Math.min(4,Math.abs(o.speed)*.4),s=-Math.sin(n)*i*Math.sign(o.speed||1),a=-Math.cos(n)*i*Math.sign(o.speed||1),r=we.exit(!0);if(!r)return;const l=Math.cos(n),c=-Math.sin(n),h=r.x+l*1.9,u=r.z+c*1.9;nt.place(h,u,n),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),nt.startParachute(h,Math.max(3.4,e-.25),u,n,s,a),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已跃出机舱","降落伞已打开 · WASD 控制飘落方向",2800);return}if(Math.abs(we.active?.speed??0)>1.6){B.toast("先减速","按住空格或 S 刹车，再按 E 下车",1900);return}const t=we.exit();t&&(tag21?.release(),nt.place(t.x,t.z,t.yaw),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已下车","按 E 再次使用 · P 进入拍照模式",1800),ns())}function Gc(o){!B||!nt||ni||(ni={def:o.def,line:0},nt.unlock(),nt.resetInput(),we?.resetInput(),B.openTalk(o.def.name,o.def.role,o.def.color,o.def.lines[0],1,o.def.lines.length),Je.sfx("talk"),X.talked.includes(o.def.id)||(X.talked.push(o.def.id),Fe(),Kr()))}function df(){if(!(!ni||!B)){if(ni.line+=1,ni.line>=ni.def.lines.length){mh();return}B.setTalkLine(ni.def.lines[ni.line],ni.line+1,ni.def.lines.length),Je.sfx("talk")}}function mh(){ni&&(ni=null,B?.closeTalk(),Je.sfx("ok"),Hn())}function uf(){if(!nt)return[];const o=nt.position.x,t=nt.position.z,e=[],n=Vr?.nearest(o,t,2.4)??null;n&&e.push({kind:"npc",d:Math.hypot(n.x-o,n.z-t),npc:n});const i=Ws?.nearest(o,t)??null;i&&e.push({kind:"lesson",d:Math.hypot(i.x-o,i.z-t),lesson:i});const s=Gn?.nearest(o,t)??null;return s&&e.push({kind:"poi",d:Math.hypot(s.x-o,s.z-t),poi:s}),e.sort((a,r)=>a.d-r.d),e}function ff(){if(!$e||!B||!nt||B.paused||B.photoOpen||Zn?.active)return;if(nt.isSitting){Wx();return}if(nt.parachuting)return;if(we?.active){qx();return}const o=uf()[0];if(o?.kind==="npc"&&o.npc){const n=o.npc;if(Zn?.beginNpc(n,()=>Gc(n)))return;Gc(n);return}if(o?.kind==="lesson"&&o.lesson&&Ws){const n=o.lesson;if(Zn?.beginLesson(n,()=>Ws?.interact(n)))return;Ws.interact(n);return}if(o?.kind==="poi"&&o.poi&&Gn){if(Zn?.begin(o.poi))return;Gn.interact(o.poi);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t&&Vn){const n=t.name;if(n){const i=()=>{X.cats.includes(t.id)||X.cats.push(t.id),Vn?.petCat(t.id),B?.toast(`摸摸${n}`,"它眯起眼睛，呼噜呼噜…",2e3),Fe(),Hn()};if(Zn?.beginCat(t,i))return;i();return}}const e=hf();if(e){Vx(e);return}Xx()}function pf(){if(!$e||!B||!nt||!we||B.paused||B.photoOpen||we.active)return;const o=we.nearestTo(nt.position.x,nt.position.z);if(o&&(o.kind==="bike"||o.kind==="scooter")&&o.group.position.distanceTo(nt.position)<4){B.toast("车就在旁边",`按 E ${o.enterVerb}${o.spec.name}`,2e3);return}we.call("bike",nt.position.x,nt.position.z,nt.yaw)??we.call("scooter",nt.position.x,nt.position.z,nt.yaw)?(Je.sfx("ring"),B.toast("共享单车已到身边","就在你前方三步 · 按 E 上车",2400)):B.toast("暂时没有可用车辆","去校园车行看看吧",2e3)}const nu=[{id:"wave",label:"挥手"},{id:"clap",label:"鼓掌"},{id:"stretch",label:"伸懒腰"},{id:"cheer",label:"欢呼"},{id:"toss",label:"抛学位帽"}];function mf(){if(!$e||!B||!nt||B.paused||B.photoOpen)return;if(nt.isSitting){B.toast("先起身","按 E 站起来再做动作",1600);return}const o=nu[Qd%nu.length];if(o.id==="toss"&&!X.study.graduated){B.toast("还没到毕业的时候","先去教学楼选课、上课，再通过期末考试",2600);return}Qd+=1,nt.setEmote(o.id),X.emoteUsed=!0,Fe(),Hn(),B.toast(o.label,nt.viewMode===1?"动作已播放":"按 V 或点「视」切到第三人称才看得见",1800)}function gf(){if(!$e||!B||!nt||!Vn||B.paused||B.photoOpen)return;if(we?.active){B.toast("骑行中腾不出手","下车后再打雪仗",1700);return}if($t.weather!=="snow"){B.toast("还没下雪","按 O 打开天气面板，把天气调成「雪」",2400);return}const o=new k(nt.position.x,nt.position.y+1.55,nt.position.z),t=new k;Ke.getWorldDirection(t),Vn.throwSnowball(o,t)&&(nt.toss(),Je.sfx("whoosh"),X.snowballs+=1,Fe(),Hn())}function Hc(o){if(!$e||!B)return;const t=o===void 0?!B.photoOpen:o;B.setPhotoMode(t),nt?.resetInput(),we?.resetInput()}function $x(){if(!bs)return"实验园";const o=nt?.position.x??0,t=nt?.position.z??0;let e="实验园",n=50;for(const i of bs.labels){const s=Math.hypot(i.x-o,i.z-t);s<n&&(n=s,e=i.name)}return e}function wf(){if(!B||!B.photoOpen)return;const o=B;o.markShotPending(),optics33(),Je.sfx("shutter");const t=new Date,e=i=>String(i).padStart(2,"0"),n=`${t.getFullYear()}.${e(t.getMonth()+1)}.${e(t.getDate())} ${e(t.getHours())}:${e(t.getMinutes())}`;try{const i=Math.min(1,480/Math.max(1,Di.width)),s=document.createElement("canvas");s.width=Math.max(1,Math.round(Di.width*i)),s.height=Math.max(1,Math.round(Di.height*i)),s.getContext("2d")?.drawImage(Di,0,0,s.width,s.height);const a=s.toDataURL("image/jpeg",.72);a.startsWith("data:image/")&&a.length<4e5&&(X.album.unshift({src:a,date:n,place:$x()}),X.album.length>8&&(X.album.length=8))}catch{}Di.toBlob(i=>{if(!i){o.markShotFailed();return}const s=URL.createObjectURL(i),a=document.createElement("a"),r=new Date,l=c=>String(c).padStart(2,"0");a.href=s,a.download=`实验园-${r.getFullYear()}${l(r.getMonth()+1)}${l(r.getDate())}-${l(r.getHours())}${l(r.getMinutes())}${l(r.getSeconds())}.png`,document.body.appendChild(a),a.click(),a.remove(),window.setTimeout(()=>URL.revokeObjectURL(s),1500),o.markShotSaved(),X.photos+=1,Fe(),Hn()},"image/png")}function xf(){if(!B||!nt||!$e)return;if(B.paused||B.photoOpen||we?.active||nt.parachuting){B.setVehiclePrompt(null);return}if(nt.isSitting){B.setVehiclePrompt("起身");return}const o=uf()[0];if(o){o.kind==="npc"&&o.npc?B.setVehiclePrompt(`和 ${o.npc.def.name} 聊聊`):o.kind==="lesson"&&o.lesson?B.setVehiclePrompt(o.lesson.prompt):o.poi&&B.setVehiclePrompt(o.poi.prompt);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t){B.setVehiclePrompt(`摸摸 ${t.name}`);return}if(hf()){B.setVehiclePrompt("坐下歇一会");return}const n=we?.nearestTo(nt.position.x,nt.position.z)??null;B.setVehiclePrompt(n?`${n.enterVerb} ${n.spec.name}`:null)}function gh(){return Wr===null?$t.night>.45:Wr}function Vc(){!$e||!B||(Wr=!gh(),Mi=Wr,B.setTorchState(Mi),Je.sfx(Mi?"ok":"click"),Mi&&we?.active?B.toast("手电筒已打开","下车后会照亮脚下",1800):Mi?B.toast("手电筒已打开","暖光随手转动 · 再按 L 关闭",1900):B.toast("手电筒已关闭","晚上需要时按 L 打开",1800))}function vf(o){const t=gh();t!==Mi&&(Mi=t,B?.setTorchState(Mi));const e=Mi&&!we?.active&&!Zn?.active;e!==Zd&&(Zd=e,nt?.setTorchVisible(e));const n=!!we?.active,i=$e&&Mi&&!n&&!Zn?.active?45+21*Math.max(0,$t.night):0;if(ki.intensity+=(i-ki.intensity)*Math.min(1,o*8),ki.intensity>.02){Ke.getWorldDirection(ca).normalize(),ca.y-=.06,ca.normalize();const s=nt&&!n?nt.position:Ke.position;ki.position.set(s.x,s.y+1.5,s.z).addScaledVector(ca,.42),ki.position.y-=.06,uh.position.copy(ki.position).addScaledVector(ca,24)}}window.addEventListener("keydown",o=>{if(!(!$e||!B)&&!(o.ctrlKey||o.metaKey||o.altKey)){if(ni){o.code==="KeyE"||o.code==="Enter"||o.code==="NumpadEnter"||o.code==="Space"?(o.preventDefault(),df()):o.code==="Escape"&&(o.preventDefault(),mh());return}if(Zn?.active){o.repeat||Zn.handleKey(o.code),/^F\d+$/.test(o.code)||o.preventDefault(),o.stopImmediatePropagation();return}if(!o.repeat&&Gn?.isPlaying&&Gn.handleKey(o.code)){o.preventDefault(),o.stopImmediatePropagation();return}if(o.code==="KeyE")o.preventDefault(),ff();else if(o.code==="KeyL")o.preventDefault(),Vc();else if(o.code==="KeyV")o.preventDefault(),lf();else if(o.code==="KeyP")o.preventDefault(),Hc();else if(o.code==="Enter"&&B.photoOpen)o.preventDefault(),wf();else if(o.code==="Escape"&&B.photoOpen)Hc(!1);else if(o.code==="KeyQ"){if(typeof tag21!=="undefined"&&tag21&&tag21.radioToggle&&tag21.radioToggle()){o.preventDefault();return}if(!nt||B.paused||B.photoOpen||we?.active)return;const t=nt.swapShoulder();B.toast(`${t}视角`,"第三人称换肩",1200)}else if(o.code==="Digit0"){ny39?.manual()}else o.code==="KeyC"?pf():o.code==="KeyB"?mf():o.code==="KeyN"?af():o.code==="KeyY"?rf():o.code==="KeyX"&&gf()}});async function Yx(){try{ra(4,"正在读取校园数据…");const o=window.__CAMPUS_WORLD__;let t;if(o)t=o;else{const d=await fetch("./world/world.json",{cache:"no-cache"});if(!d.ok)throw new Error(`world.json HTTP ${d.status}`);t=await d.json()}bs=t,ra(12,"正在加载校园材质…"),await loadPhotographs(),ra(26,"正在铺装道路与球场…"),await Bl(),await la(60),Oe=new zw(t,an),campusDetail(Oe),photosInWorld(Oe),Oe.setSeason(X.season),hn.add(Oe.group),ra(58,"正在放下长椅与校猫…"),await Bl(),await la(60),Vn=new cx(hn,Oe.colliders),Vn.setCollected(X.badges);const e=Oe;we=new sx(hn,Oe.colliders,Di,(d,p)=>e.surfaceAt(d,p),(d,p)=>e.topAt(d,p)),tf=new ex(hn,t.paths,t.start),patrol23=new ex(hn,t.paths,t.start,true),ra(78,"正在种下第一排行道树…"),await Bl(),await la(60),B=new rx(t,hn),B.setTouch(Cn),B.onEnter=eu,B.onToggleMap=()=>{!$e||!B||B.toggleMap()},B.onCycleTime=Bx,B.onLightPreset=Gx,B.onToggleHelp=Ox,B.onInteract=ff,B.onView=lf,B.onTorch=Vc,B.onPhoto=wf,B.onPhotoMode=()=>Hc(),B.onCall=pf,B.onEmote=mf,B.onToss=gf,B.onFirework=()=>ny39?.manual(),B.onJournal=()=>{B&&B.setJournal(ph())},B.onWeatherChange=d=>{if(mpEnvLock())return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),X.timeManual?$t.setPreset($t.index):$t.applyClockNow(new Date),B?.setLiveState(!1,"已切回手动天气"),B?.setLightState(X.timeManual?$t.index:"now")),$t.setWeather(d),X.weather=d,d==="snow"&&!X.firstSnow&&(X.firstSnow=!0,B?.toast("初雪","在实验园的第一场雪里，许个愿吧",4200)),_i(),B?.setWeatherState(d,X.season),Fe(),Hn()},B.onSeasonChange=d=>{if(mpEnvLock())return;const p=d;Oe?.setSeason(p),X.season=p,mpEnvSeason=p,X.seasons|=1<<dh.indexOf(p),_i(),B?.setWeatherState(X.weather,p),B?.toast(`校园进入${p}季`,"树木的颜色已经换了",2e3),Fe(),Hn()},B.onStyleChange=d=>{nt?.setStyle(d),Object.assign(X.style,d),nt&&B?.setStyleState(nt.avatarStyle),Fe();try{typeof MP!=='undefined'&&MP&&MP.campusOn&&typeof tag21!=='undefined'&&tag21&&tag21.mpSys&&tag21.mpSys('profile')}catch(e){}},B.onQualityChange=d=>{if(recoveryMode){B.setQualityState("low");return}if(d!==activeQuality&&!software23&&!relief23&&va)B.toast?.("正在切换画质…","首次切换到该档位需要编译着色器，画面可能停顿几秒，请稍候。",2600);X.quality=d;Hr(d);Fe()},B.onFpsToggle=()=>{Pr=!Pr,B?.setFps(Pr?"… FPS":null)},B.onOverlay=()=>{B&&((B.paused||B.photoOpen)&&(nt?.unlock(),nt?.resetInput(),we?.resetInput()),xf())},B.onActivityClose=()=>Gn?.cancel(),B.onLiveToggle=d=>{tu(d)},B.onShare=()=>{Pa(),B?.openShare()},B.onShareNative=d=>{Nx(d)},B.onShareCopy=d=>{of(d)},B.onShareReset=()=>Fx(),B.onSoundToggle=()=>af(),B.onSwayToggle=()=>rf(),B.onTalkNext=()=>df(),B.onTalkClose=()=>mh(),Gn=new px(hn,Oe.colliders,Oe.entrances,X,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},bow:()=>{B?.closeActivity();const d=Gn?.getPoi("statue");d&&window.setTimeout(()=>Zn?.replay(d),90)}}),Ws=new vx(hn,Oe.colliders,X.study,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},unlockGown:()=>B?.setGownUnlocked(!0),wearGown:d=>{const p=d?"gown":"navy";nt?.setStyle({outfit:p}),X.style.outfit=p,B?.setStyleState(p==="gown"?{...X.style,outfit:p}:X.style),Fe()},tossCap:()=>{nt?.setEmote("toss"),X.emoteUsed=!0,Fe()}}),B.setGownUnlocked(X.study.graduated);const n=(d,p,w,g)=>Math.atan2(-(w-d),-(g-p)),i=(d,p,w,g,m)=>{const v=Ji(p,w,.45,Oe.colliders);Gl.push({def:d,x:v.x,z:v.z,yaw:n(v.x,v.z,g,m),baseY:Math.max(Oe.floorAt(v.x,v.z),Oe.surfaceAt(v.x,v.z))})},s=Gn?.getPoi("library")??null,a=Gn?.getPoi("canteen")??null,r=Gn?.getPoi("hoop")??null,l=Gn?.getPoi("fish")??null,c=Oe.entrances.find(d=>d.name==="礼堂")??null;i(zs.gate,-101.6,4.4,-94,0),s&&i(zs.library,s.x+2.4,s.z+2.2,s.x,s.z),a&&i(zs.canteen,a.x+2.6,a.z+2.2,a.x,a.z),r&&i(zs.hoop,r.x-2.4,r.z-2.4,r.x,r.z),l&&i(zs.lake,l.x+2.8,l.z+1.8,-54,-41),i(zs.club,c?c.x-2.4:70.5,c?c.z+3.25:-14.5,c?c.x:68,c?c.z:-17),Vr=new _x(hn,Gl);const h=Oe;nt=new jw(Ke,Oe.colliders,Di,t.start,hn,Oe.cameraBlockers,(d,p)=>h.isWater(d,p),(d,p)=>h.floorAt(d,p),(d,p)=>h.topAt(d,p)),X.style.outfit==="gown"&&!X.study.graduated&&(X.style.outfit="navy"),nt.setStyle(X.style),nt.lowSway=X.lowSway,nt.contact=new M(new Pt(.86,.67).rotateX(-Math.PI/2),footContact()),hn.add(nt.contact),ny39=new Ny39(hn,Ke),Zn=new mx(hn,Ke,nt,h,Je,{hoopMade:()=>{X.hoops+=1,Fe(),Hn()},fishCaught:()=>{X.fish+=1,Fe(),Hn()},previewDone:d=>Gn?.interact(d),hoopTotal:()=>X.hoops,fishTotal:()=>X.fish,exit:()=>{if(!Cn)try{Di.requestPointerLock?.()?.catch(()=>{})}catch{}}}),nt.onParachuteLand=()=>{B?.toast("安全着陆","降落伞已收起",2e3),ns()};const u=kx();aa?(nt.place(aa.x,aa.z,aa.yaw),nt.pitch=aa.pitch):u&&(nt.place(u.x,u.z,u.yaw),nt.pitch=u.pitch),Rx?(X.timeManual=!1,$t.applyClockNow(new Date)):$d!==null?(X.timeManual=!0,$t.setPreset($d,!0)):X.timeManual&&u&&Number.isFinite(u.time)?$t.setPreset(u.time,!0):(X.timeManual=!1,$t.applyClockNow(new Date)),ra(100,"准备就绪"),Oe.setNight($t.night),B.setTimeLabel($t.label),B.setLightState(X.timeManual?$t.index:"now"),B.setTorchState(gh()),B.setWeatherState(X.weather,X.season),B.setStyleState(nt.avatarStyle),B.setQualityState(activeQuality),_i(),Hr(activeQuality),B.setLiveState(un,un?"正在连接沈阳实时天气…":"未开启 · 使用手动预设"),Pa(),un&&tu(!0,!1),B.setSoundState(X.sound),B.setSwayState(X.lowSway),Kr(),Hn(!0);if(!Cn&&!recoveryMode&&!graphicsLost){
+function Bx(){if(mpEnvLock())return;if(!$e||!B)return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回手动时间"),B.setWeatherState(X.weather,X.season)),X.timeManual=!0;const o=$t.cycle();B.setLightState($t.index),Oe?.setNight($t.night),_i(),Pa(),B.toast(o,"光线已切换，按 T 继续循环",1800),Fe(),ns()}function Gx(o){if(mpEnvLock())return;!$e||!B||(un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回固定天色"),B.setWeatherState(X.weather,X.season)),o==="now"?(X.timeManual=!1,$t.applyClockNow(new Date),B.setLightState("now"),B.toast("天亮在此刻",`${Zu()} · 天色固定，不再随时间变化`,2400)):(X.timeManual=!0,$t.setPreset(o),B.setLightState($t.index),B.toast($t.label,"光线已切换",1600)),Oe?.setNight($t.night),_i(),Pa(),Fe(),ns())}function af(){!$e||!B||(X.sound=!X.sound,Je.setEnabled(X.sound),B.setSoundState(X.sound),Fe(),X.sound&&(Je.unlock(),Je.sfx("ok")),B.toast(X.sound?"声音已开启":"声音已关闭",X.sound?"轻音乐、风声与鸟鸣":"按 N 或点顶栏「声」恢复",1800))}function rf(){!$e||!B||!nt||(X.lowSway=!X.lowSway,nt.lowSway=X.lowSway,B.setSwayState(X.lowSway),Fe(),B.toast(X.lowSway?"低晃动已开启":"低晃动已关闭",X.lowSway?"走路时画面更稳，仍保留慢速微调":"恢复默认步行晃动",1800))}function lf(){if(!B||!$e||B.paused||B.photoOpen)return;if(we?.active){const t=we.cycleView();B.toast(t===1?"第一人称":"第三人称","载具视角已切换",1200);return}if(!nt)return;const o=nt.toggleView();document.body.classList.toggle("third-person",o===1),B.toast(o===1?"第三人称":"第一人称","按 V 或点眼睛图标切换视角",1500)}function cf(){const o=new Set(X.badges).size,t=new Set(X.talked).size;return[{id:"walk500",title:"初次漫步",desc:"步行累计 500 米",done:X.walk>=500},{id:"ride800",title:"校园骑手",desc:"骑行或驾驶累计 800 米",done:X.ride>=800},{id:"photo3",title:"取景框",desc:"保存 3 张照片",done:X.photos>=3},{id:"snow10",title:"雪仗好手",desc:"在下雪时投出 10 个雪球",done:X.snowballs>=10},{id:"badge3",title:"寻章者",desc:"收集 3 枚校徽印章",done:o>=3},{id:"badgeAll",title:"走遍实验园",desc:"集齐 6 枚校徽印章",done:o>=6},{id:"cat1",title:"猫之友",desc:"在校园里撸一次猫",done:X.cats.length>=1},{id:"season4",title:"四季流年",desc:"在实验园里看过春夏秋冬",done:(X.seasons&15)===15},{id:"firstSnow",title:"初雪",desc:"在实验园迎来第一场雪",done:X.firstSnow},{id:"emote1",title:"放松一下",desc:"使用一次表情动作",done:X.emoteUsed},{id:"bulletin",title:"消息灵通",desc:"在公告栏读一次本周校园新闻",done:X.bulletinRead},{id:"quiz30",title:"校史通",desc:"校史问答拿到 30 分",done:X.quizBest>=30},{id:"book1",title:"开卷",desc:"从逸夫图书馆借一本书",done:X.books.length>=1},{id:"bookAll",title:"读书人",desc:"把图书馆的四本书都借一遍",done:X.books.length>=4},{id:"hoop3",title:"手感来了",desc:"在室外球场投中 3 球",done:X.hoops>=3},{id:"fish2",title:"水畔垂钓",desc:"在校园水景钓到 2 条鱼",done:X.fish>=2},{id:"canteen3",title:"食堂常客",desc:"在生活服务中心吃 3 顿饭",done:X.canteen>=3},{id:"dish5",title:"食堂菜谱",desc:"在食堂尝过 5 道菜",done:X.dishes.length>=5},{id:"letter1",title:"写给未来",desc:"在明心亭封存一张明信片",done:X.letters.length>=1},{id:"bird3",title:"观鸟人",desc:"在校园里记录 3 种鸟",done:X.birds.length>=3},{id:"birdAll",title:"实验园鸟谱",desc:"记录校园里的 5 种鸟",done:X.birds.length>=5},{id:"pick5",title:"五门梦中情课",desc:"一次选上 5 门课",done:X.study.picked.length>=5},{id:"credit3",title:"按时上课",desc:"修满 3 个学分",done:X.study.credits>=3},{id:"exam60",title:"及格万岁",desc:"期末考试达到 60 分",done:X.study.exam>=60},{id:"exam90",title:"学有余力",desc:"期末考试达到 90 分",done:X.study.exam>=90},{id:"graduate",title:"毕业了",desc:"在礼堂参加毕业典礼",done:X.study.graduated},{id:"newyear",title:"新年快乐",desc:"参加礼堂元旦联欢，或看一场跨年烟花",done:X.newyear},{id:"festival",title:"四季同庆",desc:"在 4 个不同的节日里参加校园庆祝活动",done:(X.festsSeen||[]).length>=4},{id:"talk3",title:"校园熟人",desc:"和 3 位校园人物聊过天",done:t>=3},{id:"talkAll",title:"走街串巷",desc:"和全部 6 位人物打过照面",done:t>=6},{id:"questAll",title:"任务达人",desc:"完成全部校园任务",done:Bo.every(e=>X.quests.includes(e.id))}]}function fh(){return{talked:new Set(X.talked).size,bulletin:X.bulletinRead,books:X.books.length,canteen:X.canteen,hoops:X.hoops,fish:X.fish,quizBest:X.quizBest,badges:new Set(X.badges).size}}function Kr(){if(!B)return;const o=fh(),t=`${o.talked}|${o.bulletin?1:0}|${o.books}|${o.canteen}|${o.hoops}|${o.badges}|${X.quests.length}`;if(t===Yd)return;Yd=t;const e=Bo.map(i=>({title:i.title,desc:i.desc,goal:i.goal,value:Math.min(i.goal,i.value(o)),done:X.quests.includes(i.id)})),n=e.filter(i=>!i.done);B.setQuests(n.slice(0,3).map(({title:i,desc:s,goal:a,value:r})=>({title:i,desc:s,goal:a,value:r})),e.length-n.length,e.length)}function Hx(o=!1){if(!B||B.talkOpen)return;const t=fh();let e=!1;for(const n of Bo)if(!X.quests.includes(n.id)&&!(n.value(t)<n.goal)&&(X.quests.push(n.id),X.wallet+=n.reward,e=!0,!o)){const i=Bo.length-X.quests.length;B.toast(`任务完成 · ${n.title}`,i>0?`校园卡 +${n.reward} 元 · 还剩 ${i} 个任务`:`校园卡 +${n.reward} 元 · 全部任务完成`,3400),Je.sfx("coin")}e&&(Fe(),Kr(),B.anySheetOpen&&B.setJournal(ph()))}function ph(){const o=cf(),t=fh();return{stats:{walk:X.walk,ride:X.ride,photos:X.photos,snowballs:X.snowballs,badges:new Set(X.badges).size,cats:new Set(X.cats).size,seasons:(X.seasons&15).toString(2).replace(/0/g,"").length,books:X.books.length,quiz:X.quizBest,hoops:X.hoops,fish:X.fish,credits:X.study.credits,exam:X.study.exam},quests:Bo.map(e=>({title:e.title,desc:e.desc,goal:e.goal,value:Math.min(e.goal,e.value(t)),reward:e.reward,done:X.quests.includes(e.id)})),people:Object.values(zs).map(e=>({name:e.name,role:e.role,done:X.talked.includes(e.id)})),achievements:o.map(({title:e,desc:n,done:i})=>({title:e,desc:n,done:i})),badges:Oc.map(e=>({name:e.name,place:e.place,done:X.badges.includes(e.id)})),catCards:Ku.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.cats.includes(e.id)})),birdCards:Bc.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.birds.includes(e.id)})),dishCards:hx.map(e=>({name:e.name,desc:e.desc,done:X.dishes.includes(e.id)})),study:{picked:X.study.picked.map(e=>{const n=gx.find(i=>i.id===e);return n?`${n.name} · ${n.time}`:e}),credits:X.study.credits,exam:X.study.exam,gpa:Er(X.study.exam),graduated:X.study.graduated},album:X.album.map(e=>({src:e.src,date:e.date,place:e.place}))}}function Hn(o=!1){if(!B)return;Hx(o);let t=!1;for(const e of cf())!e.done||X.achv.includes(e.id)||(X.achv.push(e.id),t=!0,o||(B.toast(`成就 · ${e.title}`,e.desc,3e3),Je.sfx("award")));t&&(Fe(),B.anySheetOpen&&B.setJournal(ph()))}function hf(){if(!bs||!nt)return null;let o=null,t=2.1;for(const e of Oe.seats20){const n=Math.hypot(e.x-nt.position.x,e.z-nt.position.z);n<t&&(t=n,o=e)}return o}function Vx(o){!nt||!B||(nt.sitAt(o.x+Math.sin(o.rot)*.064,o.z+Math.cos(o.rot)*.064,o.rot+Math.PI,o.y),nt.resetInput(),ya=o,B.setVehiclePrompt(null),B.toast("坐下歇一会",Cn?"点右下角提示或按 E 起身":"按 E 起身 · 再按 V 换视角",2200))}function Wx(){if(nt){if(ya){const o=ya;nt.place(o.x+Math.sin(o.rot)*.9,o.z+Math.cos(o.rot)*.9,o.rot+Math.PI)}nt.standUp(),ya=null}}function Xx(){if(!we||!nt||!B)return;const o=we.nearestTo(nt.position.x,nt.position.z);o&&(Zs={x:nt.position.x,z:nt.position.z,yaw:nt.yaw,pitch:nt.pitch},we.enter(o),tag21?.mounted26(),nt.enabled=!1,nt.setMounted(!0),nt.resetInput(),Ca=!1,B.setRiding(o.spec.name,0,o.flying),B.setVehiclePrompt(null),B.toast(o.spec.name,tag21?.ridingAim?(Cn?"左侧骑行 · 按住开火并滑动瞄准":"W 骑行 · A D 转向 · 鼠标瞄准 · 空格刹车 · E 下车"):o.flying?Cn?"摇杆前进转向 · 「升」「降」控制高度 · 点「下车」落地":"W 前进 · A D 转向 · 空格上升 · Shift 下降 · V 视角 · E 下车":Cn?"左侧摇杆加速转向 · 右侧滑动看四周 · 右下角刹车":"W 加速 · A D 转向 · Shift 加速 · 空格刹车 · V 视角 · E 下车",4200))}function qx(){if(!we||!nt||!B)return;const o=we.active;if(o?.flying&&o.position.y>2.4){const e=o.position.y,n=o.yaw,i=Math.min(4,Math.abs(o.speed)*.4),s=-Math.sin(n)*i*Math.sign(o.speed||1),a=-Math.cos(n)*i*Math.sign(o.speed||1),r=we.exit(!0);if(!r)return;const l=Math.cos(n),c=-Math.sin(n),h=r.x+l*1.9,u=r.z+c*1.9;nt.place(h,u,n),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),nt.startParachute(h,Math.max(3.4,e-.25),u,n,s,a),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已跃出机舱","降落伞已打开 · WASD 控制飘落方向",2800);return}if(Math.abs(we.active?.speed??0)>1.6){B.toast("先减速","按住空格或 S 刹车，再按 E 下车",1900);return}const t=we.exit();t&&(tag21?.release(),nt.place(t.x,t.z,t.yaw),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已下车","按 E 再次使用 · P 进入拍照模式",1800),ns())}function Gc(o){!B||!nt||ni||(ni={def:o.def,line:0},nt.unlock(),nt.resetInput(),we?.resetInput(),B.openTalk(o.def.name,o.def.role,o.def.color,o.def.lines[0],1,o.def.lines.length),Je.sfx("talk"),X.talked.includes(o.def.id)||(X.talked.push(o.def.id),Fe(),Kr()))}function df(){if(!(!ni||!B)){if(ni.line+=1,ni.line>=ni.def.lines.length){mh();return}B.setTalkLine(ni.def.lines[ni.line],ni.line+1,ni.def.lines.length),Je.sfx("talk")}}function mh(){ni&&(ni=null,B?.closeTalk(),Je.sfx("ok"),Hn())}function uf(){if(!nt)return[];const o=nt.position.x,t=nt.position.z,e=[],n=Vr?.nearest(o,t,2.4)??null;n&&e.push({kind:"npc",d:Math.hypot(n.x-o,n.z-t),npc:n});const i=Ws?.nearest(o,t)??null;i&&e.push({kind:"lesson",d:Math.hypot(i.x-o,i.z-t),lesson:i});const s=Gn?.nearest(o,t)??null;return s&&e.push({kind:"poi",d:Math.hypot(s.x-o,s.z-t),poi:s}),e.sort((a,r)=>a.d-r.d),e}function ff(){if(!$e||!B||!nt||B.paused||B.photoOpen||Zn?.active)return;if(nt.isSitting){Wx();return}if(nt.parachuting)return;if(we?.active){qx();return}const o=uf()[0];if(o?.kind==="npc"&&o.npc){const n=o.npc;if(Zn?.beginNpc(n,()=>Gc(n)))return;Gc(n);return}if(o?.kind==="lesson"&&o.lesson&&Ws){const n=o.lesson;if(Zn?.beginLesson(n,()=>Ws?.interact(n)))return;Ws.interact(n);return}if(o?.kind==="poi"&&o.poi&&Gn){if(Zn?.begin(o.poi))return;Gn.interact(o.poi);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t&&Vn){const n=t.name;if(n){const i=()=>{X.cats.includes(t.id)||X.cats.push(t.id),Vn?.petCat(t.id),B?.toast(`摸摸${n}`,"它眯起眼睛，呼噜呼噜…",2e3),Fe(),Hn()};if(Zn?.beginCat(t,i))return;i();return}}const e=hf();if(e){Vx(e);return}Xx()}function pf(){if(!$e||!B||!nt||!we||B.paused||B.photoOpen||we.active)return;const o=we.nearestTo(nt.position.x,nt.position.z);if(o&&(o.kind==="bike"||o.kind==="scooter")&&o.group.position.distanceTo(nt.position)<4){B.toast("车就在旁边",`按 E ${o.enterVerb}${o.spec.name}`,2e3);return}we.call("bike",nt.position.x,nt.position.z,nt.yaw)??we.call("scooter",nt.position.x,nt.position.z,nt.yaw)?(Je.sfx("ring"),B.toast("共享单车已到身边","就在你前方三步 · 按 E 上车",2400)):B.toast("暂时没有可用车辆","去校园车行看看吧",2e3)}const nu=[{id:"wave",label:"挥手"},{id:"clap",label:"鼓掌"},{id:"stretch",label:"伸懒腰"},{id:"cheer",label:"欢呼"},{id:"toss",label:"抛学位帽"}];function mf(){if(!$e||!B||!nt||B.paused||B.photoOpen)return;if(nt.isSitting){B.toast("先起身","按 E 站起来再做动作",1600);return}const o=nu[Qd%nu.length];if(o.id==="toss"&&!X.study.graduated){B.toast("还没到毕业的时候","先去教学楼选课、上课，再通过期末考试",2600);return}Qd+=1,nt.setEmote(o.id),X.emoteUsed=!0,Fe(),Hn(),B.toast(o.label,nt.viewMode===1?"动作已播放":"按 V 或点「视」切到第三人称才看得见",1800)}function gf(){if(!$e||!B||!nt||!Vn||B.paused||B.photoOpen)return;if(we?.active){B.toast("骑行中腾不出手","下车后再打雪仗",1700);return}if($t.weather!=="snow"){B.toast("还没下雪","按 O 打开天气面板，把天气调成「雪」",2400);return}const o=new k(nt.position.x,nt.position.y+1.55,nt.position.z),t=new k;Ke.getWorldDirection(t),Vn.throwSnowball(o,t)&&(nt.toss(),Je.sfx("whoosh"),X.snowballs+=1,Fe(),Hn())}function Hc(o){if(!$e||!B)return;const t=o===void 0?!B.photoOpen:o;B.setPhotoMode(t),nt?.resetInput(),we?.resetInput()}function $x(){if(!bs)return"实验园";const o=nt?.position.x??0,t=nt?.position.z??0;let e="实验园",n=50;for(const i of bs.labels){const s=Math.hypot(i.x-o,i.z-t);s<n&&(n=s,e=i.name)}return e}function wf(){if(!B||!B.photoOpen)return;const o=B;o.markShotPending(),optics33(),Je.sfx("shutter");const t=new Date,e=i=>String(i).padStart(2,"0"),n=`${t.getFullYear()}.${e(t.getMonth()+1)}.${e(t.getDate())} ${e(t.getHours())}:${e(t.getMinutes())}`;try{const i=Math.min(1,480/Math.max(1,Di.width)),s=document.createElement("canvas");s.width=Math.max(1,Math.round(Di.width*i)),s.height=Math.max(1,Math.round(Di.height*i)),s.getContext("2d")?.drawImage(Di,0,0,s.width,s.height);const a=s.toDataURL("image/jpeg",.72);a.startsWith("data:image/")&&a.length<4e5&&(X.album.unshift({src:a,date:n,place:$x()}),X.album.length>8&&(X.album.length=8))}catch{}Di.toBlob(i=>{if(!i){o.markShotFailed();return}const s=URL.createObjectURL(i),a=document.createElement("a"),r=new Date,l=c=>String(c).padStart(2,"0");a.href=s,a.download=`实验园-${r.getFullYear()}${l(r.getMonth()+1)}${l(r.getDate())}-${l(r.getHours())}${l(r.getMinutes())}${l(r.getSeconds())}.png`,document.body.appendChild(a),a.click(),a.remove(),window.setTimeout(()=>URL.revokeObjectURL(s),1500),o.markShotSaved(),X.photos+=1,Fe(),Hn()},"image/png")}function xf(){if(!B||!nt||!$e)return;if(B.paused||B.photoOpen||we?.active||nt.parachuting){B.setVehiclePrompt(null);return}if(nt.isSitting){B.setVehiclePrompt("起身");return}const o=uf()[0];if(o){o.kind==="npc"&&o.npc?B.setVehiclePrompt(`和 ${o.npc.def.name} 聊聊`):o.kind==="lesson"&&o.lesson?B.setVehiclePrompt(o.lesson.prompt):o.poi&&B.setVehiclePrompt(o.poi.prompt);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t){B.setVehiclePrompt(`摸摸 ${t.name}`);return}if(hf()){B.setVehiclePrompt("坐下歇一会");return}const n=we?.nearestTo(nt.position.x,nt.position.z)??null;B.setVehiclePrompt(n?`${n.enterVerb} ${n.spec.name}`:null)}function gh(){return Wr===null?$t.night>.45:Wr}function Vc(){!$e||!B||(Wr=!gh(),Mi=Wr,B.setTorchState(Mi),Je.sfx(Mi?"ok":"click"),Mi&&we?.active?B.toast("手电筒已打开","下车后会照亮脚下",1800):Mi?B.toast("手电筒已打开","暖光随手转动 · 再按 L 关闭",1900):B.toast("手电筒已关闭","晚上需要时按 L 打开",1800))}function vf(o){const t=gh();t!==Mi&&(Mi=t,B?.setTorchState(Mi));const e=Mi&&!we?.active&&!Zn?.active;e!==Zd&&(Zd=e,nt?.setTorchVisible(e));const n=!!we?.active,i=$e&&Mi&&!n&&!Zn?.active?45+21*Math.max(0,$t.night):0;if(ki.intensity+=(i-ki.intensity)*Math.min(1,o*8),ki.intensity>.02){Ke.getWorldDirection(ca).normalize(),ca.y-=.06,ca.normalize();const s=nt&&!n?nt.position:Ke.position;ki.position.set(s.x,s.y+1.5,s.z).addScaledVector(ca,.42),ki.position.y-=.06,uh.position.copy(ki.position).addScaledVector(ca,24)}}window.addEventListener("keydown",o=>{if(!(!$e||!B)&&!(o.ctrlKey||o.metaKey||o.altKey)){if(ni){o.code==="KeyE"||o.code==="Enter"||o.code==="NumpadEnter"||o.code==="Space"?(o.preventDefault(),df()):o.code==="Escape"&&(o.preventDefault(),mh());return}if(Zn?.active){o.repeat||Zn.handleKey(o.code),/^F\d+$/.test(o.code)||o.preventDefault(),o.stopImmediatePropagation();return}if(!o.repeat&&Gn?.isPlaying&&Gn.handleKey(o.code)){o.preventDefault(),o.stopImmediatePropagation();return}if(o.code==="KeyE")o.preventDefault(),ff();else if(o.code==="KeyL")o.preventDefault(),Vc();else if(o.code==="KeyV")o.preventDefault(),lf();else if(o.code==="KeyP")o.preventDefault(),Hc();else if(o.code==="Enter"&&B.photoOpen)o.preventDefault(),wf();else if(o.code==="Escape"&&B.photoOpen)Hc(!1);else if(o.code==="KeyQ"){if(typeof tag21!=="undefined"&&tag21&&tag21.radioToggle&&tag21.radioToggle()){o.preventDefault();return}if(!nt||B.paused||B.photoOpen||we?.active)return;const t=nt.swapShoulder();B.toast(`${t}视角`,"第三人称换肩",1200)}else if(o.code==="Digit0"){ny39?.manual()}else o.code==="KeyC"?pf():o.code==="KeyB"?mf():o.code==="KeyN"?af():o.code==="KeyY"?rf():o.code==="KeyX"&&gf()}});async function Yx(){try{ra(4,"正在读取校园数据…");const o=window.__CAMPUS_WORLD__;let t;if(o)t=o;else{const d=await fetch("./world/world.json",{cache:"no-cache"});if(!d.ok)throw new Error(`world.json HTTP ${d.status}`);t=await d.json()}bs=t,ra(12,"正在加载校园材质…"),await loadPhotographs(),ra(26,"正在铺装道路与球场…"),await Bl(),await la(60),Oe=new zw(t,an),campusDetail(Oe),photosInWorld(Oe),Oe.setSeason(X.season),hn.add(Oe.group),ra(58,"正在放下长椅与校猫…"),await Bl(),await la(60),Vn=new cx(hn,Oe.colliders),Vn.setCollected(X.badges);const e=Oe;we=new sx(hn,Oe.colliders,Di,(d,p)=>e.surfaceAt(d,p),(d,p)=>e.topAt(d,p)),tf=new ex(hn,t.paths,t.start),patrol23=new ex(hn,t.paths,t.start,true),ra(78,"正在种下第一排行道树…"),await Bl(),await la(60),B=new rx(t,hn),B.setTouch(Cn),B.onEnter=eu,B.onToggleMap=()=>{!$e||!B||B.toggleMap()},B.onCycleTime=Bx,B.onLightPreset=Gx,B.onToggleHelp=Ox,B.onInteract=ff,B.onView=lf,B.onTorch=Vc,B.onPhoto=wf,B.onPhotoMode=()=>Hc(),B.onCall=pf,B.onEmote=mf,B.onToss=gf,B.onFirework=()=>ny39?.manual(),B.onJournal=()=>{B&&B.setJournal(ph())},B.onWeatherChange=d=>{if(mpEnvLock())return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),X.timeManual?$t.setPreset($t.index):$t.applyClockNow(new Date),B?.setLiveState(!1,"已切回手动天气"),B?.setLightState(X.timeManual?$t.index:"now")),$t.setWeather(d),X.weather=d,d==="snow"&&!X.firstSnow&&(X.firstSnow=!0,B?.toast("初雪","在实验园的第一场雪里，许个愿吧",4200)),_i(),B?.setWeatherState(d,X.season),Fe(),Hn()},B.onSeasonChange=d=>{if(mpEnvLock())return;const p=d;Oe?.setSeason(p),X.season=p,mpEnvSeason=p,X.seasons|=1<<dh.indexOf(p),_i(),B?.setWeatherState(X.weather,p),B?.toast(`校园进入${p}季`,"树木的颜色已经换了",2e3),Fe(),Hn()},B.onStyleChange=d=>{nt?.setStyle(d),Object.assign(X.style,d),nt&&B?.setStyleState(nt.avatarStyle),Fe();try{typeof MP!=='undefined'&&MP&&MP.campusOn&&typeof tag21!=='undefined'&&tag21&&tag21.mpSys&&tag21.mpSys('profile')}catch(e){}},B.onQualityChange=d=>{if(recoveryMode){B.setQualityState("low");return}if(d!==activeQuality&&!software23&&!relief23&&va)B.toast?.("正在切换画质…","首次切换到该档位需要编译着色器，画面可能停顿几秒，请稍候。",2600);X.quality=d;Hr(d);Fe()},B.onFpsToggle=()=>{Pr=!Pr,B?.setFps(Pr?"… FPS":null)},B.onOverlay=()=>{B&&((B.paused||B.photoOpen)&&(nt?.unlock(),nt?.resetInput(),we?.resetInput()),xf())},B.onActivityClose=()=>Gn?.cancel(),B.onLiveToggle=d=>{tu(d)},B.onShare=()=>{Pa(),B?.openShare()},B.onShareNative=d=>{Nx(d)},B.onShareCopy=d=>{of(d)},B.onShareReset=()=>Fx(),B.onSoundToggle=()=>af(),B.onSwayToggle=()=>rf(),B.onTalkNext=()=>df(),B.onTalkClose=()=>mh(),Gn=new px(hn,Oe.colliders,Oe.entrances,X,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},bow:()=>{B?.closeActivity();const d=Gn?.getPoi("statue");d&&window.setTimeout(()=>Zn?.replay(d),90)}}),Ws=new vx(hn,Oe.colliders,X.study,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},unlockGown:()=>B?.setGownUnlocked(!0),wearGown:d=>{const p=d?"gown":"navy";nt?.setStyle({outfit:p}),X.style.outfit=p,B?.setStyleState(p==="gown"?{...X.style,outfit:p}:X.style),Fe()},tossCap:()=>{nt?.setEmote("toss"),X.emoteUsed=!0,Fe()}}),B.setGownUnlocked(X.study.graduated);const n=(d,p,w,g)=>Math.atan2(-(w-d),-(g-p)),i=(d,p,w,g,m)=>{const v=Ji(p,w,.45,Oe.colliders);Gl.push({def:d,x:v.x,z:v.z,yaw:n(v.x,v.z,g,m),baseY:Math.max(Oe.floorAt(v.x,v.z),Oe.surfaceAt(v.x,v.z))})},s=Gn?.getPoi("library")??null,a=Gn?.getPoi("canteen")??null,r=Gn?.getPoi("hoop")??null,l=Gn?.getPoi("fish")??null,c=Oe.entrances.find(d=>d.name==="礼堂")??null;i(zs.gate,-101.6,4.4,-94,0),s&&i(zs.library,s.x+2.4,s.z+2.2,s.x,s.z),a&&i(zs.canteen,a.x+2.6,a.z+2.2,a.x,a.z),r&&i(zs.hoop,r.x-2.4,r.z-2.4,r.x,r.z),l&&i(zs.lake,l.x+2.8,l.z+1.8,-54,-41),i(zs.club,c?c.x-2.4:70.5,c?c.z+3.25:-14.5,c?c.x:68,c?c.z:-17),Vr=new _x(hn,Gl);const h=Oe;nt=new jw(Ke,Oe.colliders,Di,t.start,hn,Oe.cameraBlockers,(d,p)=>h.isWater(d,p),(d,p)=>h.floorAt(d,p),(d,p)=>h.topAt(d,p)),X.style.outfit==="gown"&&!X.study.graduated&&(X.style.outfit="navy"),nt.setStyle(X.style),nt.lowSway=X.lowSway,nt.contact=new M(new Pt(.86,.67).rotateX(-Math.PI/2),footContact()),hn.add(nt.contact),ny39=new Ny39(hn,Ke),Zn=new mx(hn,Ke,nt,h,Je,{hoopMade:()=>{X.hoops+=1,Fe(),Hn()},fishCaught:()=>{X.fish+=1,Fe(),Hn()},previewDone:d=>Gn?.interact(d),hoopTotal:()=>X.hoops,fishTotal:()=>X.fish,exit:()=>{if(!Cn)try{Di.requestPointerLock?.()?.catch(()=>{})}catch{}}}),nt.onParachuteLand=()=>{B?.toast("安全着陆","降落伞已收起",2e3),ns()};const u=kx();aa?(nt.place(aa.x,aa.z,aa.yaw),nt.pitch=aa.pitch):u&&(nt.place(u.x,u.z,u.yaw),nt.pitch=u.pitch),Rx?(X.timeManual=!1,$t.applyClockNow(new Date)):$d!==null?(X.timeManual=!0,$t.setPreset($d,!0)):X.timeManual&&u&&Number.isFinite(u.time)?$t.setPreset(u.time,!0):(X.timeManual=!1,$t.applyClockNow(new Date)),ra(100,"准备就绪"),Oe.setNight($t.night),B.setTimeLabel($t.label),B.setLightState(X.timeManual?$t.index:"now"),B.setTorchState(gh()),B.setWeatherState(X.weather,X.season),B.setStyleState(nt.avatarStyle),B.setQualityState(ultra23?"ultra":activeQuality),_i(),Hr(ultra23?"ultra":activeQuality),B.setLiveState(un,un?"正在连接沈阳实时天气…":"未开启 · 使用手动预设"),Pa(),un&&tu(!0,!1),B.setSoundState(X.sound),B.setSwayState(X.lowSway),Kr(),Hn(!0);if(!Cn&&!recoveryMode&&!graphicsLost){
     try{await Promise.race([an.compileAsync(hn,Ke),la(3500)])}catch{}
   }await la(300),B.hideLoading(),B.showStart(),va=!0,new URLSearchParams(location.search).has("debug")&&(window.__campus={get relief(){return relief23},get patrol(){return patrol23},get tag(){return tag21},world:Oe,player:nt,vehicles:we,env:$t,ui:B,scene:hn,camera:Ke,renderer:an,activities:Gn,activityStage:Zn,life:Vn,walkers:tf,study:Ws,progress:X,npcs:Vr,npcSpots:Gl,audio:Je,quests:Bo,newyear:ny39,startTalk:Gc,torch:{toggle:Vc,tick:(d=1/60)=>vf(d),light:ki,get on(){return Mi}},teleport:(d,p,w=0,g=0)=>{$e=!0,va=!0,document.getElementById("start")?.classList.add("hidden"),nt?.place(d,p,w),nt&&(nt.pitch=g),nt&&(nt.viewMode=0)},aerial:(d,p,w=120,g=0)=>{$e=!1,va=!0,Vs.set(d,0,p),Aa=w,Gs=g,document.getElementById("start")?.classList.add("hidden"),document.getElementById("loading")?.classList.add("gone","hidden")},start:()=>eu()})}catch(o){console.error(o);renderPaused=true;
   showGraphicsNotice("校园没有加载完成","可以刷新重试，或用低画质模式重新进入。浏览器里的存档会保留。");}}function Zx(){if(!nt||!B||!bs)return;const o=we?.active??nt,t=o.position.x,e=o.position.z;let n="",i="",s=1/0;for(const a of bs.labels){const r=Math.hypot(t-a.x,e-a.z),l=a.kind==="building"?30:a.kind==="field"?62:24;if(r<l){const c=r/l;c<s&&(s=c,n=a.name,i=a.kind)}}if(n){const a=i==="field"?"运动场 · 校园南侧":i==="water"?"校园水景":"校园建筑";B.setLocation(n,a)}else B.setLocation("","")}const Kx=new Cw;const wr=60;let xr=-1/0;function jx(){return !$e||B?.paused||B?.photoOpen?31:0}let restart30=null
@@ -22593,7 +22912,9 @@ body.photo #ny-chip,body.photo #ny-count,body.photo #ny-banner{display:none!impo
           <button data-quality="medium">均衡</button>
           <button data-quality="high">精细</button>
           <button data-quality="cine">电影</button>
+          <button data-quality="ultra">极致</button>
         </div>
+        <p class="help-p dim"><strong>「极致」</strong>（入口：按 H 或点右侧「帮助」→「画质」，建议 RTX 4060 / 5060 级及以上独显）在「电影」全部效果之上再叠加：屏幕空间反射（雨后水洼真实倒映身后的楼、树、灯杆与行人）、阴影贴图光线步进体积光柱（从枝叶缝隙真实漏下的丁达尔光束）、GTAO 环境光遮蔽、Poly Haven 扫描高度图视差凹凸（POM）与林下泥土落叶贴图；帧率持续偏低时会先自动降回「电影」。</p>
         <p class="help-p dim">画质会按设备显卡自动选择，帧率持续偏低时还会自动降低分辨率与画质档位，也可以随时在这里手动切换。「电影」面向 RTX 30 系及以上的独立显卡：4× 抗锯齿、环境光遮蔽、泛光、景深与迎着太阳的光晕、天空环境光照、4K 高清贴图（漫反射与法线）、接触硬化软阴影、湿地面与池塘实时倒影、更饱满的树冠与 4K 级渲染分辨率，画面更接近照片；「精细」保留软阴影与开镜后处理，适合独显与近年的核显；「均衡」使用普通阴影与较低渲染分辨率；「流畅」关闭实时阴影、草丛与池塘倒影，适合低端核显、手机或发热时使用。</p>
         <h3>数据与版权</h3>
         <p class="help-p">
