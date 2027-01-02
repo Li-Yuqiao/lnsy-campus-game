@@ -9095,7 +9095,7 @@ class cx{constructor(t,e){C(this,"cats",[]);C(this,"birds",[]);C(this,"badges",[
         <button class="act-btn" data-canteen-topup>充值 ¥50</button>
         <button class="act-btn ghost" data-act-close>还不饿</button>
       </div>
-      <p class="act-note">每吃一道新菜都会记进校园手册的食堂菜谱。</p>`;this.hooks.openSheet("生活服务中心 · 今日菜单","先吃饭，再逛校园",n);const i=this.activityRoot();i?.querySelectorAll("[data-dish]").forEach(s=>{s.addEventListener("click",()=>{const a=Tr.find(r=>r.id===s.dataset.dish);if(a){if(this.state.wallet<a.price){this.hooks.toast("余额不足","先去窗口充值，再回来打饭",2200);return}this.state.wallet=Math.round((this.state.wallet-a.price)*10)/10,this.state.dishes.includes(a.id)||this.state.dishes.push(a.id),this.state.canteen+=1,this.hooks.save(),this.hooks.achievements(),this.hooks.toast(`打了一份${a.name}`,this.state.dishes.length>=5?"食堂阿姨已经记住你的口味了":"热气腾腾，找个靠窗的位置",2600),this.openCanteen()}})}),i?.querySelector("[data-canteen-topup]")?.addEventListener("click",()=>{this.state.wallet+=50,this.hooks.save(),this.hooks.toast("充值成功","校园卡余额 +¥50",1800),this.openCanteen()}),this.bindClose()}startGame(t){if(t==="hoop"){this.startHoop();return}this.mini={pos:.12,dir:1,speed:.6,center:.3+Math.random()*.4,width:.27,active:!0,made:0,tries:0};const e=this.state.fish,n=`
+      <p class="act-note">每吃一道新菜都会记进校园手册的食堂菜谱。</p>`;this.hooks.openSheet("生活服务中心 · 今日菜单","先吃饭，再逛校园",n);const i=this.activityRoot();i?.querySelectorAll("[data-dish]").forEach(s=>{s.addEventListener("click",()=>{const a=Tr.find(r=>r.id===s.dataset.dish);if(a){if(this.state.wallet<a.price){this.hooks.toast("余额不足","先去窗口充值，再回来打饭",2200);return}this.state.wallet=Math.round((this.state.wallet-a.price)*10)/10,this.state.dishes.includes(a.id)||this.state.dishes.push(a.id),this.state.canteen+=1,typeof AkCodexUnlock==="function"&&AkCodexUnlock("dish_"+a.id),this.hooks.save(),this.hooks.achievements(),this.hooks.toast(`打了一份${a.name}`,this.state.dishes.length>=5?"食堂阿姨已经记住你的口味了":"热气腾腾，找个靠窗的位置",2600),this.openCanteen()}})}),i?.querySelector("[data-canteen-topup]")?.addEventListener("click",()=>{this.state.wallet+=50,this.hooks.save(),this.hooks.toast("充值成功","校园卡余额 +¥50",1800),this.openCanteen()}),this.bindClose()}startGame(t){if(t==="hoop"){this.startHoop();return}this.mini={pos:.12,dir:1,speed:.6,center:.3+Math.random()*.4,width:.27,active:!0,made:0,tries:0};const e=this.state.fish,n=`
       <p class="act-dialogue">把鱼线甩出去，浮漂轻轻一沉。等它经过绿色区域时收杆。</p>
       <div class="act-meter">
         <div class="act-zone" style="left:${((this.mini.center-this.mini.width/2)*100).toFixed(1)}%;width:${(this.mini.width*100).toFixed(1)}%"></div>
@@ -24083,7 +24083,7 @@ const AK_CSS=`
 .ak-badge.b0{color:#8a7d6c}
 .ak-res-msg{font-size:12.5px;line-height:1.65;color:#473f33;text-align:center;max-width:600px}
 .ak-codex-note{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:4px;background:rgba(164,58,43,.09);color:#9a3527;font-size:12px;border:1px solid rgba(164,58,43,.22)}
-.ak-seal{position:absolute;right:14px;top:10px;width:58px;height:58px;border:2px solid rgba(178,50,40,.72);border-radius:5px;color:rgba(178,50,40,.8);font-family:var(--serif);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;transform:rotate(-9deg);line-height:1.15;text-align:center;letter-spacing:2px;pointer-events:none}
+.ak-seal{position:absolute;right:14px;top:10px;width:66px;height:66px;padding:3px;box-sizing:border-box;border:2px solid rgba(178,50,40,.72);border-radius:5px;color:rgba(178,50,40,.82);font-family:var(--serif);font-size:13.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg);line-height:1.28;text-align:center;letter-spacing:1px;white-space:nowrap;pointer-events:none;box-shadow:inset 0 0 0 2px rgba(178,50,40,.14)}
 .ak-actions{display:flex;gap:9px;margin-top:4px;flex-wrap:wrap;justify-content:center}
 .ak-btn{padding:8px 18px;border-radius:7px;border:1px solid rgba(80,65,40,.32);background:rgba(255,253,247,.85);color:#2e2a23;font-size:13px;cursor:pointer;font-family:inherit;transition:background .12s}
 .ak-btn:hover{filter:none;background:#fffdf7}
@@ -24233,6 +24233,29 @@ const AK_CSS=`
 .ak-dish-card.on{background:#efe1c4;border-color:#9c3327;box-shadow:0 0 0 2px rgba(156,51,33,.2)}
 .ak-dish-card.hl{outline:2px dashed #c9a75e;outline-offset:2px}
 .lib-bk.sel{border-color:#9c3327;background:#f3e6cc;box-shadow:0 0 0 2px rgba(156,51,33,.15)}
+.ak-exam-wrap{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(180px,1fr);gap:11px;align-items:start}
+.ak-exam-paper{background:#fbf7ec;border:1px solid rgba(130,105,65,.32);border-radius:8px;padding:12px 14px;min-height:246px;color:#2b241a;box-shadow:0 2px 8px rgba(40,30,15,.06)}
+.ak-exam-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;border-bottom:1px solid rgba(130,105,65,.2);font-size:11.5px;letter-spacing:.08em;color:#6e5b3e}
+.ak-exam-paper .ak-q{font-size:14.5px;line-height:1.65;margin:10px 0;color:#241e16}
+.ak-exam-paper .ak-opts{gap:6px}
+.ak-exam-paper .ak-opt{padding:8px 10px;font-size:13px;text-align:left;align-items:center;gap:8px}
+.ak-exam-paper .ak-opt.sel-ans{background:#f1e2c2;border-color:#9c3327;box-shadow:inset 3px 0 0 #9c3327;color:#2b2014}
+.ak-exam-paper .ak-opt.hint-r{box-shadow:0 0 0 2px rgba(47,125,79,.5)}
+.ak-exam-input{user-select:text;width:100%;box-sizing:border-box;margin-top:6px;padding:9px 11px;font-size:14px;border-radius:6px;border:1px solid rgba(120,95,55,.45);background:#fffdf8;color:#241e16;outline:none;font-family:inherit}
+.ak-exam-input:focus{border-color:#9c3327;box-shadow:0 0 0 2px rgba(156,51,33,.14)}
+.ak-exam-side{background:rgba(250,244,231,.92);border:1px solid rgba(130,105,65,.3);border-radius:8px;padding:10px 11px;color:#3c3122}
+.ak-exam-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 7px}
+.ak-exam-cell{position:relative;height:30px;border-radius:5px;border:1px solid rgba(125,100,62,.35);background:#fffdf8;color:#3d3222;font-size:12.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.ak-exam-cell.ans{background:#e3f0e5;border-color:#5d946f;color:#245436}
+.ak-exam-cell.cur{background:#3b3328;color:#f8ecd4;border-color:#3b3328}
+.ak-exam-cell.cur.ans{background:#2f6b4b;border-color:#2f6b4b;color:#fff}
+.ak-exam-cell i{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:#c94a35}
+.ak-exam-timebar{height:4px;background:rgba(120,100,62,.16);border-radius:2px;overflow:hidden;margin-top:6px}
+.ak-exam-timebar i{display:block;height:100%;background:linear-gradient(90deg,#b99243,#8d2d21);width:100%}
+.ak-exam-review{text-align:left;max-width:560px;margin:8px auto 0;font-size:12px;line-height:1.6;color:#3b3122}
+.ak-exam-review .rv-item{padding:5px 0;border-bottom:1px dashed rgba(120,100,60,.22)}
+.ak-exam-review .rv-ok{color:#2f6b48;font-weight:700}
+.ak-exam-review .rv-bad{color:#9c3327}
 `;
 
 function AkNorm(o){
@@ -24599,6 +24622,8 @@ class ActivityKit {
       const el = e.target;
       if (el && el.getAttribute && el.getAttribute('data-rng') && this.g && this.g.onRange && !this.modal) {
         try { this.g.onRange(el.getAttribute('data-rng'), parseFloat(el.value), el); } catch (err) {}
+      } else if (el && el.getAttribute && el.getAttribute('data-fill') && this.g && this.g.onFill && !this.modal) {
+        try { this.g.onFill(el.value, el.getAttribute('data-fill')); } catch (err) {}
       }
     });
     d.addEventListener('change', e => {
@@ -24718,6 +24743,12 @@ class ActivityKit {
     if (!this.cur) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const code = e.code || '';
+    const et = e.target, isTextIn = et && (et.tagName === 'TEXTAREA' || (et.tagName === 'INPUT' && String(et.type || '').toLowerCase() !== 'range') || et.isContentEditable);
+    if (isTextIn && !this.modal) {
+      if (code === 'Escape') { e.preventDefault(); e.stopPropagation(); this._exit(); }
+      else if (code === 'Enter' || code === 'NumpadEnter') { e.preventDefault(); e.stopPropagation(); const gg = this.g; if (gg && gg.mapKey) { try { gg.mapKey('Enter', true, e); } catch (err) {} } }
+      return;
+    }
     e.preventDefault(); e.stopPropagation();
     if (this.modal) {
       if (code === 'Escape' || code === 'KeyE') this._closeModal();
@@ -24758,6 +24789,8 @@ class ActivityKit {
     if (!this.cur) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const code = e.code || '';
+    const et = e.target, isTextIn = et && (et.tagName === 'TEXTAREA' || (et.tagName === 'INPUT' && String(et.type || '').toLowerCase() !== 'range') || et.isContentEditable);
+    if (isTextIn && code !== 'Escape') return;
     e.preventDefault(); e.stopPropagation();
     if (this.modal) return;
     const g = this.g; if (!g) return;
@@ -25424,7 +25457,7 @@ class ActivityKit {
     const need = cfg.hits || 5; st.rounds = need;
     const g = { kind: 'aim', need: need, hits: 0, t: 0, limit: cfg.limit || 18, life: 0, maxLife: 1.4, phase: 'run', shown: false, flashT: 0 };
     this.elStage.className = 'ak-stage ak-aim';
-    this.elStage.innerHTML = `<div class="ak-target" style="display:none"></div><div class="ak-flash"></div>`;
+    this.elStage.innerHTML = `<div class="ak-target" data-ak="target" style="display:none"></div><div class="ak-flash"></div>`;
     g.elT = this.elStage.querySelector('.ak-target'); g.elFlash = this.elStage.querySelector('.ak-flash');
     g.spawn = () => {
       const prog = g.hits / Math.max(1, need);
@@ -25565,6 +25598,7 @@ class ActivityKit {
       if (inst.mapKey) g.mapKey = (c, dn, e) => inst.mapKey(c, dn, e);
       if (inst.mapKeyUp) g.mapKeyUp = c => inst.mapKeyUp(c);
       if (inst.onRange) g.onRange = (k, v, el) => inst.onRange(k, v, el);
+      if (inst.onFill) g.onFill = (v, k) => inst.onFill(v, k);
       if (inst.onPointerUp) g.onPointerUp = () => inst.onPointerUp();
       if (inst.onStageDown) g.onStageDown = e => inst.onStageDown(e);
       if (inst.onStageMove) g.onStageMove = e => inst.onStageMove(e);
@@ -28371,18 +28405,206 @@ function AkCourse(course,cb){
   }, r => { if (typeof cb === 'function') try { cb(r || null); } catch (e) {} });
 }
 /* ---------- 期末考试 ---------- */
-function AkExam(vm,queue){
-  if(!vm)return false;
-  return AkOpen({kind:"pick",key:"exam",eyebrow:"教务处 · 期末考试",title:"笔尖划过答题卡的声音",desc:"共 5 道题，每题限时 20 秒、20 分，60 分及格。",items:queue,limit:20,coin:r=>(r.correct>=3?45:20),daily:"exam",doneTitle:"交卷",resultMsg:(r)=>r.correct>=3?"“这学期辛苦了。礼堂那边已经在准备毕业典礼，去看看吧。”":"“别灰心，把错题抄一遍。下周还有一次补考。”"},r=>{
-    if(!r)return;
-    try{vm.examQueue=queue;vm.examAt=queue.length;vm.examScore=r.correct*20;vm.finishExam()}catch(e){}
-  })===true;
+/* AKD_BLOCK_START */
+/* ---------- 期末考试：全真限时模拟卷（答题卡 + 填空 + 错题解析） ---------- */
+function AkDEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-/* ---------- 毕业典礼 ---------- */
-function AkGraduation(cb){
-  return AkOpen({kind:"timing",key:"graduation",eyebrow:"礼堂 · 毕业典礼",title:"拨穗礼成",desc:"走上红毯，在台前站定；低头请校长拨穗；然后把学位帽抛向空中。",rounds:3,zone:.22,speed:.85,shrink:.9,labels:["走上红毯，在台前站定","低头，请校长拨穗","把学位帽抛向空中"],coin:60,daily:"graduation",resultMsg:"拨穗礼成。从今天起，实验园就是你的母校了。"},r=>{if(r&&typeof cb==="function")try{cb(r)}catch(e){}});
+function AkDExamBanks(queue) {
+  const pool = [], seen = new Set();
+  const pushIt = (it, sub) => {
+    if (!it || !it.q || !Array.isArray(it.a) || it.a.length < 2 || it.right == null || seen.has(it.q)) return;
+    seen.add(it.q);
+    pool.push({ q: it.q, a: it.a, right: it.right, tip: it.tip || '', sub: sub || it.sub || it.tag || '综合' });
+  };
+  (Array.isArray(queue) ? queue : []).forEach(it => pushIt(it, '课表核心'));
+  if (typeof fs !== 'undefined' && Array.isArray(fs)) fs.forEach(it => pushIt(it, it.name || '学科'));
+  if (typeof Xd !== 'undefined' && Array.isArray(Xd)) Xd.forEach(it => pushIt(it, '校史常识'));
+  if (typeof AK_HIST_BANK !== 'undefined' && Array.isArray(AK_HIST_BANK)) AK_HIST_BANK.slice(0, 10).forEach(it => pushIt(it, '校史拓展'));
+  const choicePicked = pool.slice().sort(() => Math.random() - .5).slice(0, 10).map(it => {
+    const m = AkMkQ(it.q, it.a[it.right], it.a.filter((_, i) => i !== it.right), it.tip);
+    return { type: 'choice', q: m.q, a: m.a, right: m.right, tip: m.tip, sub: it.sub, pts: 8 };
+  });
+  const fillPool = [
+    { q: '辽宁省实验中学创建于哪一年？（填 4 位阿拉伯数字）', accept: ['1949'], tip: '学校与新中国同龄，创建于 1949 年。' },
+    { q: '光在真空中的传播速度约为多少？（填数字，单位 ×10⁸ m/s，如填 3）', accept: ['3', '3.0'], tip: '真空中光速约为 3×10⁸ m/s（精确值 2.998×10⁸ m/s）。' },
+    { q: '叶肉细胞中进行光合作用的主要结构是什么？（填结构名称）', accept: ['叶绿体'], tip: '叶绿体含叶绿素，是光合作用的场所。' },
+    { q: '学校校训「明心知往，力行求至」中，前半句是哪四个字？（直接填这四个字）', accept: ['明心知往'], tip: '校训为“明心知往，力行求至”，前半句“明心知往”说的是知道自己要往哪里去。' }
+  ].sort(() => Math.random() - .5).slice(0, 2).map(f => ({ type: 'fill', q: f.q, accept: f.accept, tip: f.tip, sub: '综合填空', pts: 10 }));
+  return choicePicked.concat(fillPool);
 }
-/* ---------- 节日活动小游戏 ---------- */
+function AkExam(vm, queue) {
+  if (!vm) return false;
+  const qs = AkDExamBanks(queue), nQ = qs.length, limitSec = 300;
+  let examWrong = [], examSummaryHtml = '', lastScore = 0;
+  const norm = s => String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, '');
+  const cfg = {
+    kind: 'custom', customKind: 'exam', key: 'exam', daily: 'exam', passScore: 60,
+    eyebrow: '教务处 · 期末考试', title: '全真限时模拟卷',
+    desc: '试卷共 12 题：选择题 10 题（每题 8 分），填空题 2 题（每题 10 分），满分 100 分，60 分及格。限时 5 分钟，可在右侧答题卡跳题与标记，交卷前可自由修改。',
+    campIntro: '平时修满学分后即可参加考试。答题卡红点为标记题；按 Q 凝神放缓倒计时，按 E 查看一次题目解析提示（每次考试限用次数共享）。',
+    skills: { slow: 2, hint: 1 }, coin: r => (r.pct >= 90 ? 60 : r.pct >= 60 ? 40 : 15),
+    paper: true, sealText: '教务<br>核分', doneTitle: '试卷已交 · 成绩核定中',
+    setup: (api, g) => {
+      const st = api.st;
+      const answers = new Array(nQ).fill(null), marked = new Array(nQ).fill(false);
+      let cur = 0, t = 0, confirmSubmit = false, hintIdx = -1, hintHold = 0, submitted = false;
+      api.paper(true);
+      const isRight = i => {
+        const q = qs[i], a = answers[i];
+        if (q.type === 'choice') return typeof a === 'number' && a === q.right;
+        const na = norm(a);
+        return !!na && q.accept.some(x => norm(x) === na);
+      };
+      const submitExam = isTimeout => {
+        if (g.phase !== 'run' || submitted) return;
+        submitted = true;
+        let sc = 0, rightCnt = 0;
+        examWrong = [];
+        qs.forEach((q, i) => {
+          if (isRight(i)) { sc += q.pts; rightCnt++; }
+          else {
+            const yours = q.type === 'choice' ? (typeof answers[i] === 'number' ? q.a[answers[i]] : '（未作答）') : (String(answers[i] || '').trim() || '（未作答）');
+            const ra = q.type === 'choice' ? q.a[q.right] : q.accept[0];
+            examWrong.push({ no: i + 1, q: q.q, yours, ra, tip: q.tip });
+          }
+        });
+        lastScore = sc;
+        st.correct = rightCnt; st.total = nQ; st.score += sc * 12;
+        const mm = Math.floor(Math.max(0, limitSec - t) / 60), ss = Math.floor(Math.max(0, limitSec - t) % 60);
+        api.hud(`用时 <b>${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}</b>`, `交卷时间剩余 <b>${mm}:${String(ss).padStart(2, '0')}</b>`);
+        api.sfx(sc >= 60 ? 'award' : 'bell');
+        api.finish(sc, `答对 ${rightCnt} / ${nQ} 题 · 总分 ${sc} / 100` + (isTimeout ? ' · 到时自动交卷' : ' · 主动交卷'));
+      };
+      const renderQ = () => {
+        const q = qs[cur], isChoice = q.type === 'choice';
+        const secTxt = isChoice ? '第 一 部 分 · 选 择 题（每题 8 分）' : '第 二 部 分 · 填 空 题（每题 10 分）';
+        const ansCount = answers.filter((v, i) => qs[i].type === 'choice' ? typeof v === 'number' : (v != null && String(v).trim() !== '')).length;
+        const markCount = marked.filter(Boolean).length;
+        let bodyHtml = '';
+        if (isChoice) {
+          bodyHtml = `<div class="ak-opts">${q.a.map((opt, i) => `<button class="ak-opt ${answers[cur] === i ? 'sel-ans' : ''} ${hintIdx === cur && i === q.right ? 'hint-r' : ''}" data-ak="exOpt:${i}"><b>${i + 1}</b><span>${AkDEsc(opt)}</span></button>`).join('')}</div>`;
+        } else {
+          bodyHtml = `<input class="ak-exam-input" id="ak-exam-fill-inp" type="text" data-fill="cur" autocomplete="off" placeholder="在此输入答案，按 Enter 跳到下一题">`;
+        }
+        const hintHtml = hintIdx === cur ? `<div class="ak-fb good" style="margin-top:8px;text-align:left">解析提示：${AkDEsc(q.tip || '仔细回忆课堂要点')}</div>` : '';
+        api.el.innerHTML = `<div class="ak-exam-wrap">
+          <div class="ak-exam-paper">
+            <div class="ak-exam-head"><span>${secTxt}</span><span>第 ${cur + 1} 题 / 共 ${nQ} 题</span></div>
+            <div class="ak-q">${AkDEsc(q.q)}</div>
+            ${bodyHtml}${hintHtml}
+          </div>
+          <div class="ak-exam-side">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#4d3f2c"><span>答题卡</span><span style="font-weight:400;color:#7d6c52">ANSWER SHEET</span></div>
+            <div class="ak-exam-cells">${qs.map((_, i) => `<button class="ak-exam-cell ${i === cur ? 'cur' : ''} ${(qs[i].type === 'choice' ? typeof answers[i] === 'number' : (answers[i] != null && String(answers[i]).trim() !== '')) ? 'ans' : ''}" data-ak="cell:${i}">${i + 1}${marked[i] ? '<i></i>' : ''}</button>`).join('')}</div>
+            <div style="font-size:10.5px;color:#7a6a52;line-height:1.5">绿底已答 · 红点标记 · 深色当前题<br>已答 ${ansCount}/${nQ} · 标记 ${markCount}</div>
+            <div class="ak-exam-timebar"><i class="ak-ex-tbar"></i></div>
+            <button class="ak-mini" data-ak="examMark" style="width:100%;margin-top:9px">${marked[cur] ? '取消标记' : '标记本题 (M)'}</button>
+            <div class="ak-row" style="gap:6px;margin-top:6px"><button class="ak-mini" data-ak="examPrev" style="flex:1" ${cur === 0 ? 'disabled' : ''}>上一题</button><button class="ak-mini" data-ak="examNext" style="flex:1" ${cur === nQ - 1 ? 'disabled' : ''}>下一题</button></div>
+            <button class="ak-btn primary" data-ak="examSubmit" style="width:100%;margin-top:10px;padding:8px;font-size:13px">${confirmSubmit ? '确认交卷（点此生效）' : '交 卷'}</button>
+            ${confirmSubmit ? `<div style="font-size:11px;color:#9c3327;margin-top:5px;line-height:1.45">${ansCount < nQ ? '尚有 ' + (nQ - ansCount) + ' 题未答，确认交卷？' : '已答完全部题目，确认交卷？'}</div>` : ''}
+          </div></div>`;
+        const inp = api.el.querySelector('#ak-exam-fill-inp');
+        if (inp) inp.value = answers[cur] == null ? '' : String(answers[cur]);
+        api.hud(`第 <b>${cur + 1}</b> / ${nQ} 题 · 已答 <b>${ansCount}</b>/${nQ}`, `剩余 <b>${Math.floor(Math.max(0, limitSec - t) / 60)}:${String(Math.floor(Math.max(0, limitSec - t) % 60)).padStart(2, '0')}</b>`);
+      };
+      const nextQ = () => { if (cur < nQ - 1) { cur++; confirmSubmit = false; renderQ(); api.sfx('click'); } else api.setHint('已是最后一题：核对答题卡后点击右下「交卷」按钮（连点两次确认）'); };
+      const prevQ = () => { if (cur > 0) { cur--; confirmSubmit = false; renderQ(); api.sfx('click'); } };
+      renderQ();
+      api.setHint('点击选项或按数字键 1-4 作答 · Enter 下一题 · M 标记本题 · 右侧答题卡任意跳题');
+      g._exam = {
+        get cur() { return cur; }, get t() { return t; }, setT(v) { t = v; }, answers, qs, nQ, limit: limitSec,
+        answerAllCorrect() { qs.forEach((q, i) => { answers[i] = q.type === 'choice' ? q.right : q.accept[0]; }); renderQ(); },
+        answerMostlyCorrect() { qs.forEach((q, i) => { answers[i] = i < nQ - 1 ? (q.type === 'choice' ? q.right : q.accept[0]) : (q.type === 'choice' ? (q.right + 1) % q.a.length : '错'); }); renderQ(); }
+      };
+      return {
+        onAct: a => {
+          if (g.phase !== 'run') return;
+          if (a.startsWith('exOpt:')) { const i = +a.slice(6); if (qs[cur].type === 'choice' && i < qs[cur].a.length) { answers[cur] = i; confirmSubmit = false; api.sfx('click'); renderQ(); } }
+          else if (a.startsWith('cell:')) { const i = +a.slice(5); if (i >= 0 && i < nQ) { cur = i; confirmSubmit = false; renderQ(); api.sfx('click'); } }
+          else if (a === 'examMark') { marked[cur] = !marked[cur]; confirmSubmit = false; renderQ(); api.sfx('click'); }
+          else if (a === 'examPrev' || a === 'left') prevQ();
+          else if (a === 'examNext' || a === 'right' || a === 'primary') nextQ();
+          else if (a === 'examSubmit') { if (!confirmSubmit) { confirmSubmit = true; renderQ(); api.setHint('二次确认已开启：再次点击「确认交卷」按钮正式提交，或点其他按钮取消'); } else submitExam(false); }
+          else if (a.startsWith('digit')) { const i = +a.slice(5); if (qs[cur].type === 'choice' && i >= 0 && i < qs[cur].a.length) { answers[cur] = i; confirmSubmit = false; api.sfx('click'); renderQ(); } }
+        },
+        mapKey: (code, down) => {
+          if (!down || g.phase !== 'run') return false;
+          if (code === 'Enter' || code === 'NumpadEnter') { nextQ(); return true; }
+          if (/^Digit[1-4]$/.test(code) || /^Numpad[1-4]$/.test(code)) { const i = +code.slice(-1) - 1; if (qs[cur].type === 'choice') { answers[cur] = i; confirmSubmit = false; api.sfx('click'); renderQ(); } return true; }
+          if (code === 'KeyM') { marked[cur] = !marked[cur]; renderQ(); return true; }
+          if (code === 'ArrowLeft') { prevQ(); return true; }
+          if (code === 'ArrowRight') { nextQ(); return true; }
+          return false;
+        },
+        onKey: code => { if (code === 'KeyM') { marked[cur] = !marked[cur]; renderQ(); } },
+        onFill: val => {
+          if (g.phase !== 'run') return;
+          answers[cur] = val; confirmSubmit = false;
+          const cb = api.el.querySelector('[data-ak="cell:' + cur + '"]');
+          if (cb) cb.classList.toggle('ans', String(val || '').trim().length > 0);
+        },
+        hint: () => {
+          if (g.phase !== 'run') return;
+          hintIdx = cur; hintHold = 8; renderQ();
+          api.setHint('提示：已在题干下方给出本题解析要点（选项绿框为正确方向），请自行作答');
+        },
+        update: dt => {
+          if (g.phase !== 'run') return;
+          t += dt;
+          if (hintHold > 0) { hintHold = Math.max(0, hintHold - dt); if (hintHold <= 0) api.setHint('点击选项或按数字键 1-4 作答 · Enter 下一题 · M 标记本题 · 右侧答题卡任意跳题'); }
+          const left = Math.max(0, limitSec - t), mm = Math.floor(left / 60), ss = Math.floor(left % 60);
+          const hudR = document.querySelector('#ak-layer .ak-hud-r');
+          if (hudR && (g.__sec !== ss || g.__min !== mm)) { g.__sec = ss; g.__min = mm; const ansCount = answers.filter((v, i) => qs[i].type === 'choice' ? typeof v === 'number' : (v != null && String(v).trim() !== '')).length; api.hud(`第 <b>${cur + 1}</b> / ${nQ} 题 · 已答 <b>${ansCount}</b>/${nQ}`, `剩余 <b style="color:${left < 30 ? '#f2a496' : '#f3e2b6'}">${mm}:${String(ss).padStart(2, '0')}</b>`); }
+          const bar = api.el.querySelector('.ak-ex-tbar');
+          if (bar) bar.style.width = (left / limitSec * 100).toFixed(2) + '%';
+          if (t >= limitSec) submitExam(true);
+        }
+      };
+    },
+    onFinish: () => { try { Fe(); } catch (e) {} },
+    resultMsg: r => {
+      const pass = lastScore >= 60;
+      const head = `<div style="margin:4px 0 6px;font-size:13px">${pass ? '恭喜达到及格线！成绩单已送入教务系统。' : '本次未达 60 分及格线，可回到课表再次补考。'}</div>`;
+      let rv = '';
+      if (examWrong.length) {
+        rv = `<div class="ak-exam-review">${examWrong.slice(0, 4).map(w => `<div class="rv-item"><b>第 ${w.no} 题</b> ${AkDEsc(w.q)}<br><span class="rv-bad">你的答案：${AkDEsc(w.yours)}</span>　<span class="rv-ok">参考：${AkDEsc(w.ra)}</span>${w.tip ? `<br><span style="color:#6d5e46">${AkDEsc(w.tip)}</span>` : ''}</div>`).join('')}${examWrong.length > 4 ? `<div style="margin-top:4px;color:#7a6a52">另有 ${examWrong.length - 4} 题解析请结合课堂笔记复习。</div>` : ''}</div>`;
+      } else rv = `<div style="font-size:12.5px;color:#2f6b48">十二题全部答对，卷面干净利落！</div>`;
+      return head + rv;
+    }
+  };
+  return AkOpen(cfg, r => {
+    if (!r) return;
+    try {
+      const sc = Math.max(0, Math.min(100, Math.round(r.pct != null ? r.pct : lastScore)));
+      if (sc >= 60) { try { AkCodexUnlock('ceremony_exam'); } catch (e) {} }
+      vm.examQueue = Array.isArray(queue) ? queue : [];
+      vm.examAt = vm.examQueue.length;
+      vm.examScore = sc;
+      vm.finishExam();
+      Fe();
+    } catch (e) {}
+  }) === true;
+}
+/* ---------- 毕业典礼：红毯序曲 → 拨穗礼 → 抛帽穿环 ---------- */
+function AkGraduation(cb) {
+  return AkOpen({
+    key: 'graduation', eyebrow: '礼堂 · 毕业典礼', title: '拨穗礼成 · 毕业三部曲', daily: 'graduation', passScore: 40,
+    desc: '礼堂铺好了红毯，校歌缓缓响起。先随校歌节拍走上红毯，再依次完成拨穗礼，最后和全班一起把学位帽抛向高空。',
+    campIntro: '三场仪式连贯进行：红毯节拍、台前拨穗、学位帽穿环。完成后校长将亲自宣布毕业纪念。',
+    skills: { slow: 2, hint: 2 }, coin: 60, codex: 'ceremony_grad', sealText: '毕业<br>礼成', doneTitle: '拨穗礼成 · 准予毕业',
+    stages: [
+      { kind: 'fall', short: '红毯序曲', title: '第一步 · 红毯入场校歌节拍', tag: '入场仪式', beats: 16, interval: .44, pattern: 'stairs', hint: '踏着校歌节拍走向礼堂台中 · D F J K / 1-4 或点击轨道', descShort: '礼堂铺好了红毯，踩准校歌节拍走到台前。' },
+      { kind: 'timing', short: '台前拨穗', title: '第二步 · 校长拨穗与领证', tag: '拨穗礼', rounds: 3, zone: .24, speed: .82, labels: ['台中站定，向校长微微鞠躬', '低头，请校长将流苏从右拨到左', '双手接过毕业证书并转身面向镜头'], btnLabel: '在此刻站定行礼（空格 / 点击）', backdrop: 'gala', descShort: '当光标进入金色区间时按下空格或点击按钮，完成庄重行礼。', paper: false },
+      { kind: 'serve', short: '抛帽穿环', title: '第三步 · 学位帽抛向金环', tag: '3D 抛帽礼', mode: 'ring', proj: 'cap', specs: [
+        { x: 0, y: 1.95, z: -6.4, R: 1.12, wind: 0, name: '正中金色花环' },
+        { x: -1.6, y: 2.35, z: -7.2, R: 1.06, wind: .22, name: '左侧彩带环' },
+        { x: 1.7, y: 2.65, z: -8.0, R: 1.04, wind: -.26, name: '右侧高空环' }
+      ], descShort: '抛出的学位帽穿过悬挂的金色花环，让毕业照定格在这一秒。' }
+    ],
+    resultMsg: r => `“拨穗礼成。从今天起，实验园就是你的母校了。”<br><span style="font-size:12px;color:#7a6b52">下一步将在校长见证下领取毕业纪念页与学位袍（毕业袍也会收入衣柜）。</span>`
+  }, r => { if (r && typeof cb === 'function') try { cb(r); } catch (e) {} }) === true;
+}
 const AK_FEST_CFG={
   spring:{kind:"order",title:"写春联 · 拼《元日》",desc:"把词卡按诗句顺序排好，红纸黑字才能贴上庙会的门。",prompt:"拼出王安石的《元日》",tiles:["爆竹声中一岁除","春风送暖入屠苏","千门万户曈曈日","总把新桃换旧符"]},
   lantern:{kind:"pick",title:"猜灯谜",desc:"花灯下的红纸条随风轻晃，猜中三题今年好运气。",items:[{q:"灯谜：十五个吊桶打水（打一成语）",a:["七上八下","井井有条","水深火热"],right:0,tip:"吊桶七上八下，形容心里忐忑。"},{q:"灯谜：一口咬掉牛尾巴（打一字）",a:["告","生","先"],right:0,tip:"“牛”去掉尾巴，加“口”就是“告”。"},{q:"灯谜：红公鸡，绿尾巴，身体钻到地底下（打一蔬菜）",a:["萝卜","辣椒","茄子"],right:0,tip:"红皮绿叶长在地里，是萝卜。"}],limit:20},
@@ -28401,22 +28623,208 @@ const AK_FEST_CFG={
   xmas:{kind:"rhythm",title:"铃儿响叮当",desc:"跟着铃铛的节拍摇响铃鼓 10 次。",beats:10,interval:.48}
 };
 function AkFestTitle(f){const c=f&&f.activity||{};const g=AK_FEST_CFG[f&&f.id];return (g&&g.title)||(c.eyebrow||"节日活动")}
-function AkFest(f,cb){
-  const id=f&&f.id||"";const base=AK_FEST_CFG[id];
-  if(!base)return false;
-  const nm=(f&&f.name)||"节日";
-  const cfg=Object.assign({},base);
-  const c=f&&f.activity||{};
-  cfg.key="fest_"+id;cfg.eyebrow=`${c.eyebrow||nm}`;cfg.title=base.title||`${nm} · 小游戏`;cfg.coin=r=>30+r.stars*10;cfg.fest=true;cfg.daily="fest";
-  cfg.resultMsg=(r)=>r.stars>=3?`太棒了！${nm}的活动你拿到了满星，拿到了节日限定纪念。`:`${nm}活动完成，节日气氛更浓了。`;
-  return AkOpen(cfg,r=>{if(typeof cb==="function")try{cb(r||null)}catch(e){}});
+function AkDFestStages(id, base, nm) {
+  const tilesOrder = (arr, prompt) => ({ kind: 'order', tiles: arr.slice(), prompt: prompt || '按正确顺序依次点选卡片', limit: 45, paper: true });
+  const pickQ = (items, limit, short, title, desc) => ({ kind: 'pick', short, title, tag: '节庆问答', items: items.slice(), limit: limit || 20, paper: true, descShort: desc });
+  const sortG = (groups, short, title, desc) => ({ kind: 'sort', short, title, tag: '分类巧手', groups, limit: 65, itemLimit: 8.5, descShort: desc });
+  const gr = (name, arr, gtip) => ({ name, tip: gtip || '', items: arr.map(x => { if (typeof x === 'string') return { label: x, tip: gtip || '' }; if (Array.isArray(x)) return { label: x[0], tip: x[1] || '' }; return { label: x.label || String(x), tip: x.tip || gtip || '' }; }) });
+  if (id === 'spring') {
+    return [
+      { kind: 'stk', short: '手写福字', title: '第一关 · 红纸写福迎春', tag: '书法送福', glyph: '福', sealChar: '春', limit: 65, hint: '在红纸上描出「福」字，写好后点「落款盖章」 · E 看示范笔法', descShort: '铺一张洒金红纸，认认真真写一个饱满的「福」字。' },
+      tilesOrder(base.tiles, base.prompt || '拼出王安石《元日》')
+    ];
+  }
+  if (id === 'lantern') {
+    return [
+      pickQ(base.items.concat([
+        AkMkQ('灯谜：画时圆，写时方，冬时短，夏时长（打一字）', '日', ['月', '田', '口'], '「日」画起来圆，写出来方；冬天日照短，夏天日照长。'),
+        AkMkQ('灯谜：千里相逢（打一字）', '重', ['多', '出', '林'], '「千」与「里」相逢合成「重」字。')
+      ]), 20, '灯下猜谜', '第一关 · 花灯长廊猜灯谜', '红纸条下藏着字谜，开动想象力连猜五题。'),
+      sortG([
+        gr('黑芝麻馅', ['黑芝麻 · 油润流心', '炒熟黑芝麻碾碎拌糖', '黑芝麻核桃馅'], '以黑芝麻为主要原料'),
+        gr('花生碎馅', ['炒花生米去衣捣碎', '花生碎拌红糖', '花生仁酥香馅']),
+        gr('豆沙馅', ['红小豆煮烂炒沙', '绵密红豆沙', '赤豆沙芯子'])
+      ], '汤圆分馅', '第二关 · 汤圆馅料分装台', '生活服务中心的师傅请你把包汤圆的三种馅料分别归盆。')
+    ];
+  }
+  if (id === 'womens') {
+    return [
+      sortG([
+        gr('鲜花花材', ['粉红康乃馨花束', '白色满天星配花', '香槟色玫瑰单枝']),
+        gr('包装材料', ['雾面防水包装纸', '香槟金丝带卷', '牛皮包装纸与贺卡']),
+        gr('花店工具', ['不锈钢花艺剪', '可降解花泥块', '花茎保鲜剂小瓶'])
+      ], '花材与工具分类', '第一关 · 布置插花工作台', '花店社团准备了满满一桌物料，先把花材、包装纸和工具各归各位。'),
+      { kind: 'timing', short: '插花献礼', title: '第二关 · 插花献礼定格', tag: '插花手礼', rounds: 3, zone: .24, speed: .88, labels: base.labels || ['第一枝：康乃馨稳稳插在花泥正中', '第二枝：满天星错落点缀四周', '第三枝：系上写有祝福的丝带卡片'], btnLabel: '落枝定型（空格 / 点击）', descShort: '光标滑入金色区间时按下，花枝才能插得端正漂亮。' }
+    ];
+  }
+  if (id === 'tree') {
+    return [
+      tilesOrder(['挖坑整地', '扶苗入坑', '培土压实', '提水浇透', '悬挂认养牌'], '按种树先后顺序排好五道工序'),
+      { kind: 'aim', short: '浇水护苗', title: '第二关 · 给小树苗浇水', tag: '护绿行动', hits: 6, mark: '水', label: '水珠', limit: 20, hint: '移动鼠标直接点击出现的「水」珠目标（也可用空格命中高亮目标）', descShort: '拎起洒水壶，点中飞溅的水珠把树根浇透。' }
+    ];
+  }
+  if (id === 'qingming') {
+    return [
+      tilesOrder(base.tiles, base.prompt || '拼出杜牧《清明》'),
+      pickQ([
+        AkMkQ('杜牧《清明》中「借问酒家何处有」的下一句是？', '牧童遥指杏花村', ['春风送暖入屠苏', '路上行人欲断魂', '不及汪伦送我情'], '全诗：清明时节雨纷纷，路上行人欲断魂。借问酒家何处有，牧童遥指杏花村。'),
+        AkMkQ('清明时节江南一带常吃的绿色团子叫什么？', '青团', ['粽子', '汤圆', '月饼'], '青团用艾草或鼠曲草汁和糯米粉制成，是清明时令点心。'),
+        AkMkQ('关于清明，下列说法正确的是？', '既是二十四节气之一，也是传统节日', ['只在正月十五举行', '专门放烟花的节日', '只在夏季出现'], '清明兼具节气与祭祖踏青节日的双重内涵；校内清明诗会当天不安排烟花。')
+      ], 20, '清明诗会常识', '第二关 · 诗会与踏青雅集', '拼好诗以后，再和同学聊聊清明节的来历与习俗。')
+    ];
+  }
+  if (id === 'labor') {
+    return [
+      sortG([
+        gr('清洁扫除', ['长柄竹扫帚', '拧水拖把', '玻璃刮水器']),
+        gr('园艺养护', ['园艺小花铲', '果树修枝剪', '手持洒水壶']),
+        gr('维修工具', ['羊角铁锤', '活动扳手', '十字螺丝刀'])
+      ], '工具归位', '第一关 · 劳技教室工具归位', '值日工具柜乱了，把清洁、园艺和维修工具分门别类放回去。'),
+      { kind: 'timing', short: '劳动最光荣', title: '第二关 · 值日劳动接力', tag: '动手实践', rounds: 3, zone: .23, speed: .92, labels: ['擦窗：趁水痕未干一刮到底', '扫地：一簸箕收净纸屑尘土', '浇花：对准根部细细浇透'], btnLabel: '利落完成这一步（空格 / 点击）', descShort: '跟着劳动节奏在金色区间出手，动作干净利落。' }
+    ];
+  }
+  if (id === 'youth') {
+    return [
+      { kind: 'fall', short: '青春鼓点', title: '第一关 · 青春进行曲鼓点', tag: '五四节拍', beats: 16, interval: .42, pattern: 'stairs', hint: '跟随进行曲鼓点按键 · D F J K / 数字键 1-4', descShort: '礼堂前的青春歌会开场，跟着鼓点踏出昂扬的节奏。' },
+      pickQ([
+        AkMkQ('五四运动爆发于哪一年？', '1919 年', ['1911 年', '1921 年', '1949 年'], '1919 年 5 月 4 日，北京青年学生掀起五四爱国运动。'),
+        AkMkQ('新文化运动高举的两大旗帜是？', '民主与科学', ['自强与求富', '扶清与灭洋', '实业与救国'], '新文化运动提倡民主（德先生）与科学（赛先生）。'),
+        AkMkQ('五四运动首先爆发于哪座城市？', '北京', ['上海', '南京', '武汉'], '五四运动首先由北京学生发起，随后扩展到全国。')
+      ], 20, '五四青年知多少', '第二关 · 五四记忆问答', '青春与理想同行，答一答这段值得铭记的历史。')
+    ];
+  }
+  if (id === 'gaokao') {
+    return [
+      { kind: 'charge', short: '出征敲钟', title: '第一关 · 誓师出征敲铜钟', tag: '蓄力鸣钟', rounds: 3, zone: .2, speed: .82, labels: ['第一响：沉心静气，不骄不躁', '第二响：稳扎稳打，厚积薄发', '第三响：全力以赴，旗开得胜'], btnLabel: '按住蓄力 · 进入金区松开鸣钟', descShort: '按住空格或按钮蓄力，当力度升到金色区间时松开敲响铜钟。' },
+      tilesOrder(['先通览全卷心中有数', '先易后难从容作答', '标记疑题回头再查', '核对姓名题号再交卷'], '按科学的应考节奏排列这四步')
+    ];
+  }
+  if (id === 'duanwu') {
+    return [
+      sortG([
+        gr('粽叶与捆绳', ['宽大箬竹叶', '清香芦苇叶', '捆粽棉线绳']),
+        gr('糯米与杂粮', ['圆粒白糯米', '红小豆与绿豆', '黑米杂粮米']),
+        gr('馅料配料', ['蜜红枣与豆沙', '咸蛋黄块', '腌制五花肉丁'])
+      ], '包粽备料', '第一关 · 端午包粽备料台', '食堂包粽子大赛开始前，先把粽叶捆绳、米料和馅心分好。'),
+      { kind: 'rhythm', short: '龙舟鼓点', title: '第二关 · 龙舟竞渡鼓点', tag: '鼓点齐桨', beats: 12, interval: .38, window: .14, labels: ['鼓声起：整齐下桨', '鼓点急：齐心冲刺', '桡手听鼓，节奏不乱'], hint: '光圈缩到最小时敲鼓合拍（空格 / 点击按钮）', descShort: '鼓点越密，船桨越要齐。光圈缩至最小时按空格或点击合拍。' }
+    ];
+  }
+  if (id === 'kids') {
+    return [
+      { kind: 'serve', short: '游园套圈', title: '第一关 · 3D 游园套圈赢奖品', tag: '套圈游戏', mode: 'peg', proj: 'ring', descShort: '礼堂外游园会摆好了木桩奖品，甩出圆环套中木桩！' },
+      sortG([
+        gr('游戏奖品', ['卡通贴纸包', '笔记本与中性笔', '迷你拼装积木']),
+        gr('装饰道具', ['彩色拉旗串', '五角星气球', '荧光手环']),
+        gr('茶点补给', ['小袋饼干', '盒装果汁', '山楂片零食'])
+      ], '游园物资整理', '第二关 · 游园摊位物资整理', '套完圈来帮忙整理摊位：奖品、装饰和茶点分别装箱。')
+    ];
+  }
+  if (id === 'school') {
+    return [
+      sortG([
+        gr('引导标识', ['校友签到处立牌', '礼堂座位分区牌', '校园参观路线图']),
+        gr('会务文具', ['签到签字笔', '嘉宾姓名桌签', '会场流程手册']),
+        gr('纪念礼品', ['校徽纪念章', '校园风景明信片', '定制帆布袋'])
+      ], '校庆物料分装', '第一关 · 校庆会务物资分装', '校友返校日快到了，把引导牌、会务文具和纪念品分箱装好。'),
+      pickQ(typeof AK_HIST_BANK !== 'undefined' ? AkPoiBankPool(AK_HIST_BANK, 4) : [{ q: '辽宁省实验中学创建于哪一年？', a: ['1949 年', '1931 年', '1978 年'], right: 0, tip: '学校创建于 1949 年。' }], 20, '校史知多少', '第二关 · 校庆校史快答', '远道而来的校友考考你：关于母校，这些故事你还记得吗？')
+    ];
+  }
+  if (id === 'teacher') {
+    return [
+      pickQ(base.items || [
+        AkMkQ('我国教师节是哪一天？', '9 月 10 日', ['9 月 1 日', '10 月 1 日', '5 月 4 日'], '每年的 9 月 10 日是我国教师节。')
+      ], 20, '尊师问答', '第一关 · 尊师知礼小问答', base.desc || '教师节到了，先答一题尊师小知识。'),
+      { kind: 'timing', short: '献花致意', title: '第二关 · 献花与鞠躬时刻', tag: '感恩献礼', rounds: 3, zone: .24, speed: .86, labels: ['双手捧起花束走到讲台前', '微微鞠躬道一声：老师您辛苦了', '把花递到老师手中并合影'], btnLabel: '恰当时刻献花（空格 / 点击）', descShort: '光标进入金色区间时献花，表达最真挚的感谢。' }
+    ];
+  }
+  if (id === 'midautumn') {
+    return [
+      sortG([
+        gr('饼皮原料', ['中筋面粉', '转化糖浆', '枧水几滴']),
+        gr('经典馅料', ['莲蓉蛋黄', '细腻红豆沙', '五仁坚果碎']),
+        gr('烘烤器具', ['家用电烤箱', '不粘烤盘', '羊毛刷蛋液刷'])
+      ], '月饼工坊备料', '第一关 · 手工月饼工坊备料', '烘焙社开做中秋月饼，把饼皮原料、馅料和烘烤器具分开摆好。'),
+      { kind: 'timing', short: '烘烤火候', title: '第二关 · 月饼烘烤看火候', tag: '火候掌控', rounds: 3, zone: .23, speed: .88, labels: ['第一次入炉：高温把饼皮烤定型', '取出刷蛋液：薄薄一层光泽正好', '再次入炉：烤到金黄油亮出炉'], btnLabel: '把握火候（空格 / 点击）', descShort: '月饼烤得好不好全看火候时机，光标进入金区时操作。' }
+    ];
+  }
+  if (id === 'national') {
+    return [
+      pickQ(base.items || [
+        AkMkQ('中华人民共和国成立于哪一年哪一天？', '1949 年 10 月 1 日', ['1949 年 1 月 1 日', '1921 年 7 月 1 日', '1978 年 12 月 18 日'], '1949 年 10 月 1 日中华人民共和国成立，这一天成为国庆日。')
+      ], 20, '国庆知识问答', '第一关 · 国庆知识问答', base.desc || '国庆佳节，先答几道必知的常识题。'),
+      { kind: 'fall', short: '烟花节拍', title: '第二关 · 夜空烟花节拍', tag: '庆典节拍', beats: 16, interval: .4, pattern: 'stairs', hint: '跟着礼花绽放的节奏敲击节拍 · D F J K / 1-4', backdrop: 'gala', descShort: '校园夜空升起绚烂烟花，跟着绽放节奏一起鼓掌喝彩。' }
+    ];
+  }
+  if (id === 'xmas') {
+    return [
+      { kind: 'fall', short: '铃儿响叮当', title: '第一关 · 铃儿响叮当谱面', tag: '冬日旋律', beats: 14, interval: .42, pattern: 'stream', hint: '跟着清脆铃音敲击音符 · D F J K / 1-4', descShort: base.desc || '熟悉的冬日旋律响起，跟着铃音节奏按键。' },
+      sortG([
+        gr('树上挂饰', ['红金圣诞球', '银色小铃铛', '毛线小雪人挂饰']),
+        gr('灯光彩带', ['暖黄灯串', '彩色镭射拉花', '星星灯牌']),
+        gr('礼物包装', ['牛皮礼盒', '红丝带蝴蝶结', '雪花包装纸'])
+      ], '冬日装饰分类', '第二关 · 冬日长廊装饰分类', '把挂饰、灯串拉花和礼物包装材料分箱，布置漂亮的冬日长廊。')
+    ];
+  }
+  return [
+    { kind: 'timing', short: '节庆时刻', title: `${nm} · 把握时机`, rounds: 3, zone: .24, speed: .88, labels: ['准备开始', '稳稳把握', '圆满收尾'] },
+    pickQ(base.items || [{ q: '活动开始了，怎么做最好？', a: ['认真参与，享受过程', '直接离开', '大声喧哗'], right: 0, tip: '认真参与才能收获快乐。' }], 20, '趣味问答', `${nm} · 趣味问答`, base.desc || '')
+  ];
 }
-/* ---------- 元旦联欢晚会 ---------- */
-function AkGala(cb){
-  return AkOpen({kind:"rhythm",key:"gala",eyebrow:"礼堂 · 元旦联欢晚会",title:"走进晚会现场",desc:"灯光暗下来，鼓点响起来。跟着每个节目的节奏，为台上鼓掌和声。",beats:8,interval:.52,labels:["开场鼓 · 校鼓号队","合唱《森林之歌》","相声《期末总动员》","街舞《雪落实验园》","民乐合奏《赛马》","教师合唱《明天会更好》","全体合唱《难忘今宵》","掌声谢幕"],coin:r=>40+r.stars*10,daily:"gala",resultMsg:(r)=>r.stars>=3?"全场起立鼓掌，今年的联欢会太精彩了！":"晚会落幕，礼堂里还回荡着掌声。"},r=>{try{if(r&&typeof cb==="function")cb(r)}catch(e){}});
+function AkDFestSeals() {
+  return { spring: '新春<br>纳福', lantern: '元宵<br>灯彩', womens: '致敬<br>芳华', tree: '植绿<br>成荫', qingming: '气清<br>景明', labor: '劳动<br>光荣', youth: '青春<br>担当', gaokao: '金榜<br>题名', duanwu: '端午<br>安康', kids: '童心<br>飞扬', school: '校庆<br>同欢', teacher: '师恩<br>难忘', midautumn: '中秋<br>团圆', national: '国泰<br>民安', xmas: '冬日<br>欢歌' };
 }
+function AkFest(f, cb) {
+  const id = f && f.id || '';
+  const base = AK_FEST_CFG[id];
+  if (!base) return false;
+  const nm = (f && f.name) || '节日', c = (f && f.activity) || {};
+  const stages = AkDFestStages(id, base, nm);
+  const seals = AkDFestSeals();
+  const cfg = {
+    stages, key: 'fest_' + id, eyebrow: c.eyebrow || nm, title: base.title || (nm + ' · 小游戏'),
+    campIntro: `${nm}专场包含「${stages[0].short}」与「${stages[1].short}」两个环节，凝神与提示次数全程共享，完成后发放节日限定纪念。`,
+    coin: r => 30 + r.stars * 10, fest: true, daily: 'fest', passScore: 40, skills: { slow: 2, hint: 2 },
+    codex: 'fest_' + id, sealText: seals[id] || '节庆<br>纪念', doneTitle: `${nm} · 活动圆满完成`,
+    onFinish: () => {
+      try {
+        if (!Array.isArray(X.festsSeen)) X.festsSeen = [];
+        if (!X.festsSeen.includes(id)) X.festsSeen.push(id);
+        Fe();
+      } catch (e) {}
+    },
+    resultMsg: r => `${nm}的两项活动都完成了！${r.stars >= 3 ? '表现十分亮眼，节日纪念章熠熠生辉。' : r.stars >= 1 ? '校园里的节日气氛因你更浓了一分。' : '重在参与，节日开心最重要。'}${c.result ? '<br><span style="font-size:12px;color:#7a6b52">' + AkDEsc(c.result) + '</span>' : ''}`
+  };
+  return AkOpen(cfg, r => { if (typeof cb === 'function') try { cb(r || null); } catch (e) {} }) === true;
+}
+/* ---------- 元旦联欢晚会：六个真实节目串烧 + 跨年鸣钟 ---------- */
+function AkGala(cb) {
+  return AkOpen({
+    key: 'gala', eyebrow: '礼堂 · 元旦联欢晚会', title: '今夜星光 · 元旦联欢晚会', daily: 'gala', passScore: 40,
+    desc: '礼堂灯光暗下来，追光打向舞台。六个节目轮番登场，用节拍、反应与默契陪台上的演员一起把这台晚会撑起来。',
+    campIntro: '六个节目连贯演出：鼓号开场、合唱、相声、街舞、民乐《赛马》与教师压轴合唱跨年敲钟。凝神与提示次数全场共享。',
+    skills: { slow: 3, hint: 3 }, coin: r => 40 + r.stars * 10,
+    codex: r => (r && r.stars >= 2) ? ['ceremony_gala', 'map_snow'] : ['map_snow'],
+    sealText: '元旦<br>联欢', doneTitle: '晚会落幕 · 新年快乐',
+    stages: [
+      { kind: 'fall', short: '开场鼓', title: '第一幕 · 开场鼓 · 校鼓号队', tag: '开场鼓', beats: 16, interval: .4, pattern: 'stairs', descShort: '校鼓号队吹响开场号，鼓点密集有力，踩准鼓点喝彩！' },
+      { kind: 'rhythm', short: '森林之歌', title: '第二幕 · 合唱《森林之歌》', tag: '合唱和声', beats: 10, interval: .56, window: .15, labels: ['声部进入：轻轻哼唱', '旋律舒展：用心和声', '尾声渐弱：留住余韵'], backdrop: 'gala', hint: '光圈缩到最小时按空格或点击按钮踏准合唱节拍', descShort: '校合唱团唱起《森林之歌》，在光圈最小的时候加入和声。' },
+      { kind: 'pick', short: '相声包袱', title: '第三幕 · 相声《期末总动员》', tag: '捧哏接梗', limit: 18, paper: true, items: [
+        AkMkQ('甲：“我这学期复习可扎实了，倒背如流！”乙作为捧哏，最妙的一句接话是？', '“那你先正着背一遍我听听？”', ['“天气今天真不错。”', '“食堂的饭真好吃。”', '“我们要认真听讲。”'], '相声捧哏讲究「接得住、翻得巧」，一句拆台反诘立刻抖响包袱。'),
+        AkMkQ('甲：“闹钟响了三遍我才起。”乙捧哏接“闹钟响三遍，你干啥了？”甲最自然的回答是？', '“我把它按了，继续睡。”', ['“我立刻起床跑步五公里。”', '“我把闹钟修好了。”', '“我夸它声音真响亮。”'], '顺着生活反差抖包袱，前一句越理直气壮，后一句越出效果。'),
+        AkMkQ('甲夸海口：“这次数学我闭着眼都能考满分！”乙怎样捧哏最幽默？', '“你先把眼睁开，别把答题卡涂串行了。”', ['“祝你身体健康。”', '“今天作业留得真少。”', '“咱们一起鼓掌吧。”'], '用「涂串行」这种考场真实细节拆台，既生活化又安全幽默。'),
+        AkMkQ('一段校园相声收尾谢幕时，两位演员最标准的动作是？', '一起向观众鞠躬致谢', ['转身直接走下后台', '互相埋怨对方忘词', '在台上大声争吵'], '相声演员说完一段共同鞠躬谢幕，是剧场的基本礼仪。')
+      ], descShort: '相声讲究「三分逗七分捧」，替台下的观众接住梗、点破包袱。' },
+      { kind: 'fall', short: '雪落实验园', title: '第四幕 · 街舞《雪落实验园》', tag: '街舞快闪', beats: 20, interval: .34, pattern: 'syncop', descShort: '街舞社的地板动作配雪花灯光，切分节拍更紧凑，盯准落线再出手！' },
+      { kind: 'rhythm', short: '民乐赛马', title: '第五幕 · 民乐合奏《赛马》', tag: '奔腾弓弦', beats: 14, interval: .36, window: .13, labels: ['骏马起步：弓弦渐急', '草原奔腾：快弓齐奏', '冲刺终章：一曲收住'], backdrop: 'gala', hint: '马蹄声急，光圈缩至最小时快速击拍（空格 / 点击）', descShort: '校民乐团二胡齐奏《赛马》，快弓如马蹄飞驰，跟紧急促的拍点！' },
+      { kind: 'charge', short: '明天会更好', title: '第六幕 · 教师合唱与跨年鸣钟', tag: '跨年倒数', rounds: 3, zone: .2, speed: .78, labels: ['第一声钟：敬这一年的勤勉', '第二声钟：敬身边的师友', '第三声钟：新年快乐，明天会更好！'], btnLabel: '按住蓄力 · 金区松手敲响新年钟', backdrop: 'gala', descShort: '教师合唱《明天会更好》进入尾声，全场一起倒数，蓄力敲响三声新年钟。' }
+    ],
+    onFinish: () => { try { if (!X.newyear) { X.newyear = true; Fe(); Hn(); } } catch (e) {} },
+    resultMsg: r => r.stars >= 3 ? '全场起立鼓掌，礼堂上空响起新年的钟声——这台联欢会太精彩了！' : '最后一个音符落下，礼堂里回荡着经久不息的掌声。新年快乐！'
+  }, r => { try { if (r && typeof cb === 'function') cb(r); } catch (e) {} }) === true;
+}
+/* AKD_BLOCK_END */
 
-try{AkNorm(X);AkDailyEnsure();if(new URLSearchParams(location.search).has("debug"))window.__akTest={open:AkOpen,poi:AkTryPoi,cat:AkCat,course:AkCourse,fest:AkFest,gala:AkGala,exam:AkExam,grad:AkGraduation,daily:AkDaily,ensure:AkDailyEnsure,talk:AkTalk,fish:AkFishCatch,festCfg:AK_FEST_CFG,courses:fs,fests:FEST39,get ny39(){return ny39},get inst(){return AkInst}};}catch(e){}
+try{AkNorm(X);AkDailyEnsure();if(new URLSearchParams(location.search).has("debug"))window.__akTest={open:AkOpen,poi:AkTryPoi,cat:AkCat,course:AkCourse,fest:AkFest,gala:AkGala,exam:AkExam,grad:AkGraduation,daily:AkDaily,ensure:AkDailyEnsure,talk:AkTalk,fish:AkFishCatch,festCfg:AK_FEST_CFG,courses:fs,fests:FEST39,codexList:AK_CODEX,get ny39(){return ny39},get inst(){return AkInst}};}catch(e){}
 
 let ny39=null;
 function renderCampusFrame(o=performance.now()){eyeTime25.value=o*.001;if($e)leaveCover();const t=jx();if(o-xr<t)return;const elapsed=(o-xr)*.001;xr=o;const e=elapsed>0&&elapsed<.65?elapsed:1/60,n=Math.min(.18,e);xgpFrame(n);if($e&&!wasIn23){wasIn23=!0;if(activeQuality==="cine"&&!recoveryMode)setCineEnv23(true);settle23=Math.max(settle23,performance.now()+4500);mr=0;$l=0}else if(!$e)wasIn23=!1;if(elapsed>.45){mr=0;$l=0;hitSum23+=elapsed;if(++hitRun23>=4){const i=hitRun23/hitSum23;hitRun23=0;hitSum23=0;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`)}}else{hitRun23=0;hitSum23=0;if(mr+=elapsed>0?elapsed:e,$l+=1,mr>=.5&&$l>=6){const i=$l/mr;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`),mr=0,$l=0}}const showingCover=va&&!$e&&!Br("start").classList.contains("hidden");if(va&&!$e&&!showingCover)Gs+=n*.018,Ke.position.set(Vs.x+Math.sin(Gs)*Aa,214+Math.sin(Gs*.8)*6,Vs.z+Math.cos(Gs)*Aa),Ke.lookAt(Vs);else if($e&&nt&&B){Xl+=n;daily45(n);const i=we?.active??null,s=B.paused||B.photoOpen;i?(we?.update(s?1e-4:n,Ke),nt&&i.kind!=="swallow"&&nt.rideOn(i.kind,i.position.x,i.position.y,i.position.z,i.yaw,(we?.viewMode??0)===0&&i.kind!=="car",s?1e-4:n)):s?(we?.updateIdle(1e-4),nt.update(1e-4)):(we?.updateIdle(n),advancePlayer19(nt,n)),tf?.update(s?0:n),patrol23?.update(s?0:n),Vn?.update(n,Xl),Gn?.update(n),Ws?.update(n),Vr?.update(n,nt.position.x,nt.position.z),Zn?.update(n),ny39?.update(n),B.setRiding(i?i.spec.name:null,we?.speedKmh??0,i?.flying??!1,i?.flying?i.position.y:null),Zn?.active||xf(),ql-=n,ql<=0&&(ql=1,ef());const a=i??nt;if(B.update(n),B.updateLabels(Ke,n),(mapTime25+=n,mapTime25>=(load25?.092:.05)&&(B.updateMap(a,mapTime25,we?.vehicles.filter(v=>!v.slot32||v===we.active)??[],Vn?Vn.remainingBadges:[]),mapTime25=0)),Wl-=n,Wl<=0&&(Wl=.3,Zx()),!s){if(Ca){const r=Math.hypot(a.position.x-jd,a.position.z-Jd);r<4&&(i?X.ride+=r:ya||(X.walk+=r))}if(jd=a.position.x,Jd=a.position.z,Ca=!0,Vn){const r=Vn.collectNear(a.position.x,a.position.z);r&&(X.badges.includes(r.id)||X.badges.push(r.id),B.toast("校徽印章 +1",`${r.name} · ${r.place}`,2800),Je.sfx("award"),Fe(),Hn());const l=Vn.sightingNear(a.position.x,a.position.z,X.birds);l&&!X.birds.includes(l.id)&&(X.birds.push(l.id),B.toast("校园鸟图鉴 +1",`${l.name} · ${l.desc}`,3200),Je.sfx("ok"),Fe(),Hn())}}Vl-=n,Vl<=0&&(Vl=1.2,Hn()),Hl-=n,Hl<=0&&(Hl=5,ns(),Fe())}$t.update(n,Ke.position),vf(n),un&&(Ar-=n,Ar<=0&&(Ar=30,$t.applyLiveTime(mpEnvDate()),Oe?.setNight($t.night),_i()),Cr-=n,Cr<=0&&(Cr=600,!mpEnvGuest&&Dx())),!un&&mpEnvGlobal&&mpEnvGlobalTick(n),Oe?.tickWind(Xl),Oe&&(Oe.setNight($t.night),Oe.setWet($t.wetness),Oe.setSnow($t.snowAmount),Oe.updateLampLights(Ke.position.x,Ke.position.z,$t.night)),we?.setNight($t.night),Je.update(n),B&&B.labelRenderer.render(hn,Ke);
