@@ -14,7 +14,7 @@ const css45=document.createElement('style');css45.textContent=`
 `;document.head.appendChild(css45);
 function node45(tag,id){let el=document.createElement(tag);el.id=id;document.body.appendChild(el);return el}
 const more45=node45('button','more45'),stat45=node45('output','stat45');
-more45.textContent=Cn?"室内漫游 / 设置":"室内漫游 / 设置 · F2";more45.hidden=stat45.hidden=true;
+more45.textContent=Cn?"探索设置":"探索设置 · F2";more45.hidden=stat45.hidden=true;
 let frames45=0,last45=0;
 function stats45(now){
  frames45++;if(now-last45<500)return;
@@ -48,8 +48,6 @@ function open45(){
   try{localStorage.setItem('campus.options45',JSON.stringify(opt45))}catch{}
   version45++;next45=0;refreshMix46();motionScale46=1;if(old!==opt45.tex)releaseHD45();if(oldTaa!==opt45.taa&&cine33){cine33.dispose();cine33=null}Hr(ultra23?"ultra":activeQuality);p.close()
  };
- for(const b of p.querySelectorAll('[data-room]'))b.onclick=()=>{p.close();goIndoor48(b.dataset.room)};
- const exit=p.querySelector('[data-exit-room]');if(exit)exit.onclick=()=>{p.close();exitIndoor48()};
  p.showModal()
 }
 more45.onclick=open45;
@@ -64,7 +62,7 @@ window.addEventListener('blur',()=>{if(room45)room45.keys={}});
 // Portal-aware movement, with unchanged mode simulation and original network positions.
 function sharedMenu48(){
  const r=nt&&indoorRoom48(nt.position.x,nt.position.z);
- if(r)return '<p>\u5f53\u524d\u5ba4\u5185\uff1a'+r.name+'</p><button data-exit-room="1">\u8fd4\u56de\u6821\u56ed</button><p>\u5bf9\u6218\u65f6\u8bf7\u56de\u5230\u5ba4\u5185\u5165\u53e3\uff0c\u518d\u9000\u51fa\u3002</p>';
+ if(r)return '<p>'+r.name+' · '+ '走到出口直接出门。'+'</p>';
  const p=nt.position;
- return '<p>\u9009\u62e9\u5efa\u7b51\uff0c\u73b0\u6709\u6a21\u5f0f\u7ee7\u7eed\u8fd0\u884c\u3002\u5bf9\u6218\u4e2d\u9700\u9760\u8fd1\u5efa\u7b51\u5165\u53e3\uff0c\u4e0d\u8de8\u5730\u56fe\u4f20\u9001\u3002</p>'+sharedRooms48.map(q=>'<button data-room="'+q.id+'">'+q.name+(tag21?' ('+Math.round(Math.hypot(p.x-q.anchor.x,p.z-q.anchor.z))+'m)':'')+'</button>').join('');
+ return '<p>'+ '走到建筑标有入口的门口，直接走进去。各模式均支持。'+'</p>'+sharedRooms48.map(q=>'<span style="display:inline-block;margin:4px 6px">'+q.name+' '+Math.round(Math.hypot(p.x-q.anchor.x,p.z-q.anchor.z))+'m</span>').join('');
 }

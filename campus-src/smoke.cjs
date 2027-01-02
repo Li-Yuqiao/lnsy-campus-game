@@ -14,6 +14,16 @@ code+='\nif(!va)throw Error("boot failed");console.log("loaded",hn.children.leng
 code+='\n'+String.raw`
 {
  const check=(b,label)=>{if(!b)throw Error(label)};
+ const walkIn=r=>{
+  const p=doorPoint48(r.anchor,1.4);nt.enabled=true;nt.place(p.x,p.z,r.anchor.yaw);nt.keys.add('KeyW');
+  for(let i=0;i<130&&!indoorRoom48(nt.position.x,nt.position.z);i++)advancePlayer19(nt,.018);
+  const result=indoorRoom48(nt.position.x,nt.position.z)===r;nt.resetInput();return result
+ };
+ const walkOut=r=>{
+  const p=world48(r,0,10.05);nt.enabled=true;nt.place(p.x,p.z,r.yaw+Math.PI);nt.keys.add('KeyW');
+  for(let i=0;i<130&&indoorRoom48(nt.position.x,nt.position.z)===r;i++)advancePlayer19(nt,.018);
+  const result=!indoorRoom48(nt.position.x,nt.position.z);nt.resetInput();return result
+ };
  Object.defineProperty(B,'paused',{value:false,configurable:true});Object.defineProperty(B,'photoOpen',{value:false,configurable:true});
  check(sharedRooms48.length===6,'six shared physical rooms');
  for(const r of sharedRooms48){
@@ -25,12 +35,12 @@ code+='\n'+String.raw`
   const inside=roomSpawn48(r,r.spawn,4);
   check(inside&&indoorRoom48(inside.x,inside.z)===r,'indoor opponent spawn');
   nt.place(r.anchor.x,r.anchor.z,r.anchor.yaw);nt.enabled=true;
-  check(goIndoor48(r.id),'enter in free roam '+r.id+' '+JSON.stringify([nt.enabled,nt.onGround,nt.parachuting,!!we.active,!!Zn.active,B.paused,B.photoOpen,!!tag21]));
+  check(walkIn(r),'walk enters in free roam '+r.id+' '+JSON.stringify([nt.position.x,nt.position.z,r.anchor]));
   check(indoorRoom48(nt.position.x,nt.position.z)===r&&r.root.visible,'shared scene visible');
   const startLocal=local48(r,nt.position.x,nt.position.z);
   nt.keys.add('KeyW');for(let j=0;j<90;j++)advancePlayer19(nt,.018);nt.resetInput();
   check(local48(r,nt.position.x,nt.position.z).z<startLocal.z-.3&&indoorRoom48(nt.position.x,nt.position.z)===r,'normal player walks indoors '+r.id);
-  check(exitIndoor48()&&Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z)<.02,'exit without teleport');
+  check(walkOut(r)&&Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z)<2,'walk exits with no key '+r.id);
  }
  console.log('PASS six shared rooms, doors, walls, entry and exit',sharedRooms48.map(r=>[r.id,r.anchor.x,r.anchor.z,r.base]));
  {
@@ -126,14 +136,25 @@ console.log("PASS battle",packets.length,packets.filter(x=>x.d?.t==="st").length
 code+='\n'+String.raw`
 {
  const ok=(c,msg)=>{if(!c)throw Error(msg)},r=sharedRooms48.find(q=>q.name===names45[5]),a=r.anchor;
+ const walkIn=r=>{
+  const p=doorPoint48(r.anchor,1.4);nt.enabled=true;nt.place(p.x,p.z,r.anchor.yaw);nt.keys.add('KeyW');
+  for(let i=0;i<130&&!indoorRoom48(nt.position.x,nt.position.z);i++)advancePlayer19(nt,.018);
+  const result=indoorRoom48(nt.position.x,nt.position.z)===r;nt.resetInput();return result
+ };
+ const walkOut=r=>{
+  const p=world48(r,0,10.05);nt.enabled=true;nt.place(p.x,p.z,r.yaw+Math.PI);nt.keys.add('KeyW');
+  for(let i=0;i<130&&indoorRoom48(nt.position.x,nt.position.z)===r;i++)advancePlayer19(nt,.018);
+  const result=!indoorRoom48(nt.position.x,nt.position.z);nt.resetInput();return result
+ };
+
  const ps=[{id:'a',name:'A',team:'red'},{id:'b',name:'B',team:'blue'}],packets=[];
  const start=(mode,energy=false)=>{
   const pvp=['ctf','tdm','dom','hz','gun'].includes(mode),global=mode==='global',network=pvp||mode==='campus'||global;
   Object.assign(MP,{id:'a',inGame:network&&!global,campusOn:global,host:network&&!global,players:ps,room:network?{players:ps,mode,started:true}:null,game:network&&!global?{mode,id:'a',host:'a',players:ps,code:'TEST',seed:12}:null,ws:{readyState:1,send(str){packets.push(JSON.parse(str))}},cloud:network?{connected:true,rtt:50}:null});
   if(global)MP.campusNet=d=>{packets.push({d});return true};
   tag21=startTag21(energy,pvp?'pvp':mode==='campus'||global?'coop':mode);
-  nt.enabled=true;nt.place(a.x+100,a.z,a.yaw);ok(!goIndoor48(r.id),'no cross-map teleport '+mode);nt.place(a.x,a.z,a.yaw);nt.viewMode=0;
-  ok(goIndoor48(r.id),'enter mode '+mode);
+  nt.enabled=true;nt.place(a.x+100,a.z,a.yaw);nt.keys.add('KeyW');for(let k=0;k<6;k++)advancePlayer19(nt,.018);nt.resetInput();ok(!indoorRoom48(nt.position.x,nt.position.z),'no cross-map teleport '+mode);nt.viewMode=0;
+  ok(walkIn(r),'auto walk enter mode '+mode);
   const probe=tag21.probe48,origin=world48(r,0,10.65),peer=world48(r,0,6.2),across=world48(r,0,13.2);
   ok(probe.block(origin,peer)===1,'open interior line '+mode);
   ok(probe.block(origin,across)<1,'room boundary blocks '+mode);
@@ -155,7 +176,7 @@ code+='\n'+String.raw`
    if(mode==='waves')ok(tag21.stats.mission.list.some(g=>indoorRoom48(g.x,g.z)===r),'wave NPC enters room');
   }
   ok(indoorRoom48(nt.position.x,nt.position.z)===r,'still in room '+mode);
-  nt.place(r.spawn.x,r.spawn.z,r.yaw);ok(exitIndoor48(),'exit mode '+mode);ok(!indoorRoom48(nt.position.x,nt.position.z),'outdoors '+mode);
+  ok(walkOut(r),'auto walk exit mode '+mode);ok(!indoorRoom48(nt.position.x,nt.position.z),'outdoors '+mode);
   console.log('PASS shared mode',mode,energy);
   tag21.release();tag21=null;
  };

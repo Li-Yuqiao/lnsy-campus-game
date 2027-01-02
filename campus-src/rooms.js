@@ -11,7 +11,14 @@ function makeRoom45(name){
  box(0,-.1,0,18,.2,24,gym?0xcf9860:hall?0x983d36:0xd8cabb);
  box(0,h,0,18,.2,24,cream);
  for(const s of [-1,1]){
-  box(9*s,h/2,0,.2,h,24,cream);box(0,h/2,12*s,18,h,.2,cream);
+  box(9*s,h/2,0,.2,h,24,cream);
+  if(s<0)box(0,h/2,-12,18,h,.2,cream);
+  else{
+   box(-5.2,h/2,12,7.6,h,.2,cream);box(5.2,h/2,12,7.6,h,.2,cream);
+   box(0,(h+2.65)/2,12,2.8,h-2.65,.2,cream);
+   for(const u of [-1.43,1.43])box(u,1.345,11.87,.1,2.69,.16,dark);
+   box(0,2.69,11.87,2.96,.1,.16,dark);
+  }
   box(8.87*s,.54,0,.06,1.08,24,dark);
   for(let z=-10;z<=10;z+=4){
    box(8.84*s,2.45,z,.12,2.3,2.9,0xa2d6e3);box(8.73*s,2.45,z,.1,2.35,.1,cream);
@@ -25,6 +32,7 @@ function makeRoom45(name){
   const map=new ge(c);map.colorSpace=ne;map.needsUpdate=true;
   const m=new L({map});mats.set(c,m);const o=new M(geo,m);o.position.set(x,y,z);o.scale.set(w,w*.156,.06);scene.add(o)
  }
+ sign('出口',0,2.93,11.84,2.6);
  sign(hall?'实验园 · 毕业典礼':food?'校园餐厅':lib?'阅览区 · 请保持安静':name,0,h*.71,-11.8,8);
  function seat(x,z,c){box(x,.24,z,.52,.48,.5,c,true);box(x,.69,z+.22,.54,.53,.1,c)}
  function table(x,z,w){box(x,.76,z,w,.095,.86,wood,true);for(let s of [-1,1])box(x+s*(w/2-.12),.36,z,.09,.72,.73,dark)}
@@ -100,16 +108,24 @@ function indoorCollider48(x,z,poly){
 function indoorAnchor48(r,b){
  const safe=(x,z)=>!on(x,z,b.poly)&&!Oe.isWater(x,z)&&!Ji(x,z,.48,Oe.colliders).hit;
  const known=(Oe.entrances||[]).filter(e=>String(e.name).includes(r.name)).sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z));
- for(const e of known)if(safe(e.x,e.z))return {x:e.x,z:e.z,yaw:e.yaw||0};
+ const accessible=a=>{
+  for(const depth of [-.30,0,.65,1.55]){const p=doorPoint48(a,depth);if(!safe(p.x,p.z))return false}
+  return true
+ };
+ for(const e of known)for(const extra of [0,.6,1.2,1.8,2.4,3.2,4.2,5.2]){
+  const p=doorPoint48(e,extra),a={...p,yaw:e.yaw||0};
+  if(accessible(a))return a
+ }
  let best=null;
  for(let i=1;i<b.poly.length;i++){
   const [ax,az]=b.poly[i-1],[bx,bz]=b.poly[i],d=Math.hypot(bx-ax,bz-az);
   if(d<.1)continue;
   for(const f of [.25,.5,.75])for(const sign of [-1,1])for(const k of [2.8,4.5,6.5]){
    const x=ax+(bx-ax)*f+sign*(bz-az)/d*k,z=az+(bz-az)*f-sign*(bx-ax)/d*k;
-   if(!safe(x,z))continue;
+   const a={x,z,yaw:Math.atan2(sign*(bz-az)/d,-sign*(bx-ax)/d)};
+   if(!accessible(a))continue;
    const score=Math.hypot(x-r.x,z-r.z)+k*.3;
-   if(!best||score<best.score)best={x,z,yaw:Math.atan2(x-r.x,z-r.z),score}
+   if(!best||score<best.score)best={...a,score}
   }
  }
  return best
@@ -138,38 +154,18 @@ function initSharedRooms48(){
   rect(-9,0,.16,12.15);rect(9,0,.16,12.15);rect(0,-12,9.15,.16);rect(0,12,9.15,.16);
   Oe.platforms.push({kind:'rect',x,z,hw:rot?12*sz:9*sx,hd:rot?9*sx:12*sz,y:r.base});
   r.spawn=world48(r,0,10.65);r.yaw=rot?Math.PI/2:0;
-  sharedRooms48.push(r);
+  sharedRooms48.push(r);doorMarker48(r);
  }
  if(typeof cells23!=='undefined')cells23.clear()
 }
 function refreshSharedRooms48(){
  if(!nt)return;
  const r=indoorRoom48(nt.position.x,nt.position.z),c=indoorRoom48(Ke.position.x,Ke.position.z);
- for(const p of sharedRooms48)p.root.visible=(p===r&&nt.position.y< p.base+9)||(p===c&&Ke.position.y<p.base+9);
+ for(const p of sharedRooms48){p.root.visible=(p===r&&nt.position.y<p.base+9)||(p===c&&Ke.position.y<p.base+9);if(p.marker)p.marker.visible=!r&&Math.hypot(Ke.position.x-p.anchor.x,Ke.position.z-p.anchor.z)<48}
  if(returnRoom48&&returnRoom48.id!==r?.id)returnRoom48=null;
 }
 function indoorCanEnter48(){
  return $e&&nt?.enabled&&nt.onGround&&!nt.sitting&&!nt.parachuting&&!we?.active&&!Zn?.active&&!B.paused&&!B.photoOpen&&(!tag21||tag21.indoorAllowed?.())
-}
-function goIndoor48(id){
- const r=sharedRooms48.find(p=>p.id===+id);if(!r||!indoorCanEnter48())return false;
- const current=indoorRoom48(nt.position.x,nt.position.z);
- if(current)return false;
- // Keep competitive entry tied to an actual nearby exterior doorway, never teleport across campus.
- if(tag21&&Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z)>9){B.toast('请到建筑入口','距离 '+Math.round(Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z))+' 米；到门口再按 F2',2400);return false}
- returnRoom48={id:r.id,x:nt.position.x,z:nt.position.z,yaw:nt.yaw};
- tag21?.release?.();nt.resetInput();
- nt.place(r.spawn.x,r.spawn.z,r.yaw);nt.pitch=0;nt.viewMode=0;
- refreshSharedRooms48();tag21?.indoorArrived?.(r);
- ns();B.toast(r.name,'室内 · 按 F2 选择返回校园',2100);return true
-}
-function exitIndoor48(){
- const r=indoorRoom48(nt.position.x,nt.position.z);if(!r||!indoorCanEnter48())return false;
- // In combat the exit is the corresponding real entrance, not an arbitrary old position.
- const s=!tag21&&returnRoom48?.id===r.id?returnRoom48:r.anchor;
- if(tag21&&Math.hypot(nt.position.x-r.spawn.x,nt.position.z-r.spawn.z)>3){B.toast('请回到室内入口','走到室内入口附近再退出',1900);return false}
- tag21?.release?.();nt.resetInput();nt.place(s.x,s.z,s.yaw||0);nt.pitch=0;
- returnRoom48=null;refreshSharedRooms48();ns();B.toast('已返回校园',r.name,1700);return true
 }
 function roomSpawn48(r,from,min=3){
  if(!r)return null;
@@ -179,4 +175,60 @@ function roomSpawn48(r,from,min=3){
   if(dist>=min&&dist<17&&clear23(p.x,p.z))candidates.push(p)
  }
  return candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:null
+}
+
+// Automatic walking portals: cross the real exterior threshold toward the building,
+// or the interior opening toward the outside. No keyboard prompt or menu is required.
+function doorSide48(a,x,z){
+ const dx=x-a.x,dz=z-a.z,s=Math.sin(a.yaw),c=Math.cos(a.yaw);
+ return {depth:dx*s+dz*c,lateral:dx*c-dz*s}
+}
+function doorPoint48(a,depth,lateral=0){
+ const s=Math.sin(a.yaw),c=Math.cos(a.yaw);
+ return {x:a.x+s*depth+c*lateral,z:a.z+c*depth-s*lateral}
+}
+function doorMarker48(r){
+ const a=r.anchor,root=new Mt();
+ root.position.set(a.x,Math.max(Oe.floorAt(a.x,a.z),Oe.surfaceAt(a.x,a.z))+.03,a.z);root.rotation.y=a.yaw;
+ const line=new M(new N(2.75,.018,.14),new L({color:0xb5b5a6,roughness:.91}));line.position.z=.12;root.add(line);
+ const canvas=document.createElement('canvas');canvas.width=768;canvas.height=128;
+ const g=canvas.getContext('2d');g.clearRect(0,0,768,128);g.fillStyle='#233d37';g.fillRect(32,12,704,104);g.font='bold 48px sans-serif';g.fillStyle='#fff7df';g.textAlign='center';g.fillText(r.name+' · 入口',384,78,680);
+ const map=new ge(canvas);map.colorSpace=ne;map.needsUpdate=true;
+ const sign=new M(new Pt(3.4,.57),new se({map,transparent:true,depthWrite:false,side:qt}));sign.position.set(0,2.38,.07);root.add(sign);
+ root.name='walk-door-'+r.id;hn.add(root);r.marker=root;
+}
+function placeThroughDoor48(pos,yawDelta){
+ const v=nt.velocity.clone(),yaw=nt.yaw+yawDelta,pitch=nt.pitch,crouch=nt.crouchAmt,view=nt.viewMode;
+ nt.place(pos.x,pos.z,yaw);
+ const s=Math.sin(yawDelta),c=Math.cos(yawDelta);
+ nt.velocity.set(c*v.x+s*v.z,0,-s*v.x+c*v.z);nt.pitch=pitch;nt.crouchAmt=crouch;nt.viewMode=view;nt.updateCamera(0);
+}
+function walkDoors48(px,pz){
+ if(!indoorCanEnter48()||panel45?.open)return false;
+ const x=nt.position.x,z=nt.position.z,d=Math.hypot(x-px,z-pz);
+ if(d<.001||d>1.25)return false;
+ const r=indoorRoom48(px,pz);
+ if(r){
+  const old=local48(r,px,pz),now=local48(r,x,z);
+  const was=old.z>=11.05&&Math.abs(old.x)<=1.35,at=now.z>=11.05&&Math.abs(now.x)<=1.35;
+  if(!was&&at&&now.z>10.8){
+   let out=doorPoint48(r.anchor,.82,Math.max(-.8,Math.min(.8,now.x*r.sx)));
+   if(Ji(out.x,out.z,.38,Oe.colliders).hit||Oe.isWater(out.x,out.z))out=doorPoint48(r.anchor,.82);
+   placeThroughDoor48(out,r.anchor.yaw-r.yaw);returnRoom48=null;refreshSharedRooms48();ns();return true
+  }
+  return false
+ }
+ for(const q of sharedRooms48){
+  if(Math.hypot(x-q.anchor.x,z-q.anchor.z)>2.9)continue;
+  const before=doorSide48(q.anchor,px,pz),after=doorSide48(q.anchor,x,z);
+  if(before.depth>=0&&after.depth<0&&before.depth-after.depth>=d*.18){
+   const f=before.depth/(before.depth-after.depth),l=before.lateral+(after.lateral-before.lateral)*f;
+   if(Math.abs(l)<=1.3){
+    const inside=world48(q,Math.max(-.8,Math.min(.8,l/q.sx)),10.45);
+    returnRoom48={id:q.id,x:px,z:pz,yaw:nt.yaw};placeThroughDoor48(inside,q.yaw-q.anchor.yaw);
+    refreshSharedRooms48();tag21?.indoorArrived?.(q);ns();return true
+   }
+  }
+ }
+ return false
 }
