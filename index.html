@@ -22803,7 +22803,7 @@ function batch45(parent,geometry,capacity,mat=new L({roughness:.83})){
 }
 function initLife45(){
  const root=new Mt();hn.add(root);
- const block=batch45(root,new N(1,1,1),420),sphere=batch45(root,new Vt(1,9,6),140),trim=batch45(root,new N(1,1,1),1500),leaves=batch45(root,new Vt(1,6,4),520);
+ const block=batch45(root,new N(1,1,1),420),sphere=batch45(root,new Vt(1,9,6),140),trim=batch45(root,new N(1,1,1),1500);
  const lamps=batch45(root,new N(1,1,1),30,new L({emissive:0xffbc65}));
  const edges=[];
  for(const b of bs.buildings.slice(0,20)){
@@ -22819,12 +22819,12 @@ function initLife45(){
  const courts=bs.areas.filter(a=>['soccer','basketball'].includes(a.sport)).map(a=>{
   const X=a.poly.map(p=>p[0]),Z=a.poly.map(p=>p[1]);return {x:(Math.min(...X)+Math.max(...X))/2,z:(Math.min(...Z)+Math.max(...Z))/2,b:a.sport==='basketball'}
  });
- return {root,block,sphere,trim,leaves,lamps,edges,courts,x:Infinity,z:Infinity,t:0}
+ return {root,block,sphere,trim,lamps,edges,courts,x:Infinity,z:Infinity,t:0}
 }
 function scenery45(l,x,z){
  l.x=x;l.z=z;l.version=version45;l.season=Oe.season;
- const {trim,leaves,lamps}=l;
- for(const b of [trim,leaves,lamps])b.mesh.count=0;
+ const {trim,lamps}=l;
+ for(const b of [trim,lamps])b.mesh.count=0;
  for(const e of l.edges){
   if(Math.hypot(x-e.x,z-e.z)>55*opt45.distance+e.len*.5)continue;
   const c=Math.cos(e.a),s=Math.sin(e.a);
@@ -22833,15 +22833,6 @@ function scenery45(l,x,z){
    add(0,y,.12,e.len-.8,.09,.38,0xc5bcaa);
   }
   if(e.light) add(0,2.99,.48,2.4,.13,.65,0xffedbb,lamps)
- }
- for(const t of Oe.treeList){
-  if(Math.hypot(x-t.x,z-t.z)>28*opt45.distance||t.k==='pine')continue;
-  const h=t.s||1;
-  trim.put(t.x+.63*h,2.55*h,t.z,1.33*h,.095,.1,0x62503c);
-  for(let j=0;j<5*opt45.green;j++){
-   const a=j*2.4+t.x;
-   leaves.put(t.x+1.38*h*Math.cos(a),(3.5+.27*(j%3))*h,t.z+1.38*h*Math.sin(a),.83*h,.82*h,.95*h,Oe.season==='秋'?0xaf7234:0x547443,a)
-  }
  }
  for(const road of bs.roads){
   if(!['primary','secondary','trunk'].includes(road.type))continue;
@@ -22858,7 +22849,7 @@ function scenery45(l,x,z){
    }
   }
  }
- for(const b of [trim,leaves,lamps])b.flush()
+ for(const b of [trim,lamps])b.flush()
 }
 function daily45(dt){
  if(B.paused||B.photoOpen)return;
