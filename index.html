@@ -8312,25 +8312,33 @@ if(this.mode==="gesture"){const d=this.vigCam??{side:2.1,back:.9,height:1.74,loo
         ${s?'<button class="act-btn primary" data-study-schedule>去看看课表</button>':'<button class="act-btn primary" data-study-retry>重新填报</button>'}
         <button class="act-btn ghost" data-act-close>离开</button>
       </div>
-      <p class="act-note">${n.length>=oa?"五门课全中，这学期有得忙了。":s?"课不在多，能上完就好。":"把点投散一点，别都押在一门上。"}</p>`;this.hooks.openSheet("教务系统 · 录取结果",n.length>=oa?"五门梦中情课":"选课结果",r);const l=this.root();l?.querySelector("[data-study-schedule]")?.addEventListener("click",()=>this.openStudy()),l?.querySelector("[data-study-retry]")?.addEventListener("click",()=>{this.state.submitted=!1,this.state.picked=[],this.openSelection()}),this.bindClose()}openClass(){const t=this.pickedCourses().find(i=>!this.state.done.includes(i.id));if(!t){this.hooks.toast("课都上完了","去参加期末考试吧",2e3),this.openStudy();return}const e=`
-      <div class="study-teacher">
-        <span>${t.time} · ${t.room}</span>
-        <b>${t.name} · ${t.teacher}</b>
-      </div>
-      <p class="act-dialogue">“${t.line}”</p>
-      <p class="act-question">${t.q}</p>
-      <div class="act-choices">
-        ${t.a.map((i,s)=>`<button class="act-choice" data-study-answer="${s}">${i}</button>`).join("")}
-      </div>
-      <p class="act-note">随堂提问，不计入期末成绩，但老师会记住你举手的样子。</p>`;this.hooks.openSheet(`${t.name} · 随堂`,`${t.room} · ${t.teacher}`,e),this.root()?.querySelectorAll("[data-study-answer]").forEach(i=>{i.addEventListener("click",()=>{const s=Number(i.dataset.studyAnswer)===t.right;this.state.done.includes(t.id)||(this.state.done.push(t.id),this.state.credits=this.state.done.length),this.hooks.save(),this.hooks.achievements();const a=this.state.done.length,r=`
-          <div class="act-result ${s?"good":"bad"}">${s?"答对了":`再想想 · 正确答案：${t.a[t.right]}`}</div>
-          <p class="act-note">${t.tip}</p>
-          <p class="act-dialogue">${s?"“不错，坐下吧。下课前把笔记补完。”":"“没关系，听我讲完就明白了。下次别急着选。”"}</p>
-          <div class="study-summary"><span>已修 <b>${this.state.credits}</b> 学分</span><span>已上 <b>${a}</b> 节</span><span>下课铃响了</span></div>
-          <div class="act-actions">
-            ${a<Math.min(oa,this.pickedCourses().length)?'<button class="act-btn primary" data-study-next>继续上下一节</button>':'<button class="act-btn primary" data-study-exam>参加期末考试</button>'}
-            <button class="act-btn ghost" data-study-back>回课表</button>
-          </div>`;this.hooks.openSheet(`${t.name} · 下课`,s?"老师点了点头":"老师又讲了一遍",r);const l=this.root();l?.querySelector("[data-study-next]")?.addEventListener("click",()=>this.openClass()),l?.querySelector("[data-study-exam]")?.addEventListener("click",()=>this.openExam()),l?.querySelector("[data-study-back]")?.addEventListener("click",()=>this.openStudy()),this.bindClose()})}),this.bindClose()}openExam(){const t=this.pickedCourses(),n=(t.length>=3?t:fs.slice(0,3)).slice(0,5).map(i=>({q:i.q,a:i.a,right:i.right,tip:i.tip}));for(;n.length<5;){const i=Xd[n.length%Xd.length];n.push({...i})}this.examQueue=n,this.examAt=0,this.examScore=0,this.openExamQuestion()}openExamQuestion(){const t=this.examQueue[this.examAt],e=`
+      <p class="act-note">${n.length>=oa?"五门课全中，这学期有得忙了。":s?"课不在多，能上完就好。":"把点投散一点，别都押在一门上。"}</p>`;this.hooks.openSheet("教务系统 · 录取结果",n.length>=oa?"五门梦中情课":"选课结果",r);const l=this.root();l?.querySelector("[data-study-schedule]")?.addEventListener("click",()=>this.openStudy()),l?.querySelector("[data-study-retry]")?.addEventListener("click",()=>{this.state.submitted=!1,this.state.picked=[],this.openSelection()}),this.bindClose()}openClass(){
+    const t=this.pickedCourses().find(i=>!this.state.done.includes(i.id));
+    if(!t){this.hooks.toast("课都上完了","去参加期末考试吧",2e3),this.openStudy();return}
+    const finish=ok=>{
+      if(!this.state.done.includes(t.id)){this.state.done.push(t.id),this.state.credits=this.state.done.length}
+      this.hooks.save(),this.hooks.achievements(),typeof AkDaily==="function"&&AkDaily("class",1);
+      const a=this.state.done.length,r=`
+      <div class="study-teacher"><span>${t.time} · ${t.room}</span><b>${t.name} · ${t.teacher}</b></div>
+      <div class="act-result ${ok?"good":"bad"}">${ok?"课堂表现优秀":`老师又讲了一遍 · 参考答案：${t.a[t.right]}`}</div>
+      <p class="act-note">${t.tip}</p>
+      <p class="act-dialogue">${ok?"“不错，坐下吧。下课前把笔记补完。”":"“没关系，听我讲完就明白了。下次别急着选。”"}</p>
+      <div class="study-summary"><span>已修 <b>${this.state.credits}</b> 学分</span><span>已上 <b>${a}</b> 节</span><span>下课铃响了</span></div>
+      <div class="act-actions">
+        ${a<Math.min(oa,this.pickedCourses().length)?'<button class="act-btn primary" data-study-next>继续上下一节</button>':'<button class="act-btn primary" data-study-exam>参加期末考试</button>'}
+        <button class="act-btn ghost" data-study-back>回课表</button>
+      </div>`;
+      this.hooks.openSheet(`${t.name} · 下课`,ok?"老师点了点头":"老师又讲了一遍",r);
+      const l=this.root();
+      l?.querySelector("[data-study-next]")?.addEventListener("click",()=>this.openClass());
+      l?.querySelector("[data-study-exam]")?.addEventListener("click",()=>this.openExam());
+      l?.querySelector("[data-study-back]")?.addEventListener("click",()=>this.openStudy());
+      this.bindClose();
+    };
+    if(typeof AkCourse==="function"){AkCourse(t,res=>{if(res)finish(res.ok!==false)});return}
+    finish(!0);
+  }
+  openExam(){const t=this.pickedCourses(),n=(t.length>=3?t:fs.slice(0,3)).slice(0,5).map(i=>({q:i.q,a:i.a,right:i.right,tip:i.tip}));for(;n.length<5;){const i=Xd[n.length%Xd.length];n.push({...i})}this.examQueue=n,this.examAt=0,this.examScore=0;if(typeof AkExam==="function"&&AkExam(this,n))return;this.openExamQuestion()}openExamQuestion(){const t=this.examQueue[this.examAt],e=`
       <div class="act-quiz-progress">期末考试 · 第 ${this.examAt+1} / ${this.examQueue.length} 题 · 当前 ${this.examScore} 分</div>
       <p class="act-question">${t.q}</p>
       <div class="act-choices">
@@ -8358,7 +8366,7 @@ if(this.mode==="gesture"){const d=this.vigCam??{side:2.1,back:.9,height:1.74,loo
           ${i?'<button class="act-btn primary" data-study-ceremony>参加毕业典礼</button>':'<button class="act-btn" data-act-close>再去努力一下</button>'}
           <button class="act-btn ghost" data-act-close>离开礼堂</button>
         </div>
-        <p class="act-note">${i?"拨穗、合影、把学位帽抛向空中。":"去教学楼选课、上课，再参加期末考试。"}</p>`;this.hooks.openSheet("礼堂 · 毕业典礼","把这一段路走完",r),this.root()?.querySelector("[data-study-ceremony]")?.addEventListener("click",()=>this.graduate()),this.bindClose();return}const s=`
+        <p class="act-note">${i?"拨穗、合影、把学位帽抛向空中。":"去教学楼选课、上课，再参加期末考试。"}</p>`;this.hooks.openSheet("礼堂 · 毕业典礼","把这一段路走完",r),this.root()?.querySelector("[data-study-ceremony]")?.addEventListener("click",()=>{if(typeof AkGraduation!=="function"||!AkGraduation(()=>{this.graduate()}))this.graduate()}),this.bindClose();return}const s=`
       <p class="act-dialogue">“礼堂还是老样子。你站在门口，忽然想起第一次走进实验园的那个下午。”</p>
       <div class="study-score"><span>已毕业</span><b>${this.state.exam}</b><small>期末成绩 · 绩点 ${Er(this.state.exam).toFixed(1)}</small></div>
       <div class="act-actions">
@@ -8482,7 +8490,7 @@ function Mx(o){
  }
  return root
 }
-function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high","cine","ultra"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={nick:"",cidDone:!1,style:{...Fs},weather:"clear",season:"夏",quality:autoQuality23(),badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1,newyear:!1,newyearSign:"",festsSeen:[],festSigns:{}};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{nick:typeof t.nick=="string"?t.nick.replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,10):"",cidDone:t.cidDone===!0,style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,newyear:t.newyear===!0,newyearSign:typeof t.newyearSign=="string"?t.newyearSign.slice(0,24):"",festsSeen:Array.isArray(t.festsSeen)?t.festsSeen.filter(e=>typeof e=="string").slice(0,40):[],festSigns:t.festSigns&&typeof t.festSigns=="object"?t.festSigns:{},study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
+function Sx(o){const t=o.map(l=>l.index?l.toNonIndexed():l),e=t.reduce((l,c)=>l+c.getAttribute("position").count,0),n=new Float32Array(e*3),i=new Float32Array(e*3),s=new Float32Array(e*3);let a=0;for(const l of t)n.set(l.getAttribute("position").array,a*3),i.set(l.getAttribute("normal").array,a*3),s.set(l.getAttribute("color").array,a*3),a+=l.getAttribute("position").count;const r=new ze;r.setAttribute("position",new rn(n,3)),r.setAttribute("normal",new rn(i,3)),r.setAttribute("color",new rn(s,3)),r.computeBoundingSphere();for(const l of t)l.dispose();return r}class _x{constructor(t,e){C(this,"npcs",[]);C(this,"material");C(this,"time",0);this.material=new L({vertexColors:!0,roughness:.86,metalness:.02});for(const n of e){const s=Mx(n.def);const a=new Mt;a.position.set(n.x,n.baseY,n.z),a.rotation.y=n.yaw,a.add(s),t.add(a),this.npcs.push({spot:n,group:a,phase:Math.random()*Math.PI*2})}}nearest(t,e,n=2.6){let i=null,s=n;for(const a of this.npcs){const r=Math.hypot(a.spot.x-t,a.spot.z-e);r<s&&(s=r,i=a.spot)}return i}update(t,e,n){this.time+=t;for(const i of this.npcs){const s=e-i.spot.x,a=n-i.spot.z;let c=(Math.hypot(s,a)<7?Math.atan2(-s,-a):i.spot.yaw)-i.group.rotation.y;c=Math.atan2(Math.sin(c),Math.cos(c)),i.group.rotation.y+=c*Math.min(1,t*3.2),i.group.children[0].userData.pose(this.time+i.phase,Math.hypot(s,a))}}}const Bo=[{id:"greet",title:"门卫的嘱托",desc:"和校园里的 2 位人物聊聊天",hint:"头顶有名字的人都可以聊，走近按 E",goal:2,reward:30,value:o=>o.talked},{id:"notice",title:"公告栏的新消息",desc:"去校门旁的公告栏看一眼",hint:"公告栏就在校门内右手边",goal:1,reward:20,value:o=>o.bulletin?1:0},{id:"book",title:"借一本好书",desc:"去逸夫图书馆借一本书",hint:"图书馆门口的自助借阅机",goal:1,reward:30,value:o=>o.books},{id:"meal",title:"食堂开饭",desc:"在生活服务中心吃一顿饭",hint:"挑一道菜，刷校园卡",goal:1,reward:30,value:o=>o.canteen},{id:"hoop",title:"球场热身",desc:"在室外篮球场投进一球",hint:"靠近场边按 E，难度光标进绿区时按空格",goal:1,reward:40,value:o=>o.hoops},{id:"badge",title:"寻章实验园",desc:"收集 2 枚校徽印章",hint:"地图上的金色菱形就是印章",goal:2,reward:60,value:o=>o.badges},{id:"friends",title:"实验园熟人",desc:"和全部 6 位校园人物打过照面",hint:"门卫、老师、阿姨、学长、钓友和社团同学",goal:6,reward:88,value:o=>o.talked},{id:"arcade",title:"活动达人",desc:"参加 2 次校园活动小游戏",hint:"公告栏、食堂、图书馆、课堂、节日活动里都有小游戏",goal:2,reward:40,value:o=>o.plays||0},{id:"fest",title:"节日玩家",desc:"在节日活动里玩 1 次小游戏",goal:1,reward:30,value:o=>o.festGames||0}],ju="lnsyzx.campus.save.v1",Ju="lnsyzx.campus.life.v1",Br=o=>document.getElementById(o),Cn=matchMedia("(pointer: coarse)").matches||navigator.maxTouchPoints>0||"ontouchstart"in window,Qu=["clear","overcast","rain","snow","fog","thunder"],dh=["春","夏","秋","冬"],Tx=["low","medium","high","cine","ultra"],Ex=["navy","white","red","green","graphite","gown"],Ax=["short","long","buzz"],Cx=["none","cap","beanie"],Yi={nick:"",cidDone:!1,style:{...Fs},weather:"clear",season:"夏",quality:autoQuality23(),badges:[],cats:[],walk:0,ride:0,photos:0,snowballs:0,seasons:2,firstSnow:!1,emoteUsed:!1,achv:[],books:[],quizBest:0,hoops:0,fish:0,canteen:0,bulletinRead:!1,live:!1,timeManual:!1,wallet:200,dishes:[],letters:[],album:[],birds:[],study:{picked:[],votes:{},submitted:!1,done:[],credits:0,exam:0,graduated:!1,gown:!1},talked:[],quests:[],sound:!0,lowSway:!1,newyear:!1,newyearSign:"",festsSeen:[],festSigns:{}};if(Cn&&matchMedia("(max-height:560px),(max-width:680px)").matches)document.body.classList.add("handheld24");function _o(o,t,e){return t.includes(o)?o:e}function hi(o,t){return typeof o=="number"&&Number.isFinite(o)&&o>=0?o:t}function Ri(o){return Array.isArray(o)?o.filter(t=>typeof t=="string"):[]}function Px(){try{const o=localStorage.getItem(Ju);if(!o)return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}};const t=JSON.parse(o),e=t.style&&typeof t.style=="object"?t.style:{},n=t.study&&typeof t.study=="object"?t.study:{},i=n.votes&&typeof n.votes=="object"?n.votes:{},s={};for(const[l,c]of Object.entries(i))typeof c=="number"&&Number.isFinite(c)&&(s[l]=Math.max(0,Math.min(30,Math.round(c))));const a=Array.isArray(t.letters)?t.letters.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.text=="string"&&l.text.trim().length>0).map(l=>({id:typeof l.id=="string"?l.id:Math.random().toString(36).slice(2),text:String(l.text).slice(0,240),date:typeof l.date=="string"?l.date.slice(0,12):""})).slice(0,12):[],r=Array.isArray(t.album)?t.album.filter(l=>!!l&&typeof l=="object").filter(l=>typeof l.src=="string"&&l.src.startsWith("data:image/")&&l.src.length<42e4).map(l=>({src:String(l.src),date:typeof l.date=="string"?l.date.slice(0,16):"",place:typeof l.place=="string"?l.place.slice(0,30):"实验园"})).slice(0,8):[];return{nick:typeof t.nick=="string"?t.nick.replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,10):"",cidDone:t.cidDone===!0,style:{outfit:_o(e.outfit,Ex,Fs.outfit),hair:_o(e.hair,Ax,Fs.hair),hat:_o(e.hat,Cx,Fs.hat),glasses:typeof e.glasses=="boolean"?e.glasses:Fs.glasses,pack:typeof e.pack=="boolean"?e.pack:Fs.pack},weather:_o(t.weather,Qu,Yi.weather),season:_o(t.season,dh,Yi.season),quality:_o(t.quality,Tx,Yi.quality),badges:Ri(t.badges),cats:Ri(t.cats),walk:hi(t.walk,0),ride:hi(t.ride,0),photos:hi(t.photos,0),snowballs:hi(t.snowballs,0),seasons:(hi(t.seasons,2)|0)&15,firstSnow:t.firstSnow===!0,emoteUsed:t.emoteUsed===!0,achv:Ri(t.achv),books:Ri(t.books),arcade:t.arcade&&typeof t.arcade=="object"?t.arcade:{},dailies:t.dailies&&typeof t.dailies=="object"?t.dailies:{date:"",list:[],claimed:!1},affinity:t.affinity&&typeof t.affinity=="object"?t.affinity:{},fishLog:t.fishLog&&typeof t.fishLog=="object"?t.fishLog:{},booksRead:Array.isArray(t.booksRead)?t.booksRead.filter(x=>typeof x=="string").slice(0,80):[],items:t.items&&typeof t.items=="object"?t.items:{},quizBest:hi(t.quizBest,0),hoops:hi(t.hoops,0),fish:hi(t.fish,0),canteen:hi(t.canteen,0),bulletinRead:t.bulletinRead===!0,live:t.live===!0,timeManual:t.timeManual===!0,wallet:hi(t.wallet,200),dishes:Ri(t.dishes),letters:a,album:r,birds:Ri(t.birds),talked:Ri(t.talked),quests:Ri(t.quests),sound:t.sound!==!1,lowSway:t.lowSway===!0,newyear:t.newyear===!0,newyearSign:typeof t.newyearSign=="string"?t.newyearSign.slice(0,24):"",festsSeen:Array.isArray(t.festsSeen)?t.festsSeen.filter(e=>typeof e=="string").slice(0,40):[],festSigns:t.festSigns&&typeof t.festSigns=="object"?t.festSigns:{},study:{picked:Ri(n.picked),votes:s,submitted:n.submitted===!0,done:Ri(n.done),credits:hi(n.credits,0),exam:Math.min(100,hi(n.exam,0)),graduated:n.graduated===!0,gown:n.gown===!0}}}catch{return{...Yi,style:{...Yi.style},letters:[],album:[],talked:[],quests:[],study:{...Yi.study,picked:[],votes:{},done:[]}}}}const X=Px(),Je=new yx;Je.setEnabled(X.sound);try{if(typeof AkNorm==="function")AkNorm(X)}catch(e){}const Hs=new URLSearchParams(location.search),recoveryMode=Hs.get("safe")==="1",pa=o=>{const t=Hs.get(o);if(t===null||t==="")return null;const e=Number(t);return Number.isFinite(e)?e:null},aa=(()=>{const o=pa("x"),t=pa("z");return o===null||t===null||Math.abs(o)>520||Math.abs(t)>560?null:{x:o,z:t,yaw:pa("yaw")??0,pitch:pa("pitch")??0}})(),$d=pa("t"),Rx=Hs.get("now")==="1",Fl=Hs.get("w");Fl&&Qu.includes(Fl)&&(X.weather=Fl);const Ol=Hs.get("s");Ol&&dh.includes(Ol)&&(X.season=Ol);Hs.get("live")==="1"?X.live=!0:(Hs.has("x")||Hs.has("w"))&&(X.live=!1);function Fe(){try{localStorage.setItem(Ju,JSON.stringify({...X,walk:+X.walk.toFixed(1),ride:+X.ride.toFixed(1),badges:[...new Set(X.badges)],cats:[...new Set(X.cats)]}))}catch{}}function ra(o,t){const e=Br("load-bar"),n=Br("load-status");e.style.width=`${Math.round(o)}%`,t&&(n.textContent=t)}const Bl=()=>new Promise(o=>requestAnimationFrame(()=>o())),la=o=>new Promise(t=>window.setTimeout(t,o));const campusGraphics = {
   low:    { mobileRatio: 1.0,  mobilePixels: 520000,  desktopRatio: 1.0,  desktopPixels: 1050000 },
   medium: { mobileRatio: 1.35, mobilePixels: 900000,  desktopRatio: 1.15, desktopPixels: 1500000 },
   high:   { mobileRatio: 1.85, mobilePixels: 1700000, desktopRatio: 1.45, desktopPixels: 2850000 },
@@ -20521,7 +20529,7 @@ function mpEnvAdopt(e){
  mpEnvGuest=!1;mpEnvGlobal=!0;mpEnvSkew=0;
  if(un){Ar=30;Cr=600}
 }
-function Bx(){if(mpEnvLock())return;if(!$e||!B)return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回手动时间"),B.setWeatherState(X.weather,X.season)),X.timeManual=!0;const o=$t.cycle();B.setLightState($t.index),Oe?.setNight($t.night),_i(),Pa(),B.toast(o,"光线已切换，按 T 继续循环",1800),Fe(),ns()}function Gx(o){if(mpEnvLock())return;!$e||!B||(un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回固定天色"),B.setWeatherState(X.weather,X.season)),o==="now"?(X.timeManual=!1,$t.applyClockNow(new Date),B.setLightState("now"),B.toast("天亮在此刻",`${Zu()} · 天色固定，不再随时间变化`,2400)):(X.timeManual=!0,$t.setPreset(o),B.setLightState($t.index),B.toast($t.label,"光线已切换",1600)),Oe?.setNight($t.night),_i(),Pa(),Fe(),ns())}function af(){!$e||!B||(X.sound=!X.sound,Je.setEnabled(X.sound),B.setSoundState(X.sound),Fe(),X.sound&&(Je.unlock(),Je.sfx("ok")),B.toast(X.sound?"声音已开启":"声音已关闭",X.sound?"轻音乐、风声与鸟鸣":"按 N 或点顶栏「声」恢复",1800))}function rf(){!$e||!B||!nt||(X.lowSway=!X.lowSway,nt.lowSway=X.lowSway,B.setSwayState(X.lowSway),Fe(),B.toast(X.lowSway?"低晃动已开启":"低晃动已关闭",X.lowSway?"走路时画面更稳，仍保留慢速微调":"恢复默认步行晃动",1800))}function lf(){if(!B||!$e||B.paused||B.photoOpen)return;if(we?.active){const t=we.cycleView();B.toast(t===1?"第一人称":"第三人称","载具视角已切换",1200);return}if(!nt)return;const o=nt.toggleView();document.body.classList.toggle("third-person",o===1),B.toast(o===1?"第三人称":"第一人称","按 V 或点眼睛图标切换视角",1500)}function cf(){const o=new Set(X.badges).size,t=new Set(X.talked).size;return[{id:"walk500",title:"初次漫步",desc:"步行累计 500 米",done:X.walk>=500},{id:"ride800",title:"校园骑手",desc:"骑行或驾驶累计 800 米",done:X.ride>=800},{id:"photo3",title:"取景框",desc:"保存 3 张照片",done:X.photos>=3},{id:"snow10",title:"雪仗好手",desc:"在下雪时投出 10 个雪球",done:X.snowballs>=10},{id:"badge3",title:"寻章者",desc:"收集 3 枚校徽印章",done:o>=3},{id:"badgeAll",title:"走遍实验园",desc:"集齐 6 枚校徽印章",done:o>=6},{id:"cat1",title:"猫之友",desc:"在校园里撸一次猫",done:X.cats.length>=1},{id:"season4",title:"四季流年",desc:"在实验园里看过春夏秋冬",done:(X.seasons&15)===15},{id:"firstSnow",title:"初雪",desc:"在实验园迎来第一场雪",done:X.firstSnow},{id:"emote1",title:"放松一下",desc:"使用一次表情动作",done:X.emoteUsed},{id:"bulletin",title:"消息灵通",desc:"在公告栏读一次本周校园新闻",done:X.bulletinRead},{id:"quiz30",title:"校史通",desc:"校史问答拿到 30 分",done:X.quizBest>=30},{id:"book1",title:"开卷",desc:"从逸夫图书馆借一本书",done:X.books.length>=1},{id:"bookAll",title:"读书人",desc:"把图书馆的四本书都借一遍",done:X.books.length>=4},{id:"hoop3",title:"手感来了",desc:"在室外球场投中 3 球",done:X.hoops>=3},{id:"fish2",title:"水畔垂钓",desc:"在校园水景钓到 2 条鱼",done:X.fish>=2},{id:"canteen3",title:"食堂常客",desc:"在生活服务中心吃 3 顿饭",done:X.canteen>=3},{id:"dish5",title:"食堂菜谱",desc:"在食堂尝过 5 道菜",done:X.dishes.length>=5},{id:"letter1",title:"写给未来",desc:"在明心亭封存一张明信片",done:X.letters.length>=1},{id:"bird3",title:"观鸟人",desc:"在校园里记录 3 种鸟",done:X.birds.length>=3},{id:"birdAll",title:"实验园鸟谱",desc:"记录校园里的 5 种鸟",done:X.birds.length>=5},{id:"pick5",title:"五门梦中情课",desc:"一次选上 5 门课",done:X.study.picked.length>=5},{id:"credit3",title:"按时上课",desc:"修满 3 个学分",done:X.study.credits>=3},{id:"exam60",title:"及格万岁",desc:"期末考试达到 60 分",done:X.study.exam>=60},{id:"exam90",title:"学有余力",desc:"期末考试达到 90 分",done:X.study.exam>=90},{id:"graduate",title:"毕业了",desc:"在礼堂参加毕业典礼",done:X.study.graduated},{id:"newyear",title:"新年快乐",desc:"参加礼堂元旦联欢，或看一场跨年烟花",done:X.newyear},{id:"festival",title:"四季同庆",desc:"在 4 个不同的节日里参加校园庆祝活动",done:(X.festsSeen||[]).length>=4},{id:"talk3",title:"校园熟人",desc:"和 3 位校园人物聊过天",done:t>=3},{id:"talkAll",title:"走街串巷",desc:"和全部 6 位人物打过照面",done:t>=6},{id:"questAll",title:"任务达人",desc:"完成全部校园任务",done:Bo.every(e=>X.quests.includes(e.id))}]}function fh(){return{talked:new Set(X.talked).size,bulletin:X.bulletinRead,books:X.books.length,canteen:X.canteen,hoops:X.hoops,fish:X.fish,quizBest:X.quizBest,badges:new Set(X.badges).size}}function Kr(){if(!B)return;const o=fh(),t=`${o.talked}|${o.bulletin?1:0}|${o.books}|${o.canteen}|${o.hoops}|${o.badges}|${X.quests.length}`;if(t===Yd)return;Yd=t;const e=Bo.map(i=>({title:i.title,desc:i.desc,goal:i.goal,value:Math.min(i.goal,i.value(o)),done:X.quests.includes(i.id)})),n=e.filter(i=>!i.done);B.setQuests(n.slice(0,3).map(({title:i,desc:s,goal:a,value:r})=>({title:i,desc:s,goal:a,value:r})),e.length-n.length,e.length)}function Hx(o=!1){if(!B||B.talkOpen)return;const t=fh();let e=!1;for(const n of Bo)if(!X.quests.includes(n.id)&&!(n.value(t)<n.goal)&&(X.quests.push(n.id),X.wallet+=n.reward,e=!0,!o)){const i=Bo.length-X.quests.length;B.toast(`任务完成 · ${n.title}`,i>0?`校园卡 +${n.reward} 元 · 还剩 ${i} 个任务`:`校园卡 +${n.reward} 元 · 全部任务完成`,3400),Je.sfx("coin")}e&&(Fe(),Kr(),B.anySheetOpen&&B.setJournal(ph()))}function ph(){const o=cf(),t=fh();return{stats:{walk:X.walk,ride:X.ride,photos:X.photos,snowballs:X.snowballs,badges:new Set(X.badges).size,cats:new Set(X.cats).size,seasons:(X.seasons&15).toString(2).replace(/0/g,"").length,books:X.books.length,quiz:X.quizBest,hoops:X.hoops,fish:X.fish,credits:X.study.credits,exam:X.study.exam},quests:Bo.map(e=>({title:e.title,desc:e.desc,goal:e.goal,value:Math.min(e.goal,e.value(t)),reward:e.reward,done:X.quests.includes(e.id)})),people:Object.values(zs).map(e=>({name:e.name,role:e.role,done:X.talked.includes(e.id)})),achievements:o.map(({title:e,desc:n,done:i})=>({title:e,desc:n,done:i})),badges:Oc.map(e=>({name:e.name,place:e.place,done:X.badges.includes(e.id)})),catCards:Ku.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.cats.includes(e.id)})),birdCards:Bc.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.birds.includes(e.id)})),dishCards:hx.map(e=>({name:e.name,desc:e.desc,done:X.dishes.includes(e.id)})),study:{picked:X.study.picked.map(e=>{const n=gx.find(i=>i.id===e);return n?`${n.name} · ${n.time}`:e}),credits:X.study.credits,exam:X.study.exam,gpa:Er(X.study.exam),graduated:X.study.graduated},album:X.album.map(e=>({src:e.src,date:e.date,place:e.place}))}}function Hn(o=!1){if(!B)return;Hx(o);let t=!1;for(const e of cf())!e.done||X.achv.includes(e.id)||(X.achv.push(e.id),t=!0,o||(B.toast(`成就 · ${e.title}`,e.desc,3e3),Je.sfx("award")));t&&(Fe(),B.anySheetOpen&&B.setJournal(ph()))}function hf(){if(!bs||!nt)return null;let o=null,t=2.1;for(const e of Oe.seats20){const n=Math.hypot(e.x-nt.position.x,e.z-nt.position.z);n<t&&(t=n,o=e)}return o}function Vx(o){!nt||!B||(nt.sitAt(o.x+Math.sin(o.rot)*.064,o.z+Math.cos(o.rot)*.064,o.rot+Math.PI,o.y),nt.resetInput(),ya=o,B.setVehiclePrompt(null),B.toast("坐下歇一会",Cn?"点右下角提示或按 E 起身":"按 E 起身 · 再按 V 换视角",2200))}function Wx(){if(nt){if(ya){const o=ya;nt.place(o.x+Math.sin(o.rot)*.9,o.z+Math.cos(o.rot)*.9,o.rot+Math.PI)}nt.standUp(),ya=null}}function Xx(){if(!we||!nt||!B)return;const o=we.nearestTo(nt.position.x,nt.position.z);o&&(Zs={x:nt.position.x,z:nt.position.z,yaw:nt.yaw,pitch:nt.pitch},we.enter(o),tag21?.mounted26(),nt.enabled=!1,nt.setMounted(!0),nt.resetInput(),Ca=!1,B.setRiding(o.spec.name,0,o.flying),B.setVehiclePrompt(null),B.toast(o.spec.name,tag21?.ridingAim?(Cn?"左侧骑行 · 按住开火并滑动瞄准":"W 骑行 · A D 转向 · 鼠标瞄准 · 空格刹车 · E 下车"):o.flying?Cn?"摇杆前进转向 · 「升」「降」控制高度 · 点「下车」落地":"W 前进 · A D 转向 · 空格上升 · Shift 下降 · V 视角 · E 下车":Cn?"左侧摇杆加速转向 · 右侧滑动看四周 · 右下角刹车":"W 加速 · A D 转向 · Shift 加速 · 空格刹车 · V 视角 · E 下车",4200))}function qx(){if(!we||!nt||!B)return;const o=we.active;if(o?.flying&&o.position.y>2.4){const e=o.position.y,n=o.yaw,i=Math.min(4,Math.abs(o.speed)*.4),s=-Math.sin(n)*i*Math.sign(o.speed||1),a=-Math.cos(n)*i*Math.sign(o.speed||1),r=we.exit(!0);if(!r)return;const l=Math.cos(n),c=-Math.sin(n),h=r.x+l*1.9,u=r.z+c*1.9;nt.place(h,u,n),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),nt.startParachute(h,Math.max(3.4,e-.25),u,n,s,a),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已跃出机舱","降落伞已打开 · WASD 控制飘落方向",2800);return}if(Math.abs(we.active?.speed??0)>1.6){B.toast("先减速","按住空格或 S 刹车，再按 E 下车",1900);return}const t=we.exit();t&&(tag21?.release(),nt.place(t.x,t.z,t.yaw),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已下车","按 E 再次使用 · P 进入拍照模式",1800),ns())}function Gc(o){!B||!nt||ni||(ni={def:o.def,line:0},nt.unlock(),nt.resetInput(),we?.resetInput(),B.openTalk(o.def.name,o.def.role,o.def.color,o.def.lines[0],1,o.def.lines.length),Je.sfx("talk"),X.talked.includes(o.def.id)||(X.talked.push(o.def.id),Fe(),Kr()))}function df(){if(!(!ni||!B)){if(ni.line+=1,ni.line>=ni.def.lines.length){mh();return}B.setTalkLine(ni.def.lines[ni.line],ni.line+1,ni.def.lines.length),Je.sfx("talk")}}function mh(){ni&&(ni=null,B?.closeTalk(),Je.sfx("ok"),Hn())}function uf(){if(!nt)return[];const o=nt.position.x,t=nt.position.z,e=[],n=Vr?.nearest(o,t,2.4)??null;n&&e.push({kind:"npc",d:Math.hypot(n.x-o,n.z-t),npc:n});const i=Ws?.nearest(o,t)??null;i&&e.push({kind:"lesson",d:Math.hypot(i.x-o,i.z-t),lesson:i});const s=Gn?.nearest(o,t)??null;return s&&e.push({kind:"poi",d:Math.hypot(s.x-o,s.z-t),poi:s}),e.sort((a,r)=>a.d-r.d),e}function ff(){if(!$e||!B||!nt||B.paused||B.photoOpen||Zn?.active)return;if(nt.isSitting){Wx();return}if(nt.parachuting)return;if(we?.active){qx();return}const o=uf()[0];if(o?.kind==="npc"&&o.npc){const n=o.npc;if(Zn?.beginNpc(n,()=>Gc(n)))return;Gc(n);return}if(o?.kind==="lesson"&&o.lesson&&Ws){const n=o.lesson;if(Zn?.beginLesson(n,()=>Ws?.interact(n)))return;Ws.interact(n);return}if(o?.kind==="poi"&&o.poi&&Gn){if(Zn?.begin(o.poi))return;Gn.interact(o.poi);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t&&Vn){const n=t.name;if(n){const i=()=>{X.cats.includes(t.id)||X.cats.push(t.id),Vn?.petCat(t.id),B?.toast(`摸摸${n}`,"它眯起眼睛，呼噜呼噜…",2e3),Fe(),Hn()};if(Zn?.beginCat(t,i))return;i();return}}const e=hf();if(e){Vx(e);return}Xx()}function pf(){if(!$e||!B||!nt||!we||B.paused||B.photoOpen||we.active)return;const o=we.nearestTo(nt.position.x,nt.position.z);if(o&&(o.kind==="bike"||o.kind==="scooter")&&o.group.position.distanceTo(nt.position)<4){B.toast("车就在旁边",`按 E ${o.enterVerb}${o.spec.name}`,2e3);return}we.call("bike",nt.position.x,nt.position.z,nt.yaw)??we.call("scooter",nt.position.x,nt.position.z,nt.yaw)?(Je.sfx("ring"),B.toast("共享单车已到身边","就在你前方三步 · 按 E 上车",2400)):B.toast("暂时没有可用车辆","去校园车行看看吧",2e3)}const nu=[{id:"wave",label:"挥手"},{id:"clap",label:"鼓掌"},{id:"stretch",label:"伸懒腰"},{id:"cheer",label:"欢呼"},{id:"toss",label:"抛学位帽"}];function mf(){if(!$e||!B||!nt||B.paused||B.photoOpen)return;if(nt.isSitting){B.toast("先起身","按 E 站起来再做动作",1600);return}const o=nu[Qd%nu.length];if(o.id==="toss"&&!X.study.graduated){B.toast("还没到毕业的时候","先去教学楼选课、上课，再通过期末考试",2600);return}Qd+=1,nt.setEmote(o.id),X.emoteUsed=!0,Fe(),Hn(),B.toast(o.label,nt.viewMode===1?"动作已播放":"按 V 或点「视」切到第三人称才看得见",1800)}function gf(){if(!$e||!B||!nt||!Vn||B.paused||B.photoOpen)return;if(we?.active){B.toast("骑行中腾不出手","下车后再打雪仗",1700);return}if($t.weather!=="snow"){B.toast("还没下雪","按 O 打开天气面板，把天气调成「雪」",2400);return}const o=new k(nt.position.x,nt.position.y+1.55,nt.position.z),t=new k;Ke.getWorldDirection(t),Vn.throwSnowball(o,t)&&(nt.toss(),Je.sfx("whoosh"),X.snowballs+=1,Fe(),Hn())}function Hc(o){if(!$e||!B)return;const t=o===void 0?!B.photoOpen:o;B.setPhotoMode(t),nt?.resetInput(),we?.resetInput()}function $x(){if(!bs)return"实验园";const o=nt?.position.x??0,t=nt?.position.z??0;let e="实验园",n=50;for(const i of bs.labels){const s=Math.hypot(i.x-o,i.z-t);s<n&&(n=s,e=i.name)}return e}function wf(){if(!B||!B.photoOpen)return;const o=B;o.markShotPending(),optics33(),Je.sfx("shutter");const t=new Date,e=i=>String(i).padStart(2,"0"),n=`${t.getFullYear()}.${e(t.getMonth()+1)}.${e(t.getDate())} ${e(t.getHours())}:${e(t.getMinutes())}`;try{const i=Math.min(1,480/Math.max(1,Di.width)),s=document.createElement("canvas");s.width=Math.max(1,Math.round(Di.width*i)),s.height=Math.max(1,Math.round(Di.height*i)),s.getContext("2d")?.drawImage(Di,0,0,s.width,s.height);const a=s.toDataURL("image/jpeg",.72);a.startsWith("data:image/")&&a.length<4e5&&(X.album.unshift({src:a,date:n,place:$x()}),X.album.length>8&&(X.album.length=8))}catch{}Di.toBlob(i=>{if(!i){o.markShotFailed();return}const s=URL.createObjectURL(i),a=document.createElement("a"),r=new Date,l=c=>String(c).padStart(2,"0");a.href=s,a.download=`实验园-${r.getFullYear()}${l(r.getMonth()+1)}${l(r.getDate())}-${l(r.getHours())}${l(r.getMinutes())}${l(r.getSeconds())}.png`,document.body.appendChild(a),a.click(),a.remove(),window.setTimeout(()=>URL.revokeObjectURL(s),1500),o.markShotSaved(),X.photos+=1,Fe(),Hn()},"image/png")}function xf(){if(!B||!nt||!$e)return;if(B.paused||B.photoOpen||we?.active||nt.parachuting){B.setVehiclePrompt(null);return}const r48=indoorRoom48(nt.position.x,nt.position.z);if(r48){B.setVehiclePrompt("走到出口直接出门");return}const door48=sharedRooms48.find(r=>Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z)<5);if(door48){B.setVehiclePrompt("直接走进门："+door48.name);return}if(nt.isSitting){B.setVehiclePrompt("起身");return}const o=uf()[0];if(o){o.kind==="npc"&&o.npc?B.setVehiclePrompt(`和 ${o.npc.def.name} 聊聊`):o.kind==="lesson"&&o.lesson?B.setVehiclePrompt(o.lesson.prompt):o.poi&&B.setVehiclePrompt(o.poi.prompt);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t){B.setVehiclePrompt(`摸摸 ${t.name}`);return}if(hf()){B.setVehiclePrompt("坐下歇一会");return}const n=we?.nearestTo(nt.position.x,nt.position.z)??null;B.setVehiclePrompt(n?`${n.enterVerb} ${n.spec.name}`:null)}function gh(){return Wr===null?$t.night>.45:Wr}function Vc(){!$e||!B||(Wr=!gh(),Mi=Wr,B.setTorchState(Mi),Je.sfx(Mi?"ok":"click"),Mi&&we?.active?B.toast("手电筒已打开","下车后会照亮脚下",1800):Mi?B.toast("手电筒已打开","暖光随手转动 · 再按 L 关闭",1900):B.toast("手电筒已关闭","晚上需要时按 L 打开",1800))}function vf(o){const t=gh();t!==Mi&&(Mi=t,B?.setTorchState(Mi));const e=Mi&&!we?.active&&!Zn?.active;e!==Zd&&(Zd=e,nt?.setTorchVisible(e));const n=!!we?.active,i=$e&&Mi&&!n&&!Zn?.active?45+21*Math.max(0,$t.night):0;if(ki.intensity+=(i-ki.intensity)*Math.min(1,o*8),ki.intensity>.02){Ke.getWorldDirection(ca).normalize(),ca.y-=.06,ca.normalize();const s=nt&&!n?nt.position:Ke.position;ki.position.set(s.x,s.y+1.5,s.z).addScaledVector(ca,.42),ki.position.y-=.06,uh.position.copy(ki.position).addScaledVector(ca,24)}}window.addEventListener("keydown",o=>{if(!(!$e||!B)&&!(o.ctrlKey||o.metaKey||o.altKey)){if(ni){o.code==="KeyE"||o.code==="Enter"||o.code==="NumpadEnter"||o.code==="Space"?(o.preventDefault(),df()):o.code==="Escape"&&(o.preventDefault(),mh());return}if(Zn?.active){o.repeat||Zn.handleKey(o.code),/^F\d+$/.test(o.code)||o.preventDefault(),o.stopImmediatePropagation();return}if(!o.repeat&&Gn?.isPlaying&&Gn.handleKey(o.code)){o.preventDefault(),o.stopImmediatePropagation();return}if(o.code==="KeyE")o.preventDefault(),ff();else if(o.code==="KeyL")o.preventDefault(),Vc();else if(o.code==="KeyV")o.preventDefault(),lf();else if(o.code==="KeyP")o.preventDefault(),Hc();else if(o.code==="Enter"&&B.photoOpen)o.preventDefault(),wf();else if(o.code==="Escape"&&B.photoOpen)Hc(!1);else if(o.code==="KeyQ"){if(typeof tag21!=="undefined"&&tag21&&tag21.radioToggle&&tag21.radioToggle()){o.preventDefault();return}if(!nt||B.paused||B.photoOpen||we?.active)return;const t=nt.swapShoulder();B.toast(`${t}视角`,"第三人称换肩",1200)}else if(o.code==="Digit0"){ny39?.manual()}else o.code==="KeyC"?pf():o.code==="KeyB"?mf():o.code==="KeyN"?af():o.code==="KeyY"?rf():o.code==="KeyX"&&gf()}});async function Yx(){try{ra(4,"正在读取校园数据…");const o=window.__CAMPUS_WORLD__;let t;if(o)t=o;else{const d=await fetch("./world/world.json",{cache:"no-cache"});if(!d.ok)throw new Error(`world.json HTTP ${d.status}`);t=await d.json()}bs=t,ra(12,"正在加载校园材质…"),await loadPhotographs(),ra(26,"正在铺装道路与球场…"),await Bl(),await la(60),Oe=new zw(t,an),campusDetail(Oe),photosInWorld(Oe),Oe.setSeason(X.season),hn.add(Oe.group),ra(58,"正在放下长椅与校猫…"),await Bl(),await la(60),Vn=new cx(hn,Oe.colliders),Vn.setCollected(X.badges);const e=Oe;we=new sx(hn,Oe.colliders,Di,(d,p)=>e.surfaceAt(d,p),(d,p)=>e.topAt(d,p)),tf=new ex(hn,t.paths,t.start),patrol23=new ex(hn,t.paths,t.start,true),ra(78,"正在种下第一排行道树…"),await Bl(),await la(60),B=new rx(t,hn),B.setTouch(Cn),B.onEnter=eu,B.onToggleMap=()=>{!$e||!B||B.toggleMap()},B.onCycleTime=Bx,B.onLightPreset=Gx,B.onToggleHelp=Ox,B.onInteract=ff,B.onView=lf,B.onTorch=Vc,B.onPhoto=wf,B.onPhotoMode=()=>Hc(),B.onCall=pf,B.onEmote=mf,B.onToss=gf,B.onFirework=()=>ny39?.manual(),B.onJournal=()=>{B&&B.setJournal(ph())},B.onWeatherChange=d=>{if(mpEnvLock())return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),X.timeManual?$t.setPreset($t.index):$t.applyClockNow(new Date),B?.setLiveState(!1,"已切回手动天气"),B?.setLightState(X.timeManual?$t.index:"now")),$t.setWeather(d),X.weather=d,d==="snow"&&!X.firstSnow&&(X.firstSnow=!0,B?.toast("初雪","在实验园的第一场雪里，许个愿吧",4200)),_i(),B?.setWeatherState(d,X.season),Fe(),Hn()},B.onSeasonChange=d=>{if(mpEnvLock())return;const p=d;Oe?.setSeason(p),X.season=p,mpEnvSeason=p,X.seasons|=1<<dh.indexOf(p),_i(),B?.setWeatherState(X.weather,p),B?.toast(`校园进入${p}季`,"树木的颜色已经换了",2e3),Fe(),Hn()},B.onStyleChange=d=>{nt?.setStyle(d),Object.assign(X.style,d),nt&&B?.setStyleState(nt.avatarStyle),Fe();try{typeof MP!=='undefined'&&MP&&MP.campusOn&&typeof tag21!=='undefined'&&tag21&&tag21.mpSys&&tag21.mpSys('profile')}catch(e){}},B.onQualityChange=d=>{if(recoveryMode){B.setQualityState("low");return}if(d!==activeQuality&&!software23&&!relief23&&va)B.toast?.("正在切换画质…","首次切换到该档位需要编译着色器，画面可能停顿几秒，请稍候。",2600);X.quality=d;Hr(d);Fe()},B.onFpsToggle=()=>{Pr=!Pr,B?.setFps(Pr?"… FPS":null)},B.onOverlay=()=>{B&&((B.paused||B.photoOpen)&&(nt?.unlock(),nt?.resetInput(),we?.resetInput()),xf())},B.onActivityClose=()=>Gn?.cancel(),B.onLiveToggle=d=>{tu(d)},B.onShare=()=>{Pa(),B?.openShare()},B.onShareNative=d=>{Nx(d)},B.onShareCopy=d=>{of(d)},B.onShareReset=()=>Fx(),B.onSoundToggle=()=>af(),B.onSwayToggle=()=>rf(),B.onTalkNext=()=>df(),B.onTalkClose=()=>mh(),Gn=new px(hn,Oe.colliders,Oe.entrances,X,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},bow:()=>{B?.closeActivity();const d=Gn?.getPoi("statue");d&&window.setTimeout(()=>Zn?.replay(d),90)}}),Ws=new vx(hn,Oe.colliders,X.study,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},unlockGown:()=>B?.setGownUnlocked(!0),wearGown:d=>{const p=d?"gown":"navy";nt?.setStyle({outfit:p}),X.style.outfit=p,B?.setStyleState(p==="gown"?{...X.style,outfit:p}:X.style),Fe()},tossCap:()=>{nt?.setEmote("toss"),X.emoteUsed=!0,Fe()}}),B.setGownUnlocked(X.study.graduated);const n=(d,p,w,g)=>Math.atan2(-(w-d),-(g-p)),i=(d,p,w,g,m)=>{const v=Ji(p,w,.45,Oe.colliders);Gl.push({def:d,x:v.x,z:v.z,yaw:n(v.x,v.z,g,m),baseY:Math.max(Oe.floorAt(v.x,v.z),Oe.surfaceAt(v.x,v.z))})},s=Gn?.getPoi("library")??null,a=Gn?.getPoi("canteen")??null,r=Gn?.getPoi("hoop")??null,l=Gn?.getPoi("fish")??null,c=Oe.entrances.find(d=>d.name==="礼堂")??null;i(zs.gate,-101.6,4.4,-94,0),s&&i(zs.library,s.x+2.4,s.z+2.2,s.x,s.z),a&&i(zs.canteen,a.x+2.6,a.z+2.2,a.x,a.z),r&&i(zs.hoop,r.x-2.4,r.z-2.4,r.x,r.z),l&&i(zs.lake,l.x+2.8,l.z+1.8,-54,-41),i(zs.club,c?c.x-2.4:70.5,c?c.z+3.25:-14.5,c?c.x:68,c?c.z:-17),Vr=new _x(hn,Gl);const h=Oe;initSharedRooms48();nt=new jw(Ke,Oe.colliders,Di,t.start,hn,Oe.cameraBlockers,(d,p)=>h.isWater(d,p),(d,p)=>h.floorAt(d,p),(d,p)=>h.topAt(d,p)),X.style.outfit==="gown"&&!X.study.graduated&&(X.style.outfit="navy"),nt.setStyle(X.style),nt.lowSway=X.lowSway,nt.contact=new M(new Pt(.86,.67).rotateX(-Math.PI/2),footContact()),hn.add(nt.contact),ny39=new Ny39(hn,Ke),Zn=new mx(hn,Ke,nt,h,Je,{hoopMade:()=>{X.hoops+=1,Fe(),Hn()},fishCaught:()=>{X.fish+=1,Fe(),Hn()},previewDone:d=>Gn?.interact(d),hoopTotal:()=>X.hoops,fishTotal:()=>X.fish,exit:()=>{if(!Cn)try{Di.requestPointerLock?.()?.catch(()=>{})}catch{}}}),nt.onParachuteLand=()=>{B?.toast("安全着陆","降落伞已收起",2e3),ns()};const u=kx();aa?(nt.place(aa.x,aa.z,aa.yaw),nt.pitch=aa.pitch):u&&(nt.place(u.x,u.z,u.yaw),nt.pitch=u.pitch),Rx?(X.timeManual=!1,$t.applyClockNow(new Date)):$d!==null?(X.timeManual=!0,$t.setPreset($d,!0)):X.timeManual&&u&&Number.isFinite(u.time)?$t.setPreset(u.time,!0):(X.timeManual=!1,$t.applyClockNow(new Date)),ra(100,"准备就绪"),Oe.setNight($t.night),B.setTimeLabel($t.label),B.setLightState(X.timeManual?$t.index:"now"),B.setTorchState(gh()),B.setWeatherState(X.weather,X.season),B.setStyleState(nt.avatarStyle),B.setQualityState(ultra23?"ultra":activeQuality),_i(),Hr(ultra23?"ultra":activeQuality),B.setLiveState(un,un?"正在连接沈阳实时天气…":"未开启 · 使用手动预设"),Pa(),un&&tu(!0,!1),B.setSoundState(X.sound),B.setSwayState(X.lowSway),Kr(),Hn(!0);if(!Cn&&!recoveryMode&&!graphicsLost){
+function Bx(){if(mpEnvLock())return;if(!$e||!B)return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回手动时间"),B.setWeatherState(X.weather,X.season)),X.timeManual=!0;const o=$t.cycle();B.setLightState($t.index),Oe?.setNight($t.night),_i(),Pa(),B.toast(o,"光线已切换，按 T 继续循环",1800),Fe(),ns()}function Gx(o){if(mpEnvLock())return;!$e||!B||(un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),B.setLiveState(!1,"已切回固定天色"),B.setWeatherState(X.weather,X.season)),o==="now"?(X.timeManual=!1,$t.applyClockNow(new Date),B.setLightState("now"),B.toast("天亮在此刻",`${Zu()} · 天色固定，不再随时间变化`,2400)):(X.timeManual=!0,$t.setPreset(o),B.setLightState($t.index),B.toast($t.label,"光线已切换",1600)),Oe?.setNight($t.night),_i(),Pa(),Fe(),ns())}function af(){!$e||!B||(X.sound=!X.sound,Je.setEnabled(X.sound),B.setSoundState(X.sound),Fe(),X.sound&&(Je.unlock(),Je.sfx("ok")),B.toast(X.sound?"声音已开启":"声音已关闭",X.sound?"轻音乐、风声与鸟鸣":"按 N 或点顶栏「声」恢复",1800))}function rf(){!$e||!B||!nt||(X.lowSway=!X.lowSway,nt.lowSway=X.lowSway,B.setSwayState(X.lowSway),Fe(),B.toast(X.lowSway?"低晃动已开启":"低晃动已关闭",X.lowSway?"走路时画面更稳，仍保留慢速微调":"恢复默认步行晃动",1800))}function lf(){if(!B||!$e||B.paused||B.photoOpen)return;if(we?.active){const t=we.cycleView();B.toast(t===1?"第一人称":"第三人称","载具视角已切换",1200);return}if(!nt)return;const o=nt.toggleView();document.body.classList.toggle("third-person",o===1),B.toast(o===1?"第三人称":"第一人称","按 V 或点眼睛图标切换视角",1500)}function cf(){const o=new Set(X.badges).size,t=new Set(X.talked).size;return[{id:"walk500",title:"初次漫步",desc:"步行累计 500 米",done:X.walk>=500},{id:"ride800",title:"校园骑手",desc:"骑行或驾驶累计 800 米",done:X.ride>=800},{id:"photo3",title:"取景框",desc:"保存 3 张照片",done:X.photos>=3},{id:"snow10",title:"雪仗好手",desc:"在下雪时投出 10 个雪球",done:X.snowballs>=10},{id:"badge3",title:"寻章者",desc:"收集 3 枚校徽印章",done:o>=3},{id:"badgeAll",title:"走遍实验园",desc:"集齐 6 枚校徽印章",done:o>=6},{id:"cat1",title:"猫之友",desc:"在校园里撸一次猫",done:X.cats.length>=1},{id:"season4",title:"四季流年",desc:"在实验园里看过春夏秋冬",done:(X.seasons&15)===15},{id:"firstSnow",title:"初雪",desc:"在实验园迎来第一场雪",done:X.firstSnow},{id:"emote1",title:"放松一下",desc:"使用一次表情动作",done:X.emoteUsed},{id:"bulletin",title:"消息灵通",desc:"在公告栏读一次本周校园新闻",done:X.bulletinRead},{id:"quiz30",title:"校史通",desc:"校史问答拿到 30 分",done:X.quizBest>=30},{id:"book1",title:"开卷",desc:"从逸夫图书馆借一本书",done:X.books.length>=1},{id:"bookAll",title:"读书人",desc:"把图书馆的四本书都借一遍",done:X.books.length>=4},{id:"hoop3",title:"手感来了",desc:"在室外球场投中 3 球",done:X.hoops>=3},{id:"fish2",title:"水畔垂钓",desc:"在校园水景钓到 2 条鱼",done:X.fish>=2},{id:"canteen3",title:"食堂常客",desc:"在生活服务中心吃 3 顿饭",done:X.canteen>=3},{id:"dish5",title:"食堂菜谱",desc:"在食堂尝过 5 道菜",done:X.dishes.length>=5},{id:"letter1",title:"写给未来",desc:"在明心亭封存一张明信片",done:X.letters.length>=1},{id:"bird3",title:"观鸟人",desc:"在校园里记录 3 种鸟",done:X.birds.length>=3},{id:"birdAll",title:"实验园鸟谱",desc:"记录校园里的 5 种鸟",done:X.birds.length>=5},{id:"pick5",title:"五门梦中情课",desc:"一次选上 5 门课",done:X.study.picked.length>=5},{id:"credit3",title:"按时上课",desc:"修满 3 个学分",done:X.study.credits>=3},{id:"exam60",title:"及格万岁",desc:"期末考试达到 60 分",done:X.study.exam>=60},{id:"exam90",title:"学有余力",desc:"期末考试达到 90 分",done:X.study.exam>=90},{id:"graduate",title:"毕业了",desc:"在礼堂参加毕业典礼",done:X.study.graduated},{id:"newyear",title:"新年快乐",desc:"参加礼堂元旦联欢，或看一场跨年烟花",done:X.newyear},{id:"festival",title:"四季同庆",desc:"在 4 个不同的节日里参加校园庆祝活动",done:(X.festsSeen||[]).length>=4},{id:"talk3",title:"校园熟人",desc:"和 3 位校园人物聊过天",done:t>=3},{id:"talkAll",title:"走街串巷",desc:"和全部 6 位人物打过照面",done:t>=6},{id:"questAll",title:"任务达人",desc:"完成全部校园任务",done:Bo.every(e=>X.quests.includes(e.id))}]}function fh(){return{talked:new Set(X.talked).size,bulletin:X.bulletinRead,books:X.books.length,canteen:X.canteen,hoops:X.hoops,fish:X.fish,quizBest:X.quizBest,badges:new Set(X.badges).size,plays:X.arcade&&X.arcade.plays||0,festGames:X.arcade&&X.arcade.festGames||0}}function Kr(){if(!B)return;const o=fh(),dl=X.dailies||{list:[]},t=`${o.talked}|${o.bulletin?1:0}|${o.books}|${o.canteen}|${o.hoops}|${o.badges}|${X.quests.length}|${o.plays}|${o.festGames}|${dl.date||""}|${(dl.list||[]).map(x=>x.value+":"+(x.done?1:0)).join(",")}`;if(t===Yd)return;Yd=t;const e=Bo.map(i=>({title:i.title,desc:i.desc,goal:i.goal,value:Math.min(i.goal,i.value(o)),done:X.quests.includes(i.id)}));try{const dd=typeof AkDailyEnsure==="function"?AkDailyEnsure():null;if(dd&&dd.list)for(const d of dd.list)e.push({title:"每日 · "+d.label,desc:"今日任务 · 完成奖励 +"+((AK_DAILY_POOL.find(q=>q.kind===d.kind)||{}).coin||20)+" 元",goal:d.goal,value:Math.min(d.goal,d.value),done:!!d.done})}catch(err){}const n=e.filter(i=>!i.done);B.setQuests(n.slice(0,3).map(({title:i,desc:s,goal:a,value:r})=>({title:i,desc:s,goal:a,value:r})),e.length-n.length,e.length)}function Hx(o=!1){if(!B||B.talkOpen)return;const t=fh();let e=!1;for(const n of Bo)if(!X.quests.includes(n.id)&&!(n.value(t)<n.goal)&&(X.quests.push(n.id),X.wallet+=n.reward,e=!0,!o)){const i=Bo.length-X.quests.length;B.toast(`任务完成 · ${n.title}`,i>0?`校园卡 +${n.reward} 元 · 还剩 ${i} 个任务`:`校园卡 +${n.reward} 元 · 全部任务完成`,3400),Je.sfx("coin")}e&&(Fe(),Kr(),B.anySheetOpen&&B.setJournal(ph()))}function ph(){const o=cf(),t=fh();return{stats:{walk:X.walk,ride:X.ride,photos:X.photos,snowballs:X.snowballs,badges:new Set(X.badges).size,cats:new Set(X.cats).size,seasons:(X.seasons&15).toString(2).replace(/0/g,"").length,books:X.books.length,quiz:X.quizBest,hoops:X.hoops,fish:X.fish,credits:X.study.credits,exam:X.study.exam},quests:Bo.map(e=>({title:e.title,desc:e.desc,goal:e.goal,value:Math.min(e.goal,e.value(t)),reward:e.reward,done:X.quests.includes(e.id)})),people:Object.values(zs).map(e=>({name:e.name,role:e.role,done:X.talked.includes(e.id)})),achievements:o.map(({title:e,desc:n,done:i})=>({title:e,desc:n,done:i})),badges:Oc.map(e=>({name:e.name,place:e.place,done:X.badges.includes(e.id)})),catCards:Ku.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.cats.includes(e.id)})),birdCards:Bc.map(e=>({name:e.name,color:e.color,desc:e.desc,done:X.birds.includes(e.id)})),dishCards:hx.map(e=>({name:e.name,desc:e.desc,done:X.dishes.includes(e.id)})),study:{picked:X.study.picked.map(e=>{const n=gx.find(i=>i.id===e);return n?`${n.name} · ${n.time}`:e}),credits:X.study.credits,exam:X.study.exam,gpa:Er(X.study.exam),graduated:X.study.graduated},album:X.album.map(e=>({src:e.src,date:e.date,place:e.place}))}}function Hn(o=!1){if(!B)return;Hx(o);let t=!1;for(const e of cf())!e.done||X.achv.includes(e.id)||(X.achv.push(e.id),t=!0,o||(B.toast(`成就 · ${e.title}`,e.desc,3e3),Je.sfx("award")));t&&(Fe(),B.anySheetOpen&&B.setJournal(ph()))}function hf(){if(!bs||!nt)return null;let o=null,t=2.1;for(const e of Oe.seats20){const n=Math.hypot(e.x-nt.position.x,e.z-nt.position.z);n<t&&(t=n,o=e)}return o}function Vx(o){!nt||!B||(nt.sitAt(o.x+Math.sin(o.rot)*.064,o.z+Math.cos(o.rot)*.064,o.rot+Math.PI,o.y),nt.resetInput(),ya=o,B.setVehiclePrompt(null),B.toast("坐下歇一会",Cn?"点右下角提示或按 E 起身":"按 E 起身 · 再按 V 换视角",2200))}function Wx(){if(nt){if(ya){const o=ya;nt.place(o.x+Math.sin(o.rot)*.9,o.z+Math.cos(o.rot)*.9,o.rot+Math.PI)}nt.standUp(),ya=null}}function Xx(){if(!we||!nt||!B)return;const o=we.nearestTo(nt.position.x,nt.position.z);o&&(Zs={x:nt.position.x,z:nt.position.z,yaw:nt.yaw,pitch:nt.pitch},we.enter(o),tag21?.mounted26(),nt.enabled=!1,nt.setMounted(!0),nt.resetInput(),Ca=!1,B.setRiding(o.spec.name,0,o.flying),B.setVehiclePrompt(null),B.toast(o.spec.name,tag21?.ridingAim?(Cn?"左侧骑行 · 按住开火并滑动瞄准":"W 骑行 · A D 转向 · 鼠标瞄准 · 空格刹车 · E 下车"):o.flying?Cn?"摇杆前进转向 · 「升」「降」控制高度 · 点「下车」落地":"W 前进 · A D 转向 · 空格上升 · Shift 下降 · V 视角 · E 下车":Cn?"左侧摇杆加速转向 · 右侧滑动看四周 · 右下角刹车":"W 加速 · A D 转向 · Shift 加速 · 空格刹车 · V 视角 · E 下车",4200))}function qx(){if(!we||!nt||!B)return;const o=we.active;if(o?.flying&&o.position.y>2.4){const e=o.position.y,n=o.yaw,i=Math.min(4,Math.abs(o.speed)*.4),s=-Math.sin(n)*i*Math.sign(o.speed||1),a=-Math.cos(n)*i*Math.sign(o.speed||1),r=we.exit(!0);if(!r)return;const l=Math.cos(n),c=-Math.sin(n),h=r.x+l*1.9,u=r.z+c*1.9;nt.place(h,u,n),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),nt.startParachute(h,Math.max(3.4,e-.25),u,n,s,a),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已跃出机舱","降落伞已打开 · WASD 控制飘落方向",2800);return}if(Math.abs(we.active?.speed??0)>1.6){B.toast("先减速","按住空格或 S 刹车，再按 E 下车",1900);return}const t=we.exit();t&&(tag21?.release(),nt.place(t.x,t.z,t.yaw),nt.enabled=!0,nt.clearRide(),nt.setMounted(!1),nt.resetInput(),Zs=null,Ca=!1,B.setRiding(null),B.setVehiclePrompt(null),B.toast("已下车","按 E 再次使用 · P 进入拍照模式",1800),ns())}function Gc(o){!B||!nt||ni||(ni={def:o.def,line:0},nt.unlock(),nt.resetInput(),we?.resetInput(),B.openTalk(o.def.name,o.def.role,o.def.color,o.def.lines[0],1,o.def.lines.length),Je.sfx("talk"),typeof AkTalk==="function"&&AkTalk(o.def),X.talked.includes(o.def.id)||(X.talked.push(o.def.id),Fe(),Kr()))}function df(){if(!(!ni||!B)){if(ni.line+=1,ni.line>=ni.def.lines.length){mh();return}B.setTalkLine(ni.def.lines[ni.line],ni.line+1,ni.def.lines.length),Je.sfx("talk")}}function mh(){ni&&(ni=null,B?.closeTalk(),Je.sfx("ok"),Hn())}function uf(){if(!nt)return[];const o=nt.position.x,t=nt.position.z,e=[],n=Vr?.nearest(o,t,2.4)??null;n&&e.push({kind:"npc",d:Math.hypot(n.x-o,n.z-t),npc:n});const i=Ws?.nearest(o,t)??null;i&&e.push({kind:"lesson",d:Math.hypot(i.x-o,i.z-t),lesson:i});const s=Gn?.nearest(o,t)??null;return s&&e.push({kind:"poi",d:Math.hypot(s.x-o,s.z-t),poi:s}),e.sort((a,r)=>a.d-r.d),e}function ff(){if(!$e||!B||!nt||B.paused||B.photoOpen||Zn?.active)return;if(typeof AkBusy==="function"&&AkBusy())return;if(nt.isSitting){Wx();return}if(nt.parachuting)return;if(we?.active){qx();return}const o=uf()[0];if(o?.kind==="npc"&&o.npc){const n=o.npc;if(Zn?.beginNpc(n,()=>Gc(n)))return;Gc(n);return}if(o?.kind==="lesson"&&o.lesson&&Ws){const n=o.lesson;if(Zn?.beginLesson(n,()=>Ws?.interact(n)))return;Ws.interact(n);return}if(o?.kind==="poi"&&o.poi&&Gn){if(typeof AkTryPoi==="function"&&AkTryPoi(o.poi))return;if(Zn?.begin(o.poi))return;Gn.interact(o.poi);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t&&Vn){const n=t.name;if(n){const i=()=>{X.cats.includes(t.id)||X.cats.push(t.id),Vn?.petCat(t.id),B?.toast(`摸摸${n}`,"它眯起眼睛，呼噜呼噜…",2e3),Fe(),Hn()};if(typeof AkCat==="function"&&AkCat(t,i))return;if(Zn?.beginCat(t,i))return;i();return}}const e=hf();if(e){Vx(e);return}Xx()}function pf(){if(!$e||!B||!nt||!we||B.paused||B.photoOpen||we.active)return;const o=we.nearestTo(nt.position.x,nt.position.z);if(o&&(o.kind==="bike"||o.kind==="scooter")&&o.group.position.distanceTo(nt.position)<4){B.toast("车就在旁边",`按 E ${o.enterVerb}${o.spec.name}`,2e3);return}we.call("bike",nt.position.x,nt.position.z,nt.yaw)??we.call("scooter",nt.position.x,nt.position.z,nt.yaw)?(Je.sfx("ring"),B.toast("共享单车已到身边","就在你前方三步 · 按 E 上车",2400)):B.toast("暂时没有可用车辆","去校园车行看看吧",2e3)}const nu=[{id:"wave",label:"挥手"},{id:"clap",label:"鼓掌"},{id:"stretch",label:"伸懒腰"},{id:"cheer",label:"欢呼"},{id:"toss",label:"抛学位帽"}];function mf(){if(!$e||!B||!nt||B.paused||B.photoOpen)return;if(nt.isSitting){B.toast("先起身","按 E 站起来再做动作",1600);return}const o=nu[Qd%nu.length];if(o.id==="toss"&&!X.study.graduated){B.toast("还没到毕业的时候","先去教学楼选课、上课，再通过期末考试",2600);return}Qd+=1,nt.setEmote(o.id),X.emoteUsed=!0,Fe(),Hn(),B.toast(o.label,nt.viewMode===1?"动作已播放":"按 V 或点「视」切到第三人称才看得见",1800)}function gf(){if(!$e||!B||!nt||!Vn||B.paused||B.photoOpen)return;if(we?.active){B.toast("骑行中腾不出手","下车后再打雪仗",1700);return}if($t.weather!=="snow"){B.toast("还没下雪","按 O 打开天气面板，把天气调成「雪」",2400);return}const o=new k(nt.position.x,nt.position.y+1.55,nt.position.z),t=new k;Ke.getWorldDirection(t),Vn.throwSnowball(o,t)&&(nt.toss(),Je.sfx("whoosh"),X.snowballs+=1,Fe(),Hn())}function Hc(o){if(!$e||!B)return;const t=o===void 0?!B.photoOpen:o;B.setPhotoMode(t),nt?.resetInput(),we?.resetInput()}function $x(){if(!bs)return"实验园";const o=nt?.position.x??0,t=nt?.position.z??0;let e="实验园",n=50;for(const i of bs.labels){const s=Math.hypot(i.x-o,i.z-t);s<n&&(n=s,e=i.name)}return e}function wf(){if(!B||!B.photoOpen)return;const o=B;o.markShotPending(),optics33(),Je.sfx("shutter"),typeof AkDaily==="function"&&AkDaily("photo",1);const t=new Date,e=i=>String(i).padStart(2,"0"),n=`${t.getFullYear()}.${e(t.getMonth()+1)}.${e(t.getDate())} ${e(t.getHours())}:${e(t.getMinutes())}`;try{const i=Math.min(1,480/Math.max(1,Di.width)),s=document.createElement("canvas");s.width=Math.max(1,Math.round(Di.width*i)),s.height=Math.max(1,Math.round(Di.height*i)),s.getContext("2d")?.drawImage(Di,0,0,s.width,s.height);const a=s.toDataURL("image/jpeg",.72);a.startsWith("data:image/")&&a.length<4e5&&(X.album.unshift({src:a,date:n,place:$x()}),X.album.length>8&&(X.album.length=8))}catch{}Di.toBlob(i=>{if(!i){o.markShotFailed();return}const s=URL.createObjectURL(i),a=document.createElement("a"),r=new Date,l=c=>String(c).padStart(2,"0");a.href=s,a.download=`实验园-${r.getFullYear()}${l(r.getMonth()+1)}${l(r.getDate())}-${l(r.getHours())}${l(r.getMinutes())}${l(r.getSeconds())}.png`,document.body.appendChild(a),a.click(),a.remove(),window.setTimeout(()=>URL.revokeObjectURL(s),1500),o.markShotSaved(),X.photos+=1,Fe(),Hn()},"image/png")}function xf(){if(!B||!nt||!$e)return;if(B.paused||B.photoOpen||we?.active||nt.parachuting){B.setVehiclePrompt(null);return}const r48=indoorRoom48(nt.position.x,nt.position.z);if(r48){B.setVehiclePrompt("走到出口直接出门");return}const door48=sharedRooms48.find(r=>Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z)<5);if(door48){B.setVehiclePrompt("直接走进门："+door48.name);return}if(nt.isSitting){B.setVehiclePrompt("起身");return}const o=uf()[0];if(o){o.kind==="npc"&&o.npc?B.setVehiclePrompt(`和 ${o.npc.def.name} 聊聊`):o.kind==="lesson"&&o.lesson?B.setVehiclePrompt(o.lesson.prompt):o.poi&&B.setVehiclePrompt(o.poi.prompt);return}const t=Vn?.nearestCat(nt.position.x,nt.position.z);if(t){B.setVehiclePrompt(`摸摸 ${t.name}`);return}if(hf()){B.setVehiclePrompt("坐下歇一会");return}const n=we?.nearestTo(nt.position.x,nt.position.z)??null;B.setVehiclePrompt(n?`${n.enterVerb} ${n.spec.name}`:null)}function gh(){return Wr===null?$t.night>.45:Wr}function Vc(){!$e||!B||(Wr=!gh(),Mi=Wr,B.setTorchState(Mi),Je.sfx(Mi?"ok":"click"),Mi&&we?.active?B.toast("手电筒已打开","下车后会照亮脚下",1800):Mi?B.toast("手电筒已打开","暖光随手转动 · 再按 L 关闭",1900):B.toast("手电筒已关闭","晚上需要时按 L 打开",1800))}function vf(o){const t=gh();t!==Mi&&(Mi=t,B?.setTorchState(Mi));const e=Mi&&!we?.active&&!Zn?.active;e!==Zd&&(Zd=e,nt?.setTorchVisible(e));const n=!!we?.active,i=$e&&Mi&&!n&&!Zn?.active?45+21*Math.max(0,$t.night):0;if(ki.intensity+=(i-ki.intensity)*Math.min(1,o*8),ki.intensity>.02){Ke.getWorldDirection(ca).normalize(),ca.y-=.06,ca.normalize();const s=nt&&!n?nt.position:Ke.position;ki.position.set(s.x,s.y+1.5,s.z).addScaledVector(ca,.42),ki.position.y-=.06,uh.position.copy(ki.position).addScaledVector(ca,24)}}window.addEventListener("keydown",o=>{if(!(!$e||!B)&&!(o.ctrlKey||o.metaKey||o.altKey)){if(ni){o.code==="KeyE"||o.code==="Enter"||o.code==="NumpadEnter"||o.code==="Space"?(o.preventDefault(),df()):o.code==="Escape"&&(o.preventDefault(),mh());return}if(Zn?.active){o.repeat||Zn.handleKey(o.code),/^F\d+$/.test(o.code)||o.preventDefault(),o.stopImmediatePropagation();return}if(!o.repeat&&Gn?.isPlaying&&Gn.handleKey(o.code)){o.preventDefault(),o.stopImmediatePropagation();return}if(o.code==="KeyE")o.preventDefault(),ff();else if(o.code==="KeyL")o.preventDefault(),Vc();else if(o.code==="KeyV")o.preventDefault(),lf();else if(o.code==="KeyP")o.preventDefault(),Hc();else if(o.code==="Enter"&&B.photoOpen)o.preventDefault(),wf();else if(o.code==="Escape"&&B.photoOpen)Hc(!1);else if(o.code==="KeyQ"){if(typeof tag21!=="undefined"&&tag21&&tag21.radioToggle&&tag21.radioToggle()){o.preventDefault();return}if(!nt||B.paused||B.photoOpen||we?.active)return;const t=nt.swapShoulder();B.toast(`${t}视角`,"第三人称换肩",1200)}else if(o.code==="Digit0"){ny39?.manual()}else o.code==="KeyC"?pf():o.code==="KeyB"?mf():o.code==="KeyN"?af():o.code==="KeyY"?rf():o.code==="KeyX"&&gf()}});async function Yx(){try{ra(4,"正在读取校园数据…");const o=window.__CAMPUS_WORLD__;let t;if(o)t=o;else{const d=await fetch("./world/world.json",{cache:"no-cache"});if(!d.ok)throw new Error(`world.json HTTP ${d.status}`);t=await d.json()}bs=t,ra(12,"正在加载校园材质…"),await loadPhotographs(),ra(26,"正在铺装道路与球场…"),await Bl(),await la(60),Oe=new zw(t,an),campusDetail(Oe),photosInWorld(Oe),Oe.setSeason(X.season),hn.add(Oe.group),ra(58,"正在放下长椅与校猫…"),await Bl(),await la(60),Vn=new cx(hn,Oe.colliders),Vn.setCollected(X.badges);const e=Oe;we=new sx(hn,Oe.colliders,Di,(d,p)=>e.surfaceAt(d,p),(d,p)=>e.topAt(d,p)),tf=new ex(hn,t.paths,t.start),patrol23=new ex(hn,t.paths,t.start,true),ra(78,"正在种下第一排行道树…"),await Bl(),await la(60),B=new rx(t,hn),B.setTouch(Cn),B.onEnter=eu,B.onToggleMap=()=>{!$e||!B||B.toggleMap()},B.onCycleTime=Bx,B.onLightPreset=Gx,B.onToggleHelp=Ox,B.onInteract=ff,B.onView=lf,B.onTorch=Vc,B.onPhoto=wf,B.onPhotoMode=()=>Hc(),B.onCall=pf,B.onEmote=mf,B.onToss=gf,B.onFirework=()=>ny39?.manual(),B.onJournal=()=>{B&&B.setJournal(ph())},B.onWeatherChange=d=>{if(mpEnvLock())return;un&&(un=!1,pi=null,X.live=!1,$t.setLive(!1),X.timeManual?$t.setPreset($t.index):$t.applyClockNow(new Date),B?.setLiveState(!1,"已切回手动天气"),B?.setLightState(X.timeManual?$t.index:"now")),$t.setWeather(d),X.weather=d,d==="snow"&&!X.firstSnow&&(X.firstSnow=!0,B?.toast("初雪","在实验园的第一场雪里，许个愿吧",4200)),_i(),B?.setWeatherState(d,X.season),Fe(),Hn()},B.onSeasonChange=d=>{if(mpEnvLock())return;const p=d;Oe?.setSeason(p),X.season=p,mpEnvSeason=p,X.seasons|=1<<dh.indexOf(p),_i(),B?.setWeatherState(X.weather,p),B?.toast(`校园进入${p}季`,"树木的颜色已经换了",2e3),Fe(),Hn()},B.onStyleChange=d=>{nt?.setStyle(d),Object.assign(X.style,d),nt&&B?.setStyleState(nt.avatarStyle),Fe();try{typeof MP!=='undefined'&&MP&&MP.campusOn&&typeof tag21!=='undefined'&&tag21&&tag21.mpSys&&tag21.mpSys('profile')}catch(e){}},B.onQualityChange=d=>{if(recoveryMode){B.setQualityState("low");return}if(d!==activeQuality&&!software23&&!relief23&&va)B.toast?.("正在切换画质…","首次切换到该档位需要编译着色器，画面可能停顿几秒，请稍候。",2600);X.quality=d;Hr(d);Fe()},B.onFpsToggle=()=>{Pr=!Pr,B?.setFps(Pr?"… FPS":null)},B.onOverlay=()=>{B&&((B.paused||B.photoOpen)&&(nt?.unlock(),nt?.resetInput(),we?.resetInput()),xf())},B.onActivityClose=()=>Gn?.cancel(),B.onLiveToggle=d=>{tu(d)},B.onShare=()=>{Pa(),B?.openShare()},B.onShareNative=d=>{Nx(d)},B.onShareCopy=d=>{of(d)},B.onShareReset=()=>Fx(),B.onSoundToggle=()=>af(),B.onSwayToggle=()=>rf(),B.onTalkNext=()=>df(),B.onTalkClose=()=>mh(),Gn=new px(hn,Oe.colliders,Oe.entrances,X,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},bow:()=>{B?.closeActivity();const d=Gn?.getPoi("statue");d&&window.setTimeout(()=>Zn?.replay(d),90)}}),Ws=new vx(hn,Oe.colliders,X.study,{openSheet:(d,p,w)=>B?.openActivity(d,p,w),closeSheet:()=>B?.closeActivity(),toast:(d,p,w)=>B?.toast(d,p,w),save:Fe,achievements:()=>{Fe(),Hn()},unlockGown:()=>B?.setGownUnlocked(!0),wearGown:d=>{const p=d?"gown":"navy";nt?.setStyle({outfit:p}),X.style.outfit=p,B?.setStyleState(p==="gown"?{...X.style,outfit:p}:X.style),Fe()},tossCap:()=>{nt?.setEmote("toss"),X.emoteUsed=!0,Fe()}}),B.setGownUnlocked(X.study.graduated);const n=(d,p,w,g)=>Math.atan2(-(w-d),-(g-p)),i=(d,p,w,g,m)=>{const v=Ji(p,w,.45,Oe.colliders);Gl.push({def:d,x:v.x,z:v.z,yaw:n(v.x,v.z,g,m),baseY:Math.max(Oe.floorAt(v.x,v.z),Oe.surfaceAt(v.x,v.z))})},s=Gn?.getPoi("library")??null,a=Gn?.getPoi("canteen")??null,r=Gn?.getPoi("hoop")??null,l=Gn?.getPoi("fish")??null,c=Oe.entrances.find(d=>d.name==="礼堂")??null;i(zs.gate,-101.6,4.4,-94,0),s&&i(zs.library,s.x+2.4,s.z+2.2,s.x,s.z),a&&i(zs.canteen,a.x+2.6,a.z+2.2,a.x,a.z),r&&i(zs.hoop,r.x-2.4,r.z-2.4,r.x,r.z),l&&i(zs.lake,l.x+2.8,l.z+1.8,-54,-41),i(zs.club,c?c.x-2.4:70.5,c?c.z+3.25:-14.5,c?c.x:68,c?c.z:-17),Vr=new _x(hn,Gl);const h=Oe;initSharedRooms48();nt=new jw(Ke,Oe.colliders,Di,t.start,hn,Oe.cameraBlockers,(d,p)=>h.isWater(d,p),(d,p)=>h.floorAt(d,p),(d,p)=>h.topAt(d,p)),X.style.outfit==="gown"&&!X.study.graduated&&(X.style.outfit="navy"),nt.setStyle(X.style),nt.lowSway=X.lowSway,nt.contact=new M(new Pt(.86,.67).rotateX(-Math.PI/2),footContact()),hn.add(nt.contact),ny39=new Ny39(hn,Ke),Zn=new mx(hn,Ke,nt,h,Je,{hoopMade:()=>{X.hoops+=1,Fe(),Hn(),typeof AkDaily==="function"&&AkDaily("hoop",1)},fishCaught:()=>{X.fish+=1,typeof AkFishCatch==="function"&&AkFishCatch(),Fe(),Hn(),typeof AkDaily==="function"&&AkDaily("fish",1)},previewDone:d=>Gn?.interact(d),hoopTotal:()=>X.hoops,fishTotal:()=>X.fish,exit:()=>{if(!Cn)try{Di.requestPointerLock?.()?.catch(()=>{})}catch{}}}),nt.onParachuteLand=()=>{B?.toast("安全着陆","降落伞已收起",2e3),ns()};const u=kx();aa?(nt.place(aa.x,aa.z,aa.yaw),nt.pitch=aa.pitch):u&&(nt.place(u.x,u.z,u.yaw),nt.pitch=u.pitch),Rx?(X.timeManual=!1,$t.applyClockNow(new Date)):$d!==null?(X.timeManual=!0,$t.setPreset($d,!0)):X.timeManual&&u&&Number.isFinite(u.time)?$t.setPreset(u.time,!0):(X.timeManual=!1,$t.applyClockNow(new Date)),ra(100,"准备就绪"),Oe.setNight($t.night),B.setTimeLabel($t.label),B.setLightState(X.timeManual?$t.index:"now"),B.setTorchState(gh()),B.setWeatherState(X.weather,X.season),B.setStyleState(nt.avatarStyle),B.setQualityState(ultra23?"ultra":activeQuality),_i(),Hr(ultra23?"ultra":activeQuality),B.setLiveState(un,un?"正在连接沈阳实时天气…":"未开启 · 使用手动预设"),Pa(),un&&tu(!0,!1),B.setSoundState(X.sound),B.setSwayState(X.lowSway),Kr(),Hn(!0);if(!Cn&&!recoveryMode&&!graphicsLost){
     try{await Promise.race([an.compileAsync(hn,Ke),la(3500)])}catch{}
   }await la(300),B.hideLoading(),B.showStart(),va=!0,new URLSearchParams(location.search).has("debug")&&(window.__campus={get relief(){return relief23},get patrol(){return patrol23},get tag(){return tag21},world:Oe,player:nt,vehicles:we,env:$t,ui:B,scene:hn,camera:Ke,renderer:an,activities:Gn,activityStage:Zn,life:Vn,walkers:tf,study:Ws,progress:X,npcs:Vr,npcSpots:Gl,audio:Je,quests:Bo,newyear:ny39,startTalk:Gc,torch:{toggle:Vc,tick:(d=1/60)=>vf(d),light:ki,get on(){return Mi}},teleport:(d,p,w=0,g=0)=>{$e=!0,va=!0,document.getElementById("start")?.classList.add("hidden"),nt?.place(d,p,w),nt&&(nt.pitch=g),nt&&(nt.viewMode=0)},aerial:(d,p,w=120,g=0)=>{$e=!1,va=!0,Vs.set(d,0,p),Aa=w,Gs=g,document.getElementById("start")?.classList.add("hidden"),document.getElementById("loading")?.classList.add("gone","hidden")},start:()=>eu()})}catch(o){console.error(o);renderPaused=true;
   showGraphicsNotice("校园没有加载完成","可以刷新重试，或用低画质模式重新进入。浏览器里的存档会保留。");}}function Zx(){if(!nt||!B||!bs)return;const o=we?.active??nt,t=o.position.x,e=o.position.z;let n="",i="",s=1/0;for(const a of bs.labels){const r=Math.hypot(t-a.x,e-a.z),l=a.kind==="building"?30:a.kind==="field"?62:24;if(r<l){const c=r/l;c<s&&(s=c,n=a.name,i=a.kind)}}if(n){const a=i==="field"?"运动场 · 校园南侧":i==="water"?"校园水景":"校园建筑";B.setLocation(n,a)}else B.setLocation("","")}const Kx=new Cw;const wr=60;let xr=-1/0;function jx(){return !$e||B?.paused||B?.photoOpen?31:0}let restart30=null
@@ -22720,7 +22728,7 @@ class Ny39{
     const sc=ny39Schemes[(Math.random()*ny39Schemes.length)|0],gold=ny39Gold[(Math.random()*ny39Gold.length)|0];
     const base=pat===4?62:pat===2?68:pat===3?64:pat===6?56:pat===5?88:(pat===8||pat===9)?128:pat===7?108+Math.random()*18:108+Math.random()*24;
     this.rockets.push({x,y:y0,z,px:x,py:y0,pz:z,vx:(fx*D+(Math.random()-.5)*3)/dur,vy:H/dur,vz:(fz*D+(Math.random()-.5)*3)/dur,t:0,dur,pat,c1:sc.a,c2:sc.b,gold,ac:sc.c,count:Math.max(22,Math.round(base*(this.reduced?.6:1))),hot:!0,trail:0,sm:0,boost:1.18});
-    this.launched+=1;this.manualCount+=1;
+    this.launched+=1;this.manualCount+=1;try{if(typeof AkDaily==="function")AkDaily("firework",1)}catch(e){}
     Je.sfx("fwlaunch");
   }
   markSeen(id){
@@ -22750,6 +22758,7 @@ class Ny39{
       <div class="act-result good">${a.result}</div>
       <div id="fest-sign-box">${signHtml}</div>
       <div class="act-actions">
+        <button class="act-btn primary" data-fest-game>参加小游戏：${AkFestTitle(f)}</button>
         <button class="act-btn primary" data-fest-draw>${sign?"再"+a.drawName:a.drawName}</button>
         <button class="act-btn ghost" data-act-close>离开礼堂</button>
       </div>
@@ -22757,6 +22766,7 @@ class Ny39{
     B.openActivity(a.eyebrow,a.title,html);
     const root=document.getElementById("act-body");
     root?.querySelector("[data-fest-draw]")?.addEventListener("click",()=>this.drawFest(f));
+    root?.querySelector("[data-fest-game]")?.addEventListener("click",()=>{if(typeof AkFest==="function")AkFest(f,r=>{if(r)this.openFestSheet(f)})});
     root?.querySelectorAll("[data-act-close]").forEach(e=>e.addEventListener("click",()=>B.closeActivity()));
     Je.sfx("newyear");
     this.markSeen(f.id);
@@ -22792,6 +22802,7 @@ class Ny39{
       <div class="act-result good">${when}</div>
       <div id="ny-sign-box">${signHtml}</div>
       <div class="act-actions">
+        <button class="act-btn primary" data-ny-show>走进晚会现场</button>
         <button class="act-btn primary" data-ny-sign>${sign?"再抽一张新年签":"抽一张新年签"}</button>
         ${eligible?'<button class="act-btn" data-ny-grad>去参加毕业典礼</button>':""}
         <button class="act-btn ghost" data-act-close>离开礼堂</button>
@@ -22800,6 +22811,7 @@ class Ny39{
     B.openActivity("礼堂 · 元旦联欢",`${y} 年元旦联欢会`,html);
     const root=document.getElementById("act-body");
     root?.querySelector("[data-ny-sign]")?.addEventListener("click",()=>this.drawSign());
+    root?.querySelector("[data-ny-show]")?.addEventListener("click",()=>{if(typeof AkGala==="function")AkGala(r=>{if(r)this.openGala()})});
     root?.querySelector("[data-ny-grad]")?.addEventListener("click",()=>Ws?.openHall());
     root?.querySelectorAll("[data-act-close]").forEach(e=>e.addEventListener("click",()=>B.closeActivity()));
     Je.sfx("newyear");
@@ -22818,6 +22830,876 @@ class Ny39{
     if(!X.newyear){X.newyear=!0;Fe(),Hn()}
   }
 }
+/* ===================== 校园活动中心 ActivityKit ===================== */
+const AK_DAILY_POOL=[
+  {kind:"game",label:"参加 1 次校园活动小游戏",goal:1,coin:20},
+  {kind:"hoop",label:"在篮球场投进 1 球",goal:1,coin:20},
+  {kind:"fish",label:"在湖边钓起 1 条鱼",goal:1,coin:20},
+  {kind:"cat",label:"陪校园猫玩 1 次",goal:1,coin:20},
+  {kind:"talk",label:"和 1 位校园人物聊聊天",goal:1,coin:20},
+  {kind:"photo",label:"拍 1 张校园照片",goal:1,coin:20},
+  {kind:"firework",label:"放 1 次礼花",goal:1,coin:20},
+  {kind:"class",label:"在课堂上完成 1 次随堂活动",goal:1,coin:25}
+];
+const AK_TIERS=[[0,"初来乍到"],[2,"校园达人"],[6,"活动之星"],[12,"风云人物"],[20,"实验园传说"]];
+const AK_FISH=["鲫鱼","鲤鱼","草鱼","锦鲤","鳜鱼","黑鱼"];
+const AK_CSS=`
+#ak-layer{position:fixed;inset:0;z-index:260;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,rgba(12,18,26,.55),rgba(4,7,10,.82));font-family:var(--sans);padding:12px}
+#ak-layer.hidden{display:none}
+.ak-card{position:relative;width:min(660px,96vw);max-height:94vh;overflow:auto;background:linear-gradient(160deg,rgba(22,30,36,.97),rgba(11,17,21,.98));border:1px solid rgba(255,214,130,.35);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.06);padding:18px 20px 14px;color:#f3eddf}
+.ak-x{position:absolute;right:10px;top:8px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3eddf;font-size:18px;line-height:1;cursor:pointer}
+.ak-x:hover{background:rgba(255,208,102,.18)}
+.ak-top{display:flex;justify-content:space-between;align-items:center;padding-right:36px}
+.ak-eyebrow{font-size:12px;letter-spacing:.16em;color:#ffd166}
+.ak-stars{color:#ffd166;letter-spacing:3px;font-size:15px}
+.ak-title{font-family:var(--serif);font-size:22px;margin:4px 0 6px;font-weight:700}
+.ak-desc{margin:0 0 10px;font-size:13px;line-height:1.65;color:rgba(243,237,223,.82)}
+.ak-desc .ak-msg{display:block;color:#ffe3a6;margin-bottom:2px}
+.ak-desc .ak-detail{display:block;color:rgba(243,237,223,.72);font-size:12.5px}
+.ak-hud{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:8px;color:rgba(243,237,223,.9)}
+.ak-hud b{color:#ffd166}
+.ak-rec{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:linear-gradient(90deg,#c34337,#ff9d4d);color:#fff;font-size:11px;font-weight:700;letter-spacing:.05em}
+.ak-stage{position:relative;min-height:196px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(ellipse at 50% 120%,rgba(60,110,140,.26),rgba(8,14,20,.55));padding:16px;overflow:hidden;user-select:none}
+.ak-foot{display:flex;justify-content:space-between;margin-top:8px;min-height:18px;font-size:12.5px;color:#8fe3c8}
+.ak-hint{margin-top:2px;font-size:12.5px;color:rgba(243,237,223,.62);min-height:18px}
+.ak-flash{position:absolute;inset:0;pointer-events:none;border-radius:14px;opacity:0;transition:opacity .08s}
+.ak-flash.good{opacity:1;box-shadow:inset 0 0 0 2px rgba(120,255,200,.65),inset 0 0 40px rgba(80,230,180,.25)}
+.ak-flash.perfect{opacity:1;box-shadow:inset 0 0 0 2px rgba(255,214,102,.9),inset 0 0 50px rgba(255,200,80,.35)}
+.ak-flash.miss{opacity:1;box-shadow:inset 0 0 0 2px rgba(255,96,80,.75),inset 0 0 40px rgba(255,80,60,.22)}
+.ak-track{position:relative;height:30px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);margin:34px 4px 26px}
+.ak-zone{position:absolute;top:-5px;bottom:-5px;border-radius:10px;background:linear-gradient(180deg,rgba(120,255,190,.85),rgba(50,200,140,.85));box-shadow:0 0 18px rgba(90,240,170,.55)}
+.ak-cur{position:absolute;top:-12px;bottom:-12px;width:6px;margin-left:-3px;border-radius:4px;background:#ffd166;box-shadow:0 0 14px rgba(255,209,102,.9)}
+.ak-tapbtn{display:block;margin:8px auto 0;padding:10px 18px;border-radius:12px;border:1px solid rgba(255,214,130,.4);background:rgba(255,214,130,.1);color:#ffe3a6;font-size:13.5px;cursor:pointer;text-align:center;font-family:inherit}
+.ak-tapbtn:active{background:rgba(255,214,130,.25)}
+.ak-rhythm{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ak-beatring{width:110px;height:110px;border-radius:50%;border:2px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;margin-top:4px}
+.ak-beatdot{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffb347 70%,#d9721d);box-shadow:0 0 22px rgba(255,190,90,.65)}
+.ak-beatprog{display:flex;gap:5px}
+.ak-beatprog i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.16)}
+.ak-beatprog i.cur{background:rgba(255,209,102,.6)}
+.ak-beatprog i.hit{background:#ffd166;box-shadow:0 0 8px rgba(255,209,102,.8)}
+.ak-q{font-size:15.5px;line-height:1.55;margin:6px 4px 12px}
+.ak-opts{display:flex;flex-direction:column;gap:8px}
+.ak-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f3eddf;font-size:14px;cursor:pointer;text-align:left;font-family:inherit}
+.ak-opt b{display:inline-flex;width:22px;height:22px;border-radius:50%;align-items:center;justify-content:center;background:rgba(255,209,102,.16);color:#ffd166;font-size:12px;flex:none}
+.ak-opt:hover{border-color:rgba(255,209,102,.5)}
+.ak-opt.hl{border-color:#ffd166;box-shadow:0 0 0 1px rgba(255,209,102,.5)}
+.ak-opt.ok{border-color:#5fe0a8;background:rgba(60,200,140,.16)}
+.ak-opt.bad{border-color:#ff6a5a;background:rgba(255,90,70,.14)}
+.ak-opt:disabled{cursor:default;opacity:.85}
+.ak-fb{margin-top:10px;font-size:13px;min-height:20px;color:rgba(243,237,223,.8)}
+.ak-fb.good{color:#8ff0c4}
+.ak-fb.bad{color:#ff9d8f}
+.ak-order-q{font-size:14px;margin:2px 4px 10px;color:#ffe3a6}
+.ak-seq{display:flex;flex-wrap:wrap;gap:6px;min-height:34px;margin-bottom:10px;padding:6px;border-radius:10px;background:rgba(0,0,0,.22)}
+.ak-seqitem{padding:4px 10px;border-radius:8px;background:rgba(255,209,102,.16);color:#ffe3a6;font-size:13px}
+.ak-tiles{display:flex;flex-wrap:wrap;gap:8px}
+.ak-tile{padding:9px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#f3eddf;font-size:14px;cursor:pointer;font-family:inherit}
+.ak-tile:hover{border-color:rgba(255,209,102,.55)}
+.ak-tile.picked{opacity:.35;border-color:#5fe0a8}
+.ak-tile.shake{animation:akshake .32s}
+@keyframes akshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.ak-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ak-card{position:relative;}
+.ak-cards .ak-card{padding:12px 10px;border-radius:11px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#f3eddf;font-size:13.5px;cursor:pointer;text-align:center;font-family:inherit;box-shadow:none;max-height:none;overflow:visible;width:auto}
+.ak-cards .ak-card:hover{border-color:rgba(255,209,102,.55)}
+.ak-cards .ak-card.ok{border-color:#5fe0a8;background:rgba(60,200,140,.18)}
+.ak-cards .ak-card.bad{border-color:#ff6a5a;background:rgba(255,90,70,.12);opacity:.55}
+.ak-cards .ak-card.shake{animation:akshake .32s}
+.ak-aim{cursor:crosshair}
+.ak-target{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,rgba(255,244,200,.95),rgba(255,170,70,.85) 60%,rgba(200,90,30,.9));color:#3a1c00;font-size:18px;font-weight:700;box-shadow:0 0 22px rgba(255,180,80,.75);cursor:pointer;user-select:none;transition:transform .05s}
+.ak-target.hit{box-shadow:0 0 30px rgba(120,255,200,.9)}
+.ak-chargebar{position:relative;width:58px;height:128px;margin:10px auto 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);overflow:hidden}
+.ak-chargebar .ak-zone{top:auto;bottom:0;left:0;width:auto;background:linear-gradient(180deg,rgba(255,214,102,.85),rgba(230,150,40,.85));box-shadow:0 0 16px rgba(255,200,90,.55);border-radius:0}
+.ak-chargebar .ak-fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,rgba(120,230,255,.85),rgba(40,140,220,.8));opacity:.9}
+.ak-trace{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ak-swirl{position:relative;width:132px;height:132px;touch-action:none}
+.ak-ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ak-ring .bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:7}
+.ak-ring .fg{fill:none;stroke:#ffd166;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .08s linear}
+.ak-cat{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#ffe3a6}
+.ak-result{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
+.ak-bigstars{font-size:40px;letter-spacing:8px;color:#ffd166;text-shadow:0 0 22px rgba(255,200,90,.6)}
+.ak-resline{font-size:13px;color:rgba(243,237,223,.82)}
+.ak-actions{display:flex;gap:10px;margin-top:6px}
+.ak-btn{padding:9px 20px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#f3eddf;font-size:14px;cursor:pointer;font-family:inherit}
+.ak-btn.primary{background:linear-gradient(180deg,#c34337,#96281f);border-color:rgba(255,180,140,.5);font-weight:700}
+.ak-btn:hover{filter:brightness(1.15)}
+`;
+
+function AkNorm(o){
+  if(!o||typeof o!=="object")return o;
+  const cleanN=m=>{const r={};if(m&&typeof m==="object")for(const k of Object.keys(m).slice(0,80)){const v=Number(m[k]);if(Number.isFinite(v)&&v>0)r[String(k).slice(0,24)]=Math.min(1e7,Math.round(v))}return r};
+  const a=o.arcade&&typeof o.arcade==="object"?o.arcade:{};
+  o.arcade=a;
+  a.plays=Math.max(0,Math.round(Number(a.plays)||0));a.stars=Math.max(0,Math.round(Number(a.stars)||0));
+  a.records=cleanN(a.records);a.done=cleanN(a.done);
+  const st={};if(a.stats&&typeof a.stats==="object")for(const k of Object.keys(a.stats).slice(0,60)){const s=a.stats[k]||{};st[String(k).slice(0,24)]={best:Math.max(0,Math.round(Number(s.best)||0)),stars:Math.max(0,Math.min(3,Math.round(Number(s.stars)||0))),plays:Math.max(0,Math.round(Number(s.plays)||0))}}
+  a.stats=st;
+  a.festGames=Math.max(0,Math.round(Number(a.festGames)||0));
+  if(!o.dailies||typeof o.dailies!=="object")o.dailies={date:"",list:[],claimed:false};
+  const d=o.dailies;
+  if(typeof d.date!=="string")d.date="";
+  d.list=Array.isArray(d.list)?d.list.filter(x=>x&&typeof x.id==="string").slice(0,3).map(x=>({id:String(x.id).slice(0,16),kind:String(x.kind||x.id).slice(0,16),label:String(x.label||"").slice(0,60),goal:Math.max(1,Math.round(Number(x.goal)||1)),value:Math.max(0,Math.round(Number(x.value)||0)),done:!!x.done})):[];
+  d.claimed=!!d.claimed;
+  o.affinity=cleanN(o.affinity);
+  o.fishLog=cleanN(o.fishLog);
+  if(!Array.isArray(o.booksRead))o.booksRead=[];
+  o.booksRead=o.booksRead.filter(x=>typeof x==="string").slice(0,80);
+  if(!o.items||typeof o.items!=="object")o.items={};
+  return o;
+}
+function AkTier(n){let t=AK_TIERS[0][1];for(const q of AK_TIERS)if(n>=q[0])t=q[1];return t}
+function AkDailyEnsure(){
+  const key=new Date().toDateString(),d=X.dailies;
+  if(d.date===key&&d.list.length)return d;
+  let h=7;for(let i=0;i<key.length;i++)h=(h*131+key.charCodeAt(i))>>>0;
+  const n=AK_DAILY_POOL.length,idx=[];for(let i=0;i<n;i++)idx.push(i);
+  for(let i=n-1;i>0;i--){h=(h*1664525+1013904223)>>>0;const j=h%(i+1),t=idx[i];idx[i]=idx[j];idx[j]=t}
+  d.date=key;d.claimed=false;
+  d.list=idx.slice(0,3).map(i=>{const t=AK_DAILY_POOL[i];return{id:t.kind,kind:t.kind,label:t.label,goal:t.goal,value:0,done:!1}});
+  return d;
+}
+function AkDaily(kind,n){
+  try{
+    if(typeof X==="undefined"||!X||!X.dailies)return;
+    const d=AkDailyEnsure();let hit=false,all=true;
+    const generic=kind==="game"||kind==="cat"||kind==="class"||kind==="exam"||kind==="graduation"||kind==="fest"||kind==="gala"||kind==="quiz"||kind==="library"||kind==="canteen"||kind==="bulletin";
+    for(const it of d.list){
+      if(it.done)continue;
+      if(it.kind===kind||(it.kind==="game"&&generic)){
+        it.value=Math.min(it.goal,it.value+(n||1));
+        if(it.value>=it.goal){it.done=true;hit=true;const coin=(AK_DAILY_POOL.find(q=>q.kind===it.kind)||{}).coin||20;X.wallet+=coin;B&&B.toast&&B.toast("每日任务完成 · "+it.label,`校园卡 +${coin} 元`,2600);Je&&Je.sfx&&Je.sfx("coin")}
+      }
+    }
+    for(const it of d.list)if(!it.done)all=false;
+    if(all&&!d.claimed){d.claimed=true;X.wallet+=40;B&&B.toast&&B.toast("今日任务全部完成","额外奖励 · 校园卡 +40 元",3000);Je&&Je.sfx&&Je.sfx("award");try{Hn()}catch(e){}}
+    if(hit){try{Fe(),Kr(),B&&B.anySheetOpen&&B.setJournal(ph())}catch(e){}}
+  }catch(e){}
+}
+function AkTalk(def){
+  try{
+    if(!def||!def.id)return;
+    const a=X.affinity[def.id]||0;X.affinity[def.id]=Math.min(99,a+1);
+    const t0=AkTier(a),t1=AkTier(a+1);
+    if(a>0&&t1!==t0&&B&&B.toast){B.toast(`${def.name} · ${t1}`,"好感提升，TA 记住你了",2600);Je&&Je.sfx&&Je.sfx("award")}
+    AkDaily("talk",1);
+  }catch(e){}
+}
+function AkFishCatch(){
+  try{
+    const w=typeof $t!=="undefined"&&$t?$t.weather:"clear";
+    const h=new Date().getHours(),rare=w==="rain"||w==="thunder"||(h>=18||h<6);
+    const pool=rare?[[0,"锦鲤",3],[1,"鳜鱼",4],[2,"鳜鱼",0],[3,"黑鱼",0],[4,"鲫鱼",0],[5,"鲤鱼",0]]:[[0,"鲫鱼",0],[1,"鲫鱼",0],[2,"鲤鱼",0],[3,"草鱼",0],[4,"鲤鱼",0],[5,"锦鲤",.5],[6,"黑鱼",.5]];
+    const r=Math.random()*6;let sp="鲫鱼";for(const e of pool){if(r>=e[2])sp=e[1]}
+    X.fishLog[sp]=(X.fishLog[sp]||0)+1;
+    if(B&&B.toast)B.toast("钓上一条"+sp,`鱼种图鉴 · ${sp} ×${X.fishLog[sp]}`,2400);
+  }catch(e){}
+}
+class ActivityKit{
+  constructor(){
+    this.cur=null;this.onDone=null;this.cfg=null;this.st=null;this.g=null;this.result=null;this.raf=0;this.last=0;
+    this._build();
+    this._kd=this._kd.bind(this);this._ku=this._ku.bind(this);this._pu=this._pu.bind(this);
+    window.addEventListener("keydown",this._kd,true);
+    window.addEventListener("keyup",this._ku,true);
+    window.addEventListener("pointerup",this._pu,true);
+    window.addEventListener("pointercancel",this._pu,true);
+    window.addEventListener("blur",()=>{this._pu()});
+  }
+  _build(){
+    if(document.getElementById("ak-css"))return;
+    const sc=document.createElement("style");sc.id="ak-css";sc.textContent=AK_CSS;document.head.appendChild(sc);
+    const d=document.createElement("div");d.id="ak-layer";d.className="hidden";
+    d.innerHTML=`<div class="ak-card" role="dialog" aria-modal="true">
+      <button class="ak-x" data-ak="exit" aria-label="退出">×</button>
+      <div class="ak-top"><span class="ak-eyebrow"></span><span class="ak-stars"></span></div>
+      <h3 class="ak-title"></h3>
+      <div class="ak-desc"></div>
+      <div class="ak-hud"><span class="ak-hud-l"></span><span class="ak-hud-r"></span></div>
+      <div class="ak-stage"></div>
+      <div class="ak-foot"><span class="ak-combo"></span><span class="ak-timer"></span></div>
+      <div class="ak-hint"></div>
+    </div>`;
+    document.body.appendChild(d);
+    this.layer=d;this.card=d.querySelector(".ak-card");
+    this.elEye=d.querySelector(".ak-eyebrow");this.elStars=d.querySelector(".ak-stars");this.elTitle=d.querySelector(".ak-title");this.elDesc=d.querySelector(".ak-desc");
+    this.elHL=d.querySelector(".ak-hud-l");this.elHR=d.querySelector(".ak-hud-r");this.elStage=d.querySelector(".ak-stage");this.elCombo=d.querySelector(".ak-combo");this.elTimer=d.querySelector(".ak-timer");this.elHint=d.querySelector(".ak-hint");
+    d.addEventListener("pointerdown",e=>{
+      const t=e.target&&e.target.closest?e.target.closest("[data-ak]"):null;
+      if(t){const a=t.getAttribute("data-ak");
+        if(a==="exit"){this._exit();e.preventDefault();return}
+        if(a==="done"){this._done();e.preventDefault();return}
+        if(a==="again"){this._restart();e.preventDefault();return}
+        this._act(a,t,e);e.preventDefault();return;
+      }
+      const inStage=this.elStage&&(e.target===this.elStage||this.elStage.contains(e.target));
+      if(inStage){const g=this.g;if(g&&g.kind==="aim"&&e.target===this.elStage)g.onAct("blank");if(g&&g.kind==="trace")this._traceMove(e,true)}
+    });
+    d.addEventListener("pointermove",e=>{if(this.g&&this.g.kind==="trace")this._traceMove(e,false)});
+  }
+  _hud(l,r){if(this.elHL)this.elHL.innerHTML=l||"";if(this.elHR)this.elHR.innerHTML=r||""}
+  _kd(e){
+    if(!this.cur)return;
+    const code=e.code||"";
+    const g=this.g,st=this.st;
+    let handled=true;
+    if(st&&st.over){ if(code==="Space"||code==="Enter"||code==="NumpadEnter")this._done(); else if(code==="KeyR")this._restart(); else if(code==="Escape")this._exit(); else handled=false; }
+    else if(code==="Escape")this._exit();
+    else if(code==="Space"||code==="Enter"||code==="NumpadEnter"){ if(!e.repeat&&g&&g.onAct)g.onAct(g.kind==="charge"?"primaryDown":"primary"); }
+    else if(g&&(code==="ArrowLeft"||code==="KeyA")){ if(!e.repeat&&g.onAct)g.onAct("left"); }
+    else if(g&&(code==="ArrowRight"||code==="KeyD")){ if(!e.repeat&&g.onAct)g.onAct("right"); }
+    else if(g&&(code==="ArrowUp"||code==="KeyW")){ if(g&&!e.repeat&&g.onAct)g.onAct("up"); }
+    else if(g&&(code==="ArrowDown"||code==="KeyS")){ if(g&&!e.repeat&&g.onAct)g.onAct("down"); }
+    else if(/^Digit[1-6]$/.test(code)||/^Numpad[1-6]$/.test(code)){ const n=+code.slice(-1)-1;if(g&&g.onAct)g.onAct("digit"+n); }
+    else handled=false;
+    if(handled){e.preventDefault();e.stopPropagation();}
+  }
+  _ku(e){
+    if(!this.cur)return;
+    const code=e.code||"";
+    if(code==="Space"||code==="Enter"||code==="NumpadEnter"){
+      const g=this.g;
+      if(g&&g.kind==="charge"&&g.onAct)g.onAct("primaryUp");
+      e.preventDefault();e.stopPropagation();
+    }
+  }
+  _pu(){ if(this.g&&this.g.kind==="charge"&&this.g.hold&&this.g.onAct)this.g.onAct("chargeUp"); }
+  _act(a,el,e){
+    const g=this.g;
+    if(!g||!g.onAct)return;
+    if(a==="primary"){g.onAct("primary");return}
+    if(a==="charge"){g.onAct("chargeDown");return}
+    if(g.kind==="trace"){this._traceMove(e,true);return}
+    if(a.startsWith("opt:"))g.onAct(a);
+    else if(a.startsWith("tile:"))g.onAct(a);
+    else if(a.startsWith("card:"))g.onAct(a);
+    else if(a==="target")g.onAct("target");
+  }
+  _traceMove(e,reset){
+    const g=this.g;if(!g||g.kind!=="trace"||g.phase!=="run")return;
+    const w=this.elStage.querySelector(".ak-swirl");if(!w)return;
+    const b=w.getBoundingClientRect();if(!b.width)return;
+    const cx=b.left+b.width/2,cy=b.top+b.height/2;
+    const dx=e.clientX-cx,dy=e.clientY-cy,dist=Math.hypot(dx,dy);
+    const a=Math.atan2(dy,dx);
+    if(reset){g.lastAng=a;return}
+    if(g.lastAng!=null){
+      let d=a-g.lastAng;while(d>Math.PI)d-=6.283185307;while(d<-Math.PI)d+=6.283185307;
+      if(Math.abs(d)<1.2&&Math.abs(d)>.0008&&dist>b.width*.16&&dist<b.width*.9){
+        g.addProg(Math.abs(d)/(6.283185307*(g.turns||2)));
+        if(Math.abs(d)>.04&&Je&&Je.sfx)Je.sfx("click");
+        g.flashT=.1;if(g.elFlash)g.elFlash.className="ak-flash good";
+      }
+    }
+    g.lastAng=a;
+  }
+  _pad(){
+    if(!this.cur||typeof navigator==="undefined"||!navigator.getGamepads)return;
+    let pads=null;try{pads=navigator.getGamepads()}catch(e){return}
+    for(const p of pads){
+      if(!p||!p.connected||!p.buttons)continue;
+      const b0=!!(p.buttons[0]&&p.buttons[0].pressed);
+      const b1=!!(p.buttons[1]&&p.buttons[1].pressed);
+      const pr=this._padPrev||{};
+      if(b0&&!pr.a){ if(this.st.over)this._done(); else if(this.g&&this.g.onAct)this.g.onAct(this.g.kind==="charge"?"chargeDown":"primary"); }
+      if(!b0&&pr.a){ if(this.g&&this.g.kind==="charge"&&this.g.onAct)this.g.onAct("chargeUp"); }
+      if(b1&&!pr.b){ this._exit(); }
+      const ax=p.axes&&p.axes[0]||0, l=!!(p.buttons[14]&&p.buttons[14].pressed)||ax<-.55, r=!!(p.buttons[15]&&p.buttons[15].pressed)||ax>.55;
+      if(l&&!pr.l&&this.g&&this.g.onAct)this.g.onAct("left");
+      if(r&&!pr.r&&this.g&&this.g.onAct)this.g.onAct("right");
+      this._padPrev={a:b0,b:b1,l,r};
+      break;
+    }
+  }
+  open(cfg,onDone){
+    if(this.cur)return false;
+    cfg=cfg||{};
+    try{if(typeof nt!=="undefined"&&nt&&nt.resetInput)nt.resetInput();if(typeof we!=="undefined"&&we&&we.resetInput)we.resetInput()}catch(e){}
+    this.cfg=cfg;this.onDone=onDone||null;this.result=null;
+    this.st={round:0,rounds:0,score:0,combo:0,maxCombo:0,hits:0,miss:0,perfect:0,correct:0,total:0,errors:0,time:0,over:false};
+    this.elEye.textContent=cfg.eyebrow||"校园活动";
+    this.elTitle.textContent=cfg.title||"";
+    this.elDesc.textContent=cfg.desc||"";
+    this.elStars.textContent="";this.elHL.innerHTML="";this.elHR.innerHTML="";this.elCombo.textContent="";this.elTimer.textContent="";this.elHint.textContent="";
+    this.elStage.className="ak-stage";this.elStage.innerHTML="";
+    this.layer.classList.remove("hidden");
+    let g=null;const fn=this["_init_"+(cfg.kind||"")];
+    try{if(typeof fn==="function")g=fn.call(this,cfg)}catch(e){try{console.warn("ak init",e)}catch(_){}}
+    if(!g){this.layer.classList.add("hidden");return false}
+    this.cur=cfg;this.g=g;
+    this.last=performance.now();
+    if(this.raf)cancelAnimationFrame(this.raf);
+    this.raf=requestAnimationFrame(t=>this._loop(t));
+    return true;
+  }
+  _loop(t){
+    if(!this.cur)return;
+    this.raf=0;
+    const dt=Math.min(.05,Math.max(.001,(t-this.last)/1000));this.last=t;
+    try{this._pad()}catch(e){}
+    const g=this.g,st=this.st;
+    if(g&&st&&!st.over){
+      st.time+=dt;
+      try{if(g.update)g.update(dt)}catch(e){try{console.warn("ak",e)}catch(_){}}
+    }
+    if(this.cur&&this.g===g&&this.st===st&&!st.over)this.raf=requestAnimationFrame(x=>this._loop(x));
+  }
+  _starsFor(kind,st){
+    const r=st.rounds||1;
+    if(kind==="timing"||kind==="rhythm"||kind==="charge")return st.hits>=r&&st.miss===0?3:st.hits>=Math.ceil(r*.7)?2:st.hits>=1?1:0;
+    if(kind==="pick"){const t=st.total||1;return st.correct>=t&&st.errors===0?3:st.correct>=Math.ceil(t*.6)?2:st.correct>0?1:0}
+    if(kind==="order")return st.errors===0?3:st.errors<=2?2:1;
+    if(kind==="spot")return st.errors===0&&st.miss===0?3:(st.errors+st.miss)<=2?2:st.hits>0?1:0;
+    if(kind==="aim"){const need=st.rounds||1;return st.hits>=need?((st.miss+st.errors)<=2?3:2):st.hits>=need*.6?2:st.hits>0?1:0}
+    if(kind==="trace")return st.hits>=1?3:st.score>=70?2:1;
+    return st.score>0?1:0;
+  }
+  _score(perfect){
+    const st=this.st;st.combo++;if(st.combo>st.maxCombo)st.maxCombo=st.combo;
+    const pts=Math.round((perfect?150:100)*(1+Math.min(1.2,(st.combo-1)*.1)));
+    st.score+=pts;return pts;
+  }
+  _miss(pen){const st=this.st;st.combo=0;st.miss++;st.score=Math.max(0,st.score-(pen||20))}
+  _finish(){
+    if(!this.st||this.st.over)return;
+    const st=this.st,cfg=this.cfg,g=this.g;
+    st.over=true;
+    if(this.raf){cancelAnimationFrame(this.raf);this.raf=0}
+    const kind=g?g.kind:cfg.kind;
+    let stars=typeof cfg.starsFn==="function"?cfg.starsFn(st):this._starsFor(kind,st);
+    stars=Math.max(0,Math.min(3,stars|0));
+    const r={key:cfg.key||kind,kind:kind,score:st.score,stars:stars,combo:st.maxCombo,hits:st.hits,miss:st.miss,correct:st.correct,total:st.total,errors:st.errors,time:st.time,newRecord:false,coin:0,ok:true,ex:null};
+    r.ok=typeof cfg.okFn==="function"?!!cfg.okFn(st,r):(kind==="pick"?st.correct>=Math.ceil((st.total||1)*.6):stars>=1);
+    try{
+      const a=X.arcade;
+      const prev=a.records[r.key]||0;
+      a.plays+=1;a.stars+=stars;a.done[r.key]=(a.done[r.key]||0)+1;
+      if(cfg.fest)a.festGames=(a.festGames||0)+1;
+      if(r.score>prev){r.newRecord=r.score>0;a.records[r.key]=r.score}
+      a.stats[r.key]={best:Math.max(prev,r.score),stars:Math.max(stars,((a.stats[r.key]||{}).stars)||0),plays:((a.stats[r.key]||{}).plays||0)+1};
+    }catch(e){}
+    try{
+      if(cfg.coin!==0){
+        const c=typeof cfg.coin==="function"?cfg.coin(r):(typeof cfg.coin==="number"?cfg.coin:stars*12);
+        r.coin=Math.max(0,Math.round(c));X.wallet+=r.coin;
+      }
+    }catch(e){}
+    try{if(typeof cfg.onFinish==="function")cfg.onFinish(r,st)}catch(e){try{console.warn("ak onFinish",e)}catch(_){}}
+    try{Fe();Kr();Hn();AkDaily(cfg.daily||kind,1)}catch(e){}
+    this.result=r;
+    this._renderResult(r);
+    return r;
+  }
+  _renderResult(r){
+    const cfg=this.cfg,st=this.st;
+    const stars=r.stars>=1?("★".repeat(r.stars)+"☆".repeat(3-r.stars)):"☆☆☆";
+    const parts=[];
+    if(typeof cfg.detailFn==="function"){const d=cfg.detailFn(r,st);if(d)parts.push(d)}
+    else if(st.total>0&&r.kind==="pick")parts.push(`答对 ${st.correct} / ${st.total}`);
+    else if(st.rounds>0&&["timing","rhythm","charge","aim"].includes(r.kind))parts.push(`命中 ${st.hits} / ${st.rounds}`);
+    if(st.maxCombo>1)parts.push(`最高连击 ×${st.maxCombo}`);
+    if(st.errors>0)parts.push(`失误 ${st.errors} 次`);
+    parts.push(`用时 ${st.time.toFixed(1)} 秒`);
+    const msg=typeof cfg.resultMsg==="function"?cfg.resultMsg(r,st):(cfg.resultMsg||"");
+    this.elEye.textContent="活动结算 · "+AkTier(X.arcade.stars);
+    this.elStars.textContent=stars;
+    this.elTitle.textContent=cfg.doneTitle||"完成！";
+    this.elDesc.innerHTML=msg?`<span class="ak-msg">${msg}</span>`:"";
+    this.elHL.innerHTML=`得分 <b>${r.score}</b>${r.newRecord?'<span class="ak-rec">新纪录</span>':""}`;
+    this.elHR.innerHTML=r.coin?`校园卡 <b>+${r.coin}</b> 元`:((X.arcade.records[r.key]||0)?`最佳 <b>${X.arcade.records[r.key]}</b>`:"");
+    this.elCombo.textContent="";this.elTimer.textContent="";
+    this.elHint.textContent="空格 / 回车 完成 · R 再来一次";
+    this.elStage.className="ak-stage ak-done";
+    this.elStage.innerHTML=`<div class="ak-result"><div class="ak-bigstars">${stars}</div><div class="ak-resline">${parts.join(" · ")}</div><div class="ak-actions"><button class="ak-btn primary" data-ak="done">完成</button><button class="ak-btn" data-ak="again">再来一次</button></div></div>`;
+  }
+  _done(){const r=this.result,cb=this.onDone;this._close();if(cb)try{cb(r)}catch(e){}}
+  _exit(){const cb=this.onDone;this._close();if(cb)try{cb(null)}catch(e){}}
+  _restart(){const cfg=this.cfg,cb=this.onDone;this._close();this.open(cfg,cb)}
+  _close(){
+    if(this.raf){cancelAnimationFrame(this.raf);this.raf=0}
+    this.cur=null;this.g=null;this.onDone=null;this.result=null;
+    if(this.layer)this.layer.classList.add("hidden");
+  }
+  /* ---------- kinds ---------- */
+  _init_timing(cfg){
+    const self=this,st=this.st;
+    const rounds=cfg.rounds||3;st.rounds=rounds;
+    const g={kind:"timing",round:0,pos:0,dir:1,speed:cfg.speed||.95,zoneW:cfg.zone||.24,zoneC:.5,phase:"run",flashT:0,labels:cfg.labels||[],rounds:rounds};
+    this.elStage.className="ak-stage";
+    this.elStage.innerHTML=`<div class="ak-track"><div class="ak-zone"></div><div class="ak-cur"></div></div><div class="ak-tapbtn" data-ak="primary">在绿区按下 空格 / 点击这里</div><div class="ak-flash"></div>`;
+    g.elZone=this.elStage.querySelector(".ak-zone");g.elCur=this.elStage.querySelector(".ak-cur");g.elFlash=this.elStage.querySelector(".ak-flash");
+    g.newZone=()=>{const w=Math.max(.09,Math.min(.44,g.zoneW));g.zoneC=.14+Math.random()*Math.max(.05,.72-w);g.elZone.style.width=(w*100)+"%";g.elZone.style.left=((g.zoneC-w/2)*100)+"%"};
+    g.newZone();
+    g.update=dt=>{
+      if(g.phase==="run"){
+        g.pos+=g.dir*Math.min(1.6,g.speed)*dt;
+        if(g.pos>=1){g.pos=1;g.dir=-1}
+        if(g.pos<=0){g.pos=0;g.dir=1}
+      }
+      if(g.flashT>0){g.flashT-=dt;if(g.flashT<=0)g.elFlash.className="ak-flash"}
+      g.elCur.style.left=(Math.max(0,Math.min(1,g.pos))*100)+"%";
+      self._hud(`第 <b>${Math.min(g.rounds,g.round+1)}</b> / ${g.rounds} 轮`,`得分 <b>${st.score}</b>`);
+      self.elCombo.textContent=st.combo>1?`连击 ×${st.combo}`:"";
+      const lab=g.labels.length?g.labels[Math.min(g.round,g.labels.length-1)]:"";
+      self.elHint.textContent=(lab?lab+"　·　":"")+(cfg.hint||"光标滑进绿区时按 空格 / 点击按钮");
+    };
+    g.onAct=a=>{
+      if(a!=="primary"||g.phase!=="run")return;
+      const d=Math.abs(g.pos-g.zoneC),half=g.zoneW/2;
+      if(d<=half){
+        const perfect=d<=half*.32;if(perfect)st.perfect++;
+        st.hits++;self._score(perfect);if(Je&&Je.sfx)Je.sfx(perfect?"award":"ok");
+        g.flashT=.32;g.elFlash.className="ak-flash "+(perfect?"perfect":"good");
+        g.round++;st.round=g.round;
+        if(g.round>=g.rounds){g.phase="done";self._finish();return}
+        g.zoneW=Math.max(.1,g.zoneW*(cfg.shrink||.86));g.speed=Math.min(1.7,g.speed*1.08);g.pos=0;g.dir=1;g.newZone();
+      }else{
+        self._miss(20);if(Je&&Je.sfx)Je.sfx("click");
+        g.flashT=.28;g.elFlash.className="ak-flash miss";g.pos=0;g.dir=1;
+      }
+    };
+    return g;
+  }
+  _init_rhythm(cfg){
+    const self=this,st=this.st;
+    const n=cfg.beats||8,interval=cfg.interval||.55;
+    st.rounds=n;
+    const g={kind:"rhythm",n:n,interval:interval,t:0,idx:0,window:cfg.window||.14,labels:cfg.labels||[],phase:"run",beats:[],flashT:0};
+    for(let i=0;i<n;i++)g.beats.push(.9+i*interval);
+    this.elStage.className="ak-stage";
+    this.elStage.innerHTML=`<div class="ak-rhythm"><div class="ak-beatring"><div class="ak-beatdot"></div></div><div class="ak-beatprog"></div><div class="ak-tapbtn" data-ak="primary">踏准节拍：空格 / 点击这里</div></div><div class="ak-flash"></div>`;
+    g.elDot=this.elStage.querySelector(".ak-beatdot");g.elProg=this.elStage.querySelector(".ak-beatprog");g.elFlash=this.elStage.querySelector(".ak-flash");
+    g.update=dt=>{
+      g.t+=dt;
+      if(g.phase!=="run")return;
+      if(g.idx<g.n&&g.t>g.beats[g.idx]+g.window){self._miss(20);if(Je&&Je.sfx)Je.sfx("click");g.idx++;g.flashT=.22;g.elFlash.className="ak-flash miss"}
+      if(g.idx>=g.n){g.phase="done";self._finish();return}
+      if(g.flashT>0){g.flashT-=dt;if(g.flashT<=0)g.elFlash.className="ak-flash"}
+      let sc=1;
+      if(g.idx<g.n){const left=g.beats[g.idx]-g.t;if(left<.5)sc=Math.max(.15,left/.5)}
+      g.elDot.style.transform=`scale(${(1+(1-sc)*.55).toFixed(3)})`;
+      g.elDot.style.opacity=(.55+.45*sc).toFixed(2);
+      g.elProg.innerHTML=Array.from({length:g.n},(_,i)=>`<i class="${i<g.idx?"hit":i===g.idx?"cur":""}"></i>`).join("");
+      self._hud(`节拍 <b>${Math.min(g.n,g.idx)}</b> / ${g.n}`,`得分 <b>${st.score}</b>`);
+      self.elCombo.textContent=st.combo>1?`连击 ×${st.combo}`:"";
+      const lab=g.labels.length?g.labels[Math.min(g.idx,g.labels.length-1)]:"";
+      self.elHint.textContent=(lab?lab+"　·　":"")+(cfg.hint||"光圈缩到最小时踏准节拍（空格 / 点击 / 手柄 A）");
+    };
+    g.onAct=a=>{
+      if(a!=="primary"||g.phase!=="run"||g.idx>=g.n)return;
+      const d=Math.abs(g.t-g.beats[g.idx]);
+      if(d<=g.window){
+        const perfect=d<=g.window*.42;if(perfect)st.perfect++;
+        st.hits++;self._score(perfect);if(Je&&Je.sfx)Je.sfx(perfect?"award":"ok");
+        g.idx++;g.flashT=.22;g.elFlash.className="ak-flash "+(perfect?"perfect":"good");
+      }else{
+        st.combo=0;st.miss++;st.score=Math.max(0,st.score-15);if(Je&&Je.sfx)Je.sfx("click");
+        g.flashT=.22;g.elFlash.className="ak-flash miss";
+      }
+    };
+    return g;
+  }
+  _init_pick(cfg){
+    const self=this,st=this.st;
+    const items=(cfg.items||[]).slice();
+    st.rounds=items.length;st.total=items.length;
+    const g={kind:"pick",items:items,idx:0,limit:cfg.limit||12,t:0,phase:"ask",h:0,fbT:0};
+    this.elStage.className="ak-stage";
+    g.render=()=>{
+      const it=items[g.idx];if(!it)return;
+      g.h=0;
+      this.elStage.innerHTML=`<div class="ak-q">${it.q}</div><div class="ak-opts">${it.a.map((x,i)=>`<button class="ak-opt" data-ak="opt:${i}"><b>${i+1}</b><span>${x}</span></button>`).join("")}</div><div class="ak-fb"></div>`;
+      g.elOpts=Array.from(this.elStage.querySelectorAll(".ak-opt"));g.elFb=this.elStage.querySelector(".ak-fb");
+    };
+    g.render();
+    g.finishQ=pick=>{
+      if(g.phase!=="ask")return;
+      const it=items[g.idx];const ok=pick===it.right;
+      if(ok){st.correct++;st.hits++;const pts=self._score(false);if(Je&&Je.sfx)Je.sfx("ok");g.elFb.className="ak-fb good";g.elFb.textContent=`答对了 +${pts}${it.tip?" · "+it.tip:""}`}
+      else{st.combo=0;st.miss++;st.errors++;if(Je&&Je.sfx)Je.sfx("click");g.elFb.className="ak-fb bad";g.elFb.textContent=`正确答案：${it.a[it.right]}${it.tip?" · "+it.tip:""}`}
+      g.elOpts.forEach((b,i)=>{b.disabled=true;if(i===it.right)b.classList.add("ok");if(i===pick&&!ok)b.classList.add("bad");b.classList.remove("hl")});
+      g.phase="fb";g.fbT=ok?1.25:2.3;
+    };
+    g.update=dt=>{
+      if(g.phase==="ask"){
+        g.t+=dt;const left=Math.max(0,g.limit-g.t);
+        if(left<=0){g.finishQ(-1);return}
+        self._hud(`第 <b>${g.idx+1}</b> / ${items.length} 题`,`得分 <b>${st.score}</b>`);
+        self.elCombo.textContent=st.combo>1?`连击 ×${st.combo}`:"";
+        self.elTimer.textContent=`剩余 ${left.toFixed(1)} 秒`;
+        self.elHint.textContent=cfg.hint||"点击选项，或按数字键 1-4 作答";
+        if(g.elOpts)g.elOpts.forEach((b,i)=>b.classList.toggle("hl",i===g.h));
+      }else{
+        g.fbT-=dt;
+        if(g.fbT<=0){g.idx++;st.round=g.idx;if(g.idx>=items.length){g.phase="done";self._finish();return}g.phase="ask";g.t=0;g.render()}
+      }
+    };
+    g.onAct=a=>{
+      if(g.phase==="ask"){
+        const it=items[g.idx];if(!it)return;
+        if(a==="left")g.h=(g.h+it.a.length-1)%it.a.length;
+        else if(a==="right"||a==="down")g.h=(g.h+1)%it.a.length;
+        else if(a==="up")g.h=(g.h+it.a.length-1)%it.a.length;
+        else if(a==="primary")g.finishQ(g.h);
+        else if(a&&a.startsWith("opt:"))g.finishQ(+a.slice(4));
+        else if(a&&a.startsWith("digit")){const i=+a.slice(5);if(i<it.a.length)g.finishQ(i)}
+      }else if(g.phase==="fb"&&a==="primary"){g.fbT=Math.min(g.fbT,.06)}
+    };
+    return g;
+  }
+  _init_order(cfg){
+    const self=this,st=this.st;
+    const base=(typeof cfg.gen==="function"?cfg.gen():cfg.tiles||[]).slice();
+    const n=base.length;
+    const sh=base.map((t,i)=>({t:t,i:i}));
+    for(let i=sh.length-1;i>0;i--){const j=(Math.random()*(i+1))|0,tmp=sh[i];sh[i]=sh[j];sh[j]=tmp}
+    st.rounds=1;st.total=1;
+    const g={kind:"order",n:n,seq:[],phase:"run",wrong:0};
+    this.elStage.className="ak-stage";
+    this.elStage.innerHTML=`<div class="ak-order-q">${cfg.prompt||"按正确顺序依次点选"}</div><div class="ak-seq"></div><div class="ak-tiles">${sh.map((o,k)=>`<button class="ak-tile" data-ak="tile:${k}">${o.t}</button>`).join("")}</div><div class="ak-fb"></div>`;
+    g.elTiles=Array.from(this.elStage.querySelectorAll(".ak-tile"));g.elSeq=this.elStage.querySelector(".ak-seq");g.elFb=this.elStage.querySelector(".ak-fb");g.sh=sh;
+    g.update=()=>{
+      self._hud(`已排 <b>${g.seq.length}</b> / ${n}`,`得分 <b>${st.score}</b>`);
+      self.elCombo.textContent=st.combo>1?`连击 ×${st.combo}`:"";
+      self.elHint.textContent=cfg.hint||"按正确顺序点击卡片（或按数字键）；点错不扣进度，只扣分";
+    };
+    g.onAct=a=>{
+      if(g.phase!=="run"||!a)return;
+      if(a.startsWith("digit"))a="tile:"+(+a.slice(5));
+      if(!a.startsWith("tile:"))return;
+      const k=+a.slice(5),o=sh[k],btn=g.elTiles[k];if(!o||!btn||btn.disabled)return;
+      if(o.i===g.seq.length){
+        g.seq.push(o.i);btn.disabled=true;btn.classList.add("picked");st.hits++;self._score(false);
+        if(Je&&Je.sfx)Je.sfx("ok");
+        const t=document.createElement("span");t.className="ak-seqitem";t.textContent=o.t;g.elSeq.appendChild(t);
+        if(g.seq.length>=n){g.phase="done";self._finish()}
+      }else{
+        st.combo=0;st.miss++;st.errors++;st.score=Math.max(0,st.score-15);
+        if(Je&&Je.sfx)Je.sfx("click");
+        btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");
+        g.elFb.className="ak-fb bad";g.elFb.textContent="顺序不对，再想想";
+      }
+    };
+    return g;
+  }
+  _init_spot(cfg){
+    const self=this,st=this.st;
+    const rounds=cfg.rounds||[];
+    st.rounds=rounds.length;
+    const g={kind:"spot",rounds:rounds,idx:0,t:0,limit:cfg.limit||12,phase:"ask",sh:[],fbT:0};
+    this.elStage.className="ak-stage";
+    g.render=()=>{
+      const rd=rounds[g.idx];if(!rd)return;
+      g.sh=rd.items.map((label,i)=>({label:label,i:i})).sort(()=>Math.random()-.5);
+      this.elStage.innerHTML=`<div class="ak-q">${rd.prompt}</div><div class="ak-cards">${g.sh.map((o,k)=>`<button class="ak-card" data-ak="card:${k}">${o.label}</button>`).join("")}</div><div class="ak-fb"></div>`;
+      g.elCards=Array.from(this.elStage.querySelectorAll(".ak-card"));g.elFb=this.elStage.querySelector(".ak-fb");
+    };
+    g.render();
+    g.pick=k=>{
+      if(g.phase!=="ask")return;
+      const rd=rounds[g.idx],o=g.sh[k],btn=g.elCards[k];if(!rd||!o||!btn||btn.disabled)return;
+      if(o.i===rd.ok){
+        st.hits++;const pts=self._score(false);if(Je&&Je.sfx)Je.sfx("ok");
+        btn.classList.add("ok");g.elFb.className="ak-fb good";g.elFb.textContent=(rd.tip||"找对了")+` +${pts}`;
+        g.phase="fb";g.fbT=.8;
+      }else{
+        st.combo=0;st.miss++;st.errors++;st.score=Math.max(0,st.score-15);if(Je&&Je.sfx)Je.sfx("click");
+        btn.disabled=true;btn.classList.add("bad");btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");
+      }
+    };
+    g.update=dt=>{
+      if(g.phase==="ask"){
+        g.t+=dt;const left=Math.max(0,g.limit-g.t);
+        self._hud(`${cfg.label||"目标"} <b>${Math.min(g.idx+1,rounds.length)}</b> / ${rounds.length}`,`得分 <b>${st.score}</b>`);
+        self.elCombo.textContent=st.combo>1?`连击 ×${st.combo}`:"";
+        self.elTimer.textContent=`剩余 ${left.toFixed(1)} 秒`;
+        self.elHint.textContent=cfg.hint||"点中正确的那一张";
+        if(left<=0){
+          st.combo=0;st.miss++;if(Je&&Je.sfx)Je.sfx("click");
+          g.elFb.className="ak-fb bad";g.elFb.textContent="超时了";
+          g.elCards.forEach((b,i)=>{b.disabled=true;if(g.sh[i].i===rounds[g.idx].ok)b.classList.add("ok")});
+          g.phase="fb";g.fbT=.9;
+        }
+      }else{
+        g.fbT-=dt;
+        if(g.fbT<=0){g.idx++;st.round=g.idx;if(g.idx>=rounds.length){g.phase="done";self._finish();return}g.phase="ask";g.t=0;g.render()}
+      }
+    };
+    g.onAct=a=>{if(g.phase==="ask"&&a&&(a.startsWith("card:")||a.startsWith("digit")))g.pick(+a.slice(5))};
+    return g;
+  }
+  _init_aim(cfg){
+    const self=this,st=this.st;
+    const need=cfg.hits||5;st.rounds=need;
+    const g={kind:"aim",need:need,hits:0,t:0,limit:cfg.limit||18,life:0,maxLife:1.4,phase:"run",shown:false,flashT:0};
+    this.elStage.className="ak-stage ak-aim";
+    this.elStage.innerHTML=`<div class="ak-target" style="display:none"></div><div class="ak-flash"></div>`;
+    g.elT=this.elStage.querySelector(".ak-target");g.elFlash=this.elStage.querySelector(".ak-flash");
+    g.spawn=()=>{
+      const prog=g.hits/Math.max(1,need);
+      g.maxLife=Math.max(.8,(cfg.life||1.55)-prog*.55);g.life=g.maxLife;
+      const size=Math.max(34,Math.round((cfg.size||60)-prog*16));
+      const w=this.elStage.clientWidth||520,h=this.elStage.clientHeight||196;
+      const x=8+Math.random()*Math.max(8,w-size-16),y=8+Math.random()*Math.max(8,h-size-16);
+      g.elT.style.display="flex";g.elT.style.width=size+"px";g.elT.style.height=size+"px";g.elT.style.left=Math.round(x)+"px";g.elT.style.top=Math.round(y)+"px";g.elT.textContent=cfg.mark||"●";
+      g.elT.className="ak-target";g.elT.style.opacity="1";g.elT.style.transform="scale(1)";
+    };
+    g.update=dt=>{
+      if(g.phase!=="run")return;
+      g.t+=dt;if(!g.shown){g.shown=true;g.spawn()}
+      g.life-=dt;
+      g.elT.style.opacity=Math.max(.2,Math.min(1,g.life/g.maxLife*1.5)).toFixed(2);
+      if(g.flashT>0){g.flashT-=dt;if(g.flashT<=0)g.elFlash.className="ak-flash"}
+      self._hud(`${cfg.label||"命中"} <b>${g.hits}</b> / ${need}`,`得分 <b>${st.score}</b>`);
+      self.elCombo.textContent=st.combo>1?`连击 ×${st.combo}`:"";
+      self.elTimer.textContent=`剩余 ${Math.max(0,g.limit-g.t).toFixed(1)} 秒`;
+      self.elHint.textContent=cfg.hint||"点中移动的光点";
+      if(g.life<=0){
+        st.combo=0;st.miss++;st.errors++;g.elFlash.className="ak-flash miss";g.flashT=.18;g.spawn();
+      }
+      if(g.t>=g.limit){g.phase="done";g.elT.style.display="none";self._finish()}
+    };
+    g.onAct=a=>{
+      if(g.phase!=="run")return;
+      if(a==="primary")a="target";
+      if(a==="target"){
+        st.hits++;g.hits++;self._score(false);if(Je&&Je.sfx)Je.sfx("ok");
+        g.elFlash.className="ak-flash good";g.flashT=.18;
+        if(g.hits>=need){g.phase="done";g.elT.style.display="none";self._finish();return}
+        g.spawn();
+      }else if(a==="blank"){
+        st.combo=0;st.errors++;st.score=Math.max(0,st.score-8);
+        g.elFlash.className="ak-flash miss";g.flashT=.12;
+      }
+    };
+    return g;
+  }
+  _init_charge(cfg){
+    const self=this,st=this.st;
+    const rounds=cfg.rounds||1;st.rounds=rounds;
+    const g={kind:"charge",round:0,rounds:rounds,power:0,hold:false,zoneC:.62,zoneW:cfg.zone||.16,speed:cfg.speed||.8,phase:"run",labels:cfg.labels||[],flashT:0};
+    this.elStage.className="ak-stage";
+    this.elStage.innerHTML=`<div class="ak-chargebar"><div class="ak-zone"></div><i class="ak-fill"></i></div><div class="ak-tapbtn" data-ak="charge">按住蓄力 · 停在金色区间时松开（空格 / 按住这里）</div><div class="ak-flash"></div>`;
+    g.elZone=this.elStage.querySelector(".ak-zone");g.elFill=this.elStage.querySelector(".ak-fill");g.elFlash=this.elStage.querySelector(".ak-flash");
+    g.newZone=()=>{const w=g.zoneW;g.zoneC=.3+Math.random()*Math.max(.05,.62-w);g.elZone.style.left="0";g.elZone.style.bottom=(g.zoneC*100)+"%";g.elZone.style.height=(w*100)+"%"};
+    g.newZone();
+    g.release=()=>{
+      if(g.phase!=="run")return;
+      const d=Math.abs(g.power-g.zoneC),half=g.zoneW/2;
+      if(d<=half){
+        const perfect=d<=half*.35;if(perfect)st.perfect++;
+        st.hits++;self._score(perfect);if(Je&&Je.sfx)Je.sfx(perfect?"award":"ok");
+        g.flashT=.3;g.elFlash.className="ak-flash "+(perfect?"perfect":"good");
+        g.round++;st.round=g.round;
+        if(g.round>=g.rounds){g.phase="done";self._finish();return}
+        g.power=0;g.zoneW=Math.max(.1,g.zoneW*.9);g.newZone();
+      }else{
+        st.combo=0;st.miss++;st.score=Math.max(0,st.score-18);if(Je&&Je.sfx)Je.sfx("click");
+        g.flashT=.3;g.elFlash.className="ak-flash miss";g.power=0;
+      }
+    };
+    g.update=dt=>{
+      if(g.hold&&g.phase==="run"){g.power=Math.min(1,g.power+g.speed*dt);if(g.power>=1){g.hold=false;g.release()}}
+      g.elFill.style.height=(g.power*100)+"%";
+      if(g.flashT>0){g.flashT-=dt;if(g.flashT<=0)g.elFlash.className="ak-flash"}
+      self._hud(`第 <b>${Math.min(g.rounds,g.round+1)}</b> / ${g.rounds} 次`,`得分 <b>${st.score}</b>`);
+      self.elCombo.textContent=st.combo>1?`连击 ×${st.combo}`:"";
+      const lab=g.labels.length?g.labels[Math.min(g.round,g.labels.length-1)]:"";
+      self.elHint.textContent=(lab?lab+"　·　":"")+(cfg.hint||"按住空格 / 按钮蓄力，能量停在金色区间时松开");
+    };
+    g.onAct=a=>{
+      if(a==="primary"||a==="primaryDown"||a==="chargeDown"){if(g.phase==="run")g.hold=true}
+      else if(a==="primaryUp"||a==="chargeUp"){if(g.hold){g.hold=false;g.release()}}
+    };
+    return g;
+  }
+  _init_trace(cfg){
+    const self=this,st=this.st;
+    const turns=cfg.turns||2;st.rounds=1;
+    const g={kind:"trace",prog:0,turns:turns,limit:cfg.limit||12,t:0,lastAng:null,lastKey:"",phase:"run",flashT:0};
+    this.elStage.className="ak-stage";
+    this.elStage.innerHTML=`<div class="ak-trace"><div class="ak-swirl"><svg viewBox="0 0 100 100" class="ak-ring"><circle cx="50" cy="50" r="40" class="bg"/><circle cx="50" cy="50" r="40" class="fg"/></svg><div class="ak-cat">${cfg.center||"✦"}</div></div><div class="ak-tapbtn" data-ak="primary">按住鼠标/手指绕圈 · 或交替按 A / D</div></div><div class="ak-flash"></div>`;
+    g.elFg=this.elStage.querySelector(".fg");g.elFlash=this.elStage.querySelector(".ak-flash");
+    const C=2*Math.PI*40;g.elFg.style.strokeDasharray=String(C);g.elFg.style.strokeDashoffset=String(C);
+    g.addProg=v=>{
+      if(g.phase!=="run")return;
+      g.prog=Math.min(1,g.prog+v);
+      if(v>0){st.combo=Math.min(30,st.combo+1);if(st.combo>st.maxCombo)st.maxCombo=st.combo}
+    };
+    g.update=dt=>{
+      g.t+=dt;
+      g.elFg.style.strokeDashoffset=String(C*(1-Math.max(0,Math.min(1,g.prog))));
+      if(g.flashT>0){g.flashT-=dt;if(g.flashT<=0)g.elFlash.className="ak-flash"}
+      self._hud(`${cfg.label||"进度"} <b>${Math.round(Math.max(0,Math.min(1,g.prog))*100)}%</b>`,`得分 <b>${st.score}</b>`);
+      self.elCombo.textContent=st.combo>1?`连击 ×${st.combo}`:"";
+      self.elTimer.textContent=`剩余 ${Math.max(0,g.limit-g.t).toFixed(1)} 秒`;
+      self.elHint.textContent=cfg.hint||"按住鼠标/手指绕圈挥动（或交替按 A / D）";
+      if(g.prog>=1&&g.phase==="run"){
+        g.phase="done";st.hits=1;st.score+=Math.round(130+Math.max(0,(g.limit-g.t))*12);
+        self._finish();return;
+      }
+      if(g.t>=g.limit&&g.phase==="run"){g.phase="done";st.score+=Math.round(Math.max(0,g.prog)*90);self._finish()}
+    };
+    g.onAct=a=>{
+      if(g.phase!=="run")return;
+      if(a==="left"||a==="right"){
+        if(g.lastKey&&g.lastKey!==a){g.addProg(.075);if(Je&&Je.sfx)Je.sfx("click");g.flashT=.1;g.elFlash.className="ak-flash good"}
+        g.lastKey=a;
+      }else if(a==="primary"){g.addProg(.03)}
+    };
+    return g;
+  }
+}
+let AkInst=null;
+function AkGet(){if(!AkInst){try{AkInst=new ActivityKit();window.__ak=AkInst}catch(e){try{console.warn("ActivityKit",e)}catch(_){}}}return AkInst}
+function AkBusy(){return !!(AkInst&&AkInst.cur)}
+function AkOpen(cfg,cb){const a=AkGet();return a?a.open(cfg,cb):false}
+
+/* ---------- 今日任务 ---------- */
+function AkDailiesHtml(){
+  const d=AkDailyEnsure();
+  return `<div class="study-summary"><span>今日任务</span><span>${d.list.filter(x=>x.done).length} / ${d.list.length} 已完成</span></div><ul class="study-schedule">${d.list.map(it=>`<li class="${it.done?"done":""}"><b>${it.label}</b><span>${it.kind==="game"?"活动小游戏":it.kind==="hoop"?"篮球场":it.kind==="fish"?"校园水景":it.kind==="cat"?"撸猫":it.kind==="talk"?"校园人物":it.kind==="photo"?"拍照":"礼花"}</span><em>${it.done?"已完成":it.value+" / "+it.goal}</em></li>`).join("")}</ul><p class="act-note">${d.claimed?"今日任务已全部完成，额外奖励已发放。":"每完成一条奖励校园卡；三条全部完成还有额外奖励。每天 0 点刷新。"}</p>`;
+}
+/* ---------- 体育馆 / 校园 POI ---------- */
+function AkTryPoi(poi){
+  if(!poi||!poi.id)return false;
+  const id=poi.id;
+  if(id!=="bulletin"&&id!=="quiz"&&id!=="library"&&id!=="canteen")return false;
+  try{if(typeof Gn!=="undefined"&&Gn&&Gn.interact)Gn.interact(poi)}catch(e){}
+  if(id==="bulletin")return AkPoiBulletin(poi);
+  if(id==="quiz")return AkPoiQuiz(poi);
+  if(id==="library")return AkPoiLibrary(poi);
+  if(id==="canteen")return AkPoiCanteen(poi);
+  return false;
+}
+function AkPoiBulletin(poi){
+  const d=AkDailyEnsure();
+  const items=["今日校园任务","失物招领：黑色保温杯","寻猫启事：橘猫「年糕」","食堂本周新菜投票","图书馆闭馆消杀通知","社团招新：天文社"];
+  const rounds=[
+    {prompt:"公告栏最上面贴着什么？点开看看。",ok:0,tip:"今日校园任务",items:items},
+    {prompt:"广播站说：有同学在水景边丢了东西，帮它找出来。",ok:1,tip:"失物招领：黑色保温杯",items:items},
+    {prompt:"猫协在找人：谁看见橘猫「年糕」了？",ok:2,tip:"寻猫启事：橘猫「年糕」",items:items}
+  ];
+  return AkOpen({kind:"spot",key:"bulletin",eyebrow:"校园公告栏",title:"公告板速读",desc:"风把公告吹得哗哗响。按提示，在公告栏上找出对应的那一张。",rounds:rounds,limit:10,coin:15,daily:"bulletin",onFinish:()=>{try{if(!X.bulletinRead){X.bulletinRead=!0;Fe();Kr()}}catch(e){}},resultMsg:()=>AkDailiesHtml()},null);
+}
+function AkPoiQuiz(poi){
+  const base=(typeof Xd!=="undefined"&&Array.isArray(Xd)?Xd:[{q:"辽宁省实验中学的校训是？",a:["明心知往，力行求至","自强不息，厚德载物","勤奋严谨，求实创新"],right:0,tip:"“明心知往，力行求至”八个字，来自老校长车向忱的教育理想。"}]).slice();
+  const more=[
+    {q:"校史讲解员说，学校创建于哪一年？",a:["1949 年","1938 年","1958 年"],right:0,tip:"学校与新中国同龄，创建于 1949 年。"},
+    {q:"校园水景旁的亭子为什么叫「明心亭」？",a:["取自校训「明心知往」","纪念一位老校长","亭里有一口明心钟"],right:0,tip:"亭名取自校训“明心知往”。"},
+    {q:"「明心知往，力行求至」的后半句是什么意思？",a:["踏实去做，直到抵达","知道自己要去哪里","牢记校史，不忘初心"],right:0,tip:"前半句“明心知往”是知道自己要往哪里去，后半句“力行求至”是踏实去做。"}
+  ];
+  const pool=base.concat(more).sort(()=>Math.random()-.5).slice(0,3);
+  return AkOpen({kind:"pick",key:"quiz",eyebrow:"校史讲解员",title:"校史快问快答",desc:"讲解员笑着合上小册子：“三道题，考考你对实验园了解多少。”",items:pool,limit:14,coin:r=>20+r.correct*8,daily:"quiz",onFinish:r=>{try{const sc=r.correct*25;if(sc>X.quizBest){X.quizBest=sc;Fe()}}catch(e){}},resultMsg:(r)=>r.correct>=3?"讲解员鼓掌：“全对！你比我讲得还熟。”":r.correct>=2?"讲解员点点头：“不错，再逛逛校园，还有故事藏在楼里。”":"讲解员笑了笑：“记不住没关系，多来听听就会了。”"},null);
+}
+function AkPoiLibrary(poi){
+  const calls=[["I247.5 · 3 排 2 层","文学"],["K928.6 · 5 排 1 层","地理"],["O1-49 · 2 排 4 层","数学"],["TP311 · 6 排 3 层","计算机"],["J120.9 · 4 排 1 层","艺术"],["H319.4 · 1 排 2 层","英语"],["N19-49 · 2 排 3 层","科普"],["Q-49 · 6 排 1 层","生物"]];
+  const rounds=[];
+  const pool=calls.slice().sort(()=>Math.random()-.5);
+  for(let i=0;i<3;i++){
+    const target=pool[i];
+    const uniq=[target];
+    for(const c of pool){if(uniq.length>=5)break;if(!uniq.includes(c))uniq.push(c)}
+    const sh=uniq.sort(()=>Math.random()-.5);
+    rounds.push({prompt:`借阅机吐出一张索书号：<b style="color:#ffd166">${pool[i][0]}</b>（${pool[i][1]}）。找到它！`,ok:sh.indexOf(pool[i]),tip:"索书号指向正确的那本书",items:sh.map(c=>`${c[0]}<small style="opacity:.6"> · ${c[1]}</small>`)});
+  }
+  return AkOpen({kind:"spot",key:"library",eyebrow:"逸夫图书馆 · 找书",title:"按索书号找书",desc:"书架间的灯一盏盏亮着。看清索书号，在书脊里找到它。",rounds:rounds,limit:12,coin:18,daily:"library",onFinish:r=>{
+    try{
+      let book=null;const bs=(typeof zl!=="undefined"&&Array.isArray(zl)?zl:[]);
+      if(bs.length){const left=bs.filter(b=>!X.books.includes(b.id));book=(left.length?left:bs)[(Math.random()*(left.length?left.length:bs.length))|0]}
+      if(book&&book.id){if(!X.books.includes(book.id))X.books.push(book.id);if(!X.booksRead.includes(book.id))X.booksRead.push(book.id);r.ex=book;}
+    }catch(e){}
+  },resultMsg:(r)=>r.ex?`借阅成功 · 《${r.ex.title||r.ex.name||"校园读物"}》已放进书包，记得 30 天内归还。`:"挑了一本好书，坐在窗边读一会儿。"},null);
+}
+function AkPoiCanteen(poi){
+  const rounds=[{label:"阿姨舀起一勺锅包肉——看准分量，刚好落进餐盘",zone:.24,speed:.9},{label:"第二勺：地三鲜，别让阿姨手抖",zone:.2,speed:1.0},{label:"最后浇一勺汤汁，别洒出来",zone:.16,speed:1.1}];
+  const g={kind:"timing",key:"canteen",eyebrow:"生活服务中心 · 打饭窗口",title:"窗口打饭",desc:"“同学想吃点啥？阿姨手稳得很。”盯着光标，在绿区按下，把每道菜稳稳装进餐盘。",rounds:3,zone:.22,speed:.95,shrink:.86,coin:16,daily:"canteen",onFinish:r=>{
+    try{
+      const ds=(typeof Tr!=="undefined"&&Array.isArray(Tr)?Tr:[]);
+      let dish=null;if(ds.length){const left=ds.filter(x=>!X.dishes.includes(x.id));dish=(left.length?left:ds)[(Math.random()*(left.length?left.length:ds.length))|0]}
+      if(dish&&dish.id){if(!X.dishes.includes(dish.id))X.dishes.push(dish.id);r.ex=dish;}
+      X.canteen+=1;
+    }catch(e){}
+  },resultMsg:(r)=>r.ex?`今日菜品 · ${r.ex.name}（${r.ex.tag||"招牌"}）已端上桌，趁热吃。`:"端着餐盘找了靠窗的位子，今天的饭格外香。"};
+  g.labels=rounds.map(x=>x.label);
+  return AkOpen(g,null);
+}
+/* ---------- 校园猫 ---------- */
+function AkCat(cat,done){
+  const name=(cat&&cat.name)||"校园猫";
+  return AkOpen({kind:"trace",key:"cat",eyebrow:"校园猫咪",title:`陪${name}玩一会儿`,desc:"按住鼠标或手指，绕着圈挥动逗猫棒（也可以交替按 A / D），把它的呼噜值逗满。",turns:2.2,limit:12,center:"猫",label:"呼噜值",coin:15,daily:"cat",resultMsg:`${name}眯起眼睛，呼噜呼噜…尾巴绕住了你的手腕。`},r=>{if(r&&typeof done==="function")try{done()}catch(e){}});
+}
+/* ---------- 课程随堂小游戏 ---------- */
+function AkCourseCfg(c,t){
+  const id=(c&&c.id)||"math";
+  if(id==="math")return{kind:"order",title:"数学 · 排一排",desc:"把下面几个数按从小到大的顺序依次点出来。",prompt:"按从小到大的顺序排列",tiles:["-3","-1/2","0","√2","2.5"],hint:"从最小的负数开始点"};
+  if(id==="physics")return{kind:"charge",title:"物理 · 控力停车",desc:"给小车一个合适的初速度，让它刚好停在终点线。",rounds:2,zone:.15,speed:.8,labels:["第一辆小车：轻推，让它刚好停在终点线","第二辆小车：再稳一点，正中目标区"],hint:"按住蓄力，青蓝色能量停在金色区间时松开"};
+  if(id==="chemistry")return{kind:"timing",title:"化学 · 滴定实验",desc:"盯着液面，把滴定管滴到刻度线上。",rounds:3,zone:.2,speed:1.0,shrink:.86,labels:["滴入石蕊：刚好滴到刻度线","滴加酚酞：再来一次","最后一滴：颜色刚好褪去"],hint:"光标滑进绿区时按下"};
+  if(id==="biology")return{kind:"aim",title:"生物 · 显微镜找叶绿体",desc:"调节准焦螺旋，在视野里点中 5 个叶绿体。",hits:5,mark:"叶",label:"叶绿体",limit:16,hint:"点中移动的光点，准星要稳"};
+  if(id==="chinese")return{kind:"order",title:"语文 · 拼诗句",desc:"把词卡按正确顺序排成《登鹳雀楼》的名句。",prompt:"拼出诗句：____ ____ ____ ____",tiles:["白日","依山尽","黄河","入海流"],hint:"从上句的第一个词开始"};
+  if(id==="history")return{kind:"order",title:"历史 · 时间轴排序",desc:"把历史事件按时间先后依次点出来。",prompt:"按时间先后排序",tiles:["1949 新中国成立","1978 改革开放","1997 香港回归","2008 北京奥运"],hint:"从最早的事件开始"};
+  if(id==="pe")return{kind:"rhythm",title:"体育 · 跳绳节奏",desc:"跟着节拍完成 10 次跳绳，节奏稳，脚下轻。",beats:10,interval:.46,hint:"光圈缩到最小时踏准节拍"};
+  // english 及其它：限时选择题（沿用课本原题）
+  return{kind:"pick",title:`${c.name||"课堂"} · 随堂提问`,desc:"老师点了你的名字，快来回答。",items:[{q:c.q,a:c.a,right:c.right,tip:c.tip}],limit:15,hint:"点击选项，或按数字键 1-3 作答"};
+}
+function AkCourse(course,cb){
+  const cfg=AkCourseCfg(course);
+  cfg.key="class_"+((course&&course.id)||"x");
+  cfg.eyebrow=`${course&&course.name?course.name:"课堂"} · ${course&&course.room?course.room:"随堂"}`;
+  cfg.desc=(course&&course.line?course.line+"　":"")+(cfg.desc||"");
+  cfg.coin=20;cfg.daily="class";
+  cfg.resultMsg=(r)=>{const t=(course&&typeof course.tip==="string")?course.tip:"";return r.stars>=2?"老师满意地点了点头，把要点又圈了一遍。":t?("老师把要点又讲了一遍："+t):"老师把要点又讲了一遍。"};
+  return AkOpen(cfg,r=>{if(typeof cb==="function")try{cb(r||null)}catch(e){}});
+}
+/* ---------- 期末考试 ---------- */
+function AkExam(vm,queue){
+  if(!vm)return false;
+  return AkOpen({kind:"pick",key:"exam",eyebrow:"教务处 · 期末考试",title:"笔尖划过答题卡的声音",desc:"共 5 道题，每题限时 20 秒、20 分，60 分及格。",items:queue,limit:20,coin:r=>(r.correct>=3?45:20),daily:"exam",doneTitle:"交卷",resultMsg:(r)=>r.correct>=3?"“这学期辛苦了。礼堂那边已经在准备毕业典礼，去看看吧。”":"“别灰心，把错题抄一遍。下周还有一次补考。”"},r=>{
+    if(!r)return;
+    try{vm.examQueue=queue;vm.examAt=queue.length;vm.examScore=r.correct*20;vm.finishExam()}catch(e){}
+  })===true;
+}
+/* ---------- 毕业典礼 ---------- */
+function AkGraduation(cb){
+  return AkOpen({kind:"timing",key:"graduation",eyebrow:"礼堂 · 毕业典礼",title:"拨穗礼成",desc:"走上红毯，在台前站定；低头请校长拨穗；然后把学位帽抛向空中。",rounds:3,zone:.22,speed:.85,shrink:.9,labels:["走上红毯，在台前站定","低头，请校长拨穗","把学位帽抛向空中"],coin:60,daily:"graduation",resultMsg:"拨穗礼成。从今天起，实验园就是你的母校了。"},r=>{if(r&&typeof cb==="function")try{cb(r)}catch(e){}});
+}
+/* ---------- 节日活动小游戏 ---------- */
+const AK_FEST_CFG={
+  spring:{kind:"order",title:"写春联 · 拼《元日》",desc:"把词卡按诗句顺序排好，红纸黑字才能贴上庙会的门。",prompt:"拼出王安石的《元日》",tiles:["爆竹声中一岁除","春风送暖入屠苏","千门万户曈曈日","总把新桃换旧符"]},
+  lantern:{kind:"pick",title:"猜灯谜",desc:"花灯下的红纸条随风轻晃，猜中三题今年好运气。",items:[{q:"灯谜：十五个吊桶打水（打一成语）",a:["七上八下","井井有条","水深火热"],right:0,tip:"吊桶七上八下，形容心里忐忑。"},{q:"灯谜：一口咬掉牛尾巴（打一字）",a:["告","生","先"],right:0,tip:"“牛”去掉尾巴，加“口”就是“告”。"},{q:"灯谜：红公鸡，绿尾巴，身体钻到地底下（打一蔬菜）",a:["萝卜","辣椒","茄子"],right:0,tip:"红皮绿叶长在地里，是萝卜。"}],limit:20},
+  womens:{kind:"timing",title:"插花献礼",desc:"把康乃馨稳稳插进花泥正中央，送给最美的她。",rounds:3,zone:.22,speed:.85,shrink:.86,labels:["第一枝：康乃馨插在正中","第二枝：满天星点在旁边","第三枝：系上祝福卡片"]},
+  tree:{kind:"aim",title:"给小树苗浇水",desc:"拿起水壶，点中 5 颗飞溅的水珠。",hits:5,mark:"水",label:"水珠",limit:16},
+  qingming:{kind:"order",title:"清明诗会 · 拼《清明》",desc:"把词卡按顺序排好，读出杜牧的《清明》。",prompt:"拼出杜牧的《清明》",tiles:["清明时节雨纷纷","路上行人欲断魂","借问酒家何处有","牧童遥指杏花村"]},
+  labor:{kind:"timing",title:"劳动最光荣",desc:"擦窗、摆桌、清黑板槽，每一下都擦在点子上。",rounds:3,zone:.22,speed:.9,shrink:.86,labels:["擦亮第一扇窗","摆正第二张课桌","把黑板槽擦干净"]},
+  youth:{kind:"rhythm",title:"青春鼓点",desc:"跟着鼓点击掌 10 次，青春就要响响亮亮。",beats:10,interval:.5},
+  gaokao:{kind:"charge",title:"敲响出征铃",desc:"蓄力敲响高考出征的铜铃，一鼓作气。",rounds:2,zone:.16,speed:.8,labels:["第一声：蓄力敲响铜铃","第二声：更稳更有力"]},
+  duanwu:{kind:"rhythm",title:"旱地龙舟鼓点",desc:"船头鼓手已经起势，跟着鼓点划桨 12 次。",beats:12,interval:.46},
+  kids:{kind:"aim",title:"童年套圈",desc:"瞄准时别眨眼，点中 6 个转来转去的小圈。",hits:6,mark:"圈",label:"套圈",limit:18},
+  school:{kind:"timing",title:"开学整理",desc:"贴课表、系红领巾、写新学期目标，三件小事做到位。",rounds:3,zone:.22,speed:.9,shrink:.86,labels:["把新课表贴进文具盒","系好红领巾，整理书包","写下新学期的目标"]},
+  teacher:{kind:"pick",title:"谢师小问答",desc:"师恩难忘，答对这三题，把花束送给老师。",items:[{q:"我国的教师节是哪一天？",a:["9 月 10 日","10 月 1 日","6 月 1 日"],right:0,tip:"每年 9 月 10 日是教师节。"},{q:"“师者，所以传道受业解惑也”出自？",a:["韩愈《师说》","孔子《论语》","孟子《孟子》"],right:0,tip:"出自唐代韩愈的《师说》。"},{q:"想谢谢老师时，下面哪句话最合适？",a:["老师辛苦了，谢谢您","这题我不会","作业太多了"],right:0,tip:"一句真诚的“辛苦了”最暖心。"}],limit:22},
+  midautumn:{kind:"timing",title:"做月饼",desc:"揉皮、包馅、压模，每一步都稳稳当当。",rounds:3,zone:.22,speed:.88,shrink:.86,labels:["揉好月饼皮","把莲蓉馅包进去","压出花样，稳稳脱模"]},
+  national:{kind:"pick",title:"国庆小问答",desc:"祝福祖国，三题连对放一场大烟花。",items:[{q:"中华人民共和国成立于哪一年？",a:["1949 年","1945 年","1950 年"],right:0,tip:"1949 年 10 月 1 日。"},{q:"我国国旗上有几颗五角星？",a:["五颗","四颗","六颗"],right:0,tip:"一颗大星和四颗小星，共五颗。"},{q:"国庆节是每年的哪一天？",a:["10 月 1 日","5 月 1 日","7 月 1 日"],right:0,tip:"10 月 1 日是国庆节。"}],limit:22},
+  xmas:{kind:"rhythm",title:"铃儿响叮当",desc:"跟着铃铛的节拍摇响铃鼓 10 次。",beats:10,interval:.48}
+};
+function AkFestTitle(f){const c=f&&f.activity||{};const g=AK_FEST_CFG[f&&f.id];return (g&&g.title)||(c.eyebrow||"节日活动")}
+function AkFest(f,cb){
+  const id=f&&f.id||"";const base=AK_FEST_CFG[id];
+  if(!base)return false;
+  const nm=(f&&f.name)||"节日";
+  const cfg=Object.assign({},base);
+  const c=f&&f.activity||{};
+  cfg.key="fest_"+id;cfg.eyebrow=`${c.eyebrow||nm}`;cfg.title=base.title||`${nm} · 小游戏`;cfg.coin=r=>30+r.stars*10;cfg.fest=true;cfg.daily="fest";
+  cfg.resultMsg=(r)=>r.stars>=3?`太棒了！${nm}的活动你拿到了满星，拿到了节日限定纪念。`:`${nm}活动完成，节日气氛更浓了。`;
+  return AkOpen(cfg,r=>{if(typeof cb==="function")try{cb(r||null)}catch(e){}});
+}
+/* ---------- 元旦联欢晚会 ---------- */
+function AkGala(cb){
+  return AkOpen({kind:"rhythm",key:"gala",eyebrow:"礼堂 · 元旦联欢晚会",title:"走进晚会现场",desc:"灯光暗下来，鼓点响起来。跟着每个节目的节奏，为台上鼓掌和声。",beats:8,interval:.52,labels:["开场鼓 · 校鼓号队","合唱《森林之歌》","相声《期末总动员》","街舞《雪落实验园》","民乐合奏《赛马》","教师合唱《明天会更好》","全体合唱《难忘今宵》","掌声谢幕"],coin:r=>40+r.stars*10,daily:"gala",resultMsg:(r)=>r.stars>=3?"全场起立鼓掌，今年的联欢会太精彩了！":"晚会落幕，礼堂里还回荡着掌声。"},r=>{try{if(r&&typeof cb==="function")cb(r)}catch(e){}});
+}
+
+try{AkNorm(X);AkDailyEnsure();if(new URLSearchParams(location.search).has("debug"))window.__akTest={open:AkOpen,poi:AkTryPoi,cat:AkCat,course:AkCourse,fest:AkFest,gala:AkGala,daily:AkDaily,ensure:AkDailyEnsure,talk:AkTalk,fish:AkFishCatch,festCfg:AK_FEST_CFG,get inst(){return AkInst}};}catch(e){}
+
 let ny39=null;
 function renderCampusFrame(o=performance.now()){eyeTime25.value=o*.001;if($e)leaveCover();const t=jx();if(o-xr<t)return;const elapsed=(o-xr)*.001;xr=o;const e=elapsed>0&&elapsed<.65?elapsed:1/60,n=Math.min(.18,e);xgpFrame(n);if($e&&!wasIn23){wasIn23=!0;if(activeQuality==="cine"&&!recoveryMode)setCineEnv23(true);settle23=Math.max(settle23,performance.now()+4500);mr=0;$l=0}else if(!$e)wasIn23=!1;if(elapsed>.45){mr=0;$l=0;hitSum23+=elapsed;if(++hitRun23>=4){const i=hitRun23/hitSum23;hitRun23=0;hitSum23=0;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`)}}else{hitRun23=0;hitSum23=0;if(mr+=elapsed>0?elapsed:e,$l+=1,mr>=.5&&$l>=6){const i=$l/mr;if(performance.now()>=settle23&&!compiling23)adaptCampusGraphics(i);Pr&&B&&B.setFps(`${Math.round(i)} FPS${relief23?" · 节能":""}`),mr=0,$l=0}}const showingCover=va&&!$e&&!Br("start").classList.contains("hidden");if(va&&!$e&&!showingCover)Gs+=n*.018,Ke.position.set(Vs.x+Math.sin(Gs)*Aa,214+Math.sin(Gs*.8)*6,Vs.z+Math.cos(Gs)*Aa),Ke.lookAt(Vs);else if($e&&nt&&B){Xl+=n;daily45(n);const i=we?.active??null,s=B.paused||B.photoOpen;i?(we?.update(s?1e-4:n,Ke),nt&&i.kind!=="swallow"&&nt.rideOn(i.kind,i.position.x,i.position.y,i.position.z,i.yaw,(we?.viewMode??0)===0&&i.kind!=="car",s?1e-4:n)):s?(we?.updateIdle(1e-4),nt.update(1e-4)):(we?.updateIdle(n),advancePlayer19(nt,n)),tf?.update(s?0:n),patrol23?.update(s?0:n),Vn?.update(n,Xl),Gn?.update(n),Ws?.update(n),Vr?.update(n,nt.position.x,nt.position.z),Zn?.update(n),ny39?.update(n),B.setRiding(i?i.spec.name:null,we?.speedKmh??0,i?.flying??!1,i?.flying?i.position.y:null),Zn?.active||xf(),ql-=n,ql<=0&&(ql=1,ef());const a=i??nt;if(B.update(n),B.updateLabels(Ke,n),(mapTime25+=n,mapTime25>=(load25?.092:.05)&&(B.updateMap(a,mapTime25,we?.vehicles.filter(v=>!v.slot32||v===we.active)??[],Vn?Vn.remainingBadges:[]),mapTime25=0)),Wl-=n,Wl<=0&&(Wl=.3,Zx()),!s){if(Ca){const r=Math.hypot(a.position.x-jd,a.position.z-Jd);r<4&&(i?X.ride+=r:ya||(X.walk+=r))}if(jd=a.position.x,Jd=a.position.z,Ca=!0,Vn){const r=Vn.collectNear(a.position.x,a.position.z);r&&(X.badges.includes(r.id)||X.badges.push(r.id),B.toast("校徽印章 +1",`${r.name} · ${r.place}`,2800),Je.sfx("award"),Fe(),Hn());const l=Vn.sightingNear(a.position.x,a.position.z,X.birds);l&&!X.birds.includes(l.id)&&(X.birds.push(l.id),B.toast("校园鸟图鉴 +1",`${l.name} · ${l.desc}`,3200),Je.sfx("ok"),Fe(),Hn())}}Vl-=n,Vl<=0&&(Vl=1.2,Hn()),Hl-=n,Hl<=0&&(Hl=5,ns(),Fe())}$t.update(n,Ke.position),vf(n),un&&(Ar-=n,Ar<=0&&(Ar=30,$t.applyLiveTime(mpEnvDate()),Oe?.setNight($t.night),_i()),Cr-=n,Cr<=0&&(Cr=600,!mpEnvGuest&&Dx())),!un&&mpEnvGlobal&&mpEnvGlobalTick(n),Oe?.tickWind(Xl),Oe&&(Oe.setNight($t.night),Oe.setWet($t.wetness),Oe.setSnow($t.snowAmount),Oe.updateLampLights(Ke.position.x,Ke.position.z,$t.night)),we?.setNight($t.night),Je.update(n),B&&B.labelRenderer.render(hn,Ke);
 if(Oe?.facade46)for(const m of Oe.facade46){
