@@ -14396,8 +14396,8 @@ function box(p,c,x,y,z,w,h,d,lit=false){
  let key=c+'_'+lit,m=mats[key]??=(lit?new se({color:c}):new L({color:c,roughness:.6}))
  let o=new M(cube,m);o.position.set(x,y,z);o.scale.set(w,h,d);p.add(o);return o
 }
-const layer=new B2(),lens=new Yn(64,1,.025,3),camRig=group(layer),key=new Ew(0xffeed5,2.2)
-key.position.set(-3,4,1);layer.add(key,new Mw(0xe2f4ff,0x7680aa,1.85))
+const layer=new B2(),lens=new Yn(64,1,.025,3),camRig=group(layer),key=new Ew(0xffeed5,2.6)
+key.position.set(-2.4,3.6,1.8);const fillVM26=new Ew(0xbfd8ff,.8);fillVM26.position.set(2.8,1.2,2.6);layer.add(key,new Mw(0xdcecff,0x5d6472,.85),fillVM26)
 function overlay(){
  if(!hand.visible)return
  lens.aspect=cam.aspect;lens.updateProjectionMatrix()
@@ -14487,59 +14487,205 @@ for(let i=0;i<1680;i++){
  ink26.lineWidth=.33+grainRand26()*.79;ink26.stroke()
 }
 const wear26=new ge(grainPaper26);wear26.wrapS=wear26.wrapT=1000;wear26.anisotropy=4;wear26.needsUpdate=true
-const rim26=new Ew(0xc6ddff,1.4);rim26.position.set(1.42,1,-2);layer.add(rim26)
+const viewEnv26=(()=>{
+  const c=document.createElement('canvas');c.width=512;c.height=256
+  const g=c.getContext('2d'),sky=g.createLinearGradient(0,0,0,256)
+  sky.addColorStop(0,'#eef4ff');sky.addColorStop(.36,'#9fb4ce');sky.addColorStop(.5,'#77818e');sky.addColorStop(.56,'#363c44');sky.addColorStop(1,'#1e2227')
+  g.fillStyle=sky;g.fillRect(0,0,512,256)
+  const soft=(x,y,rx,ry,a)=>{g.save();g.translate(x,y);g.scale(rx,ry);const r=g.createRadialGradient(0,0,0,0,0,1);r.addColorStop(0,'rgba(255,250,238,'+a+')');r.addColorStop(1,'rgba(255,250,238,0)');g.fillStyle=r;g.beginPath();g.arc(0,0,1,0,Math.PI*2);g.fill();g.restore()}
+  soft(135,56,64,24,.95);soft(378,50,50,20,.85);soft(262,86,120,16,.32);soft(60,95,45,14,.35)
+  const t=new ge(c);t.colorSpace=ne;t.mapping=ko;t.needsUpdate=true;return t
+})()
+layer.environment=viewEnv26
+if('environmentIntensity' in layer)layer.environmentIntensity=.72
+const rim26=new Ew(0xc6ddff,1.7);rim26.position.set(2.2,1.5,-2);layer.add(rim26)
+function sp(o,rough,metal,kind=0){
+ const n=o.attributes.position.count,m=new Float32Array(n*3)
+ for(let j=0;j<n;j++){m[j*3]=rough;m[j*3+1]=metal;m[j*3+2]=kind}
+ o.setAttribute('mrk26',new rn(m,3));return o
+}
 function asset(p,parts,metal=.38){
- const mat=new L({vertexColors:true,roughness:metal<.1?.86:.46,metalness:metal})
- const mesh=new M(Sx(parts),mat)
- mat.customProgramCacheKey=()=>metal<.1?'textile26':'alloy26'
+ const vArr=[],nArr=[],cArr=[],mArr=[],idxArr=[]
+ let base=0;const defR=metal<.1?.84:(metal>.6?.32:.44),defK=metal<.1?3:0
+ for(const g0 of parts){
+   if(!g0)continue
+   const g=g0.index?g0:g0, pa=g.attributes.position,na=g.attributes.normal,ca=g.attributes.color,ma=g.attributes.mrk26
+   if(!pa)continue
+   const cnt=pa.count
+   for(let j=0;j<cnt;j++){
+     vArr.push(pa.getX(j),pa.getY(j),pa.getZ(j))
+     if(na)nArr.push(na.getX(j),na.getY(j),na.getZ(j));else nArr.push(0,1,0)
+     if(ca)cArr.push(ca.getX(j),ca.getY(j),ca.getZ(j));else cArr.push(1,1,1)
+     if(ma)mArr.push(ma.getX(j),ma.getY(j),ma.getZ(j));else mArr.push(defR,metal,defK)
+   }
+   if(g.index){const ix=g.index.array;for(let j=0;j<ix.length;j++)idxArr.push(base+ix[j])}
+   else{for(let j=0;j<cnt;j++)idxArr.push(base+j)}
+   base+=cnt
+ }
+ const geo=new ze()
+ geo.setAttribute('position',new rn(new Float32Array(vArr),3))
+ geo.setAttribute('normal',new rn(new Float32Array(nArr),3))
+ geo.setAttribute('color',new rn(new Float32Array(cArr),3))
+ geo.setAttribute('mrk26',new rn(new Float32Array(mArr),3))
+ geo.setIndex(base>65535?new rn(new Uint32Array(idxArr),1):new rn(new Uint16Array(idxArr),1))
+ geo.computeBoundingSphere()
+ const mat=new L({vertexColors:true,roughness:.5,metalness:.3,envMapIntensity:.95})
+ mat.customProgramCacheKey=()=>'vmPBR26'
  mat.onBeforeCompile=s=>{
    s.uniforms.wear26={value:wear26}
-   s.vertexShader='varying vec3 pos26;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npos26=position;')
-   s.fragmentShader='varying vec3 pos26;uniform sampler2D wear26;\n'+s.fragmentShader.replace('#include <color_fragment>',`
-    #include <color_fragment>
-    vec3 raw26=diffuseColor.rgb;
-    vec2 coord26=vec2(pos26.x+pos26.y*.73,pos26.z+.57*pos26.y-.27*pos26.x);
-    vec3 brush26=texture2D(wear26,coord26*vec2(3.85,1.84)).rgb;
-    float wood26=step(.105,raw26.r)*step(1.85*raw26.g,raw26.r)*step(raw26.b,raw26.g*.69);
-    float scuff26=brush26.b*brush26.b;
-    diffuseColor.rgb=raw26*(.845+.31*brush26.r+wood26*(brush26.g-.46)*.79);
-    diffuseColor.rgb+=vec3(.23,.22,.195)*scuff26*(1.-wood26*.6);
-   `).replace('#include <roughnessmap_fragment>',`
-    #include <roughnessmap_fragment>
-    roughnessFactor=clamp(roughnessFactor+.14*(brush26.r-.5)+.17*wood26-.24*scuff26,.19,.95);
-   `).replace('#include <opaque_fragment>',`
-    float edge26=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
-    float sky26=smoothstep(-.83,.89,reflect(-normalize(vViewPosition),normal).y);
-    outgoingLight+=vec3(.72,.83,1.)*(.016+.079*edge26+.034*sky26)*(.27+metalnessFactor)*(1.-.61*wood26);
-    #include <opaque_fragment>
-   `)
+   s.vertexShader='attribute vec3 mrk26;varying vec3 vMrk26;varying vec3 vP26;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMrk26=mrk26;vP26=position;')
+   s.fragmentShader='varying vec3 vMrk26;varying vec3 vP26;uniform sampler2D wear26;\n'+s.fragmentShader
+     .replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float kind26=vMrk26.z;
+      vec3 p26=vP26;
+      float hashA26=fract(sin(dot(floor(p26*2300.),vec3(127.1,311.7,74.7)))*43758.5453);
+      float stip26=sin(p26.x*2300.+sin(p26.y*2170.)*2.1)*sin(p26.y*2340.+sin(p26.z*2180.)*2.1)*sin(p26.z*2290.+sin(p26.x*2160.)*2.1);
+      float weaveU26=(p26.x+p26.y*.4)*4300.,weaveV26=(p26.y-p26.z)*4300.;
+      float weave26=sin(weaveU26)*sin(weaveV26)+.4*sin(weaveU26*2.+weaveV26);
+      float brush26=sin(p26.z*3400.+sin(p26.x*260.)*6.+sin(p26.y*190.)*4.);
+      float pebble26=sin(p26.x*1700.+sin(p26.y*1590.)*2.4)*sin(p26.y*1740.+sin(p26.z*1610.)*2.4)*sin(p26.z*1680.+sin(p26.x*1570.)*2.4);
+      stip26*=1.-smoothstep(1.2,2.8,fwidth(p26.x*2300.+p26.z*2300.));weave26*=1.-smoothstep(1.2,2.8,fwidth(weaveU26+weaveV26));pebble26*=1.-smoothstep(1.2,2.8,fwidth(p26.x*1700.+p26.z*1700.));brush26*=1.-smoothstep(1.2,2.8,fwidth(p26.z*3400.));
+      float w0=step(kind26,.5),w5=step(4.5,kind26)*step(kind26,5.5),w1=step(.5,kind26)*step(kind26,1.5),w2=step(1.5,kind26)*step(kind26,2.5),w3=step(2.5,kind26)*step(kind26,3.5),w4=step(3.5,kind26)*step(kind26,4.5),w7=step(6.5,kind26);
+      float w6=max(0.,1.-w0-w1-w2-w3-w4-w5-w7);
+      vec3 raw26=diffuseColor.rgb;
+      vec2 coord26=vec2(p26.x+p26.y*.73,p26.z+.57*p26.y-.27*p26.x);
+      vec3 brTex26=texture2D(wear26,coord26*vec2(3.85,1.84)).rgb;
+      float wood26=step(.105,raw26.r)*step(1.85*raw26.g,raw26.r)*step(raw26.b,raw26.g*.69);
+      float colMod26=w0*(.95+.025*brush26+.04*(hashA26-.5))+w1*(.955+.032*stip26+.02*(hashA26-.5))+w2*(.95+.04*stip26)+w3*(.95+.05*weave26)+w4*(.95+.04*pebble26+.02*stip26)+w5*(.97+.02*brush26)+w7*(.97+.03*(hashA26-.5));
+      diffuseColor.rgb*=colMod26;
+      if(w6>.01)diffuseColor.rgb=w6*(raw26*(.9+.2*brTex26.r)+vec3(.16,.155,.14)*brTex26.b*brTex26.b*(1.-wood26*.6))+ (1.-w6)*diffuseColor.rgb;
+      float rOff26=w0*.05*brush26+w1*.04*stip26+w2*.02+w3*.02*weave26+w4*.05*pebble26+w5*.03*brush26;
+      float bh26=w0*brush26*.00003+w1*stip26*.00013+w2*stip26*.0002+w3*weave26*.00012+w4*pebble26*.0002+w5*brush26*.00002;
+     `)
+     .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>\nroughnessFactor=clamp(vMrk26.x+rOff26,.12,.98);`)
+     .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>\nmetalnessFactor=vMrk26.y;`)
+     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      vec3 sx26=dFdx(-vViewPosition),sy26=dFdy(-vViewPosition);
+      vec3 rr126=cross(sy26,normal),rr226=cross(normal,sx26);
+      float det26=dot(sx26,rr126),ad26=max(abs(det26),1e-12);
+      vec3 g26=sign(det26)*(dFdx(bh26)*rr126+dFdy(bh26)*rr226)*step(kind26,6.4);
+      normal=normalize(ad26*normal-g26);
+     `)
  }
-
- p.add(mesh);return mesh
+ const mesh=new M(geo,mat);p.add(mesh);return mesh
 }
 function roundPart(c,x,y,z,rx,ry,rz){
- return Os(new Vt(1,14,9).scale(rx,ry,rz).translate(x,y,z),c)
+ return Os(new Vt(1,16,11).scale(rx,ry,rz).translate(x,y,z),c)
 }
 function shaft(c,x,y,z,r,len,r2=r,rot=0){
  return Os(new ot(r,r2,len,20).rotateX(Math.PI/2).rotateY(rot).translate(x,y,z),c)
 }
 function shell(c,x,y,z,w,h,d,cut=.011){
- const r=Math.min(cut,w*.21,h*.21,d*.18)
- const g=new N(w,h,d,4,4,4),p=g.attributes.position,n=g.attributes.normal
- const radius=v(w*.5,h*.5,d*.5),q=v(),b=v(),u=v()
+ const r=Math.max(.0003,Math.min(cut,w*.23,h*.23,d*.23))
+ const g=new N(w,h,d,5,5,5),p=g.attributes.position,n=g.attributes.normal
+ const hx=w*.5-r,hy=h*.5-r,hz=d*.5-r
  for(let j=0;j<p.count;j++){
-   q.fromBufferAttribute(p,j)
-   for(const axis of ['x','y','z']){
-     const m=radius[axis],a=q[axis]
-     if(Math.abs(a)>m*.1&&Math.abs(a)<m*.9)q[axis]=Math.sign(a)*(m-r)
-     b[axis]=Math.min(m-r,Math.max(-m+r,q[axis]))
-   }
-   u.copy(q).sub(b).normalize()
-   q.copy(b).addScaledVector(u,r)
-   p.setXYZ(j,q.x+x,q.y+y,q.z+z);n.setXYZ(j,u.x,u.y,u.z)
+   const ox=p.getX(j),oy=p.getY(j),oz=p.getZ(j)
+   const bx=Math.min(hx,Math.max(-hx,ox)),by=Math.min(hy,Math.max(-hy,oy)),bz=Math.min(hz,Math.max(-hz,oz))
+   let dx=ox-bx,dy=oy-by,dz=oz-bz,l=Math.hypot(dx,dy,dz)
+   if(l<1e-7){dx=0;dy=1;dz=0;l=1}
+   p.setXYZ(j,bx+dx/l*r+x,by+dy/l*r+y,bz+dz/l*r+z)
+   n.setXYZ(j,dx/l,dy/l,dz/l)
  }
  return Os(g,c)
 }
+function rbox(c,x,y,z,w,h,d,rx=0,ry=0,rz=0,cut=.004,rough=.4,metal=.75,kind=0){
+ const g=shell(c,0,0,0,w,h,d,cut)
+ g.rotateX(rx);if(ry)g.rotateY(ry);if(rz)g.rotateZ(rz);g.translate(x,y,z)
+ return sp(g,rough,metal,kind)
+}
+function rod(c,ax,ay,az,bx,by,bz,r,r2=r,rough=.34,metal=.85,kind=0){
+ const a=v(ax,ay,az),b=v(bx,by,bz),d=b.clone().sub(a),len=d.length(),mid=a.clone().add(b).multiplyScalar(.5)
+ const q=new An().setFromUnitVectors(v(0,1,0),d.normalize())
+ const g=new ot(r2,r,len,16).applyQuaternion(q).translate(mid.x,mid.y,mid.z)
+ return sp(Os(g,c),rough,metal,kind)
+}
+function cylZ(c,x,y,z,r,len,segs=24,rough=.36,metal=.8,kind=0){
+ return sp(shaft(c,x,y,z,r,len),rough,metal,kind)
+}
+function cylX(c,x,y,z,r,len,segs=16,rough=.34,metal=.85,kind=5){
+ const g=new ot(r,r,len,segs).rotateZ(Math.PI/2).translate(x,y,z)
+ return sp(Os(g,c),rough,metal,kind)
+}
+function cylY(c,x,y,z,r,len,segs=20,rough=.36,metal=.8,kind=0){
+ const g=new ot(r,r,len,segs).translate(x,y,z)
+ return sp(Os(g,c),rough,metal,kind)
+}
+function ellip(c,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,rough=.75,metal=.03,kind=4){
+ const g=new Vt(1,18,13).scale(sx,sy,sz)
+ if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);if(rz)g.rotateZ(rz)
+ g.translate(x,y,z)
+ return sp(Os(g,c),rough,metal,kind)
+}
+function basisPlace(g,pos,xAxis,zAxis){
+ const z=zAxis.clone().normalize(),x=xAxis.clone().addScaledVector(z,-xAxis.dot(z)).normalize(),y=new k().crossVectors(z,x)
+ const m=new De().matrix;m.makeBasis(x,y,z);m.setPosition(pos);g.applyMatrix4(m);return g
+}
+function plate(c,pos,nrm,w,h,thick,rough=.72,metal=.03,kind=2,along=null){
+ const z=nrm.clone().normalize(),x=along?along.clone().addScaledVector(z,-along.dot(z)).normalize():new k().crossVectors(v(0,1,0),z).normalize()
+ const g=new Vt(1,20,14).scale(w*.5,h*.5,thick*.5)
+ basisPlace(g,pos,x,z)
+ return sp(Os(g,c),rough,metal,kind)
+}
+function gloveBlock(c,pos,xAxis,zAxis,w,h,d,cut=.007,rough=.78,metal=.02,kind=4){
+ const g=shell(c,0,0,0,w,h,d,cut)
+ basisPlace(g,pos,xAxis,zAxis)
+ return sp(g,rough,metal,kind)
+}
+function ringZ(c,x,y,z,r,tube,rough=.38,metal=.75,kind=0){
+ const g=new dn(r,tube,10,36).translate(x,y,z)
+ return sp(Os(g,c),rough,metal,kind)
+}
+function tube26(pts,rads,col,opts={}){
+ const radial=opts.radial||14,stepsPer=opts.steps||4,kind=opts.kind??4,rough=opts.rough??.8,metal=opts.metal??.02,fold=opts.fold||0
+ const R=rads.map(r=>Array.isArray(r)?r:[r,r]),m=pts.length,cs=[]
+ for(let i=0;i<m-1;i++){
+   const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(m-1,i+2)]
+   const r0=R[Math.max(0,i-1)],r1=R[i],r2=R[i+1],r3=R[Math.min(m-1,i+2)]
+   for(let s=0;s<stepsPer;s++){
+     const t=s/stepsPer,t2=t*t,t3=t2*t
+     const cr=(a,b,c,d)=>.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3)
+     cs.push({p:v(cr(p0.x,p1.x,p2.x,p3.x),cr(p0.y,p1.y,p2.y,p3.y),cr(p0.z,p1.z,p2.z,p3.z)),rx:Math.max(.0004,cr(r0[0],r1[0],r2[0],r3[0])),rz:Math.max(.0004,cr(r0[1],r1[1],r2[1],r3[1]))})
+   }
+ }
+ cs.push({p:pts[m-1].clone(),rx:R[m-1][0],rz:R[m-1][1]})
+ const n=cs.length,T=[],N=[],B=[]
+ for(let i=0;i<n;i++)T.push(cs[Math.min(n-1,i+1)].p.clone().sub(cs[Math.max(0,i-1)].p).normalize())
+ let n0=opts.up?opts.up.clone():v(0,1,0);n0.addScaledVector(T[0],-n0.dot(T[0]))
+ if(n0.lengthSq()<1e-4){n0=v(1,0,0);n0.addScaledVector(T[0],-n0.dot(T[0]))}
+ n0.normalize();N.push(n0);B.push(v().crossVectors(T[0],n0).normalize())
+ for(let i=1;i<n;i++){
+   const q=new An().setFromUnitVectors(T[i-1],T[i]),ni=N[i-1].clone().applyQuaternion(q)
+   ni.addScaledVector(T[i],-ni.dot(T[i])).normalize()
+   N.push(ni);B.push(v().crossVectors(T[i],ni).normalize())
+ }
+ const rings=[]
+ for(const a of [-1.3,-.95,-.52])rings.push({p:cs[0].p.clone().addScaledVector(T[0],Math.sin(a)*cs[0].rx),rx:cs[0].rx*Math.cos(a),rz:cs[0].rz*Math.cos(a),n:0,b:0,idx:0,s:0})
+ for(let i=0;i<n;i++)rings.push({p:cs[i].p,rx:cs[i].rx,rz:cs[i].rz,n:i,b:i,idx:i,s:i/(n-1)})
+ const e=cs[n-1]
+ for(const a of [.52,.95,1.3])rings.push({p:e.p.clone().addScaledVector(T[n-1],Math.sin(a)*e.rx),rx:e.rx*Math.cos(a),rz:e.rz*Math.cos(a),n:n-1,b:n-1,idx:n-1,s:1})
+ const pos=[]
+ for(const rg of rings){
+   for(let j=0;j<radial;j++){
+     const th=j/radial*Math.PI*2,f=fold?1+fold*Math.sin(rg.s*34+Math.sin(th*3)*1.4)*(.45+.55*Math.abs(Math.sin(rg.s*6.3))):1
+     const nx=Math.cos(th)*rg.rx*f,nz=Math.sin(th)*rg.rz*f
+     pos.push(rg.p.x+N[rg.n].x*nx+B[rg.b].x*nz,rg.p.y+N[rg.n].y*nx+B[rg.b].y*nz,rg.p.z+N[rg.n].z*nx+B[rg.b].z*nz)
+   }
+ }
+ const startPole=pos.length/3,endPole=startPole+1
+ const pA=cs[0].p.clone().addScaledVector(T[0],-cs[0].rx),pB=e.p.clone().addScaledVector(T[n-1],e.rx)
+ pos.push(pA.x,pA.y,pA.z,pB.x,pB.y,pB.z)
+ const ix=[],nr=rings.length
+ for(let i=0;i<nr-1;i++)for(let j=0;j<radial;j++){
+   const j1=(j+1)%radial,a=i*radial+j,b=i*radial+j1,c=(i+1)*radial+j1,d=(i+1)*radial+j
+   ix.push(a,b,d,b,c,d)
+ }
+ for(let j=0;j<radial;j++){const j1=(j+1)%radial;ix.push(startPole,j1,j);const base=(nr-1)*radial;ix.push(endPole,base+j,base+j1)}
+ const g=new ze();g.setAttribute('position',new rn(new Float32Array(pos),3));g.setIndex(ix);g.computeVertexNormals()
+ return sp(Os(g,col),rough,metal,kind)
+}
+
 function stencil26(p,x,y,z,width,mark,future){
  const [paper,ink]=Ys(512);paper.height=94
  ink.fillStyle=future?'#172431':'#18191b'
@@ -14555,7 +14701,125 @@ function stencil26(p,x,y,z,width,mark,future){
  panel.rotation.y=-Math.PI/2;panel.position.set(x,y,z)
  p.add(panel)
 }
+function r7Model26(){
+ const pivot=group(hand),top=group(pivot),magazine=group(pivot)
+ const bits=[],mv=[],clip=[],gunmetal=0x394047,railCol=0x262c33,tan=0x8a7255,tanDark=0x63523e,deep=0x101316
+ // Upper & lower receivers with real forging proportions
+ bits.push(rbox(gunmetal,0,.011,-.098,.044,.025,.218,0,0,0,.006,.36,.82,0),cylZ(gunmetal,0,.012,-.098,.0205,.218,24,.36,.82,0))
+ bits.push(rbox(gunmetal,0,-.011,-.098,.041,.03,.214,0,0,0,.005,.36,.82,0))
+ bits.push(rbox(gunmetal,0,-.051,-.161,.043,.06,.082,-.03,0,0,.006,.36,.82,0),rbox(gunmetal,0,-.082,-.162,.049,.007,.089,-.03,0,0,.002,.36,.82,0))
+ for(const s of [-1,1]){
+   bits.push(rbox(gunmetal,s*.012,-.05,-.202,.0045,.048,.004,0,0,0,.001,.38,.8,0))
+   bits.push(cylX(steel,s*.0212,-.014,-.196,.0043,.005,14),cylX(steel,s*.0212,-.014,-.006,.0043,.005,14))
+   bits.push(cylX(ink,s*.0236,-.014,-.196,.0018,.001,10,.8,.1,7),cylX(ink,s*.0236,-.014,-.006,.0018,.001,10,.8,.1,7))
+ }
+ // Ejection port, brass case hint, hinged dust cover & forward assist (right side)
+ bits.push(rbox(ink,.0212,.014,-.112,.003,.016,.066,0,0,0,.0008,.7,.2,7))
+ bits.push(rod(steel,.0235,.0235,-.146,.0235,.0235,-.078,.0016,.0016),rbox(gunmetal,.0288,.0105,-.111,.0018,.024,.072,0,0,.58,.0007,.4,.76,0))
+ bits.push(rbox(steel,.0245,.013,-.085,.001,.008,.02,0,0,0,.0003,.3,.88,5))
+ bits.push(rod(gunmetal,.019,.021,-.034,.03,.016,-.021,.0072,.0072),cylX(steel,.0315,.016,-.020,.0062,.006,16))
+ bits.push(rbox(gunmetal,.0235,.025,-.046,.011,.014,.019,0,-.32,.25,.003,.38,.8,0))
+ // Bolt carrier, charging handle on blowback group so recoil cycles them realistically
+ mv.push(rbox(steel,.0218,.015,-.112,.0035,.012,.062,0,0,0,.001,.22,.92,5),rbox(ink,.0235,.0165,-.118,.0008,.0018,.026,0,0,0,.0002,.5,.5,7))
+ mv.push(cylZ(0xd4b16a,.0222,.012,-.086,.0036,.014,12,.26,.9,6))
+ mv.push(rbox(gunmetal,0,.031,-.004,.009,.007,.046,0,0,0,.0015,.36,.8,0),rbox(gunmetal,-.018,.031,.012,.02,.007,.014,0,0,0,.0015,.36,.8,0),rbox(gunmetal,.015,.031,.012,.016,.007,.014,0,0,0,.0015,.36,.8,0))
+ mv.push(rbox(gunmetal,-.027,.028,.012,.012,.004,.019,0,0,.28,.001,.36,.8,0))
+ for(let j=0;j<3;j++)mv.push(rbox(railCol,-.028+j*.003,.026,.012,.001,.002,.015,0,0,.28,.0003,.4,.75,0))
+ // Controls on left & right
+ bits.push(cylX(gunmetal,-.022,-.004,-.05,.0072,.005,16,.4,.8,0),rbox(gunmetal,-.0255,-.004,-.061,.005,.006,.023,0,.18,0,.002,.4,.8,0),ellip(0xc23b2e,-.0218,.005,-.066,.0012,.0012,.0012,0,0,0,.4,.3,7))
+ bits.push(rbox(steel,-.023,-.019,-.115,.004,.013,.024,0,0,0,.001,.32,.86,5),ellip(gunmetal,-.0245,-.007,-.112,.003,.0045,.006,0,0,0,.4,.8,0))
+ bits.push(cylX(steel,.023,-.028,-.132,.0046,.005,16),rbox(steel,.0255,-.028,-.132,.001,.0018,.008,0,0,0,.0002,.3,.85,5))
+ // Tubular curved trigger guard & trigger shoe
+ bits.push(tube26([v(0,-.025,-.072),v(0,-.062,-.08),v(0,-.069,-.098),v(0,-.063,-.116),v(0,-.025,-.119)],[[.0032,.0032],[.0032,.0032],[.0034,.0034],[.0032,.0032],[.0032,.0032]],gunmetal,{radial:10,steps:4,kind:0,rough:.38,metal:.8}))
+ bits.push(rbox(steel,0,-.048,-.09,.0055,.022,.007,.28,0,0,.002,.32,.85,5))
+ // Stippled pistol grip & floorplate
+ bits.push(rbox(rubber,0,-.09,-.044,.038,.118,.056,-.27,0,0,.012,.88,0,2),rbox(iron,0,-.147,-.028,.04,.007,.062,-.27,0,0,.002,.5,.5,2))
+ for(const s of [-1,1])bits.push(rbox(0x1b1f23,s*.0162,-.09,-.044,.0025,.08,.04,-.27,0,0,.001,.9,0,2))
+ bits.push(ellip(rubber,0,-.037,-.021,.017,.011,.015,0,0,0,.88,0,2))
+ // Picatinny rail with individual teeth from receiver to handguard tip
+ bits.push(rbox(railCol,0,.0395,-.305,.022,.005,.63,0,0,0,.001,.34,.82,0))
+ for(let k=0;k<59;k++)bits.push(rbox(railCol,0,.044,-.018-k*.0104,.0215,.0055,.0062,0,0,0,.0007,.34,.82,0))
+ // M-LOK octagonal free-float handguard in Cerakote tan
+ const hg=new ot(.0287,.0287,.414,8,1).rotateY(Math.PI/8).rotateX(Math.PI/2).translate(0,.0105,-.415)
+ bits.push(sp(Os(hg,tan),.52,.42,1))
+ const nut=new ot(.0294,.0294,.014,8).rotateY(Math.PI/8).rotateX(Math.PI/2).translate(0,.0105,-.213)
+ bits.push(sp(Os(nut,gunmetal),.38,.8,0))
+ bits.push(sp(Os(new dn(.0062,.0016,8,20).rotateY(Math.PI/2).translate(-.0272,.004,-.235),steel),.32,.85,5))
+ for(const s of [-1,1]){
+   for(let j=0;j<7;j++){
+     const z=-.248-j*.05
+     bits.push(rbox(tanDark,s*.02645,.0105,z,.0016,.0105,.0345,0,0,0,.0008,.58,.4,1),rbox(deep,s*.0271,.0105,z,.0008,.0062,.0285,0,0,0,.0005,.85,.1,7))
+     bits.push(rbox(0xa8b0ba,s*.02735,.0074,z,.0004,.0009,.024,0,0,0,.0002,.3,.85,5))
+   }
+   for(const z of [-.218,-.23])bits.push(cylX(steel,s*.0285,-.004,z,.003,.004,12))
+ }
+ // Bottom rail section & barricade handstop
+ bits.push(rbox(railCol,0,-.0195,-.53,.02,.006,.15,0,0,0,.001,.36,.8,0))
+ for(let k=0;k<13;k++)bits.push(rbox(railCol,0,-.0235,-.46-k*.011,.0195,.004,.0065,0,0,0,.0005,.36,.8,0))
+ bits.push(rbox(gunmetal,0,-.031,-.595,.02,.02,.011,.18,0,0,.003,.4,.8,0))
+ // Exposed barrel, gas block/tube, low front sight (below optic line of sight)
+ bits.push(cylZ(0x525962,0,0,-.7635,.0118,.283,24,.3,.9,5))
+ bits.push(rbox(gunmetal,0,.004,-.656,.027,.033,.028,0,0,0,.003,.38,.8,0),rod(steel,0,.024,-.656,0,.024,-.21,.0026,.0026))
+ bits.push(rbox(gunmetal,0,.049,-.585,.025,.01,.038,0,0,0,.0015,.36,.8,0),rbox(gunmetal,-.0085,.062,-.585,.0045,.018,.012,0,0,0,.001,.36,.8,0),rbox(gunmetal,.0085,.062,-.585,.0045,.018,.012,0,0,0,.001,.36,.8,0))
+ bits.push(rod(iron,0,.05,-.585,0,.068,-.585,.0018,.0015),cylX(steel,0,.052,-.585,.0028,.028,12))
+ // Muzzle flash hider: crush washer, collar, six open prongs and recessed dark bore
+ bits.push(cylZ(steel,0,0,-.89,.0135,.007,20,.28,.9,5),cylZ(gunmetal,0,0,-.896,.0155,.01,24,.36,.8,0))
+ for(let j=0;j<6;j++){
+   const a=j*Math.PI/3+.26
+   const g=new N(.0058,.0076,.047).translate(.0126,0,-.9255).rotateZ(a)
+   bits.push(sp(Os(g,gunmetal),.34,.82,0))
+ }
+ bits.push(cylZ(ink,0,0,-.933,.0074,.03,16,.9,0,7),cylZ(0x05070a,0,0,-.9492,.0074,.001,16,.95,0,7))
+ // Buffer tube & castle nut
+ bits.push(cylZ(gunmetal,0,.012,.084,.0145,.15,20,.4,.8,0),cylZ(steel,0,.012,.016,.017,.012,12,.35,.85,5))
+ // Modern micro red-dot on skeletonized riser: wide open aperture, optical axis at y=.132
+ bits.push(rbox(gunmetal,0,.051,-.105,.033,.01,.056,0,0,0,.0015,.36,.8,0),rbox(gunmetal,-.0125,.074,-.105,.004,.036,.044,0,0,0,.001,.36,.8,0),rbox(gunmetal,.0125,.074,-.105,.004,.036,.044,0,0,0,.001,.36,.8,0),rbox(gunmetal,0,.094,-.105,.037,.006,.056,0,0,0,.001,.36,.8,0))
+ bits.push(rod(steel,-.021,.051,-.105,.021,.051,-.105,.0038,.0038),ellip(steel,-.024,.051,-.105,.004,.008,.015,0,0,0,.32,.85,5))
+ const hood=new ot(.036,.036,.072,40,1,true).rotateX(Math.PI/2).translate(0,.132,-.105)
+ bits.push(sp(Os(hood,0x22272d),.38,.7,0))
+ const armor=new ot(.0366,.0366,.04,40,1,true).rotateX(Math.PI/2).translate(0,.132,-.106)
+ bits.push(sp(Os(armor,rubber),.8,.02,2))
+ for(let j=0;j<14;j++){
+   const a=j/14*Math.PI*2,g=new N(.0012,.0014,.036).translate(0,.0367,0).rotateZ(a).translate(0,.132,-.106)
+   bits.push(sp(Os(g,rubber),.8,.02,2))
+ }
+ bits.push(ringZ(0x1e2329,0,.132,-.141,.0335,.0042,.4,.65,0),ringZ(0x1e2329,0,.132,-.069,.033,.004, .4,.65,0))
+ bits.push(ringZ(ink,0,.132,-.088,.031,.0011,.8,.1,7),ringZ(ink,0,.132,-.122,.031,.0011,.8,.1,7))
+ bits.push(cylY(0x20252b,0,.170,-.105,.0105,.013,22,.42,.65,1),rbox(ink,0,.1768,-.105,.013,.0012,.0028,0,0,0,.0003,.7,.2,7))
+ bits.push(cylX(0x20252b,.042,.132,-.105,.0115,.009,20,.42,.65,1),ellip(white,.0468,.137,-.105,.001,.0012,.0012,0,0,0,.5,.1,7))
+ for(let j=0;j<10;j++){const a=j*Math.PI/5;bits.push(rbox(0x2b3138,Math.cos(a)*.0103,.17,-.105+Math.sin(a)*.0103,.0022,.01,.0022,0,-a,0,.0003,.4,.7,0))}
+ stencil26(pivot,-.0226,-.002,-.042,.048,'R7 5.56',false)
+ stencil26(pivot,-.019,.094,-.105,.032,'AIM 1X',false)
+ const glass=new M(new Pt(.05,.05),new se({color:0x64aacc,transparent:true,opacity:.075,depthWrite:false,side:qt}))
+ glass.position.set(0,.132,-.134);pivot.add(glass)
+ const dot=new M(new Vt(.00145,12,8),new se({color:0xff4621,toneMapped:false}))
+ dot.position.set(0,.132,-.149);pivot.add(dot)
+ const halo=new M(new Vt(.0029,12,8),new se({color:0xff5a2a,transparent:true,opacity:.22,depthWrite:false,toneMapped:false}))
+ halo.position.set(0,.132,-.149);pivot.add(halo)
+ // Curved STANAG magazine with reinforcing ribs and steel floorplate
+ for(let j=0;j<12;j++){
+   const u=j/11,y=-.056-u*.172,z=-.16-u*u*.019,rx=Math.atan2(.038*u,.172)
+   clip.push(rbox(0x2c3238,0,y,z,.0235,.021,.061,rx,0,0,.003,.62,.12,1))
+   if(j>0)clip.push(rbox(0x3d454d,0,y,z,.0248,.0048,.0632,rx,0,0,.001,.48,.3,0))
+ }
+ const rbx=Math.atan2(.038,.172)
+ clip.push(rbox(gunmetal,0,-.234,-.179,.029,.009,.069,rbx,0,0,.002,.38,.78,0),rbox(gunmetal,0,-.2385,-.179,.032,.0035,.072,rbx,0,0,.001,.38,.78,0))
+ clip.push(rbox(steel,0,-.046,-.16,.021,.018,.055,0,0,0,.002,.3,.85,5))
+ for(const s of [-1,1])clip.push(ellip(0xd4b16a,s*.0045,-.035,-.156,.0035,.0035,.008,0,0,0,.25,.9,6))
+ const stockCol=0x282d34
+ bits.push(rbox(stockCol,0,.033,.104,.044,.029,.136,0,0,0,.008,.84,.04,7))
+ bits.push(rbox(stockCol,0,.006,.11,.039,.037,.118,-.13,0,0,.007,.84,.04,7))
+ bits.push(rbox(stockCol,0,-.017,.134,.034,.024,.058,.08,0,0,.006,.84,.04,7))
+ bits.push(rbox(0x1d2126,0,.012,.172,.045,.088,.014,-.04,0,0,.004,.92,0,0))
+ for(let j=0;j<5;j++)bits.push(rbox(0x14171b,0,-.018+j*.015,.179,.038,.0025,.0015,-.04,0,0,.0004,.95,0,0))
+ bits.push(rbox(iron,0,-.024,.072,.01,.013,.03,.1,0,0,.002,.45,.7,0),cylX(steel,-.022,.016,.122,.005,.004,14,.4,.7,5),cylX(steel,.022,.016,.122,.005,.004,14,.4,.7,5))
+ bits.push(rbox(0x1d2228,0,.048,.074,.026,.0025,.062,0,0,0,.0008,.85,.05,7))
+ asset(pivot,bits);asset(top,mv);asset(magazine,clip)
+ const sleeve=gloves26(pivot,false,.63,true)
+ return {pivot,top,magazine,sleeve}
+}
 function classicModel26(i){
+ if(i===0)return r7Model26()
  const pivot=group(hand),top=group(pivot),magazine=group(pivot),c=finish[i],end=barrelEnd[i],short=i===3||i===5
  const bits=[],upper=[],clip=[],len=short?.27:i===1?.48:.63,rad=i===4?.039:.026
  const slab=(col,x,y,z,w,h,d)=>bits.push(shell(col,x,y,z,w,h,d))
@@ -14611,7 +14875,7 @@ function classicModel26(i){
    }else bits.push(roundPart(bronze,0,.046,-end+.064,.009,.009,.011))
    bits.push(shell(rubber,0,-.035,.029,.08,.103,.108))
  }
- bits.push(Os(new N(.078,.183,.083).rotateX(-.24).translate(0,-.134,-.058),i===5?0x663928:rubber))
+ if(!short)bits.push(rbox(rubber,0,-.118,-.056,.048,.146,.066,-.22,0,0,.012,.86,0,2));else bits.push(Os(new N(.078,.183,.083).rotateX(-.24).translate(0,-.134,-.058),i===5?0x663928:rubber))
  // 细节件：扳机护圈、扳机、快慢机/空仓挂机、抛壳窗、拉机柄、枪口装置和霰弹侧挂架，让经典枪械更有真实结构感。
  const arc26=(col,r,tube,sx,x,y,z)=>bits.push(Os(new dn(r,tube,6,14,Math.PI).rotateZ(Math.PI).scale(sx,1,1).rotateY(Math.PI/2).translate(x,y,z),col))
  if(short){
@@ -14686,26 +14950,141 @@ function classicModel26(i){
  const sleeve=gloves26(pivot,short,len)
  return {pivot,top,magazine,sleeve}
 }
-function gloves26(pivot,short,len){
- const sleeve=group(pivot)
- const hands=[]
- for(let s of [-1,1]){
-   const z=s>0?-.062:short?-.159:-len*.785
-   const x=s*.059
-   const y=s===1||short?-.135:-.084
-   hands.push(roundPart(0x333538,x,y,z,.065,.075,.092))
-   for(let j=0;j<4;j++)hands.push(roundPart(0x424448,x*.68,y+.042-j*.026,z-.056+.005*j,.047,.017,.037))
-   hands.push(roundPart(0x272c30,x*1.35,y+.043,z,.032,.03,.071))
-   const p=v(x,y-.045,z+.032),q=v(s*.29,-.337,.211),delta=q.clone().sub(p)
-   const mid=p.clone().lerp(q,.5)
-   let rot=new An().setFromUnitVectors(v(0,1,0),delta.clone().normalize())
-   hands.push(Os(new ot(.108,.064,delta.length(),14,5).applyQuaternion(rot).translate(mid.x,mid.y,mid.z),0x414a45))
-   for(let j=0;j<4;j++){
-     const u=p.clone().lerp(q,.06+j*.046)
-     hands.push(Os(new ot(.071+.002*j,.074+.002*j,.018,14).applyQuaternion(rot).translate(u.x,u.y,u.z),j===0?0x151c23:0x383e3a))
-   }
+function gloves26(pivot,short,len,isR7=false){
+ const sleeve=group(pivot),parts=[]
+ const gMain=0x3b424b,gDark=0x1a1e24,kPad=0x20252c,jack=0x262c35,knit=0x1b1f25
+ const domePad=(col,pos,xAx,zAx,sx,sy,sz,rough=.62)=>{
+   const g=new Vt(1,22,14).scale(sx,sy,sz)
+   basisPlace(g,pos,xAx,zAx)
+   return sp(Os(g,col),rough,.03,4)
  }
- asset(sleeve,hands,.025)
+ const profR=(n,arr)=>Array.from({length:n},(_,i)=>{const t=i/Math.max(1,n-1)*(arr.length-1),j=Math.min(arr.length-2,Math.floor(t)),f=t-j,r=arr[j]+(arr[j+1]-arr[j])*f;return [r,r]})
+ const buildHand=(wrist,backN,knXAxis,fingers,thumb,isLeft,r0s)=>{
+   const nC=fingers.length
+   const knC=v();for(const f of fingers)knC.add(f[0]);knC.multiplyScalar(1/nC)
+   let xAxis=knXAxis.clone().normalize()
+   const span=fingers[nC-1][0].clone().sub(fingers[0][0]).length()
+   const handDir=knC.clone().sub(wrist);handDir.addScaledVector(xAxis,-handDir.dot(xAxis)).normalize()
+   let zAxis=new k().crossVectors(xAxis,handDir).normalize()
+   if(zAxis.dot(backN)<0){xAxis.negate();zAxis=new k().crossVectors(xAxis,handDir).normalize()}
+   const palmW=Math.min(.086,Math.max(.05,span+.015))
+   const palmStart=wrist.clone().addScaledVector(handDir,-.006),knEnd=knC.clone().addScaledVector(handDir,.002)
+   const palmLen=Math.max(.05,knEnd.clone().sub(palmStart).dot(handDir))
+   const at=t=>palmStart.clone().lerp(knEnd,t)
+   const pw=[at(0),at(.3),at(.62),at(.86),at(1)]
+   const hw=span*.5
+   parts.push(tube26(pw,[[.0105,hw*.72+.004],[.0122,hw*.94+.004],[.0128,hw+.005],[.0122,hw+.0045],[.0108,hw+.001]],gMain,{radial:28,steps:5,kind:4,rough:.8,metal:.02,up:zAxis}))
+   const kBarC=knC.clone().addScaledVector(handDir,-.005).addScaledVector(zAxis,.0105)
+   parts.push(domePad(kPad,kBarC,xAxis,zAxis,Math.max(.02,hw*.96),.0085,.004,.58))
+   const gPos=at(.42).addScaledVector(zAxis,.0115)
+   parts.push(domePad(kPad,gPos,xAxis,zAxis,Math.min(palmW*.21,.017),palmLen*.17,.0038,.6))
+   for(let j=0;j<nC;j++){
+     const fp=fingers[j],r0=r0s?r0s[j]:(j===nC-1?.0084:.0092)
+     parts.push(tube26(fp,profR(fp.length,[r0,r0*.99,r0*.93,r0*.83,r0*.72]),gMain,{radial:18,steps:5,kind:4,rough:.8,metal:.02}))
+     const b0=fp[0].clone().lerp(fp[1],.32),bm=fp[0].clone().lerp(fp[1],.5),b1=fp[0].clone().lerp(fp[1],.68)
+     parts.push(tube26([b0,bm,b1],[[r0*1.0,r0*1.0],[r0*1.03,r0*1.03],[r0*1.0,r0*1.0]],gDark,{radial:14,steps:3,kind:4,rough:.84,metal:.02}))
+   }
+   parts.push(tube26(thumb,profR(thumb.length,[.0095,.009,.008,.007,.0058]),gMain,{radial:18,steps:5,kind:4,rough:.8,metal:.02}))
+   const elbow=isLeft?elbowL(wrist):elbowR(wrist)
+   const sDir=elbow.clone().sub(wrist).normalize()
+   const seg=[
+     wrist.clone().addScaledVector(sDir,-.018),
+     wrist.clone().addScaledVector(sDir,-.002),
+     wrist.clone().addScaledVector(sDir,.026),
+     wrist.clone().lerp(elbow,.24),
+     wrist.clone().lerp(elbow,.56).addScaledVector(xAxis,.005),
+     elbow,
+     wrist.clone().lerp(elbow,1.35),
+     wrist.clone().lerp(elbow,1.85)
+   ]
+   const rads=[[.0234,.0234],[.024,.024],[.0278,.0278],[.0294,.0294],[.031,.031],[.0324,.0324],[.034,.034],[.036,.036]]
+   const sleeveGeo=tube26(seg,rads,jack,{radial:28,steps:5,kind:3,rough:.95,metal:0,fold:.034,up:zAxis})
+   const pa=sleeveGeo.attributes.position,ca=sleeveGeo.attributes.color
+   const cKnit=new L({color:knit}).color,cBand=new L({color:gDark}).color,cJack=new L({color:jack}).color
+   const tmp=new k()
+   for(let vi=0;vi<pa.count;vi++){
+     tmp.set(pa.getX(vi),pa.getY(vi),pa.getZ(vi)).sub(wrist)
+     const t=tmp.dot(sDir)
+     const c=t<.024?cKnit:(t>=.036&&t<.056?cBand:cJack)
+     ca.setXYZ(vi,c.r,c.g,c.b)
+   }
+   parts.push(sp(sleeveGeo,.95,0,3))
+ }
+ function elbowL(w){return short?w.clone().add(v(-.32,-.24,-.06)):w.clone().add(v(-.40,-.34,.14))}
+ function elbowR(w){return short?w.clone().add(v(.24,-.22,-.04)):w.clone().add(v(.18,-.14,-.11))}
+
+ if(!short){
+   const uX=v(1,0,0),uY=v(0,.964,-.267),uZ=v(0,.267,.964)
+   const gripAxis=(s)=>v(0,-.09+s*.964,-.044-s*.267)
+   const rS=[.034,.0115,-.011,-.0335],rAng=[8,-32,-72,-110,-142],rF=[]
+   for(let j=0;j<4;j++){
+     const s=rS[j],pts=[]
+     if(j===0){
+       const a=8*Math.PI/180,k0=gripAxis(s).addScaledVector(uX,.0275*Math.cos(a)).addScaledVector(uZ,.036*Math.sin(a))
+       pts.push(k0,v(.024,-.054,-.08),v(.013,-.05,-.093),v(-.001,-.048,-.096),v(-.003,-.049,-.092))
+     }else{
+       for(const dg of rAng){
+         const a=dg*Math.PI/180,f=dg===-142?.95:1
+         pts.push(gripAxis(s).addScaledVector(uX,.0275*Math.cos(a)*f).addScaledVector(uZ,.036*Math.sin(a)*f))
+       }
+     }
+     rF.push(pts)
+   }
+   const knCR=rF.reduce((acc,f)=>acc.add(f[0]),v()).multiplyScalar(.25)
+   const rWrist=knCR.clone().addScaledVector(uX,.02).addScaledVector(uY,-.045).addScaledVector(uZ,.05)
+   const rBack=v(.88,.36,.32).normalize(),rKnX=uY.clone().negate()
+   const tBaseR=rWrist.clone().lerp(rF[0][0],.82).addScaledVector(uX,.003)
+   const rT=[tBaseR,v(.035,-.048,-.044),v(.031,-.032,-.056),v(.0295,-.024,-.072),v(.029,-.021,-.088)]
+   buildHand(rWrist,rBack,rKnX,rF,rT,false,[.009,.0092,.0088,.0082])
+
+   if(isR7){
+     const Rf=.0358,hgY=.0105,zIdx=-.408,sp=.0192
+     const aKn=[193,194,195,196],dAng=[[0,26,52,78,100],[0,26,52,78,102],[0,25,50,76,100],[0,23,47,72,96]]
+     const lF=[],knMean=v()
+     for(let j=0;j<4;j++){
+       const zj=zIdx+j*sp
+       lF.push(dAng[j].map(dg=>{const a=(aKn[j]+dg)*Math.PI/180;return v(Math.cos(a)*Rf,hgY+Math.sin(a)*Rf,zj)}))
+       knMean.add(lF[j][0])
+     }
+     knMean.multiplyScalar(.25)
+     const lWrist=v(knMean.x-.062,knMean.y-.048,knMean.z+.002),lBack=v(-.62,.78,0).normalize(),lKnX=v(0,0,1)
+     const tBaseL=lWrist.clone().lerp(lF[0][0],.75)
+     const lT=[tBaseL,v(-.038,.002,zIdx-.004),v(-.034,.011,zIdx-.018),v(-.033,.016,zIdx-.034),v(-.033,.018,zIdx-.05)]
+     buildHand(lWrist,lBack,lKnX,lF,lT,true,[.0088,.009,.0085,.008])
+   }else{
+     const rxH=.0685,ryH=.071,hgY=.008,zG=len<=.52?-.35:-.47,zIdx=zG-.03
+     const lF=[],knMean=v()
+     for(let j=0;j<4;j++){
+       const zj=zIdx+j*.022,ang=[[186,212,238,264,286],[186,212,238,264,286],[186,210,236,262,284],[188,210,232,258,280]][j]
+       lF.push(ang.map(dg=>{const a=dg*Math.PI/180;return v(Math.cos(a)*rxH,hgY+Math.sin(a)*ryH,zj)}))
+       knMean.add(lF[j][0])
+     }
+     knMean.multiplyScalar(.25)
+     const lWrist=v(knMean.x-.095,knMean.y-.03,knMean.z),lBack=v(-.1,.99,0).normalize(),lKnX=v(0,0,1)
+     const tBaseL=lWrist.clone().lerp(lF[0][0],.78)
+     const lT=[tBaseL,v(-.064,.024,zIdx-.006),v(-.059,.034,zIdx-.024),v(-.058,.037,zIdx-.044),v(-.058,.038,zIdx-.06)]
+     buildHand(lWrist,lBack,lKnX,lF,lT,true,[.0095,.0096,.0092,.0086])
+   }
+ }else{
+   const rWrist=v(.042,-.152,-.014),rBack=v(.78,.38,.5).normalize(),rKnX=v(0,-1,0)
+   const rF=[]
+   for(let j=0;j<4;j++){
+     const yj=-.082-j*.022
+     if(j===0)rF.push([v(.026,-.08,-.056),v(.024,-.083,-.082),v(.012,-.088,-.1),v(-.002,-.092,-.108)])
+     else rF.push([v(.026,yj,-.054),v(.025,yj,-.08),v(.006,yj,-.086),v(-.014,yj+.002,-.074)])
+   }
+   const rT=[v(.03,-.07,-.03),v(.024,-.06,-.044),v(.01,-.058,-.056),v(-.003,-.06,-.062)]
+   buildHand(rWrist,rBack,rKnX,rF,rT,false)
+   const lWrist=v(-.044,-.152,.012),lBack=v(-.62,.7,.36).normalize(),lKnX=v(0,-1,0)
+   const lF=[]
+   for(let j=0;j<4;j++){
+     const yj=-.074-j*.021
+     lF.push([v(-.034,yj,-.04),v(-.026,yj,-.063),v(-.007,yj-.003,-.074),v(.011,yj-.004,-.068)])
+   }
+   const lT=[v(-.028,-.07,-.032),v(-.028,-.06,-.056),v(-.025,-.058,-.078),v(-.022,-.056,-.092)]
+   buildHand(lWrist,lBack,lKnX,lF,lT,true)
+ }
+ asset(sleeve,parts,.03)
  return sleeve
 }
 // Six independent silhouettes. The moving emitter and power cell share the same animation interface.
@@ -19204,13 +19583,13 @@ function update(dt){
   if(stp!==lastStep26){lastStep26=stp;footstep(q);stepNoise26(P.x,P.z,q)}
  }
  const pace=ride?time*5:nt.bobPhase,run=(nt.lowSway?.32:1)*(ride?.36*Math.min(1,Math.abs(we.active.speed)/6):speed)*(1-ads)
- const restY=ride?-.167:short?-.151:-.158
+ const restY=ride?-.167:short?-.095:-.112
  const sight=energy?(short?.059:.108):(gun===4?.06:short?.066:.102)
  const narrow=Math.min(1,cam.aspect/.97)
  hand.scale.setScalar(.78*Math.max(.76,narrow))
- hand.position.set((.186+.014*Math.sin(pace*.5)*run)*narrow*(1-ads)+.026*pull,
+ hand.position.set((.162+.014*Math.sin(pace*.5)*run)*narrow*(1-ads)+.026*pull,
    restY*(1-ads)-sight*ads*Math.max(.76,narrow)-.074*swap+.008*Math.sin(pace)*run+.002*Math.cos(time*3),
-   -.337+.83*shake+.058*swap)
+   (-.337-.108*(1-ads))+.83*shake+.058*swap)
  hand.rotation.set(shake-.18*pull+.011*run*Math.cos(pace),.087*(1-ads)+.22*pull-gl26*(1-ads*.6),
    -.053*(1-ads)-.76*swap+roll24+.026*Math.sin(pace*.5)*run)
  prop.top.position.z=(energy?.025:.056)*recoil
@@ -19227,7 +19606,7 @@ function update(dt){
  prop.sleeve.position.y=-.035*swap
  scopeEl.classList.toggle('flash',scoped&&lightTime>0)
  key.color.setHex(energy&&lightTime>0?tint26[gun]:0xffeed5)
- key.intensity=(lightTime>0?6:2.2)*(1-.48*$t.night)
+ key.intensity=(lightTime>0?6:2.6)*(1-.48*$t.night)
  }
  let seen=false,closest=Infinity
  for(let a of [...people,...guards]){
