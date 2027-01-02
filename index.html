@@ -3955,20 +3955,14 @@ class zw{constructor(t,e){C(this,"group",new Mt);C(this,"surroundings",new Mt);C
       top:p+(profile?.mode==="folded"?2.50:profile?.mode==="hip"?2.25:profile?.mode==="gable"?6.30:profile?.mode==="gym"?3.12:1)})}for(const f of t){const d=e[f];if(!d.length)continue;const p=Re(d),w=new M(p,this.facadeMats[f]);w.castShadow=!0,w.receiveShadow=!0,this.group.add(w)}if(n.length){const f=Re(n),d=new M(f,new L({vertexColors:!0,roughness:.94,metalness:.04,side:qt}));d.castShadow=!0,d.receiveShadow=!0,this.group.add(d)}if(i.length){const f=Re(i),d=new M(f,new L({vertexColors:!0,roughness:.89}));d.castShadow=!0,d.receiveShadow=!0,this.group.add(d)}if(c.length){const f=new N(2.18,.075,.24),d=new Se(f,new L({color:"#ddd5c4",roughness:.9}),c.length);d.receiveShadow=!0,c.forEach((p,w)=>d.setMatrixAt(w,p)),d.instanceMatrix.needsUpdate=!0,this.group.add(d)}if(h.length){const f=new N(.6,.46,.34),d=new Se(f,new L({color:"#b9b8b1",roughness:.62,metalness:.18}),h.length);d.castShadow=!0,h.forEach((p,w)=>d.setMatrixAt(w,p)),d.instanceMatrix.needsUpdate=!0,this.group.add(d)}const u=[];for(const f of this.data.buildings){const d=Ci(f.poly);d.length<4||u.push(_e(d,5.4,.049,!0))}if(u.length){const f=document.createElement("canvas");f.width=8,f.height=64;const d=f.getContext("2d"),p=d.createLinearGradient(0,0,0,64);p.addColorStop(0,"rgba(255,255,255,0)"),p.addColorStop(.5,"rgba(255,255,255,1)"),p.addColorStop(1,"rgba(255,255,255,0)"),d.fillStyle=p,d.fillRect(0,0,8,64);const w=new ge(f);w.wrapS=Le;const g=new M(Re(u),new se({color:"#1d2518",map:w,transparent:!0,opacity:.5,depthWrite:!1,side:qt}));g.renderOrder=1,this.group.add(g)}}
   // Render-only details. Footprints, collision polygons and activity anchors stay in their original builders.
   buildExteriorDetails() {
-    const pipeMaterial = new L({ color: "#6e726f", roughness: .67, metalness: .27 });
     const trimMaterial = new L({ color: "#b4ada0", roughness: .88 });
     const glassMaterial = new L({ color: "#47717a", roughness: .35, metalness: .32 });
-    const pipes = [], trims = [], vents = [];
+    const trims = [], vents = [];
     const box = (list, x, y, z, w, h, d, heading = 0) => {
       const geometry = new N(w,h,d);
       geometry.rotateY(heading);
       geometry.translate(x,y,z);
       list.push(geometry);
-    };
-    const drain = (x, z, height) => {
-      const vertical = new ot(.047,.05,height,8);
-      vertical.translate(x,height/2+.18,z);
-      pipes.push(vertical);
     };
     const names = new Set(["高一高二教学楼","高三教学楼","科技楼","图书馆","食堂","艺术中心","新疆部","礼堂"]);
     for (const building of this.data.buildings) {
@@ -3984,13 +3978,6 @@ class zw{constructor(t,e){C(this,"group",new Mt);C(this,"surroundings",new Mt);C
         const mx=(x0+x1)/2, mz=(z0+z1)/2;
         if(on(mx+nx*.42,mz+nz*.42,outline)){nx=-nx;nz=-nz;}
         const heading=Math.atan2(-dz,dx);
-        for (const distance of length > 28 ? [1.1,length-1.1] : [length-1.1]) {
-          const x=x0+dx*distance+nx*.13, z=z0+dz*distance+nz*.13;
-          drain(x,z,(this.campusBuildingProfile(building)?.height??building.height)-.35);
-          for (let y=2.3; y<(this.campusBuildingProfile(building)?.height??building.height)-.4; y+=3.15)
-            box(trims,x-nx*.015,y,z-nz*.015,.13,.07,.20,heading);
-          box(pipes,x+nx*.08,.21,z+nz*.08,.13,.11,.25,heading);
-        }
         if (["科技楼","高一高二教学楼","高三教学楼","图书馆"].includes(building.name)) {
           const x=mx-nx*1.05, z=mz-nz*1.05;
           if (on(x,z,outline)) {
@@ -4003,7 +3990,7 @@ class zw{constructor(t,e){C(this,"group",new Mt);C(this,"surroundings",new Mt);C
         }
       }
     }
-    for (const [parts, material] of [[pipes,pipeMaterial],[trims,trimMaterial],[vents,glassMaterial]]) {
+    for (const [parts, material] of [[trims,trimMaterial],[vents,glassMaterial]]) {
       if (!parts.length) continue;
       const cells=new Map();
       for(const part of parts){

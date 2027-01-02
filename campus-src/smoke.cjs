@@ -13,6 +13,19 @@ code+='\nif(!va)throw Error("boot failed");console.log("loaded",hn.children.leng
 
 code+='\n'+String.raw`
 {
+ // The facade detail batch must contain roof equipment only: no downspouts, clamps or ground outlets.
+ const roofNames=['\u79d1\u6280\u697c','\u9ad8\u4e00\u9ad8\u4e8c\u6559\u5b66\u697c','\u9ad8\u4e09\u6559\u5b66\u697c','\u56fe\u4e66\u9986'];
+ const roofMin=Math.min(...Oe.data.buildings.filter(b=>roofNames.includes(b.name)).map(b=>b.height));
+ if(!Number.isFinite(roofMin)||!Oe.facade46?.length)throw Error('missing preserved roof detail');
+ for(const mesh of Oe.facade46){
+  const pos=mesh.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++)if(pos.getY(i)<roofMin-.01)throw Error('unexpected wall plumbing geometry');
+ }
+ console.log('PASS exterior details contain roof geometry only',Oe.facade46.length);
+}
+`;
+code+='\n'+String.raw`
+{
  const check=(b,label)=>{if(!b)throw Error(label)};
  const walkIn=r=>{
   const p=doorPoint48(r.anchor,1.4);nt.enabled=true;nt.place(p.x,p.z,r.anchor.yaw);nt.keys.add('KeyW');
