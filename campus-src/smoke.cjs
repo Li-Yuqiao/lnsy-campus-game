@@ -38,11 +38,25 @@ code+='\n'+String.raw`
   const result=!indoorRoom48(nt.position.x,nt.position.z);nt.resetInput();return result
  };
  Object.defineProperty(B,'paused',{value:false,configurable:true});Object.defineProperty(B,'photoOpen',{value:false,configurable:true});
- check(sharedRooms48.length===6,'six shared physical rooms');
+ check(sharedRooms48.length===7,'seven shared physical rooms');
  for(const r of sharedRooms48){
   check(indoorRoom48(r.spawn.x,r.spawn.z)===r,'spawn location');
   check(!Ji(r.spawn.x,r.spawn.z,.28,Oe.colliders).hit,'walkable shared spawn '+r.id);
   check(!indoorRoom48(r.anchor.x,r.anchor.z)&&clear23(r.anchor.x,r.anchor.z),'valid exterior doorway '+r.id);
+  if(r.name.includes('教学楼')||r.name==='科技楼'){
+   check(r.root.children.some(m=>m.name==='teaching-wing-50'),'detailed interior '+r.name);
+   function route(x,z,dx,dz,n){
+    for(let i=0;i<=n;i++){
+     const p=world48(r,x+i*dx,z+i*dz);
+     check(!Ji(p.x,p.z,.42,Oe.colliders).hit,'blocked '+[r.name,x+i*dx,z+i*dz])
+    }
+   }
+   route(0,10.5,0,-.1,208);
+   if(r.name.includes('教学楼'))for(const s of [-1,1])for(const z of [-8,0]){
+    for(const t of [-1,1])route(0,z+2.96*t,.1*s,0,32);
+    for(const u of [3.89,6.49])route(s*u,z-2.96,0,.1,59)
+   }
+  }
   const wall=world48(r,9,0);
   check(Ji(wall.x,wall.z,.24,Oe.colliders).hit,'physical room wall '+r.id);
   const inside=roomSpawn48(r,r.spawn,4);
@@ -55,7 +69,7 @@ code+='\n'+String.raw`
   check(local48(r,nt.position.x,nt.position.z).z<startLocal.z-.3&&indoorRoom48(nt.position.x,nt.position.z)===r,'normal player walks indoors '+r.id);
   check(walkOut(r)&&Math.hypot(nt.position.x-r.anchor.x,nt.position.z-r.anchor.z)<2,'walk exits with no key '+r.id);
  }
- console.log('PASS six shared rooms, doors, walls, entry and exit',sharedRooms48.map(r=>[r.id,r.anchor.x,r.anchor.z,r.base]));
+ console.log('PASS seven shared rooms, doors, walls, entry and exit',sharedRooms48.map(r=>[r.id,r.anchor.x,r.anchor.z,r.base]));
  {
   nt.place(-57,-37,0);nt.onGround=true;nt.wade=1;
   check(Oe.isWater(-57,-37)&&Oe.floorAt(-57,-37)<.05,'water position');

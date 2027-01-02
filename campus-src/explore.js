@@ -1,4 +1,4 @@
-const names45=['高一高二教学楼','高三教学楼','礼堂','图书馆','食堂','体育馆'];
+const names45=['高一高二教学楼','高三教学楼','礼堂','图书馆','食堂','体育馆','科技楼'];
 const css45=document.createElement('style');css45.textContent=`
 #more45,#stat45{position:fixed;z-index:1200;left:12px;bottom:16%;border:1px solid #ffffff46;border-radius:16px;padding:7px 12px;background:#102f30dd;color:white;font:13px system-ui}
 #stat45{pointer-events:none;bottom:calc(16% + 40px)}
@@ -31,7 +31,7 @@ function open45(){
  nt.resetInput();nt.unlock();we?.resetInput();tag21?.release?.();
  const p=panel45=node45('dialog','opts45');
  p.innerHTML='<strong>实验园 · 探索设置</strong>'+
- '<p>室内漫游 · 非实景示意</p>'+sharedMenu48()+'<p>同一室内的玩家可正常交互，模式目标、计时和状态不暂停。</p>'+
+ '<p>室内漫游 · 教学楼大厅、创客实验室参考学校全景，班级与布局为示意</p>'+sharedMenu48()+'<p>同一室内的玩家可正常交互，模式目标、计时和状态不暂停。</p>'+
  '<p>画面与性能</p>'+fields45.map(([key,name,v,t])=>'<label>'+name+(v?'<select name="'+key+'">'+v.split(',').map((a,i)=>'<option value="'+a+'">'+(t||v).split(',')[i]+'</option>').join('')+'</select>':'<input type="checkbox" name="'+key+'">')+'</label>').join('')+
  '<button class="primary">保存设置</button><button id="back45">返回</button>';
  for(const [key,,v] of fields45)p.querySelector('[name="'+key+'"]')[v?'value':'checked']=opt45[key];
@@ -64,5 +64,5 @@ function sharedMenu48(){
  const r=nt&&indoorRoom48(nt.position.x,nt.position.z);
  if(r)return '<p>'+r.name+' · '+ '走到出口直接出门。'+'</p>';
  const p=nt.position;
- return '<p>'+ '走到建筑标有入口的门口，直接走进去。各模式均支持。'+'</p>'+sharedRooms48.map(q=>'<span style="display:inline-block;margin:4px 6px">'+q.name+' '+Math.round(Math.hypot(p.x-q.anchor.x,p.z-q.anchor.z))+'m</span>').join('');
+ return '<p>'+ '走到建筑标有入口的门口，直接走进去。各模式均支持。'+'</p>'+sharedRooms48.map(q=>'<span style="display:inline-block;margin:4px 6px">'+q.name+(q.name==='科技楼'?'（创客实验室）':q.name.includes('教学楼')?'（穿过大厅，两侧教室）':'')+' '+Math.round(Math.hypot(p.x-q.anchor.x,p.z-q.anchor.z))+'m</span>').join('');
 }
