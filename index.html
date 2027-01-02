@@ -5603,7 +5603,7 @@ Ye.position.set(0,1.76,-fe/2-.095),Ye.rotation.y=Math.PI,me.add(Ye);const Ae=new
           vSnowUp = normalize(mat3(modelMatrix) * objectNormal).y;
         #endif`),e.fragmentShader=`varying float vSnowUp;
 `+e.fragmentShader,e.fragmentShader=e.fragmentShader.replace("#include <dithering_fragment>",`#include <dithering_fragment>
-        gl_FragColor.a *= smoothstep(0.24, 0.6, vSnowUp);`)},t.customProgramCacheKey=()=>"lnsyzx-snowcap",t}setSnow(t){const e=Math.max(0,Math.min(1,t));for(const n of this.snowCanopies)n.mesh.visible=e>.02,n.mat.opacity=e*.94}tickWind(t){if(this.windClock38)this.windClock38.value=t;if(this.waterShader){const e=this.waterShader.uniforms;e.uWaterTime&&(e.uWaterTime.value=t)}for(const e of this.waterfallMaps)e.offset.y=(t*.99)%1;for(const e of this.flagCloths){const n=e.mesh.geometry.getAttribute("position"),i=n.array,s=e.base;for(let a=0;a<n.count;a++){const r=s[a*3],l=s[a*3+1],c=Math.max(0,Math.min(1,r/e.width)),h=.05+.21*Math.pow(c,1.3);i[a*3+2]=h*Math.sin(r*2.35-t*5.4+l*.85+e.phase)+h*.34*Math.sin(r*5.1-t*8.1+e.phase*1.7)}n.needsUpdate=!0,e.mesh.geometry.computeVertexNormals()}}makeBannerTexture(){const t=document.createElement("canvas");t.width=160,t.height=400;const e=t.getContext("2d");e.fillStyle="#8f2b25",e.fillRect(0,0,160,400);const n=e.createLinearGradient(0,0,160,400);n.addColorStop(0,"rgba(255,255,255,0.13)"),n.addColorStop(.5,"rgba(0,0,0,0)"),n.addColorStop(1,"rgba(0,0,0,0.18)"),e.fillStyle=n,e.fillRect(0,0,160,400),e.strokeStyle="#d9b66d",e.lineWidth=4,e.strokeRect(10,10,140,380),e.strokeStyle="rgba(217,182,109,0.45)",e.lineWidth=1,e.strokeRect(18,18,124,364),e.fillStyle="#f3e4c2",e.textAlign="center",e.font='500 13px "Noto Serif SC", "Songti SC", serif',e.fillText("实 验 园",80,48),e.font='600 52px "Noto Serif SC", "Songti SC", serif',["明","心","力","行"].forEach((a,r)=>e.fillText(a,80,122+r*62)),e.fillStyle="#d9b66d",e.fillRect(58,356,44,2),e.font='500 11px "Noto Serif SC", "Songti SC", serif',e.fillText("辽宁省实验中学",80,374);const s=new ge(t);return s.colorSpace=ne,s.anisotropy=4,s}collectLamps(){const t=this.data.lamps.filter(l=>!this.inReservedZone(l.x,l.z)),e=[],n=(l,c,h)=>t.some(u=>Math.hypot(u.x-l,u.z-c)<h)||e.some(u=>Math.hypot(u.x-l,u.z-c)<h),i=(l,c)=>{if(!on(l,c,this.data.campus)||this.inReservedZone(l,c)||this.surfaceAt(l,c)>.046)return!0;for(const h of this.data.buildings)if(on(l,c,h.poly)||Pi(l,c,h.poly)<1.5)return!0;for(const h of this.data.areas)if((h.kind==="pitch"||h.kind==="track")&&on(l,c,h.poly))return!0;return this.waterPolys.some(h=>on(l,c,h))?!0:this.treeList.some(h=>Math.hypot(h.x-l,h.z-c)<1.2)},s=(l,c,h)=>n(l,c,11.5)||i(l,c)?!1:(e.push({x:l,z:c,rot:h}),!0),a=[[-83.3,1.62,Math.PI],[-91.85,7.45,Math.PI],[-96,-9,0],[39.5,111,Math.PI/2],[104.5,111,-Math.PI/2],[56,121.4,0],[90,121.4,0],[-55,88,-Math.PI/2],[-25,122,-Math.PI/2],[-23,104,-Math.PI/2],[-37,145,Math.PI/2],[-37,170,Math.PI/2],[-37,195,Math.PI/2],[145,145,-Math.PI/2],[145,170,-Math.PI/2],[145,195,-Math.PI/2],[-60,103.5,Math.PI],[-61,54,Math.PI]];for(const[l,c,h]of a)s(l,c,h);let r=17;for(const l of this.data.paths){if(r<=0)break;const c=l.poly;let h=10+l.id%5;for(let u=0;u<c.length-1&&r>0;u++){const[f,d]=c[u],[p,w]=c[u+1],g=Math.hypot(p-f,w-d);if(g<.5)continue;const m=-(w-d)/g,v=(p-f)/g;let y=h;for(;y<g&&r>0;){const x=y/g,T=f+(p-f)*x,_=d+(w-d)*x;for(const E of[1,-1]){const reach=l.id===838382398?2.58:2.08,P=T+m*reach*E,S=_+v*reach*E;if(s(P,S,Math.atan2(-m*E,-v*E))){r-=1;break}}y+=21}h=y-g}}return t.concat(e)}benchOnFlagSquare(t,e){return Math.abs(t-55)<9&&Math.abs(e-126.4)<7}setLite(t){this.surroundings.visible=!t}finalizeStatic(){this.group.updateMatrixWorld(!0);const t=new Set([...Object.values(this.facadeMats),this.lampHeadMat,this.waterMat,this.glowMat,...this.grassMat?[this.grassMat]:[],...this.pathMat?[this.pathMat]:[],...this.roadMat?[this.roadMat]:[],...this.curbMat?[this.curbMat]:[],...this.shopGlassMats,...this.snowCanopies.map(a=>a.mat)]),e=new Map,n=new Set(this.flagCloths.map(a=>a.mesh)),i=[];this.group.traverse(a=>{const r=a;r.isMesh&&!r.isInstancedMesh&&i.push(r)});const s=new Map;for(const a of i){if(Array.isArray(a.material)||!a.material)continue;const r=a.material;if(t.has(r)||r.userData.boulder)continue;const l=Uw(r),c=s.get(l);c?a.material=c:s.set(l,r)}for(const a of i){if(n.has(a)||a.children.length||Array.isArray(a.material)||!a.geometry?.attributes.position)continue;const r=a.material;if(a.userData.independent20||r===this.waterMat||r.transparent||r.depthWrite===!1||Object.keys(a.geometry.morphAttributes).length)continue;let l=a,c=!1;for(;l;){if(l===this.surroundings){c=!0;break}l=l.parent}if(c)continue;const h=Object.entries(a.geometry.attributes).map(([p,w])=>`${p}:${w.itemSize}`).sort().join(","),u=`${r.uuid}|${a.renderOrder}|${a.castShadow?1:0}|${a.receiveShadow?1:0}|${a.geometry.index?1:0}|${h}`;let f=e.get(u);f||(f={mat:r,cast:a.castShadow,receive:a.receiveShadow,order:a.renderOrder,geos:[],src:[]},e.set(u,f));const d=a.geometry.clone();d.applyMatrix4(a.matrixWorld),f.geos.push(d),f.src.push(a)}for(const a of e.values()){if(a.geos.length<2){for(const c of a.geos)c.dispose();continue}const r=Re(a.geos,!1);for(const c of a.geos)c.dispose();if(!r)continue;r.computeBoundingSphere();const l=new M(r,a.mat);l.castShadow=a.cast,l.receiveShadow=a.receive,l.renderOrder=a.order,l.matrixAutoUpdate=!1,l.name="static-batch",this.group.add(l);for(const c of a.src)c.removeFromParent()}}setSeason(t){this.season=t;this.seasonDry23??={value:0};this.seasonDry23.value=t==="冬"?1:t==="秋"?.28:0;const e=kw[t],n={round:0,pine:0,poplar:0},i=new dt;this.treeList.forEach((s,a)=>{const r=n[s.k]++,l=e[s.k];i.set(l[a*7%l.length]),this.treeMeshes[s.k]?.setColorAt(r,i)});for(const s of["round","pine","poplar"]){const a=this.treeMeshes[s];a?.instanceColor&&(a.instanceColor.needsUpdate=!0)}}get currentSeason(){return this.season}updateLampLights(t,e,n){if(!this.lampLights.length||!this.allLamps.length)return;if(n<.04){for(const c of this.lampLights)c.intensity=0;this._lampSel=null;return}const now=performance.now(),dt=Math.min(.1,Math.max(.002,(now-(this._lampT||now-16))/1000));this._lampT=now;const sel=this._lampSel??=[-1,-1];for(let c=0;c<this.lampLights.length;c++){const h=this.lampLights[c],other=sel[1-c];let u=sel[c],best=-1,bestD=1/0;for(let k=0;k<this.allLamps.length;k++){if(k===other)continue;const f=this.allLamps[k],d=Math.hypot(f.x-t,f.z-e);if(d<bestD){bestD=d;best=k}}if(best<0){h.intensity=0;continue}if(u<0||u===other)u=best;else{const cf=this.allLamps[u],cd=Math.hypot(cf.x-t,cf.z-e);if(bestD<cd-3.5)u=best}sel[c]=u;const f=this.allLamps[u],d=Math.hypot(f.x-t,f.z-e),p=Math.max(0,Math.min(1,(32-d)/14));h.position.set(f.x+Math.sin(f.rot)*.77,f.y+3.25,f.z+Math.cos(f.rot)*.77);h.intensity+=(n*24*p-h.intensity)*Math.min(1,dt*5.5)}}setNight(t){for(const e of Object.keys(this.facadeMats))this.facadeMats[e].emissiveIntensity=t*.92;this.lampHeadMat.emissiveIntensity=.058+t*1.81,this.glowMat.opacity=t*.43,this.lampPoolMat.opacity=t*.21;if(this.haze20)this.haze20.visible=t>.015;if(this.litGround20)this.litGround20.visible=t>.015;for(const e of this.shopGlassMats)e.emissiveIntensity=.2+t*.8;this.waterMat.roughness=.12+(1-t)*.12}setWet(t){const e=Math.max(0,Math.min(1,t));this.pathMat&&(this.pathMat.roughness=.92-.58*e,this.pathMat.metalness=.02+.1*e,this.pathMat.color.setRGB(1-.26*e,1-.24*e,1-.21*e)),this.roadMat&&(this.roadMat.roughness=.97-.64*e,this.roadMat.metalness=.02+.14*e,this.roadMat.color.setRGB(.784*(1-.42*e),.8*(1-.42*e),.776*(1-.42*e))),this.grassMat&&(this.grassMat.roughness=1-.35*e,this.grassMat.color.setRGB(.58-.13*e,.96-.17*e,.55-.15*e)),this.curbMat&&(this.curbMat.roughness=.95-.5*e,this.curbMat.color.setRGB(.4451*(1-.34*e),.4341*(1-.34*e),.3916*(1-.34*e)))}setAnisotropy(t){const e=Math.min(8,t);for(const n of this.facadeTexes)n.anisotropy=e}}function ds(o,t,e,n){return[[o,t],[e,t],[e,n],[o,n],[o,t]]}function Uw(o){const t=[o.type],e=new Set(["uuid","name","version","userData","onBeforeCompile","customProgramCacheKey"]);for(const n of Object.keys(o).sort()){if(e.has(n))continue;const i=o[n],s=typeof i;if(s==="number"||s==="string"||s==="boolean")(s!=="string"||!/^[0-9a-f-]{36}$/i.test(i))&&t.push(`${n}=${String(i)}`);else if(i&&i.isTexture)t.push(`${n}=${i.uuid}`);else if(i&&i.isColor)t.push(`${n}=${i.getHexString()}`);else if(i&&i.isVector2){const a=i;t.push(`${n}=${a.x},${a.y}`)}}return t.join("|")}function Pi(o,t,e){let n=1/0;for(let i=0;i<e.length-1;i++){const s=Or(o,t,e[i][0],e[i][1],e[i+1][0],e[i+1][1]);s.d<n&&(n=s.d)}return n}function En(o,t,e,n,i){const s=Math.cos(i),a=Math.sin(i),r=[];for(const[l,c]of[[-e/2,-n/2],[e/2,-n/2],[e/2,n/2],[-e/2,n/2]])r.push([o+l*s+c*a,t-l*a+c*s]);return r.push(r[0]),r}function Ze(o,t,e,n=36){const i=[];for(let s=0;s<=n;s++){const a=s/n*Math.PI*2;i.push([o+Math.cos(a)*e,t+Math.sin(a)*e])}return i}const $u="lnsyzx:live-weather:v1",Nw=30*60*1e3,Fw=24*60*60*1e3,Ow={0:{kind:"clear",label:"晴"},1:{kind:"clear",label:"少云"},2:{kind:"clear",label:"多云"},3:{kind:"overcast",label:"阴"},45:{kind:"fog",label:"有雾"},48:{kind:"fog",label:"雾凇"},51:{kind:"rain",label:"毛毛雨"},53:{kind:"rain",label:"细雨"},55:{kind:"rain",label:"密雨"},56:{kind:"rain",label:"冻毛毛雨"},57:{kind:"rain",label:"冻雨"},61:{kind:"rain",label:"小雨"},63:{kind:"rain",label:"中雨"},65:{kind:"rain",label:"大雨"},66:{kind:"rain",label:"冻雨"},67:{kind:"rain",label:"强冻雨"},71:{kind:"snow",label:"小雪"},73:{kind:"snow",label:"中雪"},75:{kind:"snow",label:"大雪"},77:{kind:"snow",label:"米雪"},80:{kind:"rain",label:"阵雨"},81:{kind:"rain",label:"强阵雨"},82:{kind:"rain",label:"暴雨"},85:{kind:"snow",label:"阵雪"},86:{kind:"snow",label:"强阵雪"},95:{kind:"thunder",label:"雷阵雨"},96:{kind:"thunder",label:"雷雨冰雹"},99:{kind:"thunder",label:"强雷雨冰雹"}};function Bw(o,t){return Ow[o]??{kind:t>.75?"overcast":"clear",label:t>.75?"阴":"多云"}}function Gw(){try{const o=localStorage.getItem($u);if(!o)return null;const t=JSON.parse(o);return!Number.isFinite(t.temp)||!Number.isFinite(t.fetchedAt)?null:t}catch{return null}}function Hw(o){try{localStorage.setItem($u,JSON.stringify(o))}catch{}}async function Yu(o=!1){const t=Gw(),e=Date.now();if(!o&&t&&e-t.fetchedAt<Nw)return{...t,stale:!1};const n="https://api.open-meteo.com/v1/forecast?latitude=41.8320&longitude=123.4153&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&timezone=Asia%2FShanghai&forecast_days=1",i=new AbortController,s=window.setTimeout(()=>i.abort(),6500);try{const a=await fetch(n,{signal:i.signal,cache:"no-store"});if(!a.ok)throw new Error(`weather HTTP ${a.status}`);const l=(await a.json()).current;if(!l||!Number.isFinite(l.temperature_2m)||!Number.isFinite(l.weather_code))throw new Error("weather payload incomplete");const c=Math.max(0,Math.min(1,(l.cloud_cover??0)/100)),h=Bw(l.weather_code,c),u={temp:l.temperature_2m,code:l.weather_code,cloud:c,wind:l.wind_speed_10m??0,isDay:(l.is_day??1)===1,kind:h.kind,label:h.label,fetchedAt:e,stale:!1};return Hw(u),u}catch{return t&&e-t.fetchedAt<Fw?{...t,stale:!0}:null}finally{window.clearTimeout(s)}}function Zr(o=new Date){const t=o.getTime()+288e5,e=new Date(t);return{year:e.getUTCFullYear(),month:e.getUTCMonth()+1,day:e.getUTCDate(),hours:e.getUTCHours(),minutes:e.getUTCMinutes()}}function Zu(o=new Date){const t=Zr(o);return`${String(t.hours).padStart(2,"0")}:${String(t.minutes).padStart(2,"0")}`}function Vw(o=new Date){const t=Zr(o),e="日一二三四五六"[new Date(Date.UTC(t.year,t.month-1,t.day)).getUTCDay()];return`${t.month}月${t.day}日 周${e}`}function Ww(o,t,e){const n=Date.UTC(o,0,1);return Math.floor((Date.UTC(o,t-1,e)-n)/864e5)+1}function Xw(o=new Date,t=41.832,e=123.4153){const n=Zr(o),i=Ww(n.year,n.month,n.day),s=2*Math.PI/365*(i-1+(n.hours-12+n.minutes/60)/24),a=229.18*(75e-6+.001868*Math.cos(s)-.032077*Math.sin(s)-.014615*Math.cos(2*s)-.040849*Math.sin(2*s)),r=.006918-.399912*Math.cos(s)+.070257*Math.sin(s)-.006758*Math.cos(2*s)+907e-6*Math.sin(2*s)-.002697*Math.cos(3*s)+.00148*Math.sin(3*s),h=(((n.hours*60+n.minutes+a+4*e-60*8)%1440+1440)%1440/4-180)*Math.PI/180,u=t*Math.PI/180,f=Math.sin(u)*Math.sin(r)+Math.cos(u)*Math.cos(r)*Math.cos(h),p=90-Math.acos(Math.max(-1,Math.min(1,f)))*180/Math.PI,w=Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(u)-Math.tan(r)*Math.cos(u))*(180/Math.PI)+180;return{elevation:p,azimuth:(w+360)%360}}function pr(o,t,e){if(o===t)return e<o?0:1;const n=Math.max(0,Math.min(1,(e-o)/(t-o)));return n*n*(3-2*n)}const Is=[{label:"清晨",top:"#6fa5d8",bottom:"#f4e2c6",fog:"#e9e2d1",sunColor:"#ffd9ac",hemiSky:"#d6e6f4",hemiGround:"#6d7358",azimuth:125,elevation:34,sunIntensity:2.05,hemiIntensity:.66,night:0,fogNear:300,fogFar:2e3,exposure:1},{label:"正午",top:"#4f8ec9",bottom:"#d2e9f3",fog:"#cddfe6",sunColor:"#fff4e0",hemiSky:"#cfe5f6",hemiGround:"#6f7558",azimuth:172,elevation:60,sunIntensity:2.25,hemiIntensity:.72,night:0,fogNear:320,fogFar:2100,exposure:.97},{label:"黄昏",top:"#46608f",bottom:"#ffb066",fog:"#eab17e",sunColor:"#ffbe74",hemiSky:"#f0c294",hemiGround:"#4a4636",azimuth:249,elevation:5.4,sunIntensity:1.95,hemiIntensity:.4,night:.12,fogNear:95,fogFar:780,exposure:1.07},{label:"夜晚",top:"#060f1c",bottom:"#172a3b",fog:"#0f1c28",sunColor:"#a9c2e2",hemiSky:"#31465c",hemiGround:"#0b110d",azimuth:140,elevation:44,sunIntensity:.48,hemiIntensity:.36,night:1,fogNear:130,fogFar:1150,exposure:1.14}],qw=`
+        gl_FragColor.a *= smoothstep(0.24, 0.6, vSnowUp);`)},t.customProgramCacheKey=()=>"lnsyzx-snowcap",t}setSnow(t){const e=Math.max(0,Math.min(1,t));for(const n of this.snowCanopies)n.mesh.visible=e>.02,n.mat.opacity=e*.94}tickWind(t){if(this.waterfallTime)this.waterfallTime.value=t;if(this.windClock38)this.windClock38.value=t;if(this.waterShader){const e=this.waterShader.uniforms;e.uWaterTime&&(e.uWaterTime.value=t)}for(const e of this.waterfallMaps)e.offset.y=(t*.99)%1;for(const e of this.flagCloths){const n=e.mesh.geometry.getAttribute("position"),i=n.array,s=e.base;for(let a=0;a<n.count;a++){const r=s[a*3],l=s[a*3+1],c=Math.max(0,Math.min(1,r/e.width)),h=.05+.21*Math.pow(c,1.3);i[a*3+2]=h*Math.sin(r*2.35-t*5.4+l*.85+e.phase)+h*.34*Math.sin(r*5.1-t*8.1+e.phase*1.7)}n.needsUpdate=!0,e.mesh.geometry.computeVertexNormals()}}makeBannerTexture(){const t=document.createElement("canvas");t.width=160,t.height=400;const e=t.getContext("2d");e.fillStyle="#8f2b25",e.fillRect(0,0,160,400);const n=e.createLinearGradient(0,0,160,400);n.addColorStop(0,"rgba(255,255,255,0.13)"),n.addColorStop(.5,"rgba(0,0,0,0)"),n.addColorStop(1,"rgba(0,0,0,0.18)"),e.fillStyle=n,e.fillRect(0,0,160,400),e.strokeStyle="#d9b66d",e.lineWidth=4,e.strokeRect(10,10,140,380),e.strokeStyle="rgba(217,182,109,0.45)",e.lineWidth=1,e.strokeRect(18,18,124,364),e.fillStyle="#f3e4c2",e.textAlign="center",e.font='500 13px "Noto Serif SC", "Songti SC", serif',e.fillText("实 验 园",80,48),e.font='600 52px "Noto Serif SC", "Songti SC", serif',["明","心","力","行"].forEach((a,r)=>e.fillText(a,80,122+r*62)),e.fillStyle="#d9b66d",e.fillRect(58,356,44,2),e.font='500 11px "Noto Serif SC", "Songti SC", serif',e.fillText("辽宁省实验中学",80,374);const s=new ge(t);return s.colorSpace=ne,s.anisotropy=4,s}collectLamps(){const t=this.data.lamps.filter(l=>!this.inReservedZone(l.x,l.z)),e=[],n=(l,c,h)=>t.some(u=>Math.hypot(u.x-l,u.z-c)<h)||e.some(u=>Math.hypot(u.x-l,u.z-c)<h),i=(l,c)=>{if(!on(l,c,this.data.campus)||this.inReservedZone(l,c)||this.surfaceAt(l,c)>.046)return!0;for(const h of this.data.buildings)if(on(l,c,h.poly)||Pi(l,c,h.poly)<1.5)return!0;for(const h of this.data.areas)if((h.kind==="pitch"||h.kind==="track")&&on(l,c,h.poly))return!0;return this.waterPolys.some(h=>on(l,c,h))?!0:this.treeList.some(h=>Math.hypot(h.x-l,h.z-c)<1.2)},s=(l,c,h)=>n(l,c,11.5)||i(l,c)?!1:(e.push({x:l,z:c,rot:h}),!0),a=[[-83.3,1.62,Math.PI],[-91.85,7.45,Math.PI],[-96,-9,0],[39.5,111,Math.PI/2],[104.5,111,-Math.PI/2],[56,121.4,0],[90,121.4,0],[-55,88,-Math.PI/2],[-25,122,-Math.PI/2],[-23,104,-Math.PI/2],[-37,145,Math.PI/2],[-37,170,Math.PI/2],[-37,195,Math.PI/2],[145,145,-Math.PI/2],[145,170,-Math.PI/2],[145,195,-Math.PI/2],[-60,103.5,Math.PI],[-61,54,Math.PI]];for(const[l,c,h]of a)s(l,c,h);let r=17;for(const l of this.data.paths){if(r<=0)break;const c=l.poly;let h=10+l.id%5;for(let u=0;u<c.length-1&&r>0;u++){const[f,d]=c[u],[p,w]=c[u+1],g=Math.hypot(p-f,w-d);if(g<.5)continue;const m=-(w-d)/g,v=(p-f)/g;let y=h;for(;y<g&&r>0;){const x=y/g,T=f+(p-f)*x,_=d+(w-d)*x;for(const E of[1,-1]){const reach=l.id===838382398?2.58:2.08,P=T+m*reach*E,S=_+v*reach*E;if(s(P,S,Math.atan2(-m*E,-v*E))){r-=1;break}}y+=21}h=y-g}}return t.concat(e)}benchOnFlagSquare(t,e){return Math.abs(t-55)<9&&Math.abs(e-126.4)<7}setLite(t){this.surroundings.visible=!t}finalizeStatic(){this.group.updateMatrixWorld(!0);const t=new Set([...Object.values(this.facadeMats),this.lampHeadMat,this.waterMat,this.glowMat,...this.grassMat?[this.grassMat]:[],...this.pathMat?[this.pathMat]:[],...this.roadMat?[this.roadMat]:[],...this.curbMat?[this.curbMat]:[],...this.shopGlassMats,...this.snowCanopies.map(a=>a.mat)]),e=new Map,n=new Set(this.flagCloths.map(a=>a.mesh)),i=[];this.group.traverse(a=>{const r=a;r.isMesh&&!r.isInstancedMesh&&i.push(r)});const s=new Map;for(const a of i){if(Array.isArray(a.material)||!a.material)continue;const r=a.material;if(t.has(r)||r.userData.boulder)continue;const l=Uw(r),c=s.get(l);c?a.material=c:s.set(l,r)}for(const a of i){if(n.has(a)||a.children.length||Array.isArray(a.material)||!a.geometry?.attributes.position)continue;const r=a.material;if(a.userData.independent20||r===this.waterMat||r.transparent||r.depthWrite===!1||Object.keys(a.geometry.morphAttributes).length)continue;let l=a,c=!1;for(;l;){if(l===this.surroundings){c=!0;break}l=l.parent}if(c)continue;const h=Object.entries(a.geometry.attributes).map(([p,w])=>`${p}:${w.itemSize}`).sort().join(","),u=`${r.uuid}|${a.renderOrder}|${a.castShadow?1:0}|${a.receiveShadow?1:0}|${a.geometry.index?1:0}|${h}`;let f=e.get(u);f||(f={mat:r,cast:a.castShadow,receive:a.receiveShadow,order:a.renderOrder,geos:[],src:[]},e.set(u,f));const d=a.geometry.clone();d.applyMatrix4(a.matrixWorld),f.geos.push(d),f.src.push(a)}for(const a of e.values()){if(a.geos.length<2){for(const c of a.geos)c.dispose();continue}const r=Re(a.geos,!1);for(const c of a.geos)c.dispose();if(!r)continue;r.computeBoundingSphere();const l=new M(r,a.mat);l.castShadow=a.cast,l.receiveShadow=a.receive,l.renderOrder=a.order,l.matrixAutoUpdate=!1,l.name="static-batch",this.group.add(l);for(const c of a.src)c.removeFromParent()}}setSeason(t){this.season=t;this.seasonDry23??={value:0};this.seasonDry23.value=t==="冬"?1:t==="秋"?.28:0;const e=kw[t],n={round:0,pine:0,poplar:0},i=new dt;this.treeList.forEach((s,a)=>{const r=n[s.k]++,l=e[s.k];i.set(l[a*7%l.length]),this.treeMeshes[s.k]?.setColorAt(r,i)});for(const s of["round","pine","poplar"]){const a=this.treeMeshes[s];a?.instanceColor&&(a.instanceColor.needsUpdate=!0)}}get currentSeason(){return this.season}updateLampLights(t,e,n){if(!this.lampLights.length||!this.allLamps.length)return;if(n<.04){for(const c of this.lampLights)c.intensity=0;this._lampSel=null;return}const now=performance.now(),dt=Math.min(.1,Math.max(.002,(now-(this._lampT||now-16))/1000));this._lampT=now;const sel=this._lampSel??=[-1,-1];for(let c=0;c<this.lampLights.length;c++){const h=this.lampLights[c],other=sel[1-c];let u=sel[c],best=-1,bestD=1/0;for(let k=0;k<this.allLamps.length;k++){if(k===other)continue;const f=this.allLamps[k],d=Math.hypot(f.x-t,f.z-e);if(d<bestD){bestD=d;best=k}}if(best<0){h.intensity=0;continue}if(u<0||u===other)u=best;else{const cf=this.allLamps[u],cd=Math.hypot(cf.x-t,cf.z-e);if(bestD<cd-3.5)u=best}sel[c]=u;const f=this.allLamps[u],d=Math.hypot(f.x-t,f.z-e),p=Math.max(0,Math.min(1,(32-d)/14));h.position.set(f.x+Math.sin(f.rot)*.77,f.y+3.25,f.z+Math.cos(f.rot)*.77);h.intensity+=(n*24*p-h.intensity)*Math.min(1,dt*5.5)}}setNight(t){for(const e of Object.keys(this.facadeMats))this.facadeMats[e].emissiveIntensity=t*.92;this.lampHeadMat.emissiveIntensity=.058+t*1.81,this.glowMat.opacity=t*.43,this.lampPoolMat.opacity=t*.21;if(this.haze20)this.haze20.visible=t>.015;if(this.litGround20)this.litGround20.visible=t>.015;for(const e of this.shopGlassMats)e.emissiveIntensity=.2+t*.8;this.waterMat.roughness=.12+(1-t)*.12}setWet(t){const e=Math.max(0,Math.min(1,t));this.pathMat&&(this.pathMat.roughness=.92-.58*e,this.pathMat.metalness=.02+.1*e,this.pathMat.color.setRGB(1-.26*e,1-.24*e,1-.21*e)),this.roadMat&&(this.roadMat.roughness=.97-.64*e,this.roadMat.metalness=.02+.14*e,this.roadMat.color.setRGB(.784*(1-.42*e),.8*(1-.42*e),.776*(1-.42*e))),this.grassMat&&(this.grassMat.roughness=1-.35*e,this.grassMat.color.setRGB(.58-.13*e,.96-.17*e,.55-.15*e)),this.curbMat&&(this.curbMat.roughness=.95-.5*e,this.curbMat.color.setRGB(.4451*(1-.34*e),.4341*(1-.34*e),.3916*(1-.34*e)))}setAnisotropy(t){const e=Math.min(8,t);for(const n of this.facadeTexes)n.anisotropy=e}}function ds(o,t,e,n){return[[o,t],[e,t],[e,n],[o,n],[o,t]]}function Uw(o){const t=[o.type],e=new Set(["uuid","name","version","userData","onBeforeCompile","customProgramCacheKey"]);for(const n of Object.keys(o).sort()){if(e.has(n))continue;const i=o[n],s=typeof i;if(s==="number"||s==="string"||s==="boolean")(s!=="string"||!/^[0-9a-f-]{36}$/i.test(i))&&t.push(`${n}=${String(i)}`);else if(i&&i.isTexture)t.push(`${n}=${i.uuid}`);else if(i&&i.isColor)t.push(`${n}=${i.getHexString()}`);else if(i&&i.isVector2){const a=i;t.push(`${n}=${a.x},${a.y}`)}}return t.join("|")}function Pi(o,t,e){let n=1/0;for(let i=0;i<e.length-1;i++){const s=Or(o,t,e[i][0],e[i][1],e[i+1][0],e[i+1][1]);s.d<n&&(n=s.d)}return n}function En(o,t,e,n,i){const s=Math.cos(i),a=Math.sin(i),r=[];for(const[l,c]of[[-e/2,-n/2],[e/2,-n/2],[e/2,n/2],[-e/2,n/2]])r.push([o+l*s+c*a,t-l*a+c*s]);return r.push(r[0]),r}function Ze(o,t,e,n=36){const i=[];for(let s=0;s<=n;s++){const a=s/n*Math.PI*2;i.push([o+Math.cos(a)*e,t+Math.sin(a)*e])}return i}const $u="lnsyzx:live-weather:v1",Nw=30*60*1e3,Fw=24*60*60*1e3,Ow={0:{kind:"clear",label:"晴"},1:{kind:"clear",label:"少云"},2:{kind:"clear",label:"多云"},3:{kind:"overcast",label:"阴"},45:{kind:"fog",label:"有雾"},48:{kind:"fog",label:"雾凇"},51:{kind:"rain",label:"毛毛雨"},53:{kind:"rain",label:"细雨"},55:{kind:"rain",label:"密雨"},56:{kind:"rain",label:"冻毛毛雨"},57:{kind:"rain",label:"冻雨"},61:{kind:"rain",label:"小雨"},63:{kind:"rain",label:"中雨"},65:{kind:"rain",label:"大雨"},66:{kind:"rain",label:"冻雨"},67:{kind:"rain",label:"强冻雨"},71:{kind:"snow",label:"小雪"},73:{kind:"snow",label:"中雪"},75:{kind:"snow",label:"大雪"},77:{kind:"snow",label:"米雪"},80:{kind:"rain",label:"阵雨"},81:{kind:"rain",label:"强阵雨"},82:{kind:"rain",label:"暴雨"},85:{kind:"snow",label:"阵雪"},86:{kind:"snow",label:"强阵雪"},95:{kind:"thunder",label:"雷阵雨"},96:{kind:"thunder",label:"雷雨冰雹"},99:{kind:"thunder",label:"强雷雨冰雹"}};function Bw(o,t){return Ow[o]??{kind:t>.75?"overcast":"clear",label:t>.75?"阴":"多云"}}function Gw(){try{const o=localStorage.getItem($u);if(!o)return null;const t=JSON.parse(o);return!Number.isFinite(t.temp)||!Number.isFinite(t.fetchedAt)?null:t}catch{return null}}function Hw(o){try{localStorage.setItem($u,JSON.stringify(o))}catch{}}async function Yu(o=!1){const t=Gw(),e=Date.now();if(!o&&t&&e-t.fetchedAt<Nw)return{...t,stale:!1};const n="https://api.open-meteo.com/v1/forecast?latitude=41.8320&longitude=123.4153&current=temperature_2m,weather_code,cloud_cover,is_day,wind_speed_10m&timezone=Asia%2FShanghai&forecast_days=1",i=new AbortController,s=window.setTimeout(()=>i.abort(),6500);try{const a=await fetch(n,{signal:i.signal,cache:"no-store"});if(!a.ok)throw new Error(`weather HTTP ${a.status}`);const l=(await a.json()).current;if(!l||!Number.isFinite(l.temperature_2m)||!Number.isFinite(l.weather_code))throw new Error("weather payload incomplete");const c=Math.max(0,Math.min(1,(l.cloud_cover??0)/100)),h=Bw(l.weather_code,c),u={temp:l.temperature_2m,code:l.weather_code,cloud:c,wind:l.wind_speed_10m??0,isDay:(l.is_day??1)===1,kind:h.kind,label:h.label,fetchedAt:e,stale:!1};return Hw(u),u}catch{return t&&e-t.fetchedAt<Fw?{...t,stale:!0}:null}finally{window.clearTimeout(s)}}function Zr(o=new Date){const t=o.getTime()+288e5,e=new Date(t);return{year:e.getUTCFullYear(),month:e.getUTCMonth()+1,day:e.getUTCDate(),hours:e.getUTCHours(),minutes:e.getUTCMinutes()}}function Zu(o=new Date){const t=Zr(o);return`${String(t.hours).padStart(2,"0")}:${String(t.minutes).padStart(2,"0")}`}function Vw(o=new Date){const t=Zr(o),e="日一二三四五六"[new Date(Date.UTC(t.year,t.month-1,t.day)).getUTCDay()];return`${t.month}月${t.day}日 周${e}`}function Ww(o,t,e){const n=Date.UTC(o,0,1);return Math.floor((Date.UTC(o,t-1,e)-n)/864e5)+1}function Xw(o=new Date,t=41.832,e=123.4153){const n=Zr(o),i=Ww(n.year,n.month,n.day),s=2*Math.PI/365*(i-1+(n.hours-12+n.minutes/60)/24),a=229.18*(75e-6+.001868*Math.cos(s)-.032077*Math.sin(s)-.014615*Math.cos(2*s)-.040849*Math.sin(2*s)),r=.006918-.399912*Math.cos(s)+.070257*Math.sin(s)-.006758*Math.cos(2*s)+907e-6*Math.sin(2*s)-.002697*Math.cos(3*s)+.00148*Math.sin(3*s),h=(((n.hours*60+n.minutes+a+4*e-60*8)%1440+1440)%1440/4-180)*Math.PI/180,u=t*Math.PI/180,f=Math.sin(u)*Math.sin(r)+Math.cos(u)*Math.cos(r)*Math.cos(h),p=90-Math.acos(Math.max(-1,Math.min(1,f)))*180/Math.PI,w=Math.atan2(Math.sin(h),Math.cos(h)*Math.sin(u)-Math.tan(r)*Math.cos(u))*(180/Math.PI)+180;return{elevation:p,azimuth:(w+360)%360}}function pr(o,t,e){if(o===t)return e<o?0:1;const n=Math.max(0,Math.min(1,(e-o)/(t-o)));return n*n*(3-2*n)}const Is=[{label:"清晨",top:"#6fa5d8",bottom:"#f4e2c6",fog:"#e9e2d1",sunColor:"#ffd9ac",hemiSky:"#d6e6f4",hemiGround:"#6d7358",azimuth:125,elevation:34,sunIntensity:2.05,hemiIntensity:.66,night:0,fogNear:300,fogFar:2e3,exposure:1},{label:"正午",top:"#4f8ec9",bottom:"#d2e9f3",fog:"#cddfe6",sunColor:"#fff4e0",hemiSky:"#cfe5f6",hemiGround:"#6f7558",azimuth:172,elevation:60,sunIntensity:2.25,hemiIntensity:.72,night:0,fogNear:320,fogFar:2100,exposure:.97},{label:"黄昏",top:"#46608f",bottom:"#ffb066",fog:"#eab17e",sunColor:"#ffbe74",hemiSky:"#f0c294",hemiGround:"#4a4636",azimuth:249,elevation:5.4,sunIntensity:1.95,hemiIntensity:.4,night:.12,fogNear:95,fogFar:780,exposure:1.07},{label:"夜晚",top:"#060f1c",bottom:"#172a3b",fog:"#0f1c28",sunColor:"#a9c2e2",hemiSky:"#31465c",hemiGround:"#0b110d",azimuth:140,elevation:44,sunIntensity:.48,hemiIntensity:.36,night:1,fogNear:130,fogFar:1150,exposure:1.14}],qw=`
   varying vec3 vWorldPosition;
   void main() {
     vec4 wp = modelMatrix * vec4(position, 1.0);
@@ -9685,7 +9685,11 @@ function pondMaterial16(world){
     shader.fragmentShader=`varying vec4 koiProj;uniform float koiView;varying vec3 pondPt; uniform sampler2D mirrorTex,bed,koiBuffer;
       uniform vec4 steps47[6];
       uniform mat4 reflectionPV; uniform vec3 lightDir; uniform float mirrorWeight,uWaterTime,pondRain38;
-      // 水体高度场：多方向波列（sin(x+.55sin x) 近似 Gerstner 尖峰）+ 风纹 value noise + 涌泉同心涟漪
+      // 水体高度场：多方向波列（sin(x+.55sin x) 近似 Gerstner 尖峰）+ 风纹 value noise + 落水扰动涟漪
+      float pn16(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453),b=fract(sin(dot(i+vec2(1.,0.),vec2(127.1,311.7)))*43758.5453),c=fract(sin(dot(i+vec2(0.,1.),vec2(127.1,311.7)))*43758.5453),d=fract(sin(dot(i+vec2(1.,1.),vec2(127.1,311.7)))*43758.5453);
+        return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+      float pfbm16(vec2 p){return .55*pn16(p)+.29*pn16(p*2.13+7.7)+.16*pn16(p*4.37-3.1);}
       float wavH16(vec2 p,float t){
         vec2 pw=p+vec2(sin(p.y*1.7+t*.9),cos(p.x*1.45-t*.75))*.22;
         float s0=dot(pw,vec2(1.55,3.0))+t*1.35,s1=dot(pw,vec2(-2.7,2.1))-t*1.7,s2=dot(pw,vec2(3.9,4.6))+t*2.25,s3=dot(pw,vec2(-6.3,5.2))-t*2.9,s4=dot(pw,vec2(8.6,-7.7))+t*3.6;
@@ -9693,8 +9697,11 @@ function pondMaterial16(world){
         vec2 n=p*vec2(1.9,2.3)+vec2(t*.33,-t*.21),ni=floor(n),nf=fract(n);nf=nf*nf*(3.-2.*nf);
         float na=fract(sin(dot(ni,vec2(127.1,311.7)))*43758.5453),nb=fract(sin(dot(ni+vec2(1.,0.),vec2(127.1,311.7)))*43758.5453),nc=fract(sin(dot(ni+vec2(0.,1.),vec2(127.1,311.7)))*43758.5453),nd=fract(sin(dot(ni+vec2(1.,1.),vec2(127.1,311.7)))*43758.5453);
         h+=(mix(mix(na,nb,nf.x),mix(nc,nd,nf.x),nf.y)-.5)*.46;
-        float fall16=length((p-vec2(-56.45,-24.39))*vec2(.65,1.));
-        h+=sin(fall16*17.-5.*t)*exp(-fall16*.52)*1.5;
+        vec2 fd16=(p-vec2(-56.45,-23.96))*vec2(.78,1.);
+        float fall16=length(fd16),ang16=atan(fd16.y,fd16.x);
+        float warp16=.55*pn16(p*2.4+vec2(0.,t*1.1))+.3*sin(ang16*3.+t*.8)+.18*sin(ang16*7.-t*1.3);
+        h+=sin(fall16*11.-t*5.4+warp16*2.6)*exp(-fall16*.92)*.34*smoothstep(.04,.24,fall16);
+        h+=(pfbm16(p*3.9+vec2(0.,t*1.7))-.5)*1.35*exp(-fall16*1.85);
         return h;
       }
     `+shader.fragmentShader.replace("#include <opaque_fragment>",`
@@ -9703,7 +9710,7 @@ function pondMaterial16(world){
       vec3 eye16=cameraPosition-pondPt;
       float far16=length(eye16);
       eye16/=max(.01,far16);
-      float fall16=length((p-vec2(-56.45,-24.39))*vec2(.65,1.));
+      float fall16=length((p-vec2(-56.45,-23.96))*vec2(.78,1.));
       float h16=wavH16(p,time16);
       // 用高度场有限差分求水面梯度，法线与倒影扭曲由同一坡面驱动
       float e16=.085;
@@ -9773,7 +9780,17 @@ function pondMaterial16(world){
       float fres16=(.25+.65*pow(1.-facing16,2.9))*(1.-.15*seenFish);
       float sparkle16=pow(max(dot(lightDir,reflected16),.0),420.)*sunlight;
       outgoingLight=mix(pool16,refl16*vec3(.87,.98,.96),fres16)+sparkle16*vec3(1.5,1.36,1.1);
-      outgoingLight+=vec3(.57,.69,.65)*(.07+sunlight)*max(0.,1.-fall16*1.25)*smoothstep(-.9,1.,h16);
+      vec2 fp16=p-vec2(-56.45,-23.96);
+      vec2 fw16=fp16+vec2(pn16(fp16*3.1+vec2(time16*.9,0.))-.5,pn16(fp16*3.1-vec2(0.,time16*.85))-.5)*.62;
+      float fdist16=length(fw16*vec2(.86,1.16));
+      float fpat16=pfbm16(fw16*3.4+vec2(0.,time16*.8));
+      float boil16=pfbm16(p*7.2-vec2(time16*.35,time16*1.5));
+      float core16=smoothstep(1.08,.14,fdist16)*smoothstep(.31,.68,fpat16*.8+boil16*.34+.13*smoothstep(.55,0.,fdist16));
+      float ringR16=length(fp16*vec2(.8,1.));
+      float ringP16=sin(ringR16*10.2-time16*5.5+fpat16*5.4)*.5+.5;
+      float lace16=smoothstep(.52,.86,ringP16)*smoothstep(.36,.72,fpat16)*smoothstep(2.9,.9,ringR16)*smoothstep(.12,.45,ringR16);
+      float foamA16=clamp(core16*.8+lace16*.3,0.,.8);
+      outgoingLight=mix(outgoingLight,vec3(.74,.85,.83)*(.11+.89*sunlight),foamA16);
       #include <opaque_fragment>`);
   };
   return mat;
@@ -9856,6 +9873,204 @@ function reflectWet23(){
     an.setRenderTarget(old);an.shadowMap.needsUpdate=pending;an.shadowMap.autoUpdate=auto;
   }
 }
+function waterfallGarden16(world,rocks,rng){
+  const pi=Math.PI,smooth=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const wfTime=world.waterfallTime={value:0},dusk=world.shoreNight||(world.shoreNight={value:0});
+  const wg=rocks.geometry,wp=wg.attributes.position,wi=wg.index,wfTri=[];
+  for(let t=0,n=wi?wi.count/3:wp.count/3;t<n;t++){
+    const i0=wi?wi.getX(t*3):t*3,i1=wi?wi.getX(t*3+1):t*3+1,i2=wi?wi.getX(t*3+2):t*3+2;
+    const ax=wp.getX(i0),az=wp.getZ(i0);
+    if(ax<-59.2||ax>-53.6||az<-25.4||az>-20.8||Math.max(wp.getY(i0),wp.getY(i1),wp.getY(i2))>1.6)continue;
+    wfTri.push([ax,wp.getY(i0),az,wp.getX(i1),wp.getY(i1),wp.getZ(i1),wp.getX(i2),wp.getY(i2),wp.getZ(i2)]);
+  }
+  function rockFrontZ(x,y){
+    let best=Infinity;
+    for(const [ax,ay,az,bx0,by0,bz0,cx0,cy0,cz0] of wfTri){
+      if(y<Math.min(ay,by0,cy0)-.002||y>Math.max(ay,by0,cy0)+.002)continue;
+      const bx=bx0-ax,by=by0-ay,cx=cx0-ax,cy=cy0-ay,det=bx*cy-cx*by;
+      if(Math.abs(det)<1e-8)continue;
+      const dx=x-ax,dy=y-ay,u=(dx*cy-cx*dy)/det,v=(bx*dy-dx*by)/det;
+      if(u<-.002||v<-.002||u+v>1.002)continue;
+      const z=az+u*(bz0-az)+v*(cz0-az);
+      if(z<-21.5&&z>-24.3&&z<best)best=z;
+    }
+    return isFinite(best)?best:-23.4;
+  }
+  function rockTopY(x,z){
+    let best=-Infinity;
+    for(const [ax,ay,az,bx0,by0,bz0,cx0,cy0,cz0] of wfTri){
+      if(x<Math.min(ax,bx0,cx0)-.001||x>Math.max(ax,bx0,cx0)+.001)continue;
+      const bx=bx0-ax,bz=bz0-az,cx=cx0-ax,cz=cz0-az,det=bx*cz-cx*bz;
+      if(Math.abs(det)<1e-8)continue;
+      const dx=x-ax,dz=z-az,u=(dx*cz-cx*dz)/det,v=(bx*dz-dx*bz)/det;
+      if(u<-.002||v<-.002||u+v>1.002)continue;
+      const y=ay+u*(by0-ay)+v*(cy0-ay);
+      if(y>best&&y>1.05&&y<1.48)best=y;
+    }
+    return best;
+  }
+  function buildSheet(o){
+    const C=o.cols,F=o.feedRows,N=o.fallRows,R=F+N+1,FA=wp.constructor;
+    const pos=new Float32Array(R*C*3),uvs=new Float32Array(R*C*2),flow=new Float32Array(R*C*3),idx=[];
+    const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+    for(let c=0;c<C;c++){
+      const u=c/(C-1),x=o.xc+(u-.5)*2*o.halfW,z0=o.zBack??-22.42,zLip=(o.zLipBase??-22.96)+.04*Math.sin(x*5.1)+.02*Math.cos(x*11.3);
+      const ys=new Float64Array(F+1),zs=new Float64Array(F+1),rawTop=[];
+      for(let j=0;j<=F;j++){
+        const z=z0+(zLip-z0)*(j/F);zs[j]=z;
+        let mx=-Infinity;
+        for(const dz of [-.12,-.06,0,.06,.12]){const h=rockTopY(x,z+dz);if(h>mx)mx=h}
+        rawTop.push(rockTopY(x,z));ys[j]=(isFinite(mx)?mx:1.35)+.022;
+      }
+      let jTop=0;for(let j=1;j<=F;j++)if(ys[j]>ys[jTop])jTop=j;
+      for(let j=jTop-1;j>=0;j--)ys[j]=Math.max(ys[j],ys[j+1]+.002);
+      for(let j=jTop+1;j<=F;j++)ys[j]=Math.min(ys[j],ys[j-1]-.003);
+      for(let j=0;j<=F;j++)if(isFinite(rawTop[j]))ys[j]=Math.max(ys[j],rawTop[j]+.009);
+      const lipY=ys[F],lipZ=zs[F],py=Array.from(ys),pz=Array.from(zs);
+      for(let k=1;k<=N;k++){
+        const v=k/N,y=lipY-(lipY-.045)*Math.pow(v,1.25),zr=rockFrontZ(x,y);
+        const flute=.014*Math.sin(x*13.5+o.seed)+.008*Math.sin(x*29-1.3);
+        const zt=zr-(o.clearance*(1+.3*v)-flute),b=sstep(0,.15,v),z=lipZ+(zt-lipZ)*b;
+        py.push(y);pz.push(z);
+      }
+      for(let pass=0;pass<3;pass++){
+        const copy=pz.slice();
+        for(let k=1;k<N;k++)pz[F+k]=(copy[F+k-1]+2*copy[F+k]+copy[F+k+1])*.25;
+      }
+      for(let k=1;k<=N;k++){const i=F+k,lim=rockFrontZ(x,py[i])-o.clearance*.62;pz[i]=Math.min(pz[i],lim,pz[i-1]+.06);pz[i]=Math.max(pz[i],pz[i-1]-.11)}
+      const sA=new Float64Array(R),tA=new Float64Array(R);
+      let s=0,tt=0;
+      for(let i=1;i<R;i++){
+        const ds=Math.hypot(py[i]-py[i-1],pz[i]-pz[i-1]);s+=ds;
+        const vel=i<=F?.85:Math.sqrt(.3+2*9.8*Math.max(0,lipY-py[i]));
+        tt+=ds/Math.max(.5,vel);sA[i]=s;tA[i]=tt;
+      }
+      for(let i=0;i<R;i++){
+        const vi=c*R+i,feed=i<=F-4?1:i<=F+2?1-(i-(F-4))/6:0,fallFrac=i<=F?0:Math.min(1,(lipY-py[i])/(lipY-.045));
+        pos[vi*3]=x;pos[vi*3+1]=py[i];pos[vi*3+2]=pz[i];
+        uvs[vi*2]=u;uvs[vi*2+1]=sA[i];
+        flow[vi*3]=tA[i];flow[vi*3+1]=fallFrac;flow[vi*3+2]=feed;
+      }
+    }
+    for(let c=0;c<C-1;c++)for(let r=0;r<R-1;r++){
+      const a=c*R+r,b=(c+1)*R+r,d=a+1,e=b+1;
+      idx.push(a,d,b,b,d,e);
+    }
+    const g=new ze();
+    g.setAttribute("position",new FA(pos,3));g.setAttribute("uv",new FA(uvs,2));g.setAttribute("aFlow",new FA(flow,3));
+    g.setIndex(idx);g.computeVertexNormals();g.computeBoundingSphere();
+    return g;
+  }
+  function wfMaterial(o){
+    const m=new L({color:"#ffffff",roughness:.25,metalness:0,transparent:true,depthWrite:false,side:qt});
+    m.customProgramCacheKey=()=>"wfcurtain48";
+    m.onBeforeCompile=s=>{
+      Object.assign(s.uniforms,{uTime:wfTime,duskLight:dusk,uSeed:{value:o.seed},uOpacityMul:{value:o.opacity??1},uFoamBias:{value:o.foamBias??0},uWidthM:{value:o.widthM}});
+      s.vertexShader="attribute vec3 aFlow;\nuniform float uTime,uSeed;\nvarying vec2 vUvW;\nvarying vec3 vFlow;\n"+s.vertexShader
+        .replace("#include <begin_vertex>",`#include <begin_vertex>
+          vUvW=uv;vFlow=aFlow;
+          float ft=max(aFlow.y,0.),tt=uTime+uSeed;
+          float rip=sin(aFlow.x*30.-tt*24.+position.x*26.)*.0055+sin(aFlow.x*53.-tt*41.+position.x*47.)*.003;
+          transformed+=objectNormal*rip*(.25+.75*ft)*(1.-aFlow.z*.7);
+          transformed.x+=sin(tt*4.7+aFlow.x*13.+position.x*11.)*.011*ft*ft;
+          transformed.z-=cos(tt*3.9+aFlow.x*11.+position.x*17.)*.007*ft*ft;`);
+      s.fragmentShader=`varying vec2 vUvW;varying vec3 vFlow;uniform float uTime,uSeed,uOpacityMul,uFoamBias,uWidthM,duskLight;
+        float wfh(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+          float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453),b=fract(sin(dot(i+vec2(1.,0.),vec2(127.1,311.7)))*43758.5453),c=fract(sin(dot(i+vec2(0.,1.),vec2(127.1,311.7)))*43758.5453),d=fract(sin(dot(i+vec2(1.,1.),vec2(127.1,311.7)))*43758.5453);
+          return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+        float wffbm(vec2 p){return .5*wfh(p)+.27*wfh(p*2.09+11.3)+.15*wfh(p*4.31+5.7)+.08*wfh(p*8.7-2.1);}
+      `+s.fragmentShader
+        .replace("#include <color_fragment>",`#include <color_fragment>
+          float ft=max(vFlow.y,0.),feed=vFlow.z,parcel=vFlow.x-uTime+uSeed;
+          float lat=(vUvW.x-.5)*uWidthM;
+          float warp=.07*(wffbm(vec2(lat*2.6,parcel*2.4))-.5)+.022*sin(lat*21.+parcel*6.);
+          float lx=lat+warp*(.35+1.1*ft),stretch=1.+2.8*ft;
+          float fil=wffbm(vec2(lx*14.5,parcel*11./stretch));
+          float fine=wffbm(vec2(lx*33.,parcel*17./stretch+7.1));
+          float clump=wffbm(vec2(lx*4.6+3.1,parcel*4.2));
+          float aer=fil*.5+fine*.25+clump*.25,impact=smoothstep(.56,1.,ft);
+          float foam=smoothstep(.41,.73,aer+.13*impact+uFoamBias+.05*smoothstep(0.,.08,ft));
+          float alpha=mix(.24+.14*clump,.88,foam);
+          float edgeN=.05*(wffbm(vec2(parcel*5.,lat*7.))-.5);
+          float halfSpan=.43-.055*(1.-ft)+.04*ft+.11*(clump-.5);
+          float edge=smoothstep(halfSpan,halfSpan-.14,abs(vUvW.x-.5)+edgeN);
+          alpha*=edge*mix(.62,1.,smoothstep(.24,.5,fine+.14*smoothstep(0.,.1,ft)));
+          float feedAlpha=(.22+.42*smoothstep(.48,.78,aer))*edge*(.85+.15*sin(lat*36.+parcel*22.))*smoothstep(0.,.2,vUvW.y);
+          alpha=mix(alpha,feedAlpha,feed);
+          vec3 wcol=mix(vec3(.28,.47,.43),vec3(.92,.975,.96),clamp(foam*(.7+.3*impact)+.2*smoothstep(.5,.75,aer)*ft,0.,1.));
+          wcol=mix(wcol,vec3(.29,.48,.44),feed*.55);
+          diffuseColor.rgb=wcol;
+          diffuseColor.a=clamp(alpha*uOpacityMul,0.,.95);`)
+        .replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+          roughnessFactor=mix(.13,.52,foam);`)
+        .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+          float wh=aer+fine*.7;
+          normal=normalize(normal-vec3(clamp(vec2(dFdx(wh),dFdy(wh))*4.5,-.38,.38),0.));`)
+        .replace("#include <opaque_fragment>",`
+          float wfFr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
+          outgoingLight+=vec3(.26,.36,.35)*wfFr*(.12+.88*(1.-duskLight))*(1.-foam*.7);
+          outgoingLight+=diffuseColor.rgb*duskLight*vec3(.09,.13,.16);
+          #include <opaque_fragment>`);
+    };
+    return m;
+  }
+  const layers=[
+    {xc:-56.45,halfW:.92,cols:54,feedRows:12,fallRows:54,clearance:.048,zBack:-22.42,zLipBase:-22.96,seed:0,widthM:1.84,opacity:1,foamBias:0,order:20},
+    {xc:-56.44,halfW:.77,cols:44,feedRows:12,fallRows:52,clearance:.105,zBack:-22.42,zLipBase:-22.96,seed:7.3,widthM:1.54,opacity:.48,foamBias:.12,order:21}
+  ];
+  for(const l of layers){
+    const mesh=new M(buildSheet(l),wfMaterial(l));mesh.renderOrder=l.order;mesh.userData.independent20=true;world.group.add(mesh);
+  }
+  const quads=[],FA=wp.constructor;
+  for(let i=0;i<186;i++){
+    const mist=i>=158,g=new Pt(1,1),orig=[0,0,0],vel=[0,0,0],misc=[0,0,1,mist?1:0];
+    if(!mist){
+      orig[0]=-56.45+(rng()-.5)*1.95;orig[1]=.12+rng()*.18;orig[2]=-23.84-rng()*.46;
+      const vy=1.0+rng()*1.85;
+      vel[0]=(orig[0]+56.45)*.6+(rng()-.5)*1.3;vel[1]=vy;vel[2]=-.25-rng()*1.45;
+      misc[0]=rng();misc[1]=2*vy/9.8+.1;misc[2]=.011+rng()*.015;
+    }else{
+      orig[0]=-56.45+(rng()-.5)*1.55;orig[1]=.34+rng()*.22;orig[2]=-23.95-rng()*.4;
+      vel[0]=(rng()-.5)*.26;vel[1]=.12;vel[2]=-.08-rng()*.18;
+      misc[0]=rng();misc[1]=3.2+rng()*2.4;misc[2]=.68+rng()*.46;
+    }
+    const pack=(arr,n)=>{const a=new Float32Array(4*n);for(let k=0;k<4;k++)for(let j=0;j<n;j++)a[k*n+j]=arr[j];return new FA(a,n)};
+    g.setAttribute("aOrig",pack(orig,3));g.setAttribute("aVel",pack(vel,3));g.setAttribute("aMisc",pack(misc,4));
+    quads.push(g);
+  }
+  const sprayMat=new se({color:"#ffffff",transparent:true,depthWrite:false,side:qt});
+  sprayMat.customProgramCacheKey=()=>"wfspray48";
+  sprayMat.onBeforeCompile=s=>{
+    s.uniforms.uTime=wfTime;s.uniforms.duskLight=dusk;
+    s.vertexShader="attribute vec3 aOrig;attribute vec3 aVel;attribute vec4 aMisc;\nuniform float uTime;\nvarying vec2 vQuv;\nvarying float vFade,vMist;\n"+s.vertexShader
+      .replace("#include <project_vertex>",`
+        float age=fract(uTime/aMisc.y+aMisc.x);
+        vec3 center;float grow;
+        if(aMisc.w<.5){
+          float tS=age*aMisc.y,yR=aOrig.y+aVel.y*tS-4.9*tS*tS;
+          grow=.8+.6*age;
+          center=vec3(aOrig.x+aVel.x*tS,max(yR,.118+1.8*aMisc.z*grow),aOrig.z+aVel.z*tS);
+          vFade=smoothstep(0.,.06,age)*(1.-smoothstep(.72,1.,age))*smoothstep(.12,.21,yR);
+        }else{
+          center=aOrig+vec3(aVel.x*age,aVel.y*age+.06*age,aVel.z*age);
+          grow=.55+1.5*age;
+          center.y=max(center.y,.24+.5*aMisc.z*grow);
+          vFade=smoothstep(0.,.2,age)*(1.-smoothstep(.42,1.,age));
+        }
+        vQuv=position.xy*2.;vMist=aMisc.w;
+        vec4 mvPosition=modelViewMatrix*vec4(center,1.);
+        mvPosition.xy+=position.xy*aMisc.z*grow*mix(vec2(1.,3.6),vec2(1.),vMist);
+        gl_Position=projectionMatrix*mvPosition;`);
+    s.fragmentShader="varying vec2 vQuv;varying float vFade,vMist;uniform float duskLight;\n"+s.fragmentShader
+      .replace("#include <color_fragment>",`#include <color_fragment>
+        float r=length(vQuv);
+        float drop=smoothstep(1.,.15,r),mist=exp(-r*r*3.8)*smoothstep(1.35,.55,r);
+        diffuseColor.a*=mix(drop,mist,vMist)*vFade*mix(.46,.085,vMist);
+        diffuseColor.rgb=mix(vec3(.88,.96,.95),vec3(.78,.89,.88),vMist)*mix(1.,.28,duskLight);`);
+  };
+  const spray=new M(Re(quads),sprayMat);spray.frustumCulled=false;spray.renderOrder=22;spray.userData.independent20=true;
+  world.group.add(spray);
+}
 function makeShore16(world,poly){
   const rng=ka(64173),rock=[],far25=[],plants=[],shade=[],pi=Math.PI;
   function stone(x,y,z,w,h,d,az=0){
@@ -9913,7 +10128,7 @@ function makeShore16(world,poly){
   const mat=new L({vertexColors:true,roughness:.86});
   mat.userData.boulder=true;mat.customProgramCacheKey=()=>"shore16";
   mat.onBeforeCompile=s=>{
-    s.uniforms.quarry={value:photographs.get("campus-quarry")};s.uniforms.duskLight=world.shoreNight={value:0};
+    s.uniforms.quarry={value:photographs.get("campus-quarry")};s.uniforms.duskLight=world.shoreNight||(world.shoreNight={value:0});
     s.vertexShader="varying vec3 boulder;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nboulder=(modelMatrix*vec4(position,1.)).xyz;");
     s.fragmentShader="varying vec3 boulder;uniform sampler2D quarry;uniform float duskLight;\n"+s.fragmentShader.replace("#include <color_fragment>",`
       #include <color_fragment>
@@ -9930,13 +10145,19 @@ function makeShore16(world,poly){
         textureGrad(quarry,vec2(.009,.509)+mirror33.xy*.482,dFdx(q16.xy)*.482,dFdy(q16.xy)*.482).rgb*weights16.z;
       vec3 moss16=texture2D(quarry,.509+(1.-abs(mod(q16.xz*.71+q16.y*vec2(.29,.67),2.)-1.))*.482).rgb;
       mineral=mix(mineral,fleck33,.32+.14*sin(q16.x*4.+q16.y*2.4));
+      float wfChuteX=boulder.x+56.45+.15*sin(boulder.y*5.1+boulder.z*2.7)+.09*sin(boulder.y*12.7);
+      float fallWet=smoothstep(1.06,.6,abs(wfChuteX))*(1.-smoothstep(1.24,1.44,boulder.y))*smoothstep(-21.6,-22.45,boulder.z);
       float damp=smoothstep(.112,.245,boulder.y+.1*mineral.r);
       float patch16=smoothstep(.42,.88,moss16.g*1.43+.39*weights16.y+.13*sin(boulder.z*2.57)+.27*(1.-damp));
       diffuseColor.rgb*=mix(mineral*1.59+.042,moss16*1.04,patch16)*mix(.33,1.,damp);
+      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.5,.56,.52)+vec3(.004,.008,.006),fallWet*.85);
+      `).replace("#include <roughnessmap_fragment>",`
+      #include <roughnessmap_fragment>
+      roughnessFactor=mix(roughnessFactor,.44,fallWet);
       `).replace("#include <normal_fragment_maps>",`
       #include <normal_fragment_maps>
       float height33=dot(diffuseColor.rgb,vec3(.3,.6,.1));
-      normal=normalize(normal-vec3(clamp(vec2(dFdx(height33),dFdy(height33))*1.2,-.26,.26),0.));
+      normal=normalize(normal-vec3(clamp(vec2(dFdx(height33),dFdy(height33))*mix(1.2,.5,fallWet),-.26,.26),0.));
       `).replace("#include <opaque_fragment>",`
       float lantern17=exp(-.21*distance(boulder.xz,vec2(-53.,-38.)));
       outgoingLight+=diffuseColor.rgb*duskLight*(vec3(.053,.078,.119)+vec3(.16,.092,.039)*lantern17);
@@ -9956,18 +10177,8 @@ function makeShore16(world,poly){
     }
   }
   world.group.add(new M(Sx(plants),new L({vertexColors:true,roughness:.72,side:qt})));
-  const tex=world.makeWaterfallTexture();world.waterfallMaps.push(tex);
-  const foam=new se({map:tex,color:"#d9fbf9",transparent:true,opacity:.84,side:qt,depthWrite:false});
-  const flows=[];
-  for(let j=0;j<6;j++){
-    const g=new Pt(.125+rng()*.273,1,5,13),p=g.attributes.position,x=-57.28+j*.33;
-    for(let i=0;i<p.count;i++){
-      const t=.5-p.getY(i),u=p.getX(i);
-      p.setXYZ(i,x+u*(1-.27*t)+.04*Math.sin(t*7+j),1.54-1.56*t*t+.027*Math.sin(u*45),-23.30-1.12*t+.042*Math.sin(u*49+j));
-    }
-    flows.push(g);
-  }
-  world.group.add(new M(Re(flows),foam));
+  waterfallGarden16(world,rocks,rng);
+
   world.colliders.push(Ze(-59.6,-21.65,1.6,4),Ze(-56.4,-22.12,1.91,4),Ze(-53.11,-21.54,1.54,4));
   koiPond18(world);
 }
