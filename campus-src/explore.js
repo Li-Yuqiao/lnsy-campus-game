@@ -32,7 +32,8 @@ function open45(){
  const p=panel45=node45('dialog','opts45');
  p.innerHTML='<strong>实验园 · 探索设置</strong>'+
  '<p>室内漫游 · 教学楼大厅、创客实验室参考学校全景，班级与布局为示意</p>'+sharedMenu48()+'<p>同一室内的玩家可正常交互，模式目标、计时和状态不暂停。</p>'+
- '<p>画面与性能</p>'+fields45.map(([key,name,v,t])=>'<label>'+name+(v?'<select name="'+key+'">'+v.split(',').map((a,i)=>'<option value="'+a+'">'+(t||v).split(',')[i]+'</option>').join('')+'</select>':'<input type="checkbox" name="'+key+'">')+'</label>').join('')+
+ '<p>战斗</p>'+fields45.slice(0,1).map(([key,name,v,t])=>'<label>'+name+(v?'<select name="'+key+'">'+v.split(',').map((a,i)=>'<option value="'+a+'">'+(t||v).split(',')[i]+'</option>').join('')+'</select>':'<input type="checkbox" name="'+key+'">')+'</label>').join('')+
+ '<p>画面与性能</p>'+fields45.slice(1).map(([key,name,v,t])=>'<label>'+name+(v?'<select name="'+key+'">'+v.split(',').map((a,i)=>'<option value="'+a+'">'+(t||v).split(',')[i]+'</option>').join('')+'</select>':'<input type="checkbox" name="'+key+'">')+'</label>').join('')+
  '<button class="primary">保存设置</button><button id="back45">返回</button>';
  for(const [key,,v] of fields45)p.querySelector('[name="'+key+'"]')[v?'value':'checked']=opt45[key];
  if(previous46){
@@ -46,7 +47,7 @@ function open45(){
   const old=opt45.tex,oldTaa=opt45.taa;
   for(const [key,,v] of fields45){let el=p.querySelector('[name="'+key+'"]');opt45[key]=v?+el.value:el.checked}
   try{localStorage.setItem('campus.options45',JSON.stringify(opt45))}catch{}
-  version45++;next45=0;refreshMix46();motionScale46=1;if(old!==opt45.tex)releaseHD45();if(oldTaa!==opt45.taa&&cine33){cine33.dispose();cine33=null}Hr(ultra23?"ultra":activeQuality);p.close()
+  version45++;next45=0;refreshMix46();motionScale46=1;if(old!==opt45.tex)releaseHD45();if(oldTaa!==opt45.taa&&cine33){cine33.dispose();cine33=null}try{if(typeof gdSet26==='function')gdSet26(opt45.guardDiff,true)}catch(e){}Hr(ultra23?"ultra":activeQuality);p.close()
  };
  p.showModal()
 }
