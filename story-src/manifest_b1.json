@@ -1,0 +1,23 @@
+{
+  "shen_base": "./art/story/chars/shen_base.webp",
+  "shen_2": "./art/story/chars/shen_2.webp",
+  "lu_base": "./art/story/chars/lu_base.webp",
+  "lu_2": "./art/story/chars/lu_2.webp",
+  "zhou_base": "./art/story/chars/zhou_base.webp",
+  "zhou_2": "./art/story/chars/zhou_2.webp",
+  "gu_base": "./art/story/chars/gu_base.webp",
+  "gu_2": "./art/story/chars/gu_2.webp",
+  "fang_base": "./art/story/chars/fang_base.webp",
+  "han_base": "./art/story/chars/han_base.webp",
+  "lin_base": "./art/story/chars/lin_base.webp",
+  "wang_base": "./art/story/chars/wang_base.webp",
+  "yu_base": "./art/story/chars/yu_base.webp",
+  "liu_base": "./art/story/chars/liu_base.webp",
+  "chen_base": "./art/story/chars/chen_base.webp",
+  "cg_pro_rain": "./art/story/cg/cg_pro_rain.webp",
+  "cg_ch1_gate": "./art/story/cg/cg_ch1_gate.webp",
+  "cg_ch1_class": "./art/story/cg/cg_ch1_class.webp",
+  "cg_ch2_archive": "./art/story/cg/cg_ch2_archive.webp",
+  "cg_ch2_clock": "./art/story/cg/cg_ch2_clock.webp",
+  "song_base": "./art/story/chars/song_base.webp"
+}
